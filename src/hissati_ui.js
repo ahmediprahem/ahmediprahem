@@ -309,7 +309,7 @@ function hxCounts() {
   var r = HX.st ? Object.keys(HX.st.reqs).map(function (k) { return HX.st.reqs[k]; }) : [];
   return { req: r.filter(function (q) { return q.st === 'new'; }).length, msg: S.clients.reduce(function (a, c) { return a + ((c.hx && c.hx.unread) || 0) + (c.hx && c.hx.health ? 1 : 0); }, 0) + r.reduce(function (a, q) { return a + (q.unread || 0); }, 0) };
 }
-function hxBadge() { var n = hxCounts(), t = n.req + n.msg; document.title = (t ? '(' + t + ') ' : '') + 'زنها Pro'; return t; }
+function hxBadge() { var n = hxCounts(), t = n.req + n.msg; document.title = (t ? '(' + t + ') ' : '') + (typeof rtTitle === 'function' ? rtTitle() : 'زنها Pro'); return t; }
 function hxRail() { var t = hxBadge(), b = document.querySelector('[data-a="hxv"] em'); if (b) { b.textContent = t || ''; b.style.display = t ? '' : 'none'; } }
 function hxAgo(ts) { if (!ts) return '—'; var m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'الآن' : m < 60 ? 'قبل ' + m + ' د' : m < 1440 ? 'قبل ' + Math.round(m / 60) + ' س' : new Date(ts).toLocaleDateString('ar'); }
 function hxSetPage() {
