@@ -53,5 +53,15 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await A.click('.spt [data-ha="spDel"]'); await A.waitForTimeout(1200); assert.strictEqual((await env.DB.prepare('SELECT COUNT(*) AS n FROM specialists').first()).n, 0);
   const au = (await env.DB.prepare("SELECT action FROM audit WHERE action LIKE 'spec.%'").all()).results.map((r) => r.action); assert.deepStrictEqual(au, ['spec.add', 'spec.update', 'spec.update', 'spec.del']);
   ok('تمديد شهر يعيد توقيع الرخصة بالمدة الجديدة، والإيقاف والحذف فوريان، وكل ذلك في سجل التدقيق');
+  // 0.2 النسخ الاحتياطية والاسترجاع من الواجهة: نسخة الآن ← تنزيل ← حذف بالخطأ ← «استرجاع» بكلمة التأكيد ← يعود
+  await A.waitForSelector('#bkBox'); assert(/التخزين الخارجي \(R2\) غير مربوط/.test(await A.textContent('#bkBox')));
+  await A.click('#bkBox [data-ha="bkNow"]'); await A.waitForSelector('#bkBox .bkt [data-ha="bkDl"]', { timeout: 10000 });
+  const [dl] = await Promise.all([A.waitForEvent('download'), A.click('#bkBox .bkt [data-ha="bkDl"] >> nth=0')]); const dlj = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); assert.strictEqual(dlj.app, 'zenha-admin'); assert(dlj.store.length >= 2);
+  const before = JSON.stringify(await store()); await env.DB.prepare('DELETE FROM store').run(); assert.strictEqual((await store()).length, 0);
+  A.removeAllListeners('dialog'); A.on('dialog', (d) => d.type() === 'prompt' ? d.accept('استرجاع') : d.accept());
+  await Promise.all([A.waitForEvent('load'), A.click('#bkBox .bkt [data-ha="bkRes"] >> nth=0')]);
+  const after = await store(); assert.deepStrictEqual(after.map((x) => x.k), JSON.parse(before).map((x) => x.k)); assert(after.every((x) => x.ver > 1000)); assert.deepStrictEqual(after.map((x) => x.v), JSON.parse(before).map((x) => x.v));
+  assert.strictEqual((await env.DB.prepare("SELECT COUNT(*) AS n FROM audit WHERE action = 'restore'").first()).n, 1);
+  ok('النسخ من الواجهة: «نسخة الآن» ثم «تنزيل» ملفاً كاملاً، وبعد حذف البيانات بالخطأ «استرجاع» (بكتابة كلمة التأكيد) يعيدها كما كانت مع لقطة أمان');
   assert.deepStrictEqual(errs, []); await b.close(); srv.close(); console.log('\nنجح ' + n + ' اختباراً');
 })().catch((e) => { console.error('✘', String(e && e.stack || e).slice(0, 1200)); console.error(errs.join('\n')); process.exit(1); });

@@ -6,7 +6,7 @@
   // حين تُفتح النسخة من خادم الإدارة (يرد /api/me): يُسترجع حساب المدير على جهاز جديد، وتُرفع بيانات الإدارة بعد كل تعديل.
   // ما يُرفع: (1) سجل المدير = المفتاح العام + المفتاح الخاص مغلَّفاً بكلمة السر (مشفّر أصلاً، لا يُفتح بدونها) + إعداد بوابة الدخول؛
   // (2) الأخصائيون والأجهزة مشفّرين AES-GCM بمفتاح مشتق من كلمة سر المدير. الخادم وCloudflare لا يريان كلمة السر ولا المفتاح ولا القائمة.
-  var CLOUD = null, CK = null, CV = { auth: 0, users: 0 }, cT = 0, cBusy = null, CS = { st: '', msg: '', at: 0 }, CM = { list: null, audit: null };
+  var CLOUD = null, CK = null, CV = { auth: 0, users: 0 }, cT = 0, cBusy = null, CS = { st: '', msg: '', at: 0 }, CM = { list: null, audit: null }, BKS = { d1: null, r2: null, off: false, err: '' };
   var kvPut0 = kvPut, kvDel0 = kvDel;
   kvPut = function (db) { var r = kvPut0.apply(null, arguments); if (HAD && db === HAD.db) r.then(cloudDirty, function () { }); return r; };
   kvDel = function (db) { var r = kvDel0.apply(null, arguments); if (HAD && db === HAD.db) r.then(cloudDirty, function () { }); return r; };
@@ -81,8 +81,32 @@
     var h = '<div class="addbox cloudbox"><h3>☁ النظام على الإنترنت</h3><p class="small">أنت داخل بـ <b dir="ltr">' + esc(CLOUD.email) + '</b> (' + esc(ROLE_L[CLOUD.role] || CLOUD.role) + '). بيانات الإدارة تُحفظ مشفّرة تلقائياً بعد كل تعديل، وتفتحها من أي جهاز بعد الدخول وكتابة كلمة سر المدير.</p>' + cloudStHtml() + '</div>';
     if (CLOUD.role !== 'owner') return h;
     if (!CM.list && !CM.loading) { CM.loading = 1; cmLoad().then(function () { CM.loading = 0; }); }
-    return h + cmBoxHtml();
+    if (!BKS.d1 && !BKS.loading) { BKS.loading = 1; bkLoad().then(function () { BKS.loading = 0; }); }
+    return h + cmBoxHtml() + bkBoxHtml();
   }
+  // 0.2 النسخ الاحتياطية والاسترجاع (المالك فقط): نسخة الآن، القائمة (في القاعدة وخارجها في R2)، التنزيل، والاسترجاع بتأكيد مكتوب
+  async function bkLoad() { try { var j = await cloudApi('GET', '/api/backups'); BKS.d1 = j.backups; BKS.r2 = j.r2; BKS.off = !!j.offsite; BKS.err = ''; } catch (e) { BKS.err = e.message; } var el = document.getElementById('bkBox'); if (el) el.outerHTML = bkBoxHtml(); }
+  function bkSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' م.ب' : Math.max(1, Math.round(n / 1024)) + ' ك.ب'; }
+  function bkWhen(ts) { return new Date(ts * 1000).toLocaleString('ar-EG'); }
+  var BK_L = { daily: 'يومية', monthly: 'شهرية', manual: 'يدوية' };
+  function bkBoxHtml() {
+    var r2 = BKS.r2 || [], h = '<div class="addbox cloudbox" id="bkBox"><h3>🛡 النسخ الاحتياطية والاسترجاع</h3>'
+      + '<p class="small">نسخة كاملة كل يوم تلقائياً، محفوظة في مكانين: داخل قاعدة الإدارة (آخر 30)' + (BKS.off ? ' وخارجها في مخزن R2 مستقل (35 يومية، 13 شهرية، 50 يدوية)' : ' — <b>⚠ التخزين الخارجي (R2) غير مربوط بعد</b>') + '. البيانات فيها مشفّرة كما هي. نزّل نسخة أسبوعياً واحفظها عندك (Google Drive أو جهازك).</p>'
+      + (BKS.err ? '<div class="gerr">' + esc(BKS.err) + '</div>' : '')
+      + '<p><button data-ha="bkNow">＋ نسخة الآن</button> <label class="sec sm btnlike">⬆ استرجاع من ملف<input type="file" id="bkFile" accept="application/json" hidden></label></p>';
+    if (!BKS.d1) return h + '<p class="small">جارٍ التحميل…</p></div>';
+    var rows = r2.slice(0, 15).map(function (o) { var t = o.key.split('/')[0]; return '<tr><td>' + bkWhen(o.ts) + '</td><td>☁ R2 — ' + (BK_L[t] || t) + '</td><td class="small">' + bkSize(o.size) + '</td><td><button class="sec sm" data-ha="bkDl" data-k="' + esc(o.key) + '">تنزيل</button> <button class="sec sm r" data-ha="bkRes" data-k="' + esc(o.key) + '">استرجاع</button></td></tr>'; })
+      .concat(BKS.d1.slice(0, 10).map(function (b) { return '<tr><td>' + bkWhen(b.ts) + '</td><td>🗄 القاعدة #' + b.id + '</td><td class="small">' + bkSize(b.size) + '</td><td><button class="sec sm" data-ha="bkDl" data-i="' + b.id + '">تنزيل</button> <button class="sec sm r" data-ha="bkRes" data-i="' + b.id + '">استرجاع</button></td></tr>'; }));
+    return h + (rows.length ? '<table class="dt bkt"><tr><th>الوقت</th><th>المكان</th><th>الحجم</th><th></th></tr>' + rows.join('') + '</table>' : '<p class="small">لا نسخ بعد. اضغط «نسخة الآن».</p>')
+      + '<p class="small">«استرجاع» يأخذ لقطة أمان من الحالة الحالية أولاً، فيمكن التراجع عنه أيضاً.</p></div>';
+  }
+  async function bkGet(q) { var r = await fetch(q, { credentials: 'same-origin', cache: 'no-store' }); if (!r.ok) { var j = await r.json().catch(function () { return {}; }); throw new Error(j.error || 'تعذّر التنزيل'); } var cd = r.headers.get('content-disposition') || '', m = /filename="([^"]+)"/.exec(cd); return { blob: await r.blob(), name: m ? m[1] : 'zenha_admin_backup.json' }; }
+  async function bkRestore(body, label) {
+    var t = prompt('استرجاع «' + label + '» يستبدل بيانات الإدارة الحالية كلها (الأخصائيين والأعضاء والبيانات المشفّرة).\nتُؤخذ لقطة أمان من الحالة الحالية قبله.\n\nاكتب كلمة: استرجاع');
+    if (t === null) return; if (t.trim() !== 'استرجاع') { toast('لم يُسترجع شيء: كلمة التأكيد غير مطابقة'); return; }
+    body.confirm = 'استرجاع'; try { var j = await cloudApi('POST', '/api/restore', body); alert('تم الاسترجاع ✓\nلقطة الأمان قبله: #' + j.safety + '\nستُعاد تحميل الصفحة الآن.'); location.reload(); } catch (e) { toast('تعذّر الاسترجاع: ' + e.message); }
+  }
+  document.addEventListener('change', function (e) { if (!e.target || e.target.id !== 'bkFile') return; var f = e.target.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { var d; try { d = JSON.parse(rd.result); } catch (x) { toast('ملف غير صالح'); return; } if (!d || d.app !== 'zenha-admin') { toast('هذا ليس ملف نسخة إدارة زنها'); return; } bkRestore({ data: d }, f.name); }; rd.readAsText(f); e.target.value = ''; });
   function cmBoxHtml() {
     var h = '<div class="addbox cloudbox" id="cmBox"><h3>👤 أعضاء نظام الإدارة</h3><p class="small">من تضيفه هنا يدخل بعنوان النظام بالرمز الذي يصله على بريده. «مدير كامل» يحتاج أيضاً كلمة سر المدير ليفتح البيانات المشفّرة. الصلاحيات المحددة تُفرض على الخادم الآن، وتعمل كاملة بعد المرحلة التالية (مفاتيح لكل قسم).</p>'
       + (CM.err ? '<div class="gerr">' + esc(CM.err) + '</div>' : '')
@@ -231,6 +255,9 @@
     },
     cmToggle: async function (el) { var m = (CM.list || []).filter(function (x) { return x.email === el.dataset.e; })[0]; if (!m) return; try { await cloudApi('POST', '/api/members', { email: m.email, role: m.role, perms: m.perms, disabled: !m.disabled }); cmLoad(); } catch (e) { toast('⚠ ' + e.message); } },
     cmDel: async function (el) { if (!confirm('حذف العضو ' + el.dataset.e + ' من نظام الإدارة؟')) return; try { await cloudApi('DELETE', '/api/members/' + encodeURIComponent(el.dataset.e)); cmLoad(); } catch (e) { toast('⚠ ' + e.message); } },
+    bkNow: async function () { try { var j = await cloudApi('POST', '/api/backup'); toast('أُخذت نسخة' + (j.r2 ? ' وحُفظت خارج القاعدة ✓' : ' (داخل القاعدة فقط)')); await bkLoad(); } catch (e) { toast('تعذّرت النسخة: ' + e.message); } },
+    bkDl: async function (el) { try { var q = el.dataset.k ? '/api/backups/r2?key=' + encodeURIComponent(el.dataset.k) : '/api/backups/' + el.dataset.i, f = await bkGet(q); window.HApp.download(f.blob, f.name); } catch (e) { toast(e.message); } },
+    bkRes: function (el) { bkRestore(el.dataset.k ? { key: el.dataset.k } : { id: +el.dataset.i }, el.dataset.k || ('#' + el.dataset.i)); },
     backup: function () { window.HApp.download(new Blob([JSON.stringify({ app: 'hissa-admin', v: 1, auth: HAD.auth, users: HAD.users })], { type: 'application/json' }), 'hissa_admin_backup_' + new Date().toISOString().slice(0, 10) + '.json'); toast('احفظ هذا الملف في مكان آمن'); }
   };
   document.addEventListener('click', function (e) { var el = e.target.closest('[data-ha]'); if (el && ACT[el.dataset.ha] && HAD) { e.preventDefault(); ACT[el.dataset.ha](el); } });

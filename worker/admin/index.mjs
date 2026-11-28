@@ -7,16 +7,19 @@
 // (تحكّم تفاؤلي بالتزامن: الكتابة على إصدار قديم تُرفض 409 بدل أن تمحو تعديل غيرك). كل كتابة في سجل التدقيق، ونسخة احتياطية يومية.
 // الإعداد (متغيرات Worker): ACCESS_TEAM = اسم الفريق (xxx في xxx.cloudflareaccess.com)، ACCESS_AUD = رمز الجمهور لتطبيق Access،
 // OWNER_EMAIL = بريد المالك الأول (يُضاف تلقائياً مالكاً ولا يمكن حذفه أو تخفيضه). D1 باسم DB.
-const VER = '0.1';
+const VER = '0.2';
 export const PERMS = ['users', 'lic', 'settings', 'publish', 'clients', 'audit'];   // الأخصائيون والأجهزة | إصدار الرخص والأكواد | الإعدادات الرئيسية | النشر | العملاء والخطط | سجل التدقيق
 const KEY_PERM = { users: 'users', keys: 'lic', lic: 'lic', settings: 'settings', site: 'publish', clients: 'clients' };   // بادئة المفتاح ← الصلاحية المطلوبة
-const LIM = { box: 4 * 1024 * 1024, keyLen: 80, members: 50, auditPage: 100, backups: 30, skew: 60 };
+const LIM = { box: 4 * 1024 * 1024, keyLen: 80, members: 50, auditPage: 100, backups: 30, skew: 60, hist: 20, r2daily: 35, r2manual: 50, r2monthly: 13 };
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS members (email TEXT PRIMARY KEY, role TEXT NOT NULL, perms TEXT NOT NULL, added_by TEXT, created INTEGER, disabled INTEGER DEFAULT 0, last_seen INTEGER)',
   'CREATE TABLE IF NOT EXISTS store (k TEXT PRIMARY KEY, v TEXT NOT NULL, ver INTEGER NOT NULL, updated INTEGER, updated_by TEXT)',
   'CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, email TEXT, action TEXT, detail TEXT)',
   'CREATE TABLE IF NOT EXISTS backups (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, data TEXT)',
   'CREATE INDEX IF NOT EXISTS audit_ts ON audit (ts)',
+  // 0.2: سجل إصدارات كل مفتاح (آخر 20) للتراجع عن تعديل واحد خاطئ دون استرجاع كامل
+  'CREATE TABLE IF NOT EXISTS store_hist (id INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT NOT NULL, ver INTEGER, v TEXT NOT NULL, ts INTEGER, by TEXT)',
+  'CREATE INDEX IF NOT EXISTS store_hist_k ON store_hist (k, id)',
   // 0.96: الأخصائيون بالبريد. lic = رخصة موقّعة بمفتاح المدير في متصفحه (الخادم لا يوقّع ولا يملك المفتاح)، يتحقق منها «زنها Pro» والمحطة بالمفتاح العام
   'CREATE TABLE IF NOT EXISTS specialists (email TEXT PRIMARY KEY, name TEXT, exp INTEGER, status TEXT, lic TEXT, created INTEGER, updated INTEGER, updated_by TEXT, last_seen INTEGER, note TEXT, devmax INTEGER DEFAULT 2)',
   // أجهزة كل أخصائي (يسجّلها موقع الأخصائيين عند الدخول؛ الحد devmax يحدده المدير، 0 = بلا حد)
@@ -88,12 +91,12 @@ async function api(req, env, url) {
       const sv = JSON.stringify(v); if (sv.length > LIM.box) return err(413, 'big', 'البيانات أكبر من المسموح');
       const cur = await one(db, 'SELECT ver FROM store WHERE k = ?', k), base = +J.ver || 0;
       if ((cur ? cur.ver : 0) !== base) return err(409, 'stale', 'عدّل شخص آخر هذه البيانات قبلك. حدّث الصفحة ثم أعد المحاولة.');
-      const nv = base + 1;
+      const nv = base + 1; if (cur) await histKeep(db, k);
       if (cur) await run(db, 'UPDATE store SET v = ?, ver = ?, updated = ?, updated_by = ? WHERE k = ? AND ver = ?', sv, nv, now(), me.email, k, base);
       else await run(db, 'INSERT INTO store (k, v, ver, updated, updated_by) VALUES (?, ?, ?, ?, ?)', k, sv, nv, now(), me.email);
       await audit(db, me.email, 'store.put', k + ' v' + nv); return json({ ok: true, ver: nv });
     }
-    if (method === 'DELETE') { if (me.role !== 'owner') return err(403, 'perm', 'الحذف للمالك فقط'); await run(db, 'DELETE FROM store WHERE k = ?', k); await audit(db, me.email, 'store.del', k); return json({ ok: true }); }
+    if (method === 'DELETE') { if (me.role !== 'owner') return err(403, 'perm', 'الحذف للمالك فقط'); await histKeep(db, k); await run(db, 'DELETE FROM store WHERE k = ?', k); await audit(db, me.email, 'store.del', k); return json({ ok: true }); }
     return err(405, 'method', 'طريقة غير مدعومة');
   }
   // ---- الأعضاء (المالك يضيف ويعدّل ويحذف؛ المدير يرى فقط)
@@ -139,27 +142,87 @@ async function api(req, env, url) {
     if (!can(me, 'audit')) return err(403, 'perm', 'لا تملك صلاحية سجل التدقيق'); const before = parseInt(url.searchParams.get('before') || '0', 10) || 2e9;
     return json({ ok: true, rows: await all(db, 'SELECT id, ts, email, action, detail FROM audit WHERE id < ? ORDER BY id DESC LIMIT ?', before, LIM.auditPage) });
   }
-  if (p === '/api/backups' && method === 'GET') { if (me.role !== 'owner') return err(403, 'perm', 'للمالك فقط'); return json({ ok: true, backups: await all(db, 'SELECT id, ts, LENGTH(data) AS size FROM backups ORDER BY id DESC') }); }
-  if (p === '/api/backup' && method === 'POST') { if (me.role !== 'owner') return err(403, 'perm', 'للمالك فقط'); const id = await backup(db); await audit(db, me.email, 'backup', 'manual #' + id); return json({ ok: true, id }); }
+  // ---- 0.2 الاسترجاع (للمالك فقط): نسخ داخل القاعدة + نسخ خارجها في R2 (BK)، تنزيل، استرجاع كامل بلقطة أمان قبله، وسجل إصدارات كل مفتاح
+  if (p.startsWith('/api/backup') || p.startsWith('/api/restore') || p.startsWith('/api/store-hist')) { if (me.role !== 'owner') return err(403, 'perm', 'للمالك فقط'); }
+  if (p === '/api/backups' && method === 'GET') {
+    const d1b = await all(db, 'SELECT id, ts, LENGTH(data) AS size FROM backups ORDER BY id DESC'); let r2 = null;
+    if (env.BK) { r2 = []; for (const pre of ['daily/', 'monthly/', 'manual/']) { const l = await env.BK.list({ prefix: pre, limit: 100 }); (l.objects || []).forEach((o) => r2.push({ key: o.key, size: o.size, ts: Math.floor(new Date(o.uploaded).getTime() / 1000) })); } r2.sort((a, b) => b.ts - a.ts); }
+    return json({ ok: true, backups: d1b, r2, offsite: !!env.BK });
+  }
+  if (p === '/api/backup' && method === 'POST') { const r = await backup(db, env, 'manual'); await audit(db, me.email, 'backup', 'manual #' + r.id + (r.r2 ? ' +R2' : '')); return json({ ok: true, id: r.id, r2: r.r2 }); }
+  const bdm = /^\/api\/backups\/(\d+)$/.exec(p);
+  if (bdm && method === 'GET') { const r = await one(db, 'SELECT ts, data FROM backups WHERE id = ?', +bdm[1]); if (!r) return err(404, 'none', 'نسخة غير موجودة'); await audit(db, me.email, 'backup.download', '#' + bdm[1]); return dl(r.data, 'zenha_admin_backup_' + bdm[1] + '.json'); }
+  if (p === '/api/backups/r2' && method === 'GET') {
+    const key = String(url.searchParams.get('key') || ''); if (!env.BK || !/^(daily|monthly|manual)\/[0-9A-Za-z_.:-]{4,40}\.json$/.test(key)) return err(400, 'key', 'نسخة غير صالحة');
+    const o = await env.BK.get(key); if (!o) return err(404, 'none', 'نسخة غير موجودة'); await audit(db, me.email, 'backup.download', key); return dl(await o.text(), 'zenha_admin_' + key.replace(/\//g, '_'));
+  }
+  if (p === '/api/restore' && method === 'POST') {
+    if (J.confirm !== 'استرجاع') return err(400, 'confirm', 'اكتب «استرجاع» للتأكيد');
+    let raw = null, src = '';
+    if (J.id) { const r = await one(db, 'SELECT data FROM backups WHERE id = ?', +J.id); raw = r && r.data; src = '#' + J.id; }
+    else if (J.key && env.BK && /^(daily|monthly|manual)\/[0-9A-Za-z_.:-]{4,40}\.json$/.test(String(J.key))) { const o = await env.BK.get(String(J.key)); raw = o && await o.text(); src = String(J.key); }
+    else if (J.data && typeof J.data === 'object') { raw = JSON.stringify(J.data); src = 'file'; }
+    if (!raw) return err(404, 'none', 'نسخة غير موجودة'); let snap; try { snap = JSON.parse(raw); } catch (e) { return err(400, 'bad', 'ملف تالف'); }
+    if (!snap || !Array.isArray(snap.store) || !Array.isArray(snap.members)) return err(400, 'bad', 'ليست نسخة إدارة زنها');
+    if (snap.store.some((r) => { try { const v = JSON.parse(r.v); return !v || v._e !== 1; } catch (e) { return true; } })) return err(400, 'enc', 'النسخة فيها محتوى غير مشفّر');
+    const safety = await backup(db, env, 'pre-restore'); const st = [];
+    for (const r of await all(db, 'SELECT k FROM store')) st.push(db.prepare('INSERT INTO store_hist (k, ver, v, ts, by) SELECT k, ver, v, ?, ? FROM store WHERE k = ?').bind(now(), me.email, r.k));
+    st.push(db.prepare('DELETE FROM store'));
+    snap.store.forEach((r) => st.push(db.prepare('INSERT INTO store (k, v, ver, updated, updated_by) VALUES (?, ?, ?, ?, ?)').bind(String(r.k), String(r.v), (+r.ver || 0) + 1000, now(), me.email)));     // +1000: كل متصفح مفتوح على إصدار قديم يُرفض 409 فيعيد التحميل بدل أن يكتب فوق المسترجَع
+    st.push(db.prepare("DELETE FROM members WHERE role != 'owner'"));
+    snap.members.filter((m) => m && m.role !== 'owner' && emailOk(normEmail(m.email))).forEach((m) => st.push(db.prepare('INSERT OR IGNORE INTO members (email, role, perms, added_by, created, disabled) VALUES (?, ?, ?, ?, ?, ?)').bind(normEmail(m.email), m.role === 'admin' ? 'admin' : 'member', typeof m.perms === 'string' ? m.perms : JSON.stringify(m.perms || []), m.added_by || 'restore', m.created || now(), m.disabled ? 1 : 0)));
+    if (Array.isArray(snap.specialists)) { st.push(db.prepare('DELETE FROM specialists')); snap.specialists.forEach((r) => st.push(db.prepare('INSERT INTO specialists (email, name, exp, status, lic, created, updated, updated_by, last_seen, note, devmax) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(normEmail(r.email), r.name || '', r.exp || 0, r.status || 'active', r.lic || null, r.created || now(), now(), me.email, r.last_seen || null, r.note || '', r.devmax == null ? 2 : r.devmax))); }
+    await db.batch(st); await audit(db, me.email, 'restore', src + ' (لقطة الأمان قبله #' + safety.id + ')');
+    return json({ ok: true, safety: safety.id, store: snap.store.length, specialists: (snap.specialists || []).length });
+  }
+  const shm = /^\/api\/store-hist\/([a-z]+:[a-z0-9_-]+|[a-z]+)$/.exec(p);
+  if (shm && method === 'GET') return json({ ok: true, rows: await all(db, 'SELECT id, k, ver, ts, by, LENGTH(v) AS size FROM store_hist WHERE k = ? ORDER BY id DESC', shm[1]) });
+  const srm = /^\/api\/store-hist\/(\d+)\/restore$/.exec(p);
+  if (srm && method === 'POST') {
+    const h = await one(db, 'SELECT k, ver, v FROM store_hist WHERE id = ?', +srm[1]); if (!h) return err(404, 'none', 'إصدار غير موجود');
+    const cur = await one(db, 'SELECT ver FROM store WHERE k = ?', h.k); if (cur) await histKeep(db, h.k); const nv = (cur ? cur.ver : 0) + 1;
+    if (cur) await run(db, 'UPDATE store SET v = ?, ver = ?, updated = ?, updated_by = ? WHERE k = ?', h.v, nv, now(), me.email, h.k); else await run(db, 'INSERT INTO store (k, v, ver, updated, updated_by) VALUES (?, ?, ?, ?, ?)', h.k, h.v, nv, now(), me.email);
+    await audit(db, me.email, 'store.undo', h.k + ' ← v' + h.ver + ' (الآن v' + nv + ')'); return json({ ok: true, ver: nv });
+  }
   return err(404, 'route', 'مسار غير معروف');
 }
 // نسخة احتياطية: لقطة كاملة لجدول التخزين (صناديق مشفّرة أصلاً) والأعضاء، ويُحتفظ بآخر 30
-async function backup(db) {
+async function histKeep(db, k) {     // يحفظ الإصدار الحالي في السجل قبل الكتابة فوقه، ويبقي آخر LIM.hist
+  await run(db, 'INSERT INTO store_hist (k, ver, v, ts, by) SELECT k, ver, v, updated, updated_by FROM store WHERE k = ?', k);
+  await run(db, 'DELETE FROM store_hist WHERE k = ? AND id NOT IN (SELECT id FROM store_hist WHERE k = ? ORDER BY id DESC LIMIT ?)', k, k, LIM.hist);
+}
+const dl = (body, name) => new Response(body, { headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': 'attachment; filename="' + name + '"', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+async function sha256(t) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+// نسخة احتياطية: لقطة كاملة (التخزين المشفّر أصلاً، الأعضاء، الأخصائيون وأجهزتهم، آخر 500 من سجل التدقيق)
+// تُحفظ في القاعدة (آخر 30) و— إن رُبط R2 باسم BK — خارجها: daily/التاريخ (35) وmonthly/الشهر (13) وmanual/الوقت (50)، مع بصمة SHA-256 للتحقق
+async function backup(db, env, label) {
   const store = await all(db, 'SELECT k, v, ver, updated, updated_by FROM store'), members = await all(db, 'SELECT * FROM members'), specialists = await all(db, 'SELECT * FROM specialists');
-  const r = await run(db, 'INSERT INTO backups (ts, data) VALUES (?, ?)', now(), JSON.stringify({ v: 2, store, members, specialists }));
+  const spdevices = await all(db, 'SELECT * FROM spdevices'), auditTail = await all(db, 'SELECT * FROM audit ORDER BY id DESC LIMIT 500'), ts = now();
+  const data = JSON.stringify({ v: 3, app: 'zenha-admin', ts, label: label || 'daily', store, members, specialists, spdevices, audit: auditTail });
+  const r = await run(db, 'INSERT INTO backups (ts, data) VALUES (?, ?)', ts, data);
   await run(db, 'DELETE FROM backups WHERE id NOT IN (SELECT id FROM backups ORDER BY id DESC LIMIT ?)', LIM.backups);
-  return r.meta && r.meta.last_row_id;
+  const id = r.meta && r.meta.last_row_id; let r2 = null;
+  if (env && env.BK) {
+    const d = new Date(ts * 1000).toISOString(), meta = { customMetadata: { sha256: await sha256(data), label: label || 'daily', d1: String(id) }, httpMetadata: { contentType: 'application/json' } };
+    r2 = label === 'daily' ? 'daily/' + d.slice(0, 10) + '.json' : 'manual/' + d.slice(0, 19).replace(/:/g, '-') + '.json';
+    await env.BK.put(r2, data, meta); if (label === 'daily') await env.BK.put('monthly/' + d.slice(0, 7) + '.json', data, meta);
+    for (const [pre, keep] of [['daily/', LIM.r2daily], ['monthly/', LIM.r2monthly], ['manual/', LIM.r2manual]]) {
+      const l = await env.BK.list({ prefix: pre, limit: 1000 }), old = (l.objects || []).map((o) => o.key).sort().reverse().slice(keep);
+      for (const k of old) await env.BK.delete(k).catch(() => { });     // ما يحميه قفل الحاوية لا يُحذف قبل مدته، وهذا مقصود
+    }
+  }
+  return { id, r2 };
 }
 const SETUP_HTML = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة زنها</title><style>body{font-family:system-ui,Tahoma,sans-serif;background:#0d1636;color:#f5f7ff;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}main{max-width:560px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:24px;line-height:1.8}h1{margin:0 0 8px}code{background:rgba(255,255,255,.12);padding:2px 6px;border-radius:6px}</style><main><h1>إدارة «زنها»</h1><p id="s">جارٍ التحقق من الدخول…</p></main><script>fetch("/api/me").then(r=>r.json()).then(j=>{document.getElementById("s").textContent=j.ok?("مرحباً "+j.me.email+" — دورك: "+j.me.role+". واجهة الإدارة تصل في المرحلة 2."):j.error}).catch(()=>{document.getElementById("s").textContent="تعذّر الاتصال"})</script></html>';
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (!env.DB) return err(500, 'db', 'قاعدة البيانات غير مربوطة (DB)');
-    if (url.pathname === '/health') return json({ ok: true, ver: VER, access: !!(env.ACCESS_TEAM && env.ACCESS_AUD), owner: !!env.OWNER_EMAIL });
+    if (url.pathname === '/health') return json({ ok: true, ver: VER, access: !!(env.ACCESS_TEAM && env.ACCESS_AUD), owner: !!env.OWNER_EMAIL, offsite: !!env.BK });
     if (url.pathname.startsWith('/api/')) { try { return await api(req, env, url); } catch (e) { return err(500, 'server', 'خطأ في الخادم'); } }
     if (env.ASSETS) return env.ASSETS.fetch(req);     // واجهة الإدارة (admin.html) كأصل ثابت خلف Access
     return new Response(SETUP_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" } });
   },
-  async scheduled(event, env, ctx) { if (!env.DB) return 0; await init(env.DB, env); const id = await backup(env.DB); await audit(env.DB, 'system', 'backup', 'daily #' + id); return id; }
+  async scheduled(event, env, ctx) { if (!env.DB) return 0; await init(env.DB, env); const r = await backup(env.DB, env, 'daily'); await audit(env.DB, 'system', 'backup', 'daily #' + r.id + (r.r2 ? ' +R2 ' + r.r2 : ' (بلا R2)')); return r.id; }
 };
 export const _test = { reset: () => { ready = null; certs = { at: 0, keys: null }; }, setVerifier: (f) => { verifierOverride = f; } };
