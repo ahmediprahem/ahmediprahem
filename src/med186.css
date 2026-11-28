@@ -1,0 +1,22 @@
+/* 1.86 «💊 صورة الأدوية» */
+.md186{display:grid;grid-template-columns:minmax(0,110px) 1fr;gap:10px;align-items:start;text-align:start}
+.md186img{width:100%;border-radius:10px;object-fit:cover;aspect-ratio:3/4;background:#EEF2F6}
+.md186b>b{display:block;margin-bottom:4px}
+.md186i{border:1px solid #E3E9EF;border-radius:10px;padding:6px 8px;margin:6px 0;background:#fff;font-size:13px;line-height:1.6}
+.md186i summary{cursor:pointer}.md186i p{margin:4px 0}.md186i.low{border-color:#F0D39A;background:#FFFBF2}
+.md186k{font-size:11px;border-radius:999px;padding:0 6px;background:#EEF2F6;color:#30405a;white-space:nowrap}
+.md186f{margin:4px 0;padding-inline-start:18px}.md186f li{margin:2px 0}
+.md186p{background:#E4F5F0;border-radius:8px;padding:4px 8px;color:#0E5F55}
+.md186s{font-size:11.5px;border-radius:999px;padding:1px 8px;text-decoration:none}.md186s.ok{background:#DDF3EE;color:#0E5F55}.md186s.ai{background:#FCEBC8;color:#7A5200}
+.md186fx{display:flex;gap:6px}.md186fx input{flex:1 1 auto;min-width:0}html:not(#mxz):not(#mxy) .md186fx button{width:auto}
+.md186dis{margin-top:6px}
+.md186row{display:flex;gap:6px;align-items:flex-start}.md186row>.md186i{flex:1 1 auto;min-width:0}html:not(#mxz):not(#mxy) .md186row .md186x{width:auto;flex:0 0 auto;margin-top:6px}
+html:not(#mxz):not(#mxy) .md186sec .genfoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}html:not(#mxz):not(#mxy) .md186sec .genfoot button{width:auto}.md186sec .genfoot input{flex:1 1 180px;min-width:0}
+@media (max-width:560px){.md186{grid-template-columns:1fr}.md186img{aspect-ratio:4/3;max-height:220px}}
+html[data-theme="glass"]:not([data-tone="light"]) .md186i,html[data-theme="linear"] .md186i{background:#1E2A3B;border-color:#3A475E;color:#E8EEF6}
+html[data-theme="glass"]:not([data-tone="light"]) .md186p,html[data-theme="linear"] .md186p{background:#173A36;color:#9BE6D6}
+html[data-theme="glass"]:not([data-tone="light"]) .md186k,html[data-theme="linear"] .md186k{background:#2C374A;color:#D5DCE8}
+html[data-theme="glass"]:not([data-tone="light"]) .md186s.ok,html[data-theme="linear"] .md186s.ok{background:#173A36;color:#9BE6D6}
+html[data-theme="glass"]:not([data-tone="light"]) .md186s.ai,html[data-theme="linear"] .md186s.ai{background:#2E2618;color:#F0C873}
+.md186ref{background:#EEF6FF;border-radius:8px;padding:4px 8px;color:#2F63A8}
+html[data-theme="glass"]:not([data-tone="light"]) .md186ref,html[data-theme="linear"] .md186ref{background:#1E2F4A;color:#A9C8F0}

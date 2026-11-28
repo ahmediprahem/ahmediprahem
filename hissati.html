@@ -6006,6 +6006,16 @@ function shrink(file, dims) {
     im.onerror = () => rej(new Error('تعذّر فتح الصورة')); fr.onload = () => { im.src = fr.result; }; fr.onerror = () => rej(new Error('تعذّر قراءة الصورة')); fr.readAsDataURL(file);
   });
 }
+// 1.86 «💊 صوّر أدويتك»: صورة واحدة لكل العلب تُشفَّر لأخصائيك وحده (يحلّلها هو في «زنها Pro»)؛ لا يظهر هنا أي تحليل
+async function medTake(file) {
+  if (!file) return; toast('جارٍ تجهيز الصورة…');
+  try {
+    const [a, b, c] = await shrink(file, [[1280, 0.8], [1100, 0.7], [900, 0.6]]), img = [a, b, c].find((x) => x.length < 280000) || c;
+    const id = 'm' + now().toString(36) + Math.random().toString(36).slice(2, 5), ts = now();
+    S.msgs.push({ from: 'c', t: '💊 أرسلتُ صورة أدويتي لأخصائيك', ts }); S.msgs = S.msgs.slice(-300); save();
+    send({ t: 'medph', id, img: img.split(',')[1], ts }); toast('✓ وصلت صورة أدويتك لأخصائيك'); render();
+  } catch (e) { toast(e.message); }
+}
 async function phTake(file, si) {
   if (!file) return; toast('جارٍ تجهيز الصورة…');
   try {
@@ -6075,7 +6085,7 @@ function remCard() {
       + tg('adhPm', 'أذكار المساء', 'تذكير يومي بوقتك المفضّل') + (R.adhPm ? tm('adhPmT', '17:30', 'وقت أذكار المساء') : '')
       + tg('pray', '🕌 مواقيت الصلاة', 'تذكير عند كل صلاة حسب مدينتك (الهيئة المصرية لمصر، وأم القرى للسعودية)') + (R.pray ? '<div class="remsub"><label class="dim" for="prCity">مدينتي</label><select class="inp" id="prCity" data-prcity>' + cityOpts(R.prCity) + '</select></div>' : '')
       + tg('sal', 'ﷺ الصلاة على النبي', 'تذكير يومي بوقتك، ويوم الجمعة ثلاث مرات') + (R.sal ? tm('salT', '21:00', 'وقت التذكير اليومي') : '')) : '')
-    + grp('med', '💊 الدواء', cnt(['med']), tg('med', 'موعد الدواء', 'تذكير بأوقات أدويتك أو مكمّلاتك') + meds)
+    + grp('med', '💊 الدواء', cnt(['med']), tg('med', 'موعد الدواء', 'تذكير بأوقات أدويتك أو مكمّلاتك') + meds + '<p style="margin:8px 0 0"><button class="btn sm sec" data-act="medph">📷 صوّر أدويتك لأخصائيك</button></p><p class="dim" style="margin:4px 0 0">صورة واحدة لكل العلب، تصل لأخصائيك وحده مشفّرة.</p>')
     + grp('quiet', '🌙 ساعات الهدوء والحد الأقصى', cnt(['quiet']) + (+R.cap ? 1 : 0), '<label class="remrow"><span><b>ساعات الهدوء</b><span class="dim">لا تذكيرات (إلا الدواء والمواعيد) في هذه الساعات</span></span><input type="checkbox" class="sw" data-rem="quiet"' + (R.quiet ? ' checked' : '') + '></label>' + (R.quiet ? '<div class="remsub"><label class="dim" for="rt_qFrom">من</label><input id="rt_qFrom" class="inp tm" type="time" step="900" data-remt="qFrom" value="' + esc(R.qFrom || '23:00') + '"><label class="dim" for="rt_qTo">إلى</label><input id="rt_qTo" class="inp tm" type="time" step="900" data-remt="qTo" value="' + esc(R.qTo || '07:00') + '"></div>' : '')
       + '<div class="remsub"><label class="dim" for="remCap">الحد الأقصى للتذكيرات في اليوم</label><select class="inp" id="remCap" data-remcap>' + [[0, 'بلا حد'], [5, '5'], [8, '8'], [12, '12']].map((o) => '<option value="' + o[0] + '"' + ((+R.cap || 0) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>'
       + '<label class="remrow"><span><b>صوت المنبّه</b><span class="dim">رنّة هادئة عندما يظهر التذكير على الشاشة</span></span><input type="checkbox" class="sw" data-remsound="1"' + (R.sound === false ? '' : ' checked') + '></label>')
@@ -6506,7 +6516,7 @@ function scrChat() {
     + (S.ctx ? '<div class="ctxbar">' + I('utensils') + '<span>بخصوص: ' + esc(S.ctx) + '</span><button class="link" data-act="ctxClear" aria-label="إزالة">' + I('x') + '</button></div>' : '')
     + (V.vrec ? '<div class="composer vrec"><button class="vx" data-act="vcancel" aria-label="إلغاء التسجيل">' + I('x') + '</button><span class="vdot" aria-hidden="true"></span><b id="vrT">0:00</b><span class="dim">' + (V.vrec === 2 ? 'جارٍ الإرسال…' : 'يسجّل… حتى 5 دقائق') + '</span><button class="snd" data-act="vsend" aria-label="إرسال الرسالة الصوتية"' + (V.vrec === 2 ? ' disabled' : '') + '>' + I('send') + '</button></div>'
       : (V.skp ? skPanel() : '')
-      + '<div class="composer">' + (window.HXSK ? '<button class="mic' + (V.skp ? ' on' : '') + '" data-act="skp" aria-label="الملصقات" aria-expanded="' + !!V.skp + '">😊</button>' : '') + '<textarea id="chatIn" rows="1" maxlength="2000" placeholder="اكتب رسالتك…" aria-label="رسالتك"></textarea>' + (window.HXV && HXV.ok() ? '<button class="mic" data-act="vrec" aria-label="تسجيل رسالة صوتية">🎤</button>' : '') + '<button class="snd" data-act="sendc" aria-label="إرسال">' + I('send') + '</button></div>') + '</div></div>';
+      + '<div class="composer">' + (window.HXSK ? '<button class="mic' + (V.skp ? ' on' : '') + '" data-act="skp" aria-label="الملصقات" aria-expanded="' + !!V.skp + '">😊</button>' : '') + '<button class="mic" data-act="medph" aria-label="صوّر أدويتك لأخصائيك" title="صوّر أدويتك لأخصائيك">💊</button>' + '<textarea id="chatIn" rows="1" maxlength="2000" placeholder="اكتب رسالتك…" aria-label="رسالتك"></textarea>' + (window.HXV && HXV.ok() ? '<button class="mic" data-act="vrec" aria-label="تسجيل رسالة صوتية">🎤</button>' : '') + '<button class="snd" data-act="sendc" aria-label="إرسال">' + I('send') + '</button></div>') + '</div></div>';
 }
 function sendMsg(text) {
   text = String(text || '').trim().slice(0, 2000); if (!text || S.removed) return false;
@@ -6831,6 +6841,7 @@ document.addEventListener('click', (e) => {
       }).then(() => { V.busy = false; render(); return pushSetup(true); }).then(render).catch(() => { });
       return;
     }
+    case 'medph': { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment'); inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { medTake(inp.files && inp.files[0]); inp.remove(); }; inp.click(); break; }
     case 'photo': { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment'); inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { phTake(inp.files && inp.files[0], +v); inp.remove(); }; inp.click(); return; }
     case 'rcp': sheet = { t: 'rcp', k: v }; break;
     case 'fdRefresh': FD.at = 0; render(); fdLoad().then(render); return;
