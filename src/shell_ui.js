@@ -46,11 +46,8 @@ function bakCard() {
 A.bakLater = function () { try { localStorage.setItem('hissa_baksnooze', String(Date.now() + 3 * 864e5)); } catch (e) { } main(); };
 (function (f) { A.export = function () { var r = f.apply(this, arguments); setTimeout(function () { if (S.view === 'client' && !S.cur) main(); }, 300); return r; }; })(A.export);
 function initial(n) { n = String(n || '').trim(); return n ? n.charAt(0) : '؟'; }
-// ---- زر «عميل جديد» الواحد: يسأل بعد الضغط عن النظام (الإجراءان نفسهما: new/ex و new/ath)
-function newMenu() {
-  return '<details class="tbm newm"><summary class="newb">' + IC('plus') + '<span>عميل جديد</span></summary><div class="tbp"><p class="small">اختر نظام الخطة لهذا العميل</p>'
-    + '<button data-a="new" data-v="ex"><b>نظام الحصص</b><small>خطة بالحصص والبدائل</small></button><button class="o" data-a="new" data-v="ath"><b>نظام الجرامات</b><small>خطة بالجرام والماكروز</small></button></div></details>';
-}
+// ---- زر «عميل جديد» الواحد (1.90، طلب المالك): ينشئ العميل مباشرة؛ النظام (الحصص أو الجرامات) يُختار داخل الملف في «2. اختر النظام»
+function newMenu() { return '<button class="newb newm" data-a="new" data-v="ex">' + IC('plus') + '<span>عميل جديد</span></button>'; }
 // ---- 1.36 «اليوم» بهوية زنها الموحدة (الاجتماع 11، قرارات المالك): ترحيب، 8 مؤشرات، أولويات اليوم، آخر العملاء، ومنطقة سياق (مواعيد اليوم، طلبات «زنها»، النسخ الاحتياطي).
 // عرض فقط: نفس البيانات ونفس الإجراءات (data-a) ونفس الأسماء التي تعتمد عليها الاختبارات (.tdh .tdks .tdk .wktodo .wkit .recent .cl .bakrem). التخطيط بحسب عرض الصفحة نفسها (container queries في theme_home.css)
 function tdStat(a, icon, n, label, tone, info) { return '<button class="tdk zhs' + (info ? ' zinfo' + (n ? '' : ' zero') : n ? ' has' : ' zero') + (tone ? ' t-' + tone : '') + '" data-a="' + a + '" title="' + label + '"><span class="zhk">' + IC(icon) + '<small>' + label + '</small></span><b>' + n + '</b></button>'; }

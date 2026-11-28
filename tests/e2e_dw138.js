@@ -11,7 +11,7 @@ const probe = (p) => p.evaluate(() => {
   const q = (s) => document.querySelector(s), cs = (s, k) => q(s) ? getComputedStyle(q(s))[k] : null;
   const texts = [...document.querySelectorAll('main h1, main h2, main h3, main .tdk small, main .tdk b, main .zhrow b, main .zhrow small, main .cl b, main .gq small, main .gq b, main td, aside .sidebtn span')].filter((e) => e.getClientRects().length && e.textContent.trim());
   const low = texts.map((e) => [e.textContent.trim().slice(0, 20), Math.round(cr(e) * 100) / 100]).filter((x) => x[1] < 4.5);
-  const pb = [...document.querySelectorAll('main summary.newb, main .gennew .gkind, main button:not(.sec):not(.link)')].find((e) => e.matches('summary.newb'));
+  const pb = [...document.querySelectorAll('main .newb, main .gennew .gkind, main button:not(.sec):not(.link)')].find((e) => e.matches('.newb'));
   return { dw: document.documentElement.dataset.dw, body: cs('body', 'backgroundColor'), main: cs('main', 'backgroundColor'), card: cs('main .tdk', 'backgroundColor'), logo: (q('#hd img.hlogo') || {}).src === (window.ASSETS && window.ASSETS.dark) ? 'dark' : 'light',
     btn: q('#hd .dwbtn') ? [q('#hd .dwbtn').textContent, q('#hd .dwbtn').getAttribute('aria-pressed')] : null, prim: pb ? [getComputedStyle(pb).backgroundColor, getComputedStyle(pb).color, getComputedStyle(pb.querySelector('span') || pb).color] : null, meta: (q('meta[name=theme-color]') || {}).content, low, n: texts.length,
     over: document.documentElement.scrollWidth > innerWidth + 1 };

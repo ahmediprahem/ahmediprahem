@@ -1996,7 +1996,7 @@ html[data-dw][data-tone="light"]{--zw-green:var(--c-primary);--zw-green2:var(--c
   --zh-warnT:var(--c-warning-bg);--zh-warnD:var(--c-warning);--zh-badT:var(--c-danger-bg);--zh-badD:var(--c-danger);--zh-ok:var(--c-success);--zh-skyT:var(--c-info-bg);--zh-sky:var(--c-info)}
 /* الأزرار الأساسية: نص أبيض على Teal (4.68:1) في الفاتح، ونص كحلي على Mint (6.97:1) في الداكن */
 html[data-dw][data-tone="light"][data-theme="glass"] button:not(.sec):not(.link):not(.gsb):not(.gkind):not(.r):not(.o):not([role="tab"]):not(.cl):not(#tabbar *):not(nav *):not(.tabs *):not(.cfseg *):not(.cftabs *):not(.pnav *):not(.day-tabs *):not(.pwt):not(.cfb):not(.ghome *):not(.chrow),
-html[data-dw][data-tone][data-theme]:not(#dwp) summary.newb,html[data-dw][data-tone][data-theme]:not(#dwp) #dtfab{color:var(--c-text-inv)!important;background:var(--c-primary)!important}
+html[data-dw][data-tone][data-theme]:not(#dwp) :is(summary,button).newb,html[data-dw][data-tone][data-theme]:not(#dwp) #dtfab{color:var(--c-text-inv)!important;background:var(--c-primary)!important}
 html[data-dw][data-tone="light"][data-theme="glass"] button:not(.sec):not(.link):not(.gsb):not(.gkind):not(.r):not(.o):not([role="tab"]):not(.cl):not(#tabbar *):not(nav *):not(.tabs *):not(.cfseg *):not(.cftabs *):not(.pnav *):not(.day-tabs *):not(.pwt):not(.cfb):not(.ghome *):not(.chrow):hover{background:var(--c-primary-hover)!important}
 html[data-dw] button:disabled,html[data-dw] button[aria-disabled="true"]{opacity:1!important;background:var(--c-surface-muted)!important;color:var(--c-text-muted)!important;border-color:var(--c-border)!important}
 html[data-dw] :is(button,a,summary,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--c-focus)!important;outline-offset:2px!important}
@@ -2044,7 +2044,7 @@ html[data-dw="dark"][data-tone][data-theme]:not(#dwdark) .gring-d span :is(b,sma
 html[data-dw="dark"][data-tone][data-theme]:not(#dwdark) :is(table.st,table.st td,table.st td b,table.st td span){color:var(--c-text)!important}
 html[data-dw="dark"][data-tone][data-theme]:not(#dwdark) :is(details.fold,.fold,.genqual details){background:transparent!important;border-color:var(--c-border)!important;color:var(--c-text)!important}
 html[data-dw="dark"][data-tone][data-theme]:not(#dwdark) :is(.gring-l li,.gring-l b){color:var(--c-text)!important}
-html[data-dw][data-tone][data-theme]:not(#dwp) summary.newb *{color:inherit!important}
+html[data-dw][data-tone][data-theme]:not(#dwp) :is(summary,button).newb *{color:inherit!important}
 /* الجوال: شريط الخطوات المضغوط والشريط السفلي */
 html[data-dw="dark"][data-tone][data-theme]:not(#dwdark) :is(.genstepm,#tabbar,.tabbar){background:var(--c-surface-elev)!important;border-color:var(--c-border)!important;color:var(--c-text)!important}
 html[data-dw="dark"][data-tone][data-theme]:not(#dwdark) :is(.genstepm button,#tabbar button){background:transparent!important;color:var(--c-text-2)!important;border-color:var(--c-border)!important}
@@ -8443,11 +8443,8 @@ function bakCard() {
 A.bakLater = function () { try { localStorage.setItem('hissa_baksnooze', String(Date.now() + 3 * 864e5)); } catch (e) { } main(); };
 (function (f) { A.export = function () { var r = f.apply(this, arguments); setTimeout(function () { if (S.view === 'client' && !S.cur) main(); }, 300); return r; }; })(A.export);
 function initial(n) { n = String(n || '').trim(); return n ? n.charAt(0) : '؟'; }
-// ---- زر «عميل جديد» الواحد: يسأل بعد الضغط عن النظام (الإجراءان نفسهما: new/ex و new/ath)
-function newMenu() {
-  return '<details class="tbm newm"><summary class="newb">' + IC('plus') + '<span>عميل جديد</span></summary><div class="tbp"><p class="small">اختر نظام الخطة لهذا العميل</p>'
-    + '<button data-a="new" data-v="ex"><b>نظام الحصص</b><small>خطة بالحصص والبدائل</small></button><button class="o" data-a="new" data-v="ath"><b>نظام الجرامات</b><small>خطة بالجرام والماكروز</small></button></div></details>';
-}
+// ---- زر «عميل جديد» الواحد (1.90، طلب المالك): ينشئ العميل مباشرة؛ النظام (الحصص أو الجرامات) يُختار داخل الملف في «2. اختر النظام»
+function newMenu() { return '<button class="newb newm" data-a="new" data-v="ex">' + IC('plus') + '<span>عميل جديد</span></button>'; }
 // ---- 1.36 «اليوم» بهوية زنها الموحدة (الاجتماع 11، قرارات المالك): ترحيب، 8 مؤشرات، أولويات اليوم، آخر العملاء، ومنطقة سياق (مواعيد اليوم، طلبات «زنها»، النسخ الاحتياطي).
 // عرض فقط: نفس البيانات ونفس الإجراءات (data-a) ونفس الأسماء التي تعتمد عليها الاختبارات (.tdh .tdks .tdk .wktodo .wkit .recent .cl .bakrem). التخطيط بحسب عرض الصفحة نفسها (container queries في theme_home.css)
 function tdStat(a, icon, n, label, tone, info) { return '<button class="tdk zhs' + (info ? ' zinfo' + (n ? '' : ' zero') : n ? ' has' : ' zero') + (tone ? ' t-' + tone : '') + '" data-a="' + a + '" title="' + label + '"><span class="zhk">' + IC(icon) + '<small>' + label + '</small></span><b>' + n + '</b></button>'; }
