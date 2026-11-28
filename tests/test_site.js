@@ -22,5 +22,12 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   ok('حد الأجهزة يحدده المدير: الجهاز المعروف يدخل، والجديد بعد بلوغ الحد يُرفض برسالة واضحة حتى يُحرَّر جهاز، و«بلا حد» يقبل أي عدد');
   W._test.setVerifier(null); W._test.reset(); const fr = await W.default.fetch(new Request('https://hessanu.example/api/lic', { headers: { 'cf-access-jwt-assertion': 'a.b.c' } }), Object.assign({ ACCESS_TEAM: 'x', SITE_AUD: 'y' }, env)); assert.strictEqual(fr.status, 401); ok('رمز مزوّر بلا توقيع صالح: 401');
   assert.strictEqual((await call('ok@x.com', '/')).t, '<html>site</html>'); ok('بقية المسارات أصول الموقع الثابتة كما هي');
+  // 1.88 رقم واتساب الأخصائي
+  W._test.setVerifier(() => ({ email: 'ok@x.com' })); const L1 = await (await W.default.fetch(new Request('https://hessanu.example/api/lic?d=device-c1'), env)).json(); assert.strictEqual(L1.needWa, 1);
+  const pw = async (wa, em = 'ok@x.com') => { W._test.setVerifier(() => (em ? { email: em } : null)); const r = await W.default.fetch(new Request('https://hessanu.example/api/profile', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ wa }) }), env); return { s: r.status, j: await r.json() }; };
+  assert.strictEqual((await pw('0100')).s, 400); assert.strictEqual((await pw('+20 100 123 4567', null)).s, 401); assert.strictEqual((await pw('+201001234567', 'nobody@x.com')).s, 403);
+  const ok1 = await pw('٠٠٢٠ ١٠٠ ١٢٣ ٤٥٦٧'); assert.strictEqual(ok1.j.wa, '+201001234567'); assert.strictEqual((await db.prepare("SELECT wa FROM specialists WHERE email = 'ok@x.com'").first()).wa, '+201001234567');
+  W._test.setVerifier(() => ({ email: 'ok@x.com' })); assert.strictEqual((await (await W.default.fetch(new Request('https://hessanu.example/api/lic?d=device-c1'), env)).json()).needWa, 0);
+  ok('رقم الواتساب: الرخصة تطلبه (needWa) حتى يُحفظ، ويُوحَّد بمفتاح الدولة (الأرقام العربية و00 تُقبل)، والرقم الناقص يُرفض، وبلا دخول 401، وغير المسجّل 403');
   console.log('\nنجح ' + n + ' اختباراً');
 })().catch((e) => { console.error('✘', String(e && e.stack || e).slice(0, 800)); process.exit(1); });

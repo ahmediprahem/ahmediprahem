@@ -25,7 +25,7 @@ const SCHEMA = [
   // أجهزة كل أخصائي (يسجّلها موقع الأخصائيين عند الدخول؛ الحد devmax يحدده المدير، 0 = بلا حد)
   'CREATE TABLE IF NOT EXISTS spdevices (email TEXT NOT NULL, dev TEXT NOT NULL, label TEXT, first INTEGER, last INTEGER, PRIMARY KEY (email, dev))'
 ];
-const MIGRATE = ['ALTER TABLE specialists ADD COLUMN devmax INTEGER DEFAULT 2'];   // لقواعد أُنشئت قبل العمود؛ الخطأ «موجود» يُتجاهل
+const MIGRATE = ['ALTER TABLE specialists ADD COLUMN devmax INTEGER DEFAULT 2', 'ALTER TABLE specialists ADD COLUMN wa TEXT'];      // wa: واتساب الأخصائي (1.88)   // لقواعد أُنشئت قبل العمود؛ الخطأ «موجود» يُتجاهل
 const now = () => Math.floor(Date.now() / 1000);
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 const err = (s, code, msg) => json({ ok: false, code, error: msg }, s);

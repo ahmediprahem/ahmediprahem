@@ -1,7 +1,7 @@
 // 1.65 شاشة الدخول الجديدة من البداية للنهاية: خادم الموقع الحقيقي (index.mjs) + المتصفح. Google مُحاكى (رمز الهوية فقط).
 // أول دخول بـ Google ← تجربة 14 يوماً ← «أكمل حسابك» بكلمة سر ← التطبيق؛ ثم جهاز جديد بالبريد وكلمة السر مباشرة؛ ثم انتهاء التجربة.
 const assert = require('assert'), path = require('path'), fs = require('fs'), http = require('http'), d1 = require('./d1_shim.js'), { fileUrl, TMP } = require('./_tmp.js'), { chromium } = require('playwright');
-let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
+const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const wf = path.join(TMP, 'site_worker_e2e165.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/site/index.mjs'), wf); const W = await import(fileUrl(wf));
   const db = d1(); await db.prepare('CREATE TABLE specialists (email TEXT PRIMARY KEY, name TEXT, exp INTEGER, status TEXT, lic TEXT, created INTEGER, updated INTEGER, updated_by TEXT, last_seen INTEGER, note TEXT, devmax INTEGER DEFAULT 2)').run();
@@ -19,7 +19,11 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   // 2) أول دخول بـ Google ← تجربة ← «أكمل حسابك»
   await A.evaluate(() => window.__zgCred({ credential: 'tok-mona' })); await A.waitForSelector('#ep2'); const body = await A.textContent('#gcard');
   assert(/أكمل حسابك يا د. منى/.test(body) && /تجربتك المجانية: باقٍ 14 يوماً/.test(body), body); assert.strictEqual((await db.prepare("SELECT status FROM specialists WHERE email = 'mona@x.com'").first()).status, 'trial');
-  await A.fill('#ep', 'Mona#Pass2026'); await A.fill('#ep2', 'Mona#Pass2026'); await A.click('#ebtn'); await A.waitForSelector('aside .sidebtn', { state: 'attached' });
+  await A.fill('#ep', 'Mona#Pass2026'); await A.fill('#ep2', 'Mona#Pass2026'); assert(await A.isVisible('#ewa') && await A.isVisible('#ewacc'));      // 1.88 رقم الواتساب مطلوب مرة واحدة
+  await A.click('#ebtn'); await A.waitForFunction(() => /رقم واتساب صحيحاً/.test(document.querySelector('#eerr').textContent));
+  await A.selectOption('#ewacc', '20'); await A.fill('#ewa', '0100 123 4567'); if (SHOT) await A.screenshot({ path: SHOT + '_wa.png' });
+  await A.click('#ebtn'); await A.waitForSelector('aside .sidebtn', { state: 'attached' }); assert.strictEqual((await db.prepare("SELECT wa FROM specialists WHERE email = 'mona@x.com'").first()).wa, '+201001234567');
+  ok('1.88: «أكمل حسابك» يطلب رقم الواتساب (الدولة + الرقم) مرة واحدة، ولا يكمل بدونه، والصفر المحلي يُحذف فيُحفظ ‎+201001234567');
   assert(await db.prepare("SELECT h FROM spauth WHERE email = 'mona@x.com'").first()); ok('أول دخول بـ Google: تجربة 14 يوماً تلقائياً، «أكمل حسابك» بكلمة سر واحدة تُحفظ للحساب (بصمة على الخادم) وتفتح الجهاز، ثم البرنامج');
   await A.evaluate(() => DPApp.A.new('ex')); await A.fill('[data-f="name"]', 'عميلة منى'); await A.press('[data-f="name"]', 'Tab'); await A.waitForTimeout(500);
   // 3) جهاز جديد: البريد وكلمة السر مباشرة (بلا سؤال ثانٍ)

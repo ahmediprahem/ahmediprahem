@@ -25,6 +25,18 @@ async function verifyAccess(req, env) {
   if (c.iss && c.iss !== 'https://' + env.ACCESS_TEAM + '.cloudflareaccess.com') return null;
   const email = String(c.email || '').trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? { email } : null;
 }
+// 1.88 رقم واتساب الأخصائي (طلب المالك 2026-11-28) لسهولة التواصل: عمود wa يُضاف مرة بأمان (الخطأ «موجود» يُتجاهل)، ولا يمس استعلام الرخصة
+let waReady = null; const ensureWa = (db) => waReady || (waReady = db.prepare('ALTER TABLE specialists ADD COLUMN wa TEXT').run().catch(() => { }));
+const AR_DIG = '٠١٢٣٤٥٦٧٨٩', FA_DIG = '۰۱۲۳۴۵۶۷۸۹';
+export function normWa(v) { let t = String(v || '').replace(/[٠-٩۰-۹]/g, (d) => String(AR_DIG.indexOf(d) >= 0 ? AR_DIG.indexOf(d) : FA_DIG.indexOf(d))).replace(/[\s\-().]/g, ''); if (t.startsWith('00')) t = '+' + t.slice(2); return /^\+[1-9]\d{7,14}$/.test(t) ? t : ''; }
+async function profile(req, env) {
+  const who = (await verifyAccess(req, env)) || (await session(req, env)); if (!who) return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401);
+  if (req.method !== 'POST') return json({ ok: false, code: 'method' }, 405); let J = {}; try { J = JSON.parse((await req.text()).slice(0, 2000) || '{}'); } catch (e) { return json({ ok: false, code: 'json' }, 400); }
+  const wa = normWa(J.wa); if (!wa) return json({ ok: false, code: 'wa', error: 'اكتب رقم واتساب صحيحاً بمفتاح الدولة، مثل ‎+201001234567' }, 400);
+  await ensureWa(env.ADB); const r = await env.ADB.prepare('UPDATE specialists SET wa = ?, updated = ? WHERE email = ?').bind(wa, now(), who.email).run();
+  if (!r.meta || !r.meta.changes) return json({ ok: false, code: 'none', error: 'بريدك غير مضاف إلى «زنها Pro» بعد' }, 403);
+  return json({ ok: true, wa });
+}
 async function lic(req, env) {
   const who = (await verifyAccess(req, env)) || (await session(req, env)); if (!who) return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً', google: !!env.GOOGLE_CID }, 401);
   if (!env.ADB) return json({ ok: false, code: 'db', error: 'قاعدة الأخصائيين غير مربوطة' }, 500);
@@ -42,7 +54,8 @@ async function lic(req, env) {
     await env.ADB.prepare('INSERT INTO spdevices (email, dev, label, first, last) VALUES (?, ?, ?, ?, ?)').bind(who.email, dev, label, now(), now()).run();
   } else await env.ADB.prepare('UPDATE spdevices SET last = ?, label = COALESCE(NULLIF(?, \'\'), label) WHERE email = ? AND dev = ?').bind(now(), label, who.email, dev).run().catch(() => { });
   await env.ADB.prepare('UPDATE specialists SET last_seen = ? WHERE email = ?').bind(now(), who.email).run().catch(() => { });
-  return json({ ok: true, email: who.email, name: s.name, lic: s.lic, trial: s.status === 'trial' ? 1 : 0, exp: s.exp || 0 });
+  await ensureWa(env.ADB); const w = await env.ADB.prepare('SELECT wa FROM specialists WHERE email = ?').bind(who.email).first().catch(() => null);
+  return json({ ok: true, email: who.email, name: s.name, lic: s.lic, trial: s.status === 'trial' ? 1 : 0, exp: s.exp || 0, needWa: w && w.wa ? 0 : 1 });
 }
 
 // ================= 1.65 دخول Google + كلمة سر الحساب + التجربة المجانية (خطة «زنها السحابي» المرحلة 1)
@@ -131,6 +144,7 @@ async function authApi(req, env, path) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/api/profile') { try { return await profile(req, env); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     if (url.pathname === '/api/lic') { try { return await lic(req, env); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     if (url.pathname.startsWith('/api/auth/')) { try { return await authApi(req, env, url.pathname); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     return env.ASSETS.fetch(req);
