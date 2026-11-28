@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.35';
+const VER = '1.36';
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function licOk(tok, env) {
@@ -202,9 +202,9 @@ const AI_P = {
     + 'img = وصف إنجليزي قصير ودقيق لشكل الطبق النهائي لتوليد صورة (مثل: Egyptian fava beans stew with olive oil and cumin in a clay bowl). '
     + 'إن لم يكن المطلوب طعاماً فأعد ok=false مع reason. '
     + 'أعد: {"ok":true,"title":"","ingredients":[""],"steps":[""],"minutes":0,"img":"","reason":""}',
-  fname: 'المطلوب: اسم مكوّن طعام بالعربية (name). أعد en = اسمه بالإنجليزية كما يُبحث عنه في قاعدة USDA FoodData Central (كلمات قليلة دقيقة بمصطلحات USDA، مثل: wheat flour white all-purpose، olive oil، lentils cooked، jute potherb للملوخية، date syrup لدبس التمر)، '
+  fname: 'المطلوب: اسم مكوّن طعام بالعربية (name). أعد ar = اسمه العربي المختصر الشائع بلا أوصاف لا لزوم لها (مثل: «دقيق أبيض فاخر» ← «دقيق أبيض»، «طماطم طازجة مقطعة» ← «طماطم»، «زيت زيتون بكر ممتاز» ← «زيت زيتون»؛ مع إبقاء ما يغيّر القيمة الغذائية مثل: قليل الدسم، مطبوخ، جاف، بالسكر)، وsyn = مرادفاته العربية الشائعة في البلدان العربية (حتى 4، مثل: دقيق ← طحين؛ كزبرة ← كسبرة؛ طماطم ← بندورة)، وen = اسمه بالإنجليزية كما يُبحث عنه في قاعدة USDA FoodData Central (كلمات قليلة دقيقة بمصطلحات USDA، مثل: wheat flour white all-purpose، olive oil، lentils cooked، jute potherb للملوخية، date syrup لدبس التمر)، '
     + 'وcat = فئته من: starch (خبز وحبوب ودقيق ونشويات)، legume (بقوليات)، meat (لحوم ودواجن وأسماك وبيض وأجبان)، milk (حليب وزبادي ولبن)، veg (خضار)، fruit (فاكهة)، fat (زيوت وزبدة ومكسرات وبذور)، sweet (سكر وعسل وحلويات ومربى)، mixed (طبق مركّب)، free (توابل وأعشاب وماء وشاي وقهوة بلا سكر)، '
-    + 'وstate = raw أو cooked أو dry، وtbsp_g = وزن ملعقة كبيرة واحدة منه بالجرام تقديراً (مثل: دقيق 8، زيت 13.5، عسل أو دبس 20، حليب 15؛ و0 إن لم يكن يُقاس بالملعقة)، وnear = أقرب مكوّن شائع إليه غذائياً بمصطلحات USDA ليُستعمل إن لم يوجد هو (مثل: فريكة ← bulgur dry، دبس الرمان ← molasses). أعد: {"ok":true,"en":"","cat":"","state":"","tbsp_g":0,"near":""}',
+    + 'وstate = raw أو cooked أو dry، وtbsp_g = وزن ملعقة كبيرة واحدة منه بالجرام تقديراً (مثل: دقيق 8، زيت 13.5، عسل أو دبس 20، حليب 15؛ و0 إن لم يكن يُقاس بالملعقة)، وnear = أقرب مكوّن شائع إليه غذائياً بمصطلحات USDA ليُستعمل إن لم يوجد هو (مثل: فريكة ← bulgur dry، دبس الرمان ← molasses). أعد: {"ok":true,"ar":"","syn":[""],"en":"","cat":"","state":"","tbsp_g":0,"near":""}',
   fpick: 'المطلوب: اختيار الوصف الأنسب من قائمة options (أوصاف قاعدة USDA) لمكوّن الطعام q (بالعربية) وترجمته en. اختر المكوّن نفسه بحالته (نيء أو مطبوخ أو جاف) وليس طبقاً أو منتجاً يحتويه '
     + '(مثل: فريكة ليست خبزاً، ودبس التمر ليس تمراً، والملوخية Jute potherb). إن لم يطابق أيٌّ منها المكوّن نفسه فأعد i = -1. أعد: {"ok":true,"i":0}',
   text: 'حلّل وصف الوجبة التالي. قسّمه إلى أصناف، وقدّر الحصة لكل صنف بوحدة منزلية مألوفة وبالجرام، وسعراته وبروتينه وكربوهيدراته ودهونه بالجرام، ثم المجموع. كل القيم أرقام فقط بلا وحدات. إن لم يكن الوصف طعاماً أو كان غير مفهوم فاجعل ok=false واذكر السبب في reason. أعد: {"ok":bool,"reason":"","title":"اسم قصير للوجبة","items":[{"name":"","portion":"","grams":0,"kcal":0,"p":0,"c":0,"f":0}],"total":{"kcal":0,"p":0,"c":0,"f":0},"confidence":"high|medium|low","note":"ملاحظة قصيرة عن دقة التقدير"}',
@@ -234,7 +234,7 @@ function aiClean(mode, o, J) {                                        // لا ي
     return { ok: true, meals, avoid: w(o.avoid, 10), prefer: w(o.prefer, 10), understood: (Array.isArray(o.understood) ? o.understood : []).map((x) => aiStr(x, 220)).filter(Boolean).slice(0, 6) };
   }
   if (mode === 'fpick') { const i = Math.round(aiF(o.i)); return { ok: true, i: isFinite(i) && i >= -1 && i < (Array.isArray(J.options) ? J.options.length : 8) ? i : -1 }; }
-  if (mode === 'fname') { const CATS = ['starch', 'legume', 'meat', 'milk', 'veg', 'fruit', 'fat', 'sweet', 'mixed', 'free']; return { ok: true, en: String(o.en || '').replace(/[^A-Za-z0-9 ,.'()%-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80), cat: CATS.includes(o.cat) ? o.cat : 'mixed', state: ['raw', 'cooked', 'dry'].includes(o.state) ? o.state : '', tbsp_g: Math.max(0, Math.min(40, Math.round((aiF(o.tbsp_g) || 0) * 10) / 10)), near: String(o.near || '').replace(/[^A-Za-z0-9 ,.'()%-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) }; }
+  if (mode === 'fname') { const CATS = ['starch', 'legume', 'meat', 'milk', 'veg', 'fruit', 'fat', 'sweet', 'mixed', 'free']; return { ok: true, ar: String(o.ar || '').replace(/[^\u0600-\u06FF ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30), syn: (Array.isArray(o.syn) ? o.syn : []).map((x) => String(x || '').replace(/[^\u0600-\u06FF ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30)).filter((x) => x.length >= 2).slice(0, 4), en: String(o.en || '').replace(/[^A-Za-z0-9 ,.'()%-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80), cat: CATS.includes(o.cat) ? o.cat : 'mixed', state: ['raw', 'cooked', 'dry'].includes(o.state) ? o.state : '', tbsp_g: Math.max(0, Math.min(40, Math.round((aiF(o.tbsp_g) || 0) * 10) / 10)), near: String(o.near || '').replace(/[^A-Za-z0-9 ,.'()%-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) }; }
   if (mode === 'recipe') {    // 1.80 (ر5): وصفة — نصوص قصيرة فقط؛ الحساب في زنها Pro بمحرك الوصفة على قاعدة الأصناف
     if (o.ok === false) return { ok: false, reason: aiStr(o.reason, 200) || 'الطلب ليس طبقاً واضحاً' };
     const ing = aiArr(o.ingredients, 14, 70), st = aiArr(o.steps, 8, 180), img = String(o.img || '').replace(/[^A-Za-z0-9 ,.'()-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
@@ -394,8 +394,8 @@ async function foodLookup(req, env, db, path, body, J) {
   if (!(bench && J.nocache)) { const h = await one(db, 'SELECT v FROM kv WHERE k = ?', ck), i = h ? h.v.indexOf('|') : -1; if (i > 0 && +h.v.slice(0, i) > Date.now() - 90 * 864e5) { try { return json(Object.assign(JSON.parse(h.v.slice(i + 1)), { cached: 1 })); } catch { /* تُعاد */ } } }
   // 1) الاسم الإنجليزي والفئة (الموزّع نفسه)
   let tr = null; for (const p of ['gl', 'groq', 'zai']) { if (!env[AI_PV[p].key]) continue; let r; try { r = await aiCall(p, env, 'fname', 'المكوّن: ' + q, '', '', '', 15000); } catch { continue; } if (!r || !r.o) continue; const c = aiClean('fname', r.o, J); if (!aiGuard('fname', c)) { tr = c; break; } }
-  if (!tr && /^[A-Za-z ,.'-]{3,}$/.test(q)) tr = { en: q, cat: 'mixed', state: '' }; if (!tr) return json({ ok: false, reason: 'تعذّر فهم اسم المكوّن الآن' });
-  if (tr.cat === 'free') { const out = { ok: true, q, en: tr.en, cat: 'free', src: 'rule', per100: null, portions: [] }; await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', ck, Date.now() + '|' + JSON.stringify(out)); return json(out); }
+  if (!tr && /^[A-Za-z ,.'-]{3,}$/.test(q)) tr = { en: q, ar: '', cat: 'mixed', state: '' }; if (!tr) return json({ ok: false, reason: 'تعذّر فهم اسم المكوّن الآن' });
+  if (tr.cat === 'free') { const out = { ok: true, q, ar: tr.ar || '', syn: tr.syn || [], en: tr.en, cat: 'free', src: 'rule', per100: null, portions: [] }; await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', ck, Date.now() + '|' + JSON.stringify(out)); return json(out); }
   // 2) USDA (Foundation وSR Legacy فقط: بيانات مختبرية موثّقة)؛ والنموذج يختار المكوّن نفسه من النتائج
   const diag = {}, key = env.USDA_API_KEY || 'DEMO_KEY';
   const usdaFind = async (term, label) => {
@@ -430,6 +430,7 @@ async function foodLookup(req, env, db, path, body, J) {
   // 4) الأقرب غذائياً (مثل: فريكة ← برغل جاف): يُضاف «تقريبي» حتى لا تتعطل الوصفة
   if (!out && tr.near && tr.near.toLowerCase() !== tr.en.toLowerCase()) { out = await usdaFind(tr.near, 'near'); if (out) out.near = tr.near; }
   if (!out) return json({ ok: false, q, en: tr.en, reason: 'لم أجده في USDA ولا Open Food Facts', diag });
+  out.ar = tr.ar || ''; out.syn = tr.syn || [];
   await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', ck, Date.now() + '|' + JSON.stringify(out)); await aiTick(db, 'fl.' + out.src, day);
   return json(out);
 }

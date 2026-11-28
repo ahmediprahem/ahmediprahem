@@ -4,7 +4,7 @@ const assert = require('assert'), path = require('path'), d1 = require('./d1_shi
 let n = 0; const ok = (m) => { n++; console.log('✔', m); };
 (async () => {
   const W = await import(path.resolve(__dirname, '../worker/relay/index.mjs'));
-  let pickI = 0, calls = [], usda = 'ok', tr = { ok: true, en: 'wheat flour white all-purpose', cat: 'starch', state: 'dry' };
+  let pickI = 0, calls = [], usda = 'ok', tr = { ok: true, ar: 'دقيق أبيض فاخر x', syn: ['طحين', 'flour', 'ط'], en: 'wheat flour white all-purpose', cat: 'starch', state: 'dry' };
   const SR = { foods: [{ fdcId: 168894, dataType: 'SR Legacy', description: 'Wheat flour, white, all-purpose, unenriched', foodNutrients: [{ nutrientNumber: '208', value: 364 }, { nutrientNumber: '205', value: 76.3 }, { nutrientNumber: '203', value: 10.3 }, { nutrientNumber: '204', value: 0.98 }, { nutrientNumber: '291', value: 2.7 }, { nutrientNumber: '269', value: 0.27 }, { nutrientNumber: '307', value: 2 }] }] };
   const DET = { foodPortions: [{ amount: 1, modifier: 'cup', gramWeight: 125 }, { amount: 1, measureUnit: { name: 'undetermined' }, modifier: 'tbsp', gramWeight: 7.8 }] };
   globalThis.fetch = async (u, o) => { u = String(u);
@@ -20,6 +20,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   calls = []; let r = await call({ q: 'دقيق أبيض', name: 'سلوى' }); assert.strictEqual(r.s, 200); assert.strictEqual(r.j.src, 'usda'); assert.strictEqual(r.j.cat, 'starch');
   assert.deepStrictEqual(r.j.per100, { k: 364, c: 76.3, p: 10.3, f: 0.98, fi: 2.7, su: 0.27, na: 2 }); assert.deepStrictEqual(r.j.portions, [{ u: 'cup', g: 125 }, { u: 'tbsp', g: 7.8 }]); assert(/fdc\.nal\.usda\.gov\/food-details\/168894/.test(r.j.link));
   assert(/api_key=usda-k/.test(calls.find((c) => c.p === 'usda').u) && /Foundation%2CSR%20Legacy/.test(calls.find((c) => c.p === 'usda').u)); assert(!/سلوى/.test(calls.find((c) => c.p === 'gl').body));
+  assert.strictEqual(r.j.ar, 'دقيق أبيض فاخر'); assert.deepStrictEqual(r.j.syn, ['طحين']);
   ok('USDA (Foundation وSR Legacy فقط) بمفتاح المحطة: لكل 100 جم ومقاييس الكوب والملعقة ورابط المصدر؛ وما يُرسل للنموذج اسم المكوّن فقط');
   // 2) الذاكرة المشتركة
   calls = []; r = await call({ q: 'دقيق  أبيض' }); assert.strictEqual(r.j.cached, 1); assert.strictEqual(calls.length, 0); ok('الذاكرة: المكوّن نفسه لا يُبحث عنه مرتين');

@@ -12,6 +12,7 @@ function rcpFoods(dish) {      // أسماء أصناف القاعدة ووحد�
   RCP_STAPLE.forEach(function (w) { var m = ai176Match(w); if (m.length) add(m.filter(function (n) { return n.length <= 34; })[0] || m[0]); });
   return out.slice(0, 80).map(function (n) { var f = by[n]; return f.us ? n + ' — ' + f.us : n; });
 }
+var RCP_DESC = /^(ال)?(مقطع|مقطعة|مقطّع|مقطّعة|متوسط|متوسطة|كبير|كبيرة|صغير|صغيرة|طازج|طازجة|فاخر|فاخرة|ممتاز|ممتازة|عضوي|عضوية|ناعم|ناعمة|خشن|خشنة|مفروم|مفرومة|مبشور|مبشورة|شرائح|مكعبات|حلقات|مقشر|مقشرة|مسلوق|مسلوقة|بكر|للتزيين|اختياري|مطحون|مطحونة|حسب|الرغبة)$/;
 function rcpCalc(r) {      // محرك الوصفة على قاعدة الأصناف: الحصص لكل مجموعة، والسعرات الاسمية
   var R = window.DPRecipe, by = E.byName(D), rows = [], SP = /^(ملح|فلفل|كمون|بهارات|توابل|كركم|قرفة|زعتر|بقدونس|كزبرة|ثوم|ماء|ليمون|خل|شطة|بابريكا|ورق غار|هيل|قرنفل)(\s|$|،|و)/;
   (r.ingredients || []).forEach(function (ln, i) {
@@ -22,7 +23,7 @@ function rcpCalc(r) {      // محرك الوصفة على قاعدة الأصن
     if (!x.food && x.status !== 'ambiguous' && /\(/.test(t)) { var x0 = P(t.replace(/\([^)]*\)/g, ' ')); if (x0 && x0.food) x = x0; }
     if (!x.food && x.status !== 'ambiguous' && x.nameRaw) {      // أوصاف زائدة («طماطم متوسطة مقطعة»): تُحذف كلمة من الآخر حتى ثلاث كلمات
       var ws = String(x.nameRaw).split(/\s+/), pre = t.slice(0, Math.max(0, t.indexOf(ws[0])));
-      for (var k = 1; k <= 3 && ws.length - k >= 1; k++) { var x1 = P(pre + ws.slice(0, ws.length - k).join(' ')); if (x1 && x1.food) { x = x1; break; } }
+      for (var k = 1; k <= 3 && ws.length - k >= 1; k++) { if (!ws.slice(ws.length - k).every(function (w) { return RCP_DESC.test(w); })) break; var x1 = P(pre + ws.slice(0, ws.length - k).join(' ')); if (x1 && x1.food) { x = x1; break; } }      // 1.83: تُحذف كلمات الوصف فقط (لا «بذور العنب» من «زيت بذور العنب»)
     }
     var f = x.food && by[x.food], VOL = { 'كوب': 48, 'ملعقة كبيرة': 3, 'ملعقة صغيرة': 1 }, CNT = /^(حبة|حبه|قطعة|قطعه|ثمرة|ثمره)$/, uw = String(x.unitRaw || '').replace(/^ال/, '').replace(/ه$/, 'ة').replace(/(أكواب|اكواب)/, 'كوب').replace(/ملاعق/, 'ملعقة');
     if (f && x.status === 'review' && x.qty > 0 && uw) {
