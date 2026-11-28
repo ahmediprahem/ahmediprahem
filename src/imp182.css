@@ -1,0 +1,5 @@
+/* 1.82 استيراد المكونات الخارجية */
+.impbusy{font-size:13px;background:#EEF6FF;color:#2F63A8;border-radius:10px;padding:6px 10px;margin:6px 0}
+.impb{font-size:10.5px;font-weight:600;border-radius:999px;padding:0 6px;margin-inline-start:4px;background:#EEF6FF;color:#2F63A8;text-decoration:none;white-space:nowrap}.impb.ap{background:#FFF6E0;color:#7A5200}
+html[data-theme="glass"]:not([data-tone="light"]) .impbusy,html[data-theme="linear"] .impbusy,html[data-theme="glass"]:not([data-tone="light"]) .impb,html[data-theme="linear"] .impb{background:#1E2F4A;color:#A9C8F0}
+html[data-theme="glass"]:not([data-tone="light"]) .impb.ap,html[data-theme="linear"] .impb.ap{background:#2E2618;color:#F0C873}

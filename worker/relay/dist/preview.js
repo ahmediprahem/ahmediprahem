@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.34';
+const VER = '1.35';
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function licOk(tok, env) {
@@ -131,7 +131,7 @@ async function pushTo(db, id, origin, kind) {
 
 // ---------- 1.28 مساعد الطعام بالذكاء الاصطناعي (Gemini) — المفتاح سرّ على الخادم فقط (env.GEMINI_API_KEY) ولا يصل للمتصفح أبداً
 const AI = { model: 'gemini-2.5-flash-lite', fallback: 'gemini-3.5-flash-lite',      // طلب المالك 2.5؛ وغوغل لا تتيحه للحسابات الجديدة (404) فيُستعمل البديل الذي توصي به تلقائياً
-  perDay: 40, mealPerDay: 60, recipePerDay: 30, imgPerDay: 20, imgAll: 150, demoPerDay: 150, demoIpPerDay: 40, img: 1200000, text: 600, timeout: 28000, budget: 45000, cacheDays: 30, cool: {} };
+  perDay: 40, mealPerDay: 60, recipePerDay: 30, imgPerDay: 20, imgAll: 150, lookPerDay: 80, demoPerDay: 150, demoIpPerDay: 40, img: 1200000, text: 600, timeout: 28000, budget: 45000, cacheDays: 30, cool: {} };
 const AI_BASE = 'أنت مساعد تغذية داخل تطبيق «زنها» العربي. اكتب بالعربية الفصحى البسيطة القصيرة التي يفهمها أي شخص، وكل نقطة في القوائم جملة قصيرة واحدة (نحو 15 كلمة أو أقل). القيم الغذائية تقديرية دائماً؛ لا تدّعِ الدقة. لا تشخّص أمراضاً ولا تصف علاجاً. أعد JSON فقط بالمفاتيح المطلوبة.';
 // 1.56 تقييم المكملات — الجدول المرجعي (اعتمده المالك 2026-11-27؛ يعمل حيث env.AI_SUPP='1': hissati وhissati-preview).
 // [المكمّل، المدى المعتاد للبالغين، الحد الأعلى الآمن، درجة الدليل وفق AIS (أ قوي/ب ناشئ/ج ضعيف/د خطِر)، الفوائد المثبتة، تحذيرات، المصدر، التوقيت والتعارض مع الطعام]
@@ -202,6 +202,11 @@ const AI_P = {
     + 'img = وصف إنجليزي قصير ودقيق لشكل الطبق النهائي لتوليد صورة (مثل: Egyptian fava beans stew with olive oil and cumin in a clay bowl). '
     + 'إن لم يكن المطلوب طعاماً فأعد ok=false مع reason. '
     + 'أعد: {"ok":true,"title":"","ingredients":[""],"steps":[""],"minutes":0,"img":"","reason":""}',
+  fname: 'المطلوب: اسم مكوّن طعام بالعربية (name). أعد en = اسمه بالإنجليزية كما يُبحث عنه في قاعدة USDA FoodData Central (كلمات قليلة دقيقة بمصطلحات USDA، مثل: wheat flour white all-purpose، olive oil، lentils cooked، jute potherb للملوخية، date syrup لدبس التمر)، '
+    + 'وcat = فئته من: starch (خبز وحبوب ودقيق ونشويات)، legume (بقوليات)، meat (لحوم ودواجن وأسماك وبيض وأجبان)، milk (حليب وزبادي ولبن)، veg (خضار)، fruit (فاكهة)، fat (زيوت وزبدة ومكسرات وبذور)، sweet (سكر وعسل وحلويات ومربى)، mixed (طبق مركّب)، free (توابل وأعشاب وماء وشاي وقهوة بلا سكر)، '
+    + 'وstate = raw أو cooked أو dry، وtbsp_g = وزن ملعقة كبيرة واحدة منه بالجرام تقديراً (مثل: دقيق 8، زيت 13.5، عسل أو دبس 20، حليب 15؛ و0 إن لم يكن يُقاس بالملعقة)، وnear = أقرب مكوّن شائع إليه غذائياً بمصطلحات USDA ليُستعمل إن لم يوجد هو (مثل: فريكة ← bulgur dry، دبس الرمان ← molasses). أعد: {"ok":true,"en":"","cat":"","state":"","tbsp_g":0,"near":""}',
+  fpick: 'المطلوب: اختيار الوصف الأنسب من قائمة options (أوصاف قاعدة USDA) لمكوّن الطعام q (بالعربية) وترجمته en. اختر المكوّن نفسه بحالته (نيء أو مطبوخ أو جاف) وليس طبقاً أو منتجاً يحتويه '
+    + '(مثل: فريكة ليست خبزاً، ودبس التمر ليس تمراً، والملوخية Jute potherb). إن لم يطابق أيٌّ منها المكوّن نفسه فأعد i = -1. أعد: {"ok":true,"i":0}',
   text: 'حلّل وصف الوجبة التالي. قسّمه إلى أصناف، وقدّر الحصة لكل صنف بوحدة منزلية مألوفة وبالجرام، وسعراته وبروتينه وكربوهيدراته ودهونه بالجرام، ثم المجموع. كل القيم أرقام فقط بلا وحدات. إن لم يكن الوصف طعاماً أو كان غير مفهوم فاجعل ok=false واذكر السبب في reason. أعد: {"ok":bool,"reason":"","title":"اسم قصير للوجبة","items":[{"name":"","portion":"","grams":0,"kcal":0,"p":0,"c":0,"f":0}],"total":{"kcal":0,"p":0,"c":0,"f":0},"confidence":"high|medium|low","note":"ملاحظة قصيرة عن دقة التقدير"}',
   photo: 'في الصورة وجبة. تعرّف على الأطعمة الظاهرة، وقدّر حجم كل حصة بوحدة منزلية وبالجرام، وسعراتها وبروتينها وكربوهيدراتها ودهونها، ثم المجموع. التقدير من الصورة تقريبي: الزيت والصلصات المخفية والحجم الحقيقي قد تختلف، فاجعل confidence منخفضة أو متوسطة واذكر ذلك في note. إن لم تكن في الصورة أطعمة أو كانت غير واضحة فاجعل ok=false واذكر السبب في reason. أعد: {"ok":bool,"reason":"","title":"","items":[{"name":"","portion":"","grams":0,"kcal":0,"p":0,"c":0,"f":0}],"total":{"kcal":0,"p":0,"c":0,"f":0},"confidence":"high|medium|low","note":""}',
   label: 'الصورة لملصق المعلومات الغذائية لمنتج. اقرأ فقط ما هو مكتوب فعلاً على الملصق؛ ما لا يظهر اجعله null ولا تخمّنه. القيم لكل حصة كما على الملصق، أرقاماً فقط بلا وحدات (الجرام للدهون والكربوهيدرات والسكر والبروتين والألياف، والملليجرام للصوديوم والكوليسترول). ثم قيّم المنتج بناءً على الملصق وحده: rating = "healthy" (خيار صحي) أو "moderate" (معتدل) أو "occasional" (للمناسبات فقط)، مع إيجابيات ومخاوف وأسباب مرتبطة بأرقام الملصق ومكوناته (مثل الدهون المتحولة، الصوديوم المرتفع، السكر المضاف، الدهون المشبعة، المواد المضافة)، وبدائل أصح من نفس النوع، ونصائح عملية. لا تذكر ادعاءً صحياً لا يدعمه الملصق. إن لم تكن الصورة ملصقاً غذائياً مقروءاً فاجعل ok=false واذكر السبب. أعد: {"ok":bool,"reason":"","product":"","serving":"","servings":null,"per":{"kcal":null,"fat":null,"satFat":null,"transFat":null,"chol":null,"sodium":null,"carbs":null,"fiber":null,"sugars":null,"addedSugars":null,"protein":null},"ingredients":[""],"assessment":{"rating":"healthy|moderate|occasional","summary":"","positives":[""],"concerns":[""],"reasons":[""],"alternatives":[""],"tips":[""]}}',
@@ -228,6 +233,8 @@ function aiClean(mode, o, J) {                                        // لا ي
     });
     return { ok: true, meals, avoid: w(o.avoid, 10), prefer: w(o.prefer, 10), understood: (Array.isArray(o.understood) ? o.understood : []).map((x) => aiStr(x, 220)).filter(Boolean).slice(0, 6) };
   }
+  if (mode === 'fpick') { const i = Math.round(aiF(o.i)); return { ok: true, i: isFinite(i) && i >= -1 && i < (Array.isArray(J.options) ? J.options.length : 8) ? i : -1 }; }
+  if (mode === 'fname') { const CATS = ['starch', 'legume', 'meat', 'milk', 'veg', 'fruit', 'fat', 'sweet', 'mixed', 'free']; return { ok: true, en: String(o.en || '').replace(/[^A-Za-z0-9 ,.'()%-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80), cat: CATS.includes(o.cat) ? o.cat : 'mixed', state: ['raw', 'cooked', 'dry'].includes(o.state) ? o.state : '', tbsp_g: Math.max(0, Math.min(40, Math.round((aiF(o.tbsp_g) || 0) * 10) / 10)), near: String(o.near || '').replace(/[^A-Za-z0-9 ,.'()%-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) }; }
   if (mode === 'recipe') {    // 1.80 (ر5): وصفة — نصوص قصيرة فقط؛ الحساب في زنها Pro بمحرك الوصفة على قاعدة الأصناف
     if (o.ok === false) return { ok: false, reason: aiStr(o.reason, 200) || 'الطلب ليس طبقاً واضحاً' };
     const ing = aiArr(o.ingredients, 14, 70), st = aiArr(o.steps, 8, 180), img = String(o.img || '').replace(/[^A-Za-z0-9 ,.'()-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
@@ -361,6 +368,71 @@ async function aiImg(req, env, db, path, body, J) {
     await aiTick(db, 'pixabay', day); return json({ ok: true, src: 'pixabay', mime: ir.headers.get('content-type') || 'image/jpeg', img: b64buf(ab), credit: 'Pixabay — ' + String(pick.h.user || '').slice(0, 40), link: String(pick.h.pageURL || '').slice(0, 200) });
   } catch { return json({ ok: false, reason: 'تعذّر جلب صورة الآن' }); }
 }
+// 1.82 استيراد مكوّن غير موجود من قاعدة أطعمة خارجية (طلب المالك 2026-11-28): USDA FoodData Central أساساً، وOpen Food Facts احتياطاً.
+// المدخل اسم المكوّن فقط (بيانات غذائية عامة، بلا أي معلومة عن العميل). المخرج لكل 100 جم + المقاييس المنزلية + الفئة؛ والتحويل إلى الحصص في زنها Pro.
+// ذاكرة مشتركة 90 يوماً في D1 (kv) فلا يُبحث عن المكوّن نفسه مرتين.
+const FDC_N = { k: ['208', '957', '958'], c: ['205'], p: ['203'], f: ['204'], fi: ['291'], su: ['269', '2000'], na: ['307'] };
+export function fdcPer100(nuts) {      // مغذيات USDA (بحث أو تفاصيل) ← لكل 100 جم
+  const by = {}; (Array.isArray(nuts) ? nuts : []).forEach((x) => { const num = String(x.nutrientNumber || (x.nutrient && x.nutrient.number) || ''), v = x.value != null ? x.value : x.amount; if (num && v != null && by[num] == null) by[num] = +v; });
+  const g = (k) => { for (const n of FDC_N[k]) if (by[n] != null && isFinite(by[n])) return by[n]; return null; };
+  const o = { k: g('k'), c: g('c'), p: g('p'), f: g('f'), fi: g('fi') || 0, su: g('su') || 0, na: g('na') || 0 }; if (o.c == null || o.p == null || o.f == null) return null;
+  if (o.k == null || !(o.k > 0)) o.k = Math.round(4 * o.c + 4 * o.p + 9 * o.f); return o;
+}
+export function fdcPortions(ps) {      // foodPortions ← [{u: cup|tbsp|tsp|piece, g}] (وزن الوحدة الواحدة)
+  const out = {}; (Array.isArray(ps) ? ps : []).forEach((x) => {
+    const t = [x.measureUnit && x.measureUnit.name, x.modifier, x.portionDescription].filter(Boolean).join(' ').toLowerCase(), am = +x.amount || 1, gw = +x.gramWeight; if (!(gw > 0)) return;
+    const u = /\btbsp\b|tablespoon/.test(t) ? 'tbsp' : /\btsp\b|teaspoon/.test(t) ? 'tsp' : /\bcup\b/.test(t) ? 'cup' : /\b(piece|medium|large|small|whole|slice|fruit|egg|item|each)\b/.test(t) ? 'piece' : '';
+    if (u && !out[u]) out[u] = Math.round(gw / am * 10) / 10;
+  }); return Object.keys(out).map((u) => ({ u, g: out[u] }));
+}
+async function foodLookup(req, env, db, path, body, J) {
+  const day = new Date().toISOString().slice(0, 10), demo = env.AI_DEMO === '1' && J.demo === 1, bench = demo && !!env.AI_BENCH && J.bench === env.AI_BENCH;
+  const q = aiStr(J.q, 50).replace(/[0-9٠-٩]/g, '').trim(); if (q.length < 2) return err(400, 'empty', 'اكتب اسم المكوّن');
+  if (demo && !bench) { if (!await aiCount(db, 'ai.demo.' + day, AI.demoPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للتجربة. حاول غداً.'); }
+  else if (!demo) { const a = await authed(req, db, path, body); if (a.e) return a.e; if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.fl.' + a.id + '.' + day, AI.lookPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي لاستيراد المكونات (' + AI.lookPerDay + '). حاول غداً.'); }
+  const ck = 'fl.' + b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(q.replace(/\s+/g, ' ').toLowerCase())))).slice(0, 24);
+  if (!(bench && J.nocache)) { const h = await one(db, 'SELECT v FROM kv WHERE k = ?', ck), i = h ? h.v.indexOf('|') : -1; if (i > 0 && +h.v.slice(0, i) > Date.now() - 90 * 864e5) { try { return json(Object.assign(JSON.parse(h.v.slice(i + 1)), { cached: 1 })); } catch { /* تُعاد */ } } }
+  // 1) الاسم الإنجليزي والفئة (الموزّع نفسه)
+  let tr = null; for (const p of ['gl', 'groq', 'zai']) { if (!env[AI_PV[p].key]) continue; let r; try { r = await aiCall(p, env, 'fname', 'المكوّن: ' + q, '', '', '', 15000); } catch { continue; } if (!r || !r.o) continue; const c = aiClean('fname', r.o, J); if (!aiGuard('fname', c)) { tr = c; break; } }
+  if (!tr && /^[A-Za-z ,.'-]{3,}$/.test(q)) tr = { en: q, cat: 'mixed', state: '' }; if (!tr) return json({ ok: false, reason: 'تعذّر فهم اسم المكوّن الآن' });
+  if (tr.cat === 'free') { const out = { ok: true, q, en: tr.en, cat: 'free', src: 'rule', per100: null, portions: [] }; await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', ck, Date.now() + '|' + JSON.stringify(out)); return json(out); }
+  // 2) USDA (Foundation وSR Legacy فقط: بيانات مختبرية موثّقة)؛ والنموذج يختار المكوّن نفسه من النتائج
+  const diag = {}, key = env.USDA_API_KEY || 'DEMO_KEY';
+  const usdaFind = async (term, label) => {
+    try {
+      const r = await fetch('https://api.nal.usda.gov/fdc/v1/foods/search?api_key=' + encodeURIComponent(key) + '&query=' + encodeURIComponent(term) + '&dataType=' + encodeURIComponent('Foundation,SR Legacy') + '&pageSize=10'); diag['usda_' + label] = r.status;
+      const j = r.ok ? await r.json() : null, hits = j ? (j.foods || []).map((f) => ({ f, per: fdcPer100(f.foodNutrients) })).filter((x) => x.per).slice(0, 8) : []; if (!hits.length) return null;
+      const opts = hits.map((x) => String(x.f.description || '').slice(0, 90)), J2 = { options: opts }; let pick = null;
+      for (const p of ['gl', 'groq', 'zai']) { if (!env[AI_PV[p].key]) continue; let rr; try { rr = await aiCall(p, env, 'fpick', 'q: ' + q + ' | en: ' + term + ' | options: ' + JSON.stringify(opts.map((o, i) => i + ': ' + o)), '', '', '', 15000); } catch { continue; } if (rr && rr.o) { pick = aiClean('fpick', rr.o, J2); break; } }
+      const hit = pick ? (pick.i >= 0 ? hits[pick.i] : null) : hits[0]; if (!hit) { diag['pick_' + label] = -1; return null; }
+      let portions = []; try { const d = await fetch('https://api.nal.usda.gov/fdc/v1/food/' + hit.f.fdcId + '?api_key=' + encodeURIComponent(key)); if (d.ok) portions = fdcPortions((await d.json()).foodPortions); } catch { /* بلا مقاييس */ }
+      return { ok: true, q, en: tr.en, cat: tr.cat, state: tr.state, src: 'usda', id: String(hit.f.fdcId), name: String(hit.f.description || '').slice(0, 120), per100: hit.per, portions, tbsp_g: tr.tbsp_g || 0, link: 'https://fdc.nal.usda.gov/food-details/' + hit.f.fdcId + '/nutrients' };
+    } catch { diag['usda_' + label] = 'net'; return null; }
+  };
+  let out = await usdaFind(tr.en, 'en');
+  // 3) Open Food Facts (منتجات معلّبة): البحث الحديث ← النموذج يختار المنتج المطابق ← قيمه بالرمز (واجهة البحث القديمة تعطي 503)
+  if (!out) try {
+    const UA = { headers: { 'user-agent': 'ZenhaPro/1.82 (nutrition app)' } }, r = await fetch('https://search.openfoodfacts.org/search?q=' + encodeURIComponent(tr.en) + '&page_size=8&fields=code,product_name', UA); diag.off = r.status;
+    const hits = r.ok ? ((await r.json()).hits || []).filter((h) => h && h.code && h.product_name).slice(0, 8) : [];
+    if (hits.length) {
+      const opts = hits.map((h) => String(h.product_name).slice(0, 80)), J2 = { options: opts }; let pick = null;
+      for (const pv of ['gl', 'groq', 'zai']) { if (!env[AI_PV[pv].key]) continue; let rr; try { rr = await aiCall(pv, env, 'fpick', 'q: ' + q + ' | en: ' + tr.en + ' | options: ' + JSON.stringify(opts.map((o, i) => i + ': ' + o)), '', '', '', 15000); } catch { continue; } if (rr && rr.o) { pick = aiClean('fpick', rr.o, J2); break; } }
+      const order = pick ? (pick.i >= 0 ? [pick.i] : []) : hits.map((_, i) => i);
+      for (const i of order.slice(0, 3)) {
+        const pr = await fetch('https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(hits[i].code) + '?fields=product_name,nutriments', UA); if (!pr.ok) continue;
+        const P = (await pr.json()).product || {}, n = P.nutriments || {}; if (n['carbohydrates_100g'] == null || n['proteins_100g'] == null || n['fat_100g'] == null) continue;
+        const c = +n['carbohydrates_100g'], pp = +n['proteins_100g'], f = +n['fat_100g'];
+        out = { ok: true, q, en: tr.en, cat: tr.cat, state: tr.state, src: 'off', id: String(hits[i].code), name: String(P.product_name || hits[i].product_name).slice(0, 120), per100: { k: +n['energy-kcal_100g'] || Math.round(4 * c + 4 * pp + 9 * f), c, p: pp, f, fi: +n['fiber_100g'] || 0, su: +n['sugars_100g'] || 0, na: Math.round((+n['sodium_100g'] || 0) * 1000) }, portions: [], tbsp_g: tr.tbsp_g || 0, link: 'https://world.openfoodfacts.org/product/' + encodeURIComponent(hits[i].code) };
+        break;
+      }
+    }
+  } catch { diag.off = 'net'; }
+  // 4) الأقرب غذائياً (مثل: فريكة ← برغل جاف): يُضاف «تقريبي» حتى لا تتعطل الوصفة
+  if (!out && tr.near && tr.near.toLowerCase() !== tr.en.toLowerCase()) { out = await usdaFind(tr.near, 'near'); if (out) out.near = tr.near; }
+  if (!out) return json({ ok: false, q, en: tr.en, reason: 'لم أجده في USDA ولا Open Food Facts', diag });
+  await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', ck, Date.now() + '|' + JSON.stringify(out)); await aiTick(db, 'fl.' + out.src, day);
+  return json(out);
+}
 // 1.58 (المحطة 1.29) الموزّع: عدة مزوّدين بالتناوب حين env.AI_ROUTE='1' — المفاتيح أسرار على الخادم فقط
 const AI_PV = {
   gl: { k: 'gem', key: 'GEMINI_API_KEY' },                                                  // Gemini Flash-Lite (الأساسي)
@@ -382,7 +454,8 @@ const AR = /[؀-ۿ]/;
 export function aiGuard(mode, c) {                                   // حارس الجودة: '' = مقبول، وإلا سبب الرفض
   if (!c || !c.ok) return '';                                          // «ليس طعاماً / غير واضح» رد مشروع
   if (mode === 'meal') return c.meals.some((m) => m.pattern !== 'free' && !AR.test(m.understood + m.rotation.join('') + m.always.join(''))) ? 'lang' : '';      // 1.78: الفهم والأصناف بالعربية
-  if (mode === 'recipe') return AR.test(c.title + c.ingredients.join('')) ? '' : 'lang';      // 1.80: الوصفة بالعربية
+  if (mode === 'recipe') return AR.test(c.title + c.ingredients.join('')) ? '' : 'lang';
+  if (mode === 'fname') return c.en && /[A-Za-z]{3}/.test(c.en) ? '' : 'lang';      // 1.80: الوصفة بالعربية
   const en = (k, p, cb, f) => k > 60 && p + cb + f > 0 && Math.abs(k - (4 * p + 4 * cb + 9 * f)) / k > 0.3;
   if (mode === 'text' || mode === 'photo') { const t = c.total; if (en(t.kcal, t.p, t.c, t.f)) return 'energy'; return AR.test(c.title + c.items.map((x) => x.name).join('')) ? '' : 'lang'; }
   if (mode === 'label') { const p = c.per, A = c.assessment; if (p.satFat != null && p.fat != null && p.satFat > p.fat + 0.5) return 'sat'; if (p.sugars != null && p.carbs != null && p.sugars > p.carbs + 0.5) return 'sugar'; if (p.kcal == null && p.protein == null && p.carbs == null && p.fat == null) return 'empty'; if (p.kcal != null && p.protein != null && p.carbs != null && p.fat != null && en(p.kcal, p.protein, p.carbs, p.fat)) return 'energy'; return AR.test(A.summary + A.positives.join('') + A.concerns.join('')) ? '' : 'lang'; }
@@ -497,7 +570,8 @@ async function api(req, env, url, ctx) {
   }
   if (p === '/v1/push/key' && method === 'GET') return json({ ok: true, key: (await vapid(db)).pub });
   if (p === '/v1/ai/food' && method === 'POST') return aiFood(req, env, db, path, body, J);
-  if (p === '/v1/ai/recipe-img' && method === 'POST') return aiImg(req, env, db, path, body, J);      // 1.80 (ر5)      // 1.28: يتحقق من التوقيع بنفسه (أو وضع المعاينة)
+  if (p === '/v1/ai/recipe-img' && method === 'POST') return aiImg(req, env, db, path, body, J);      // 1.80 (ر5)
+  if (p === '/v1/food/lookup' && method === 'POST') return foodLookup(req, env, db, path, body, J);      // 1.82 استيراد مكوّن خارجي      // 1.28: يتحقق من التوقيع بنفسه (أو وضع المعاينة)
   // كل ما يلي يحتاج طرفاً مسجّلاً
   const a = await authed(req, db, path, body); if (a.e) return a.e; const me = a.who;
   if (p === '/v1/invites' && method === 'POST') {
