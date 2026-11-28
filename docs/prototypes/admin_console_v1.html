@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة زنها — نموذج تصميم</title>
+<style>
+/* نموذج تصميم فقط (ليس النظام). الأرقام توضيحية لعرض الشكل، وتُستبدل ببيانات حقيقية من الخادم عند التنفيذ.
+   الألوان من المظهر الفاتح في «زنها Pro» (src/theme_zenha.css). */
+:root{--navy:#0b1440;--navy2:#1d2a5b;--mint:#30d0a0;--acc:#0f9f73;--acc-h:#0c8a63;--ok:#0f8f6b;--warn:#b25e00;--err:#c62f35;
+--bg:#f4f7fb;--text:#0b1440;--mut:#55607f;--panel:#fff;--panel2:#f1f5f9;--line:rgba(11,20,64,.10);--line2:rgba(11,20,64,.18);
+--sh:0 1px 2px rgba(11,20,64,.05),0 8px 24px rgba(11,20,64,.06);--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(45% 30% at 85% 0%,rgba(48,208,160,.16),transparent 70%),radial-gradient(40% 28% at 10% 0%,rgba(11,20,64,.07),transparent 70%)}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh;position:relative}
+aside{background:var(--panel);border-inline-start:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--navy),var(--navy2));display:grid;place-items:center;color:var(--mint);font-weight:800;font-size:18px}
+.brand b{display:block;font-size:15px}.brand span{font-size:12px;color:var(--mut)}
+.nav h6{margin:16px 10px 6px;font-size:11px;color:var(--mut);font-weight:600}
+.nav button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;color:var(--navy2);cursor:pointer;font-size:13.5px}
+.nav button:hover{background:var(--panel2)}
+.nav button.on{background:rgba(15,159,115,.10);color:var(--acc-h);font-weight:700}
+.nav .ic{width:20px;text-align:center}
+.nav .soon{margin-inline-start:auto;font-size:10px;color:var(--mut);background:var(--panel2);border-radius:20px;padding:1px 7px}
+.nav .badge{margin-inline-start:auto;font-size:11px;color:#fff;background:var(--err);border-radius:20px;padding:0 7px}
+main{padding:22px 28px 40px;min-width:0}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top h1{font-size:22px;margin:0}
+.top .sub{color:var(--mut);font-size:13px}
+.top .sp{flex:1}
+.search{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;width:260px;color:var(--mut)}
+.who{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-weight:700;color:var(--navy)}
+.env{font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(15,159,115,.12);color:var(--acc-h);font-weight:700}
+.demo{font-size:11px;padding:2px 8px;border-radius:20px;background:#fff4e5;color:var(--warn);border:1px solid #f3d2a6}
+.grid{display:grid;gap:16px}
+.k4{grid-template-columns:repeat(4,1fr)}.c2{grid-template-columns:1.6fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c11{grid-template-columns:1fr 1fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.card h3 .more{margin-inline-start:auto;font-size:12px;color:var(--acc);font-weight:600;cursor:pointer}
+.kpi .l{color:var(--mut);font-size:12.5px}.kpi .v{font-size:26px;font-weight:800;margin:2px 0}
+.kpi .d{font-size:12px}.up{color:var(--ok)}.down{color:var(--err)}
+.kpi .ic{float:left;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px}
+.i1{background:rgba(15,159,115,.12)}.i2{background:rgba(29,42,91,.08)}.i3{background:#fff4e5}.i4{background:#ffecee}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;margin-bottom:8px;font-size:13px}
+.alert.w{background:#fff8ee;border:1px solid #f3d2a6}.alert.e{background:#fff1f2;border:1px solid #f4c4c7}.alert.o{background:#eefaf5;border:1px solid #bfe8d8}
+.alert b{display:block}.alert .act{margin-inline-start:auto;white-space:nowrap}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px;background:var(--acc);color:#fff}
+.btn:hover{background:var(--acc-h)}
+.btn.sec{background:var(--panel);color:var(--navy);border:1px solid var(--line2)}
+.btn.sm{padding:4px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--mut);font-weight:600;text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12px}
+td{padding:9px 6px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-size:11.5px;border-radius:20px;padding:1px 9px;font-weight:600}
+.p-ok{background:#e7f8f1;color:var(--ok)}.p-w{background:#fff4e5;color:var(--warn)}.p-e{background:#ffecee;color:var(--err)}.p-n{background:var(--panel2);color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:8px}
+.bars div{flex:1;background:linear-gradient(180deg,var(--mint),var(--acc));border-radius:8px 8px 3px 3px;position:relative}
+.bars div span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--mut)}
+.prov{display:flex;align-items:center;gap:10px;margin:8px 0}
+.prov .n{width:80px;font-size:13px}.prov .t{flex:1;height:8px;background:var(--panel2);border-radius:8px;overflow:hidden}.prov .t i{display:block;height:100%;background:var(--acc);border-radius:8px}
+.prov .c{width:70px;text-align:left;font-size:12px;color:var(--mut)}
+.svc{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.svc:last-child{border:0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(15,143,107,.15)}
+.svc .v{margin-inline-start:auto;color:var(--mut);font-size:12px}
+.page{display:none}.page.on{display:block}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.plan{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+.plan.hl{border-color:var(--acc);box-shadow:0 0 0 3px rgba(15,159,115,.12)}
+.plan .pr{font-size:22px;font-weight:800}.plan ul{padding-inline-start:18px;margin:8px 0;color:var(--mut);font-size:12.5px}
+.gw{display:flex;align-items:center;gap:10px;padding:10px;border:1px dashed var(--line2);border-radius:12px;margin-bottom:8px}
+.gw .s{margin-inline-start:auto}
+.note{font-size:12px;color:var(--mut)}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs span{padding:6px 12px;border-radius:20px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;cursor:pointer}.tabs span.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media (max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.k4,.c2,.c3,.c11,.plans{grid-template-columns:1fr}main{padding:16px}.search{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo">ز</div><div><b>إدارة زنها</b><span>لوحة المالك</span></div></div>
+  <nav class="nav" id="nav">
+    <h6>المتابعة</h6>
+    <button class="on" data-p="ov"><span class="ic">🏠</span>نظرة عامة</button>
+    <button data-p="sp"><span class="ic">👩‍⚕️</span>الأخصائيون<span class="badge">3</span></button>
+    <button data-p="org"><span class="ic">🏥</span>العيادات والفرق<span class="soon">قريباً</span></button>
+    <h6>المال</h6>
+    <button data-p="bill"><span class="ic">💳</span>الاشتراكات والفوترة</button>
+    <button data-p="bill"><span class="ic">🏷️</span>الخطط والأسعار</button>
+    <h6>المنتج</h6>
+    <button data-p="ov"><span class="ic">📈</span>الاستخدام والتحليلات</button>
+    <button data-p="ov"><span class="ic">🤖</span>الذكاء الاصطناعي والتكلفة</button>
+    <button data-p="ov"><span class="ic">📚</span>المحتوى المشترك<span class="badge">2</span></button>
+    <button data-p="ov"><span class="ic">📣</span>الإعلانات والدعم</button>
+    <h6>النظام</h6>
+    <button data-p="sys"><span class="ic">🛡️</span>الحالة والنسخ الاحتياطية</button>
+    <button data-p="sys"><span class="ic">🚀</span>الإصدارات والنشر</button>
+    <button data-p="sys"><span class="ic">🔐</span>الفريق والصلاحيات</button>
+    <button data-p="sys"><span class="ic">🧾</span>سجل التدقيق</button>
+  </nav>
+</aside>
+<main>
+  <div class="top">
+    <div><h1 id="ttl">نظرة عامة</h1><div class="sub">السبت 28 نوفمبر 2026 • <span class="env">الإنتاج</span> <span class="demo">نموذج تصميم — أرقام توضيحية</span></div></div>
+    <div class="sp"></div>
+    <div class="search">🔎 ابحث عن أخصائي أو فاتورة أو بريد…</div>
+    <div class="who"><div class="av">أ</div><div style="font-size:12px"><b>المالك</b><br><span style="color:var(--mut)">مفتاح أمان ✓</span></div></div>
+  </div>
+
+  <!-- نظرة عامة -->
+  <section class="page on" id="p-ov">
+    <div class="grid k4">
+      <div class="card kpi"><div class="ic i1">👩‍⚕️</div><div class="l">أخصائيون نشطون</div><div class="v">48</div><div class="d up">▲ 6 هذا الشهر</div></div>
+      <div class="card kpi"><div class="ic i2">🧑‍🤝‍🧑</div><div class="l">عملاء مرتبطون بـ«زنها»</div><div class="v">1,240</div><div class="d up">▲ 12% عن الشهر الماضي</div></div>
+      <div class="card kpi"><div class="ic i3">💰</div><div class="l">الإيراد الشهري المتكرر</div><div class="v">—</div><div class="d" style="color:var(--mut)">يظهر بعد تفعيل الدفع</div></div>
+      <div class="card kpi"><div class="ic i4">🤖</div><div class="l">تكلفة الذكاء الاصطناعي اليوم</div><div class="v">0.00$</div><div class="d" style="color:var(--mut)">مزوّدون مجانيون • 1,830 طلباً</div></div>
+    </div>
+    <div class="grid c2" style="margin-top:16px">
+      <div class="card"><h3>📊 نمو الأخصائيين النشطين<span class="more">آخر 6 أشهر</span></h3>
+        <div class="bars"><div style="height:22%"><span>يونيو</span></div><div style="height:30%"><span>يوليو</span></div><div style="height:41%"><span>أغسطس</span></div><div style="height:55%"><span>سبتمبر</span></div><div style="height:72%"><span>أكتوبر</span></div><div style="height:92%"><span>نوفمبر</span></div></div>
+        <div style="height:22px"></div></div>
+      <div class="card"><h3>🔔 يحتاج انتباهك</h3>
+        <div class="alert w">⏳<div><b>3 رخص تنتهي خلال 7 أيام</b><span class="note">د. سارة، د. منى، د. ليلى</span></div><span class="act"><span class="btn sm sec">تمديد</span></span></div>
+        <div class="alert e">⚠️<div><b>جدول التداخلات الدوائية بانتظار اعتمادك</b><span class="note">12 بنداً بمراجعها</span></div><span class="act"><span class="btn sm sec">راجع</span></span></div>
+        <div class="alert o">✅<div><b>آخر نسخة احتياطية: اليوم 3:17 ص</b><span class="note">في القاعدة + R2 (مقفلة)</span></div></div>
+      </div>
+    </div>
+    <div class="grid c3" style="margin-top:16px">
+      <div class="card"><h3>🆕 أحدث الأخصائيين<span class="more">الكل</span></h3>
+        <table><tr><th>الاسم</th><th>الخطة</th><th>الحالة</th></tr>
+        <tr><td>د. سارة</td><td>تجربة</td><td><span class="pill p-w">تنتهي بعد 3 أيام</span></td></tr>
+        <tr><td>د. أحمد</td><td>احترافية</td><td><span class="pill p-ok">نشط</span></td></tr>
+        <tr><td>د. نور</td><td>أساسية</td><td><span class="pill p-ok">نشط</span></td></tr>
+        <tr><td>د. ليلى</td><td>تجربة</td><td><span class="pill p-n">لم تبدأ</span></td></tr></table></div>
+      <div class="card"><h3>🤖 الذكاء الاصطناعي اليوم<span class="more">التفاصيل</span></h3>
+        <div class="prov"><span class="n">Gemini</span><span class="t"><i style="width:68%"></i></span><span class="c">1,240</span></div>
+        <div class="prov"><span class="n">Groq</span><span class="t"><i style="width:24%"></i></span><span class="c">440</span></div>
+        <div class="prov"><span class="n">GLM</span><span class="t"><i style="width:6%"></i></span><span class="c">110</span></div>
+        <div class="prov"><span class="n">Cloudflare</span><span class="t"><i style="width:2%"></i></span><span class="c">40</span></div>
+        <p class="note">نسبة الأخطاء 0.8% • أعلى أخصائي استخداماً: 9% من الحصة</p></div>
+      <div class="card"><h3>🟢 حالة الخدمات<span class="more">النظام</span></h3>
+        <div class="svc"><span class="dot"></span>المحطة hissati<span class="v">1.38</span></div>
+        <div class="svc"><span class="dot"></span>موقع الأخصائيين hessanu<span class="v">1.87</span></div>
+        <div class="svc"><span class="dot"></span>تطبيق العميل «زنها»<span class="v">PWA</span></div>
+        <div class="svc"><span class="dot"></span>خادم الإدارة<span class="v">0.2</span></div>
+        <div class="svc"><span class="dot" style="background:var(--warn);box-shadow:0 0 0 3px rgba(178,94,0,.15)"></span>بوابة الدفع<span class="v">غير مفعّلة</span></div></div>
+    </div>
+  </section>
+
+  <!-- الفوترة -->
+  <section class="page" id="p-bill">
+    <div class="tabs"><span class="on">الخطط</span><span>الاشتراكات</span><span>الفواتير</span><span>الكوبونات</span><span>بوابات الدفع</span></div>
+    <div class="grid c2">
+      <div class="card"><h3>🏷️ الخطط (كتالوج واحد لكل البوابات)<span class="more">＋ خطة</span></h3>
+        <div class="plans">
+          <div class="plan"><b>تجربة</b><div class="pr">0</div><span class="note">14 يوماً</span><ul><li>كل الميزات</li><li>10 عملاء</li></ul></div>
+          <div class="plan hl"><b>احترافية</b><div class="pr">— <span class="note">/شهر</span></div><span class="note">السعر بقرارك</span><ul><li>عملاء بلا حد</li><li>الذكاء الاصطناعي 300/يوم</li><li>جهازان</li></ul></div>
+          <div class="plan"><b>عيادة</b><div class="pr">— <span class="note">/مقعد</span></div><span class="note">مستقبلاً</span><ul><li>عدة أخصائيين</li><li>صلاحيات فريق</li></ul></div>
+        </div>
+        <p class="note">كل خطة = حدود (عملاء، أجهزة، حصة ذكاء اصطناعي) + ميزات. النظام يقرأ «الحقوق» من الخطة، لا من البوابة، فتغيير البوابة لا يغيّر شيئاً في التطبيق.</p></div>
+      <div class="card"><h3>🔌 بوابات الدفع (محوّلات قابلة للتبديل)</h3>
+        <div class="gw">💳<div><b>Stripe</b><div class="note">بطاقات عالمية، اشتراكات</div></div><span class="s pill p-n">غير مربوطة</span></div>
+        <div class="gw">🇸🇦<div><b>Moyasar / Tap</b><div class="note">مدى، Apple Pay، STC Pay</div></div><span class="s pill p-n">غير مربوطة</span></div>
+        <div class="gw">🇪🇬<div><b>Paymob / Fawry</b><div class="note">ميزة، محافظ، فوري</div></div><span class="s pill p-n">غير مربوطة</span></div>
+        <div class="gw">🧾<div><b>يدوي / تحويل بنكي</b><div class="note">تفعيل من هنا بإيصال</div></div><span class="s pill p-ok">جاهز</span></div>
+        <p class="note">اختيار البوابة والأسعار قرار المالك. المفاتيح تُحفظ أسراراً في الخادم فقط.</p></div>
+    </div>
+  </section>
+
+  <!-- النظام -->
+  <section class="page" id="p-sys">
+    <div class="grid c11">
+      <div class="card"><h3>🛡️ النسخ الاحتياطية<span class="more">＋ نسخة الآن</span></h3>
+        <table><tr><th>الوقت</th><th>المكان</th><th></th></tr>
+        <tr><td>اليوم 3:17 ص</td><td>☁ R2 — يومية <span class="pill p-ok">مقفلة 30 يوماً</span></td><td><span class="btn sm sec">تنزيل</span></td></tr>
+        <tr><td>1 نوفمبر</td><td>☁ R2 — شهرية <span class="pill p-ok">مقفلة سنة</span></td><td><span class="btn sm sec">تنزيل</span></td></tr>
+        <tr><td>اليوم 3:17 ص</td><td>🗄 القاعدة #17</td><td><span class="btn sm sec">تنزيل</span></td></tr></table>
+        <p class="note">الرجوع لأي دقيقة: 7 أيام (Time Travel). آخر تجربة استرجاع آلية: —</p></div>
+      <div class="card"><h3>🚀 الإصدارات والنشر</h3>
+        <table><tr><th>الخدمة</th><th>الإنتاج</th><th>المعاينة</th><th></th></tr>
+        <tr><td>المحطة</td><td>1.38</td><td>1.38</td><td><span class="btn sm sec">تراجع</span></td></tr>
+        <tr><td>موقع الأخصائيين</td><td>1.87</td><td>1.87</td><td><span class="btn sm sec">تراجع</span></td></tr>
+        <tr><td>خادم الإدارة</td><td>0.2</td><td>—</td><td><span class="btn sm sec">تراجع</span></td></tr></table>
+        <p class="note">ترحيلات القاعدة مرقّمة (schema_version) ويمكن معرفة ما طُبّق منها.</p></div>
+    </div>
+  </section>
+</main>
+</div>
+<script>
+var T={ov:'نظرة عامة',bill:'الاشتراكات والفوترة',sys:'الحالة والنسخ الاحتياطية',sp:'الأخصائيون',org:'العيادات والفرق'};
+document.getElementById('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.dataset.p;if(!document.getElementById('p-'+p))p='ov';
+document.querySelectorAll('.nav button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.page').forEach(function(x){x.classList.toggle('on',x.id==='p-'+p)});document.getElementById('ttl').textContent=b.textContent.replace(/قريباً|\d+/g,'').trim()});
+</script>
+</body>
+</html>
