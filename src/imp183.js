@@ -57,7 +57,8 @@ function impRename(c, oldN, newN) {      // مستورد: في النظام كل
   var A = impAliasMap(); Object.keys(A).forEach(function (k) { if (A[k] === oldN) A[k] = newN; }); A[oldN] = newN; var R = impRenMap(); Object.keys(R).forEach(function (k) { if (R[k] === oldN) R[k] = newN; }); R[oldN] = newN; delete R[newN];
   var fix = function (r) { if (r && r.ingredients) r.ingredients = r.ingredients.map(function (t) { return impSwap(String(t), oldN, newN); }); };
   (S.clients || []).forEach(function (cl) { if (cl.ai176) cl.ai176.groups.forEach(function (g) { g.meals.forEach(function (ml) { fix(ml.rcp); }); }); if (cl.plan && cl.plan.days) cl.plan.days.forEach(function (d) { d.slots.forEach(function (s) { (s.lines || []).forEach(function (l) { if (l.name === oldN) { l.name = newN; if (l.text) l.text = l.text.replace(oldN, newN); } }); }); }); });
-  (RCP.lib || []).forEach(fix);
+  (RCP.lib || []).forEach(fix); if (window.AIBK) Object.keys(AIBK.h).forEach(function (k) { fix(AIBK.h[k].rcp); });      // 1.85: لوحات «وجبة بالذكاء الاصطناعي»
+  ((S.settings.meals && S.settings.meals.custom) || []).forEach(function (b) { (b.ing || []).forEach(function (x) { if (x.n === oldN) x.n = newN; }); });      // وجبات البنك المضافة (ومنها المولّدة)
   try { applyS(); } catch (e) { } return true;
 }
 var IMPR = null;      // {v, i}: سطر قيد تعديل الاسم

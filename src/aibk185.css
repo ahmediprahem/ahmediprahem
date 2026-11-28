@@ -1,0 +1,11 @@
+/* 1.85 «وجبة بالذكاء الاصطناعي» بجانب «وجبة من البنك» */
+.eqbkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+html:not(#mxz):not(#mxy) .eqbkrow .eqbk{width:auto;margin:0}
+.eqai{background:linear-gradient(135deg,#F3EEFF,#EAF7F3)}
+.eqaiq{display:flex;gap:8px;align-items:center;margin:8px 0}.eqaiq input{flex:1 1 auto;min-width:0}html:not(#mxz):not(#mxy) .eqaiq button{width:auto;flex:0 0 auto}
+.eqaip .rcp{margin-top:6px}
+html[data-theme="glass"]:not([data-tone="light"]) .eqai,html[data-theme="linear"] .eqai{background:linear-gradient(135deg,#2A2147,#173A36)}
+/* الجوال (بطاقات): الزرّان جنباً إلى جنب بعرضين متساويين */
+.eqdm .eqbkrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html:not(#mxz):not(#mxy) .eqdm .eqbkrow .eqbk{width:100%;white-space:normal;line-height:1.35;padding-block:8px;text-align:center;justify-content:center}
+.eqaiq input{flex:1 1 0}
