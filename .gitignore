@@ -7,3 +7,4 @@ worker/site/public/
 worker/site/.wrangler/
 __pycache__/
 worker/landing/public/
+worker/admin/public/console/

@@ -63,6 +63,13 @@ for _f in os.listdir(os.path.join(H, 'worker', 'site', 'static')): shutil.copy(o
 os.makedirs(os.path.join(H, 'worker', 'admin', 'public'), exist_ok=True)
 open(os.path.join(H, 'worker', 'admin', 'public', 'index.html'), 'w', encoding='utf-8').write(admin)
 open(os.path.join(H, 'worker', 'admin', 'public', '_headers'), 'w', encoding='utf-8').write("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-cache\n  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=()\n  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: 'self'; media-src data: blob:; font-src data:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n")
+# 0.3 (إ1): لوحة مالك «زنها» المستقلة — worker/admin/public/console/ (خلف Access نفسه). Alexandria للعناوين والأرقام + Plex للنص، وأيقونات Lucide المحلية
+def _console():
+    alex = ''.join("@font-face{font-family:'Zn Alexandria';font-style:normal;font-display:swap;font-weight:500 800;src:url(data:font/woff2;base64,%s) format('woff2');unicode-range:%s}\n" % (base64.b64encode(open(os.path.join(H, 'assets', 'fonts', 'alexandria-%s-500-800.woff2' % sub), 'rb').read()).decode(), rng) for sub, rng in RANGES.items())
+    t = R(os.path.join('admin_console', 'console.html'))
+    return t.replace('/*FONTS*/', font_css() + alex).replace('/*CSS*/', R(os.path.join('admin_console', 'console.css'))).replace('/*ICONS*/', R('icons_lucide.js')).replace('/*JS*/', R(os.path.join('admin_console', 'console.js')))
+os.makedirs(os.path.join(H, 'worker', 'admin', 'public', 'console'), exist_ok=True)
+open(os.path.join(H, 'worker', 'admin', 'public', 'console', 'index.html'), 'w', encoding='utf-8').write(_console())
 # «حصتي»: تطبيق العميل ملف واحد (hissati.html)، ونسخة المحطة الوسيطة الجاهزة للصق في Cloudflare (worker/relay/dist/worker.js) وهي تقدّمه على «/»
 import re
 A = R('assets.js'); js = lambda k: json.loads('"' + re.search(k + r':"((?:[^"\\]|\\.)*)"', A).group(1) + '"')

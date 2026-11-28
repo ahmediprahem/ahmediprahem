@@ -7,7 +7,7 @@
 // (تحكّم تفاؤلي بالتزامن: الكتابة على إصدار قديم تُرفض 409 بدل أن تمحو تعديل غيرك). كل كتابة في سجل التدقيق، ونسخة احتياطية يومية.
 // الإعداد (متغيرات Worker): ACCESS_TEAM = اسم الفريق (xxx في xxx.cloudflareaccess.com)، ACCESS_AUD = رمز الجمهور لتطبيق Access،
 // OWNER_EMAIL = بريد المالك الأول (يُضاف تلقائياً مالكاً ولا يمكن حذفه أو تخفيضه). D1 باسم DB.
-const VER = '0.2';
+const VER = '0.3';
 export const PERMS = ['users', 'lic', 'settings', 'publish', 'clients', 'audit'];   // الأخصائيون والأجهزة | إصدار الرخص والأكواد | الإعدادات الرئيسية | النشر | العملاء والخطط | سجل التدقيق
 const KEY_PERM = { users: 'users', keys: 'lic', lic: 'lic', settings: 'settings', site: 'publish', clients: 'clients' };   // بادئة المفتاح ← الصلاحية المطلوبة
 const LIM = { box: 4 * 1024 * 1024, keyLen: 80, members: 50, auditPage: 100, backups: 30, skew: 60, hist: 20, r2daily: 35, r2manual: 50, r2monthly: 13 };
@@ -121,7 +121,7 @@ async function api(req, env, url) {
     await run(db, 'DELETE FROM members WHERE email = ?', email); await audit(db, me.email, 'member.del', email); return json({ ok: true });
   }
   // ---- الأخصائيون بالبريد (صلاحية «users»): القائمة والإضافة/التعديل والحذف. الرخصة تأتي موقّعة من متصفح المدير
-  if (p === '/api/specialists' && method === 'GET') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const rows = await all(db, 'SELECT email, name, exp, status, created, updated, updated_by, last_seen, note, devmax FROM specialists ORDER BY created DESC'), devs = await all(db, 'SELECT email, dev, label, first, last FROM spdevices ORDER BY last DESC'); rows.forEach((r) => { r.devices = devs.filter((d) => d.email === r.email).map((d) => ({ dev: d.dev, label: d.label, first: d.first, last: d.last })); }); return json({ ok: true, specialists: rows }); }
+  if (p === '/api/specialists' && method === 'GET') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const rows = await all(db, 'SELECT email, name, exp, status, created, updated, updated_by, last_seen, note, devmax, wa FROM specialists ORDER BY created DESC'), devs = await all(db, 'SELECT email, dev, label, first, last FROM spdevices ORDER BY last DESC'); rows.forEach((r) => { r.devices = devs.filter((d) => d.email === r.email).map((d) => ({ dev: d.dev, label: d.label, first: d.first, last: d.last })); }); return json({ ok: true, specialists: rows }); }
   if (p === '/api/specialists' && method === 'POST') {
     if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); if (J.lic && !can(me, 'lic')) return err(403, 'perm', 'إصدار الرخص يحتاج صلاحية «lic»');
     const email = normEmail(J.email); if (!emailOk(email)) return err(400, 'email', 'بريد غير صالح'); const name = String(J.name || '').trim().slice(0, 60); if (!name) return err(400, 'name', 'اكتب اسم الأخصائي');
@@ -137,6 +137,17 @@ async function api(req, env, url) {
   if (sdm && method === 'DELETE') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const email = normEmail(decodeURIComponent(sdm[1])); await run(db, 'DELETE FROM spdevices WHERE email = ? AND dev = ?', email, sdm[2]); await audit(db, me.email, 'spec.devfree', email + ' ' + sdm[2]); return json({ ok: true }); }
   const spm = /^\/api\/specialists\/(.+)$/.exec(p);
   if (spm && method === 'DELETE') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const email = normEmail(decodeURIComponent(spm[1])); await run(db, 'DELETE FROM specialists WHERE email = ?', email); await run(db, 'DELETE FROM spdevices WHERE email = ?', email); await audit(db, me.email, 'spec.del', email); return json({ ok: true }); }
+  // ---- 0.3 لوحة المالك: «نظرة عامة» بأرقام حقيقية من الأخصائيين والنسخ (أرقام مجمّعة؛ لا بيانات عملاء)
+  if (p === '/api/overview' && method === 'GET') {
+    if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const t = now(), rows = await all(db, 'SELECT email, name, exp, status, created, last_seen, wa, updated_by FROM specialists');
+    const isExp = (r) => r.exp && r.exp < t, st = (r) => r.status === 'off' ? 'off' : isExp(r) ? (r.status === 'trial' ? 'trial_ended' : 'expired') : r.status === 'trial' ? 'trial' : 'active';
+    const cnt = { total: rows.length, trial: 0, trial_ended: 0, active: 0, expired: 0, off: 0, wa: 0, seen7: 0 }; rows.forEach((r) => { cnt[st(r)]++; if (r.wa) cnt.wa++; if (r.last_seen && r.last_seen > t - 7 * 86400) cnt.seen7++; });
+    const soon = rows.filter((r) => st(r) !== 'off' && r.exp && r.exp >= t && r.exp < t + 7 * 86400).sort((a, b) => a.exp - b.exp).map((r) => ({ email: r.email, name: r.name, exp: r.exp, status: st(r), wa: r.wa || '' }));
+    const months = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - i); const k = d.toISOString().slice(0, 7); months.push({ m: k, signups: rows.filter((r) => r.created && new Date(r.created * 1000).toISOString().slice(0, 7) === k).length, trials: rows.filter((r) => r.updated_by === 'google-trial' && r.created && new Date(r.created * 1000).toISOString().slice(0, 7) === k).length }); }
+    const recent = rows.slice().sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 8).map((r) => ({ email: r.email, name: r.name, status: st(r), exp: r.exp || 0, created: r.created || 0, last_seen: r.last_seen || 0, wa: r.wa || '' }));
+    const bk = await one(db, 'SELECT id, ts FROM backups ORDER BY id DESC LIMIT 1'), fail = await one(db, "SELECT ts, detail FROM audit WHERE action = 'backup' ORDER BY id DESC LIMIT 1");
+    return json({ ok: true, at: t, counts: cnt, soon, months, recent, backup: { last: bk ? bk.ts : 0, id: bk ? bk.id : 0, offsite: !!env.BK, lastDetail: fail ? fail.detail : '' }, ver: VER, role: me.role });
+  }
   // ---- سجل التدقيق والنسخ الاحتياطية
   if (p === '/api/audit' && method === 'GET') {
     if (!can(me, 'audit')) return err(403, 'perm', 'لا تملك صلاحية سجل التدقيق'); const before = parseInt(url.searchParams.get('before') || '0', 10) || 2e9;
@@ -171,7 +182,7 @@ async function api(req, env, url) {
     snap.store.forEach((r) => st.push(db.prepare('INSERT INTO store (k, v, ver, updated, updated_by) VALUES (?, ?, ?, ?, ?)').bind(String(r.k), String(r.v), (+r.ver || 0) + 1000, now(), me.email)));     // +1000: كل متصفح مفتوح على إصدار قديم يُرفض 409 فيعيد التحميل بدل أن يكتب فوق المسترجَع
     st.push(db.prepare("DELETE FROM members WHERE role != 'owner'"));
     snap.members.filter((m) => m && m.role !== 'owner' && emailOk(normEmail(m.email))).forEach((m) => st.push(db.prepare('INSERT OR IGNORE INTO members (email, role, perms, added_by, created, disabled) VALUES (?, ?, ?, ?, ?, ?)').bind(normEmail(m.email), m.role === 'admin' ? 'admin' : 'member', typeof m.perms === 'string' ? m.perms : JSON.stringify(m.perms || []), m.added_by || 'restore', m.created || now(), m.disabled ? 1 : 0)));
-    if (Array.isArray(snap.specialists)) { st.push(db.prepare('DELETE FROM specialists')); snap.specialists.forEach((r) => st.push(db.prepare('INSERT INTO specialists (email, name, exp, status, lic, created, updated, updated_by, last_seen, note, devmax) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(normEmail(r.email), r.name || '', r.exp || 0, r.status || 'active', r.lic || null, r.created || now(), now(), me.email, r.last_seen || null, r.note || '', r.devmax == null ? 2 : r.devmax))); }
+    if (Array.isArray(snap.specialists)) { st.push(db.prepare('DELETE FROM specialists')); snap.specialists.forEach((r) => st.push(db.prepare('INSERT INTO specialists (email, name, exp, status, lic, created, updated, updated_by, last_seen, note, devmax, wa) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(normEmail(r.email), r.name || '', r.exp || 0, r.status || 'active', r.lic || null, r.created || now(), now(), me.email, r.last_seen || null, r.note || '', r.devmax == null ? 2 : r.devmax, r.wa || null))); }
     await db.batch(st); await audit(db, me.email, 'restore', src + ' (لقطة الأمان قبله #' + safety.id + ')');
     return json({ ok: true, safety: safety.id, store: snap.store.length, specialists: (snap.specialists || []).length });
   }

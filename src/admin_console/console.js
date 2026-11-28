@@ -1,0 +1,139 @@
+// لوحة مالك «زنها» (إ1، الإدارة 0.3): تطبيق مستقل خفيف خلف Cloudflare Access، يقرأ من خادم الإدارة نفسه (/api/*).
+// لا يرى بيانات العملاء أبداً: أرقام الأخصائيين وحالاتهم ونسخ الإدارة فقط. ما يحتاج توقيع رخصة بمفتاح المدير يبقى في «الإدارة الكاملة» (/) حتى المرحلة إ2.
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const EXTRA = {
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+    receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+    building: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+    tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+    wa: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    hourglass: '<path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>',
+    external: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'
+  };
+  const ic = (k) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (EXTRA[k] || (window.ZICO || {})[k] || '') + '</svg>';
+  const S = { me: null, ov: null, sp: null, bk: null, q: '', f: 'all', err: '' };
+  const NAV = [
+    ['المتابعة', [['ov', 'home', 'نظرة عامة'], ['sp', 'users', 'الأخصائيون'], ['org', 'building', 'العيادات والفرق', 1]]],
+    ['المال', [['bill', 'card', 'الاشتراكات والفوترة', 1], ['plans', 'tag', 'الخطط والأسعار', 1]]],
+    ['المنتج', [['use', 'chart', 'الاستخدام', 1], ['ai', 'sparkles', 'الذكاء الاصطناعي', 1], ['content', 'book', 'المحتوى المشترك', 1], ['news', 'megaphone', 'الإعلانات والدعم', 1]]],
+    ['النظام', [['bk', 'shield', 'النسخ والاسترجاع'], ['audit', 'receipt', 'سجل التدقيق', 1]]]
+  ];
+  const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع' };
+  const LOC = 'ar-EG-u-nu-latn';      // أرقام لاتينية في التواريخ أيضاً، فلا يختلط ٢٨ مع 28
+  const ST_L = { trial: 'في التجربة', trial_ended: 'انتهت التجربة', active: 'نشط', expired: 'انتهى اشتراكه', off: 'موقوف' };
+  const fmtD = (ts) => ts ? new Date(ts * 1000).toLocaleDateString(LOC, { day: 'numeric', month: 'long' }) : '—';
+  const fmtDT = (ts) => ts ? new Date(ts * 1000).toLocaleString(LOC, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '—';
+  const n = (v) => '<span class="num">' + Number(v || 0).toLocaleString('en-US') + '</span>';
+  const dayW = (k) => { k = Math.abs(k); return k === 1 ? 'يوم واحد' : k === 2 ? 'يومين' : '<span class="num">' + k + '</span> ' + (k >= 3 && k <= 10 ? 'أيام' : 'يوماً'); };
+  const daysLeft = (exp) => Math.ceil((exp * 1000 - Date.now()) / 864e5);
+  const ago = (ts) => { if (!ts) return 'لم يدخل بعد'; const d = Math.floor((Date.now() / 1000 - ts) / 86400); return d < 1 ? 'اليوم' : d === 1 ? 'أمس' : d < 30 ? 'منذ ' + dayW(d) : fmtD(ts); };
+  const stOf = (r) => { const t = Date.now() / 1000; return r.status === 'off' ? 'off' : r.exp && r.exp < t ? (r.status === 'trial' ? 'trial_ended' : 'expired') : r.status === 'trial' ? 'trial' : 'active'; };
+  const waLink = (wa, name) => { const d = String(wa || '').replace(/\D/g, ''); return d ? 'https://wa.me/' + d + '?text=' + encodeURIComponent('مرحباً ' + (name || '') + '، معك فريق «زنها». ') : ''; };
+  const waBtn = (r, label) => r.wa ? '<a class="btn sm wa" href="' + esc(waLink(r.wa, r.name)) + '" target="_blank" rel="noopener">' + ic('wa') + (label || 'واتساب') + '</a>' : '<span class="muted small">بلا رقم</span>';
+  const toast = (m) => { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); };
+  async function api(method, p, body) {
+    const r = await fetch(p, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin', cache: 'no-store' });
+    const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || 'خطأ من الخادم (' + r.status + ')'); e.status = r.status; throw e; } return j;
+  }
+  const page = () => { const h = (location.hash.replace(/^#\/?/, '') || 'ov').split('/')[0]; return TITLE[h] ? h : 'ov'; };
+
+  function side() {
+    const cur = page(), soonN = (S.ov && S.ov.soon || []).length;
+    return '<aside class="side" aria-label="أقسام الإدارة"><div class="brand"><div class="mark">ز</div><div><b>إدارة زنها</b><small>لوحة المالك</small></div></div>'
+      + NAV.map(([g, items]) => '<div class="grp">' + g + '</div>' + items.map(([k, i, l, soon]) => soon
+        ? '<span class="nv soon" aria-disabled="true">' + ic(i) + l + '<span class="tail">قريباً</span></span>'
+        : '<button class="nv" data-go="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + ic(i) + l + (k === 'sp' && soonN ? '<span class="cnt" title="رخص تنتهي خلال 7 أيام">' + soonN + '</span>' : '') + '</button>').join('')).join('')
+      + '<div class="foot">إصدار الخادم <span class="num">' + esc(S.ov ? S.ov.ver : '') + '</span><br><a href="/">الإدارة الكاملة (الرخص والأعضاء)</a></div></aside>';
+  }
+  function head(sub) {
+    const who = S.me ? S.me.email : '';
+    return '<div class="head"><div><h1>' + TITLE[page()] + '</h1><div class="sub">' + sub + '</div></div><div class="sp"></div>'
+      + '<div class="who"><div class="av">' + esc((who[0] || 'ز').toUpperCase()) + '</div><div><b>' + (S.me && S.me.role === 'owner' ? 'المالك' : 'عضو الإدارة') + '</b><br><span class="ltr muted">' + esc(who) + '</span></div></div></div>';
+  }
+
+  // ---------- نظرة عامة
+  function ovPage() {
+    const o = S.ov; if (!o) return head('جارٍ التحميل…') + '<div class="panel empty">جارٍ تحميل الأرقام…</div>';
+    const c = o.counts, total = c.total || 0, pct = (v) => total ? Math.round(v / total * 100) : 0;
+    const today = new Date().toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const journey = '<section class="journey" aria-label="رحلة الأخصائي">'
+      + '<div class="st"><div class="k">' + ic('users') + 'كل الأخصائيين</div><div class="v">' + n(total) + '</div><div class="h">' + n(c.seen7) + ' دخلوا خلال 7 أيام</div></div>'
+      + '<div class="st"><div class="k">' + ic('hourglass') + 'في التجربة المجانية</div><div class="v">' + n(c.trial) + '</div><div class="h">' + n(o.soon.filter((x) => x.status === 'trial').length) + ' تنتهي هذا الأسبوع</div></div>'
+      + '<div class="st"><div class="k">' + ic('clock') + 'انتهت تجربتهم ولم يشتركوا</div><div class="v">' + n(c.trial_ended) + '</div><div class="h">فرصة للتواصل</div></div>'
+      + '<div class="st"><div class="k">' + ic('checkCircle') + 'مشتركون نشطون</div><div class="v">' + n(c.active) + '</div><div class="h">' + (c.expired ? n(c.expired) + ' انتهى اشتراكهم' : 'لا اشتراكات منتهية') + '</div></div>'
+      + '<div class="bar" aria-hidden="true"><i style="width:' + pct(c.trial) + '%;background:#7d8fe0"></i><i style="width:' + pct(c.trial_ended) + '%;background:#e3a14f"></i><i style="width:' + pct(c.active) + '%;background:var(--mint)"></i><i style="width:' + pct(c.expired + c.off) + '%;background:#56607e"></i></div></section>';
+    const mx = Math.max(1, ...o.months.map((m) => m.signups)), mName = (k) => new Date(k + '-15').toLocaleDateString(LOC, { month: 'long' });
+    const chart = '<div class="panel"><h2>' + ic('chart') + 'التسجيلات الجديدة<span class="aside">آخر 6 أشهر</span></h2><div class="chart">' + o.months.map((m) => '<div class="c"><span class="n">' + m.signups + '</span><div class="b" style="height:' + Math.max(4, m.signups / mx * 130) + 'px"><i style="height:' + (m.signups ? m.trials / m.signups * 100 : 0) + '%"></i></div><span class="m">' + mName(m.m) + '</span></div>').join('') + '</div><div class="legend"><span>بدأ بتجربة Google</span><span class="l2">أضافته الإدارة</span></div></div>';
+    const bkOk = o.backup.last && Date.now() / 1000 - o.backup.last < 36 * 3600;
+    const att = '<div class="panel"><h2>' + ic('bell') + 'يحتاج انتباهك</h2>'
+      + (o.soon.length ? o.soon.slice(0, 4).map((r) => '<div class="att"><div class="dot w">' + ic('hourglass') + '</div><div class="t"><b>' + esc(r.name) + '</b><span>' + (r.status === 'trial' ? 'تجربته' : 'اشتراكه') + ' تنتهي بعد ' + n(daysLeft(r.exp)) + ' يوم — ' + fmtD(r.exp) + '</span></div>' + waBtn(r, 'تواصل') + '</div>').join('') : '<div class="att"><div class="dot o">' + ic('checkCircle') + '</div><div class="t"><b>لا رخص تنتهي هذا الأسبوع</b><span>كل الأخصائيين ضمن مدتهم</span></div></div>')
+      + '<div class="att"><div class="dot ' + (bkOk ? 'o' : 'e') + '">' + ic('shield') + '</div><div class="t"><b>' + (bkOk ? 'آخر نسخة احتياطية ' + fmtDT(o.backup.last) : 'لا نسخة احتياطية حديثة') + '</b><span>' + (o.backup.offsite ? 'في القاعدة وخارجها (R2، مقفلة)' : 'داخل القاعدة فقط — التخزين الخارجي غير مربوط') + '</span></div><button class="lnk" data-go="bk">التفاصيل</button></div>'
+      + (c.total - c.wa > 0 ? '<div class="att"><div class="dot w">' + ic('wa') + '</div><div class="t"><b>' + n(c.total - c.wa) + ' أخصائي بلا رقم واتساب</b><span>يُطلب منهم عند دخولهم القادم</span></div></div>' : '') + '</div>';
+    const recent = '<div class="panel"><h2>' + ic('userPlus') + 'أحدث الأخصائيين<span class="aside"><button class="lnk" data-go="sp">الكل</button></span></h2>' + (o.recent.length ? '<div class="tblwrap"><table><thead><tr><th>الأخصائي</th><th>الحالة</th><th>سجّل</th><th>آخر دخول</th><th></th></tr></thead><tbody>' + o.recent.map((r) => '<tr><td class="nm"><b>' + esc(r.name) + '</b><span class="ltr">' + esc(r.email) + '</span></td><td><span class="pill p-' + r.status + '">' + ST_L[r.status] + '</span></td><td class="small">' + fmtD(r.created) + '</td><td class="small muted">' + ago(r.last_seen) + '</td><td>' + waBtn(r) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">لا أخصائيين بعد. أول من يدخل بحساب Google يظهر هنا.</div>') + '</div>';
+    const side2 = '<div class="panel"><h2>' + ic('activity') + 'في سطرين</h2><div class="stat2"><div><div class="v">' + n(pct(c.wa)) + '<span class="small">%</span></div><div class="k">تركوا رقم واتساب</div></div><div><div class="v">' + n(c.trial_ended + c.trial ? Math.round(c.active / Math.max(1, c.active + c.trial_ended) * 100) : 0) + '<span class="small">%</span></div><div class="k">نسبة النشطين من المنتهية تجربتهم</div></div><div><div class="v">' + n(c.off) + '</div><div class="k">موقوفون</div></div><div><div class="v">' + n(o.months[5] ? o.months[5].signups : 0) + '</div><div class="k">سجّلوا هذا الشهر</div></div></div><p class="small muted" style="margin:12px 0 0">الإيراد والاشتراكات المدفوعة تظهر هنا بعد ربط الدفع (المرحلة إ4).</p></div>';
+    return head(today) + journey + '<div class="row2">' + chart + att + '</div><div class="row3">' + recent + side2 + '</div>';
+  }
+
+  // ---------- الأخصائيون
+  function spPage() {
+    if (!S.sp) return head('جارٍ التحميل…') + '<div class="panel empty">جارٍ تحميل القائمة…</div>';
+    const rows = S.sp.map((r) => Object.assign({ st: stOf(r) }, r)), cnt = (k) => rows.filter((r) => k === 'all' || r.st === k || (k === 'nowa' && !r.wa)).length;
+    const q = S.q.trim().toLowerCase(), list = rows.filter((r) => (S.f === 'all' || r.st === S.f || (S.f === 'nowa' && !r.wa)) && (!q || (r.name + ' ' + r.email + ' ' + (r.wa || '')).toLowerCase().includes(q)));
+    const chips = [['all', 'الكل'], ['trial', 'في التجربة'], ['trial_ended', 'انتهت التجربة'], ['active', 'نشط'], ['expired', 'انتهى اشتراكه'], ['off', 'موقوف'], ['nowa', 'بلا واتساب']].map(([k, l]) => '<button class="chip" data-f="' + k + '" aria-pressed="' + (S.f === k) + '">' + l + '<span class="num">' + cnt(k) + '</span></button>').join('');
+    return head(n(rows.length) + ' أخصائي • التمديد والإيقاف وإصدار الرخص من «الإدارة الكاملة» حتى تنتقل إلى هنا')
+      + '<div class="tools"><label class="srch">' + ic('search') + '<input id="q" type="search" placeholder="ابحث بالاسم أو البريد أو الرقم" value="' + esc(S.q) + '" aria-label="بحث"></label><div class="chips" role="group" aria-label="تصفية بالحالة">' + chips + '</div></div>'
+      + '<div class="panel" style="padding:6px 12px"><div class="tblwrap"><table><thead><tr><th>الأخصائي</th><th>الحالة</th><th>تنتهي</th><th>الأجهزة</th><th>آخر دخول</th><th>سجّل</th><th>التواصل</th></tr></thead><tbody>'
+      + (list.length ? list.map((r) => '<tr><td class="nm"><b>' + esc(r.name) + '</b><span class="ltr">' + esc(r.email) + '</span></td><td><span class="pill p-' + r.st + '">' + ST_L[r.st] + '</span></td><td class="small">' + (r.exp ? fmtD(r.exp) + (r.exp > Date.now() / 1000 ? '<br><span class="muted">بعد ' + dayW(daysLeft(r.exp)) + '</span>' : '') : '<span class="muted">بلا انتهاء</span>') + '</td><td class="small">' + n((r.devices || []).length) + ' من ' + (r.devmax ? n(r.devmax) : 'بلا حد') + '</td><td class="small muted">' + ago(r.last_seen) + '</td><td class="small">' + fmtD(r.created) + '</td><td>' + (r.wa ? '<span class="ltr small muted">' + esc(r.wa) + '</span><br>' : '') + waBtn(r) + '</td></tr>').join('') : '<tr><td colspan="7" class="empty">لا نتائج' + (q ? ' لـ «' + esc(S.q) + '»' : '') + '.</td></tr>')
+      + '</tbody></table></div></div>';
+  }
+
+  // ---------- النسخ والاسترجاع
+  function bkPage() {
+    const b = S.bk; if (!b) return head('جارٍ التحميل…') + '<div class="panel empty">جارٍ تحميل النسخ…</div>';
+    const L = { daily: 'يومية', monthly: 'شهرية', manual: 'يدوية' };
+    const rows = (b.r2 || []).slice(0, 20).map((o) => ({ ts: o.ts, where: 'خارج القاعدة (R2) — ' + (L[o.key.split('/')[0]] || ''), k: o.key, size: o.size })).concat((b.backups || []).slice(0, 10).map((x) => ({ ts: x.ts, where: 'داخل القاعدة #' + x.id, i: x.id, size: x.size })));
+    const kb = (s) => s > 1048576 ? (s / 1048576).toFixed(1) + ' م.ب' : Math.max(1, Math.round(s / 1024)) + ' ك.ب';
+    return head('نسخة كاملة كل يوم تلقائياً، في مكانين')
+      + '<div class="row2" style="margin-top:0"><div class="panel"><h2>' + ic('shield') + 'النسخ المحفوظة<span class="aside"><button class="btn sm" data-a="bkNow">' + ic('plus') + 'نسخة الآن</button></span></h2>'
+      + (rows.length ? '<div class="tblwrap"><table><thead><tr><th>الوقت</th><th>المكان</th><th>الحجم</th><th></th></tr></thead><tbody>' + rows.map((r) => '<tr><td class="small">' + fmtDT(r.ts) + '</td><td>' + r.where + '</td><td class="small muted">' + kb(r.size) + '</td><td style="white-space:nowrap"><button class="btn sm ghost" data-a="dl" ' + (r.k ? 'data-k="' + esc(r.k) + '"' : 'data-i="' + r.i + '"') + '>' + ic('download') + 'تنزيل</button> <button class="btn sm ghost danger" data-a="res" ' + (r.k ? 'data-k="' + esc(r.k) + '"' : 'data-i="' + r.i + '"') + '>' + ic('history') + 'استرجاع</button></td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">لا نسخ بعد. اضغط «نسخة الآن».</div>') + '</div>'
+      + '<div class="panel"><h2>' + ic('help') + 'كيف تحمي بياناتك</h2><div class="att"><div class="dot o">' + ic('shield') + '</div><div class="t"><b>مقفلة ضد الحذف</b><span>النسخ اليومية 30 يوماً، والشهرية سنة، لا يحذفها أحد قبل ذلك.</span></div></div><div class="att"><div class="dot o">' + ic('history') + '</div><div class="t"><b>الاسترجاع آمن</b><span>يأخذ لقطة من الوضع الحالي أولاً، فيمكن التراجع عنه.</span></div></div><div class="att"><div class="dot w">' + ic('download') + '</div><div class="t"><b>احتفظ بنسخة عندك</b><span>نزّل نسخة كل أسبوع واحفظها في Google Drive أو جهازك.</span></div></div>'
+      + (b.offsite ? '' : '<div class="err" style="margin:10px 0 0">التخزين الخارجي (R2) غير مربوط بهذا الخادم.</div>') + '</div></div>';
+  }
+
+  function render() {
+    const pg = page(), body = pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : ovPage();
+    document.title = TITLE[pg] + ' — إدارة زنها';
+    $('#app').innerHTML = '<div class="shell">' + side() + '<main id="main" tabindex="-1">' + (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') + body + '</main></div>';
+  }
+  async function load() {
+    const pg = page(); S.err = '';
+    try {
+      if (!S.me) S.me = (await api('GET', '/api/me')).me;
+      if (!S.ov) S.ov = await api('GET', '/api/overview');
+      if (pg === 'sp' && !S.sp) S.sp = (await api('GET', '/api/specialists')).specialists;
+      if (pg === 'bk' && !S.bk) S.bk = await api('GET', '/api/backups');
+    } catch (e) { S.err = e.status === 401 ? 'انتهت جلسة الدخول. أعد تحميل الصفحة لتدخل من جديد.' : e.status === 403 ? 'هذا القسم لا يتاح بصلاحياتك.' : e.message; }
+    render();
+  }
+  async function getFile(q) { const r = await fetch(q, { credentials: 'same-origin', cache: 'no-store' }); if (!r.ok) throw new Error('تعذّر التنزيل'); const m = /filename="([^"]+)"/.exec(r.headers.get('content-disposition') || ''); const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = m ? m[1] : 'zenha_admin_backup.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  document.addEventListener('click', async (e) => {
+    const go = e.target.closest('[data-go]'); if (go) { location.hash = '#/' + go.dataset.go; return; }
+    const f = e.target.closest('[data-f]'); if (f) { S.f = f.dataset.f; render(); return; }
+    const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.k, i = a.dataset.i;
+    try {
+      if (a.dataset.a === 'bkNow') { const j = await api('POST', '/api/backup'); toast(j.r2 ? 'أُخذت نسخة وحُفظت خارج القاعدة' : 'أُخذت نسخة داخل القاعدة'); S.bk = null; S.ov = null; await load(); }
+      if (a.dataset.a === 'dl') await getFile(k ? '/api/backups/r2?key=' + encodeURIComponent(k) : '/api/backups/' + i);
+      if (a.dataset.a === 'res') {
+        const t = prompt('الاسترجاع يستبدل بيانات الإدارة الحالية كلها بهذه النسخة، وتُؤخذ لقطة من الوضع الحالي قبله.\nللتأكيد اكتب كلمة: استرجاع'); if (t === null) return;
+        if (t.trim() !== 'استرجاع') { toast('لم يُسترجع شيء: كلمة التأكيد غير مطابقة'); return; }
+        const j = await api('POST', '/api/restore', Object.assign({ confirm: 'استرجاع' }, k ? { key: k } : { id: +i })); toast('تم الاسترجاع. لقطة الأمان قبله رقم ' + j.safety); S.bk = S.ov = S.sp = null; await load();
+      }
+    } catch (x) { toast(x.message); }
+  });
+  document.addEventListener('input', (e) => { if (e.target.id !== 'q') return; S.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); });
+  window.addEventListener('hashchange', () => { load().then(() => { const m = $('#main'); if (m) m.focus({ preventScroll: true }); window.scrollTo(0, 0); }); });
+  load();
+})();

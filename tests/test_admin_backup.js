@@ -19,13 +19,13 @@ function r2() {   // حاوية R2 مبسّطة بالواجهة نفسها (put
   assert.strictEqual((await call(O, 'GET', '/api/me')).s, 200);
   await call(O, 'POST', '/api/members', { email: 'helper@gmail.com', role: 'admin' });
   await call(O, 'PUT', '/api/store/users', { v: box(1), ver: 0 }); await call(O, 'PUT', '/api/store/users', { v: box(2), ver: 1 }); await call(O, 'PUT', '/api/store/users', { v: box(3), ver: 2 });
-  await call(O, 'POST', '/api/specialists', { email: 'dr.a@gmail.com', name: 'د. أ' });
+  await call(O, 'POST', '/api/specialists', { email: 'dr.a@gmail.com', name: 'د. أ' }); await env.DB.prepare("ALTER TABLE specialists ADD COLUMN wa TEXT").run().catch(() => { }); await env.DB.prepare("UPDATE specialists SET wa = '+201001234567' WHERE email = 'dr.a@gmail.com'").run();
   // 1) النسخة اليومية تذهب للقاعدة وخارجها
   const id = await W.default.scheduled({}, env, {}); assert(id > 0); const day = new Date().toISOString().slice(0, 10), mon = day.slice(0, 7);
   assert(BK.m.has('daily/' + day + '.json') && BK.m.has('monthly/' + mon + '.json')); const snap = JSON.parse(BK.m.get('daily/' + day + '.json').v);
   assert.strictEqual(snap.app, 'zenha-admin'); assert.strictEqual(snap.store[0].k, 'users'); assert.strictEqual(snap.specialists[0].email, 'dr.a@gmail.com'); assert(snap.audit.length > 0);
   assert(/^[0-9a-f]{64}$/.test(BK.m.get('daily/' + day + '.json').meta.sha256));
-  const h = await (await W.default.fetch(new Request('https://admin.example/health'), env)).json(); assert.strictEqual(h.offsite, true); assert.strictEqual(h.ver, '0.2');
+  const h = await (await W.default.fetch(new Request('https://admin.example/health'), env)).json(); assert.strictEqual(h.offsite, true); assert.strictEqual(h.ver, '0.3');
   ok('النسخة اليومية: في القاعدة وفي R2 (daily + monthly) ببصمة SHA-256، وتشمل التخزين المشفّر والأعضاء والأخصائيين وسجل التدقيق، و/health يعلن offsite');
   // 2) القائمة والتنزيل للمالك وحده
   const m1 = await call(O, 'POST', '/api/backup'); assert(m1.j.r2 && /^manual\//.test(m1.j.r2)); const L = await call(O, 'GET', '/api/backups');
@@ -46,7 +46,7 @@ function r2() {   // حاوية R2 مبسّطة بالواجهة نفسها (put
   assert.strictEqual((await call(O, 'GET', '/api/store/users')).j.v, null);
   const R = await call(O, 'POST', '/api/restore', { key: 'daily/' + day + '.json', confirm: 'استرجاع' }); assert.strictEqual(R.s, 200, R.t); assert(R.j.safety > 0);
   const g2 = await call(O, 'GET', '/api/store/users'); assert.deepStrictEqual(g2.j.v, box(3)); assert(g2.j.ver > 1000);
-  assert.strictEqual((await call(O, 'GET', '/api/specialists')).j.specialists[0].email, 'dr.a@gmail.com'); assert.strictEqual((await call('helper@gmail.com', 'GET', '/api/me')).s, 200);
+  assert.strictEqual((await call(O, 'GET', '/api/specialists')).j.specialists[0].email, 'dr.a@gmail.com'); assert.strictEqual((await call(O, 'GET', '/api/specialists')).j.specialists[0].wa, '+201001234567', 'الاسترجاع يعيد رقم الواتساب'); assert.strictEqual((await call('helper@gmail.com', 'GET', '/api/me')).s, 200);
   assert.strictEqual((await call(O, 'GET', '/api/me')).j.me.role, 'owner');
   const pre = JSON.parse((await call(O, 'GET', '/api/backups/' + R.j.safety)).t); assert.strictEqual(pre.label, 'pre-restore'); assert.strictEqual(pre.store.length, 0);
   assert.strictEqual((await call(O, 'PUT', '/api/store/users', { v: box(9), ver: 4 })).s, 409, 'متصفح على إصدار قديم لا يكتب فوق المسترجَع');
@@ -58,5 +58,13 @@ function r2() {   // حاوية R2 مبسّطة بالواجهة نفسها (put
   BK.locked.add('monthly/'); await W.default.scheduled({}, env, {}); assert.strictEqual([...BK.m.keys()].filter((k) => k.startsWith('daily/')).length, 35);
   ok('التدوير: يبقى 35 يومية و13 شهرية و50 يدوية، وما يحميه قفل الحاوية لا يوقف النسخة');
   const A = await call(O, 'GET', '/api/audit'); assert(['restore', 'store.undo', 'backup.download'].every((a) => A.j.rows.some((r) => r.action === a))); ok('الاسترجاع والتراجع والتنزيل في سجل التدقيق');
-  console.log('\nنجح', n, 'اختبارات النسخ والاسترجاع في إدارة زنها 0.2');
+  // 0.3 «نظرة عامة» بأرقام حقيقية
+  const T = Math.floor(Date.now() / 1000), ins = (e, st, exp, cr, wa, by) => env.DB.prepare('INSERT INTO specialists (email, name, exp, status, lic, created, updated, updated_by, note, devmax, wa) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, 2, ?)').bind(e, e.split('@')[0], exp, st, cr, cr, by, '', wa).run();
+  await ins('t1@x.com', 'trial', T + 2 * 86400, T - 86400, '+201001234567', 'google-trial'); await ins('t2@x.com', 'trial', T - 86400, T - 20 * 86400, null, 'google-trial'); await ins('p1@x.com', 'active', T + 300 * 86400, T - 40 * 86400, '+966501234567', O); await ins('o1@x.com', 'off', 0, T - 50 * 86400, null, O);
+  const ov = await call(O, 'GET', '/api/overview'); const c = ov.j.counts; assert.strictEqual(ov.s, 200);
+  assert.deepStrictEqual([c.trial, c.trial_ended, c.active, c.off, c.wa], [1, 1, 2, 1, 3], JSON.stringify(c)); assert.deepStrictEqual(ov.j.soon.map((x) => x.email), ['t1@x.com']); assert.strictEqual(ov.j.soon[0].wa, '+201001234567');
+  assert.strictEqual(ov.j.months.length, 6); assert(ov.j.months[5].signups >= 1); assert(ov.j.recent.some((x) => x.email === 't1@x.com')); assert(ov.j.backup.last > 0 && ov.j.backup.offsite);
+  assert.strictEqual((await call('nobody@x.com', 'GET', '/api/overview')).s, 403); assert((await call(O, 'GET', '/api/specialists')).j.specialists.some((x) => x.wa === '+966501234567'));
+  ok('«نظرة عامة»: حالات الأخصائيين (تجربة، انتهت تجربته، نشط، موقوف)، ومن تنتهي رخصته خلال 7 أيام مع واتسابه، والتسجيلات 6 أشهر، وآخر نسخة؛ وقائمة الأخصائيين تحمل الواتساب');
+  console.log('\nنجح', n, 'اختبارات النسخ والاسترجاع ولوحة المالك في إدارة زنها 0.3');
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1400)); process.exit(1); });
