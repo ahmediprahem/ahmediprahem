@@ -24,7 +24,7 @@
   const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع' };
   const LOC = 'ar-EG-u-nu-latn';      // أرقام لاتينية في التواريخ أيضاً، فلا يختلط ٢٨ مع 28
   const ST_L = { trial: 'في التجربة', trial_ended: 'انتهت التجربة', active: 'نشط', expired: 'انتهى اشتراكه', off: 'موقوف' };
-  const fmtD = (ts) => ts ? new Date(ts * 1000).toLocaleDateString(LOC, { day: 'numeric', month: 'long' }) : '—';
+  const fmtD = (ts) => { if (!ts) return '—'; const d = new Date(ts * 1000), o = { day: 'numeric', month: 'long' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString(LOC, o); };      // السنة تظهر إن لم تكن الحالية
   const fmtDT = (ts) => ts ? new Date(ts * 1000).toLocaleString(LOC, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '—';
   const n = (v) => '<span class="num">' + Number(v || 0).toLocaleString('en-US') + '</span>';
   const dayW = (k) => { k = Math.abs(k); return k === 1 ? 'يوم واحد' : k === 2 ? 'يومين' : '<span class="num">' + k + '</span> ' + (k >= 3 && k <= 10 ? 'أيام' : 'يوماً'); };
@@ -48,9 +48,9 @@
         : '<button class="nv" data-go="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + ic(i) + l + (k === 'sp' && soonN ? '<span class="cnt" title="رخص تنتهي خلال 7 أيام">' + soonN + '</span>' : '') + '</button>').join('')).join('')
       + '<div class="foot">إصدار الخادم <span class="num">' + esc(S.ov ? S.ov.ver : '') + '</span><br><a href="/">الإدارة الكاملة (الرخص والأعضاء)</a></div></aside>';
   }
-  function head(sub) {
+  function head(sub, act) {
     const who = S.me ? S.me.email : '';
-    return '<div class="head"><div><h1>' + TITLE[page()] + '</h1><div class="sub">' + sub + '</div></div><div class="sp"></div>'
+    return '<div class="head"><div><h1>' + TITLE[page()] + '</h1><div class="sub">' + sub + '</div></div><div class="sp"></div>' + (act || '')
       + '<div class="who"><div class="av">' + esc((who[0] || 'ز').toUpperCase()) + '</div><div><b>' + (S.me && S.me.role === 'owner' ? 'المالك' : 'عضو الإدارة') + '</b><br><span class="ltr muted">' + esc(who) + '</span></div></div></div>';
   }
 
@@ -83,10 +83,10 @@
     const rows = S.sp.map((r) => Object.assign({ st: stOf(r) }, r)), cnt = (k) => rows.filter((r) => k === 'all' || r.st === k || (k === 'nowa' && !r.wa)).length;
     const q = S.q.trim().toLowerCase(), list = rows.filter((r) => (S.f === 'all' || r.st === S.f || (S.f === 'nowa' && !r.wa)) && (!q || (r.name + ' ' + r.email + ' ' + (r.wa || '')).toLowerCase().includes(q)));
     const chips = [['all', 'الكل'], ['trial', 'في التجربة'], ['trial_ended', 'انتهت التجربة'], ['active', 'نشط'], ['expired', 'انتهى اشتراكه'], ['off', 'موقوف'], ['nowa', 'بلا واتساب']].map(([k, l]) => '<button class="chip" data-f="' + k + '" aria-pressed="' + (S.f === k) + '">' + l + '<span class="num">' + cnt(k) + '</span></button>').join('');
-    return head(n(rows.length) + ' أخصائي • التمديد والإيقاف وإصدار الرخص من «الإدارة الكاملة» حتى تنتقل إلى هنا')
+    return head(n(rows.length) + ' أخصائي • اضغط «إدارة» لتفعيل اشتراك أو تمديد أو إيقاف', '<button class="btn" data-a="spNew">' + ic('userPlus') + 'أخصائي جديد</button>')
       + '<div class="tools"><label class="srch">' + ic('search') + '<input id="q" type="search" placeholder="ابحث بالاسم أو البريد أو الرقم" value="' + esc(S.q) + '" aria-label="بحث"></label><div class="chips" role="group" aria-label="تصفية بالحالة">' + chips + '</div></div>'
-      + '<div class="panel" style="padding:6px 12px"><div class="tblwrap"><table><thead><tr><th>الأخصائي</th><th>الحالة</th><th>تنتهي</th><th>الأجهزة</th><th>آخر دخول</th><th>سجّل</th><th>التواصل</th></tr></thead><tbody>'
-      + (list.length ? list.map((r) => '<tr><td class="nm"><b>' + esc(r.name) + '</b><span class="ltr">' + esc(r.email) + '</span></td><td><span class="pill p-' + r.st + '">' + ST_L[r.st] + '</span></td><td class="small">' + (r.exp ? fmtD(r.exp) + (r.exp > Date.now() / 1000 ? '<br><span class="muted">بعد ' + dayW(daysLeft(r.exp)) + '</span>' : '') : '<span class="muted">بلا انتهاء</span>') + '</td><td class="small">' + n((r.devices || []).length) + ' من ' + (r.devmax ? n(r.devmax) : 'بلا حد') + '</td><td class="small muted">' + ago(r.last_seen) + '</td><td class="small">' + fmtD(r.created) + '</td><td>' + (r.wa ? '<span class="ltr small muted">' + esc(r.wa) + '</span><br>' : '') + waBtn(r) + '</td></tr>').join('') : '<tr><td colspan="7" class="empty">لا نتائج' + (q ? ' لـ «' + esc(S.q) + '»' : '') + '.</td></tr>')
+      + '<div class="panel" style="padding:6px 12px"><div class="tblwrap"><table><thead><tr><th>الأخصائي</th><th>الحالة</th><th>تنتهي</th><th>الأجهزة</th><th>آخر دخول</th><th>سجّل</th><th>التواصل</th><th></th></tr></thead><tbody>'
+      + (list.length ? list.map((r) => '<tr><td class="nm"><b>' + esc(r.name) + '</b><span class="ltr">' + esc(r.email) + '</span></td><td><span class="pill p-' + r.st + '">' + ST_L[r.st] + '</span></td><td class="small">' + (r.exp ? fmtD(r.exp) + (r.exp > Date.now() / 1000 ? '<br><span class="muted">بعد ' + dayW(daysLeft(r.exp)) + '</span>' : '') : '<span class="muted">بلا انتهاء</span>') + '</td><td class="small">' + n((r.devices || []).length) + ' من ' + (r.devmax ? n(r.devmax) : 'بلا حد') + '</td><td class="small muted">' + ago(r.last_seen) + '</td><td class="small">' + fmtD(r.created) + '</td><td>' + (r.wa ? '<span class="ltr small muted">' + esc(r.wa) + '</span><br>' : '') + waBtn(r) + '</td><td><button class="btn sm ghost" data-a="spOpen" data-e="' + esc(r.email) + '">إدارة</button></td></tr>').join('') : '<tr><td colspan="8" class="empty">لا نتائج' + (q ? ' لـ «' + esc(S.q) + '»' : '') + '.</td></tr>')
       + '</tbody></table></div></div>';
   }
 
@@ -102,6 +102,60 @@
       + '<div class="panel"><h2>' + ic('help') + 'كيف تحمي بياناتك</h2><div class="att"><div class="dot o">' + ic('shield') + '</div><div class="t"><b>مقفلة ضد الحذف</b><span>النسخ اليومية 30 يوماً، والشهرية سنة، لا يحذفها أحد قبل ذلك.</span></div></div><div class="att"><div class="dot o">' + ic('history') + '</div><div class="t"><b>الاسترجاع آمن</b><span>يأخذ لقطة من الوضع الحالي أولاً، فيمكن التراجع عنه.</span></div></div><div class="att"><div class="dot w">' + ic('download') + '</div><div class="t"><b>احتفظ بنسخة عندك</b><span>نزّل نسخة كل أسبوع واحفظها في Google Drive أو جهازك.</span></div></div>'
       + (b.offsite ? '' : '<div class="err" style="margin:10px 0 0">التخزين الخارجي (R2) غير مربوط بهذا الخادم.</div>') + '</div></div>';
   }
+
+  // ---------- إ2: إدارة الأخصائي (لوحة جانبية) ومفتاح التوقيع
+  // الرخصة توقَّع في هذا المتصفح بمفتاح المدير الخاص بعد فتحه بكلمة سر المدير؛ المفتاح لا يُرسل ولا يُحفظ، ويُقفل تلقائياً بعد 15 دقيقة.
+  const K = { priv: null, t: 0, pub: null };
+  const keyOn = () => K.priv && Date.now() - K.t < 15 * 60e3;
+  async function unlock(pw) {
+    const ra = await api('GET', '/api/store/keys:auth'); if (!ra.v) throw new Error('لم يُعدّ حساب المدير بعد. افتح «الإدارة الكاملة» مرة أولاً.');
+    const box = JSON.parse(decodeURIComponent(escape(atob(ra.v.ct)))), auth = box.auth;
+    try { K.priv = await window.HSec.unwrapPriv(auth.wrap, pw); } catch (e) { throw new Error('كلمة سر المدير غير صحيحة'); } K.pub = auth.pub; K.t = Date.now();
+  }
+  async function license(x) { const t = Math.floor(Date.now() / 1000), lu = /^lu:(.+)$/.exec(x.note || ''), pl = { v: 1, t: 'em', u: 'em:' + x.email, em: x.email, n: x.name, iat: t, exp: x.exp || 0 }; if (lu) pl.lu = lu[1]; K.t = Date.now(); return window.HSec.sign(K.priv, pl); }
+  async function spSave(x, resign) { const body = { email: x.email, name: x.name, exp: x.exp || 0, status: x.status || 'active', note: x.note || '', devmax: x.devmax == null ? 2 : x.devmax }; if (x.wa !== undefined) body.wa = x.wa; if (resign) body.lic = await license(x); await api('POST', '/api/specialists', body); }
+  const dlgOpen = (html) => { let d = $('#dlg'); if (!d) { d = document.createElement('dialog'); d.id = 'dlg'; d.className = 'drawer'; document.body.appendChild(d); d.addEventListener('close', () => { S.open = null; }); } d.innerHTML = html; if (!d.open) d.showModal(); };
+  const keyBox = (msg) => keyOn() ? '<div class="keyst on">' + ic('lock') + 'مفتاح التوقيع مفتوح لهذه الجلسة</div>' : '<div class="keybox"><div class="keyst">' + ic('lock') + (msg || 'تفعيل الاشتراك والتمديد يحتاجان مفتاح التوقيع') + '</div><div class="kr"><input id="kpw" type="password" autocomplete="current-password" placeholder="كلمة سر المدير" aria-label="كلمة سر المدير"><button class="btn sm" data-a="unlock">فتح المفتاح</button></div><div id="kerr" class="small" style="color:var(--err)"></div></div>';
+  function drawer(email) {
+    const r = (S.sp || []).find((x) => x.email === email); if (!r) return; S.open = email; const st = stOf(r), t = Date.now() / 1000;
+    const per = [[30, 'شهر'], [90, '3 أشهر'], [365, 'سنة']].map(([d, l]) => '<button class="btn sm ghost" data-a="sub" data-d="' + d + '"' + (keyOn() ? '' : ' disabled') + '>' + l + '</button>').join('');
+    dlgOpen('<form method="dialog" class="dh"><div><h3>' + esc(r.name) + '</h3><span class="ltr muted small">' + esc(r.email) + '</span></div><span class="pill p-' + st + '">' + ST_L[st] + '</span><button class="x" aria-label="إغلاق">' + ic('xCircle') + '</button></form>'
+      + '<div class="db"><dl class="facts"><div><dt>تنتهي</dt><dd>' + (r.exp ? fmtD(r.exp) + (r.exp > t ? ' <span class="muted">(بعد ' + dayW(daysLeft(r.exp)) + ')</span>' : ' <span style="color:var(--err)">(انتهت)</span>') : 'بلا انتهاء') + '</dd></div><div><dt>سجّل</dt><dd>' + fmtD(r.created) + '</dd></div><div><dt>آخر دخول</dt><dd>' + ago(r.last_seen) + '</dd></div></dl>'
+      + '<section><h4>الاشتراك</h4>' + keyBox() + '<p class="small muted">تفعيل اشتراك يبدأ من ' + (r.exp && r.exp > t ? 'نهاية مدته الحالية' : 'اليوم') + ':</p><div class="btns">' + per + '</div>'
+      + (st === 'trial' || st === 'trial_ended' ? '<div class="btns" style="margin-top:8px"><button class="btn sm ghost" data-a="trial7"' + (keyOn() ? '' : ' disabled') + '>تمديد التجربة 7 أيام</button></div>' : '') + '</section>'
+      + '<section><h4>التواصل</h4><div class="kr"><input id="dwa" type="tel" dir="ltr" placeholder="بمفتاح الدولة، مثل +20 100 123 4567" value="' + esc(r.wa || '') + '" aria-label="رقم الواتساب"><button class="btn sm ghost" data-a="saveWa">حفظ</button></div>' + (r.wa ? '<p style="margin:8px 0 0">' + waBtn(r, 'افتح واتساب') + '</p>' : '') + '</section>'
+      + '<section><h4>الأجهزة</h4><div class="kr"><label class="small muted" for="ddm">الحد</label><select id="ddm">' + [1, 2, 3, 5, 0].map((v) => '<option value="' + v + '"' + ((r.devmax == null ? 2 : r.devmax) === v ? ' selected' : '') + '>' + (v ? v : 'بلا حد') + '</option>').join('') + '</select></div>'
+      + ((r.devices || []).length ? '<ul class="devs">' + r.devices.map((d) => '<li><span>' + esc(d.label || 'جهاز') + ' <span class="muted small">آخر استعمال ' + ago(d.last) + '</span></span><button class="lnk" data-a="devFree" data-dev="' + esc(d.dev) + '">تحرير</button></li>').join('') + '</ul>' : '<p class="small muted">لم يدخل من أي جهاز بعد.</p>') + '</section>'
+      + '<section class="danger"><h4>الحساب</h4><div class="btns"><button class="btn sm ghost" data-a="toggle">' + (r.status === 'off' ? 'إعادة تفعيل الحساب' : 'إيقاف الحساب') + '</button><button class="btn sm ghost danger" data-a="spDel">حذف الأخصائي</button></div></section></div>');
+  }
+  function newForm() {
+    dlgOpen('<form method="dialog" class="dh"><div><h3>أخصائي جديد</h3><span class="muted small">يدخل «زنها Pro» ببريده (Google أو كلمة سر)</span></div><button class="x" aria-label="إغلاق">' + ic('xCircle') + '</button></form><div class="db">'
+      + '<label class="fl">البريد<input id="nem" type="email" dir="ltr" placeholder="doctor@gmail.com"></label><label class="fl">الاسم<input id="nnm" placeholder="د. سارة أحمد"></label><label class="fl">رقم الواتساب (اختياري)<input id="nwa" type="tel" dir="ltr" placeholder="+201001234567"></label>'
+      + '<div class="two"><label class="fl">المدة<select id="nd"><option value="14">تجربة 14 يوماً</option><option value="30" selected>شهر</option><option value="90">3 أشهر</option><option value="365">سنة</option><option value="0">بلا انتهاء</option></select></label><label class="fl">حد الأجهزة<select id="ndm"><option>1</option><option selected>2</option><option>3</option><option>5</option><option value="0">بلا حد</option></select></label></div>'
+      + keyBox('إضافة أخصائي تحتاج مفتاح التوقيع') + '<div id="nerr" class="small" style="color:var(--err)"></div><p><button class="btn" data-a="spAdd"' + (keyOn() ? '' : ' disabled') + '>' + ic('userPlus') + 'إضافة</button></p></div>');
+  }
+  async function spReload() { S.sp = (await api('GET', '/api/specialists')).specialists; S.ov = null; S.ov = await api('GET', '/api/overview'); render(); if (S.open) drawer(S.open); }
+  async function act(name, el) {
+    const r = (S.sp || []).find((x) => x.email === S.open), t = Math.floor(Date.now() / 1000);
+    if (name === 'unlock') { const pw = ($('#kpw') || {}).value || ''; if (!pw) return; try { await unlock(pw); } catch (e) { $('#kerr').textContent = e.message; return; } if (S.open) drawer(S.open); else newForm(); toast('فُتح مفتاح التوقيع لمدة 15 دقيقة'); return; }
+    if (name === 'spNew') return newForm();
+    if (name === 'spAdd') {
+      const em = $('#nem').value.trim().toLowerCase(), nm = $('#nnm').value.trim(), d = +$('#nd').value, wa = $('#nwa').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $('#nerr').textContent = 'اكتب بريد الأخصائي'; return; } if (!nm) { $('#nerr').textContent = 'اكتب اسم الأخصائي'; return; }
+      if ((S.sp || []).some((x) => x.email === em)) { $('#nerr').textContent = 'هذا البريد مضاف من قبل'; return; }
+      try { await spSave({ email: em, name: nm, exp: d ? t + d * 86400 : 0, status: d === 14 ? 'trial' : 'active', devmax: +$('#ndm').value, wa: wa || undefined }, true); } catch (e) { $('#nerr').textContent = e.message; return; }
+      $('#dlg').close(); toast('أُضيف ' + nm + ' — يدخل ببريده الآن'); return spReload();
+    }
+    if (!r) return; const base = r.exp && r.exp > t ? r.exp : t;
+    if (name === 'sub') { const d = +el.dataset.d; await spSave(Object.assign({}, r, { status: 'active', exp: base + d * 86400 }), true); toast('فُعّل اشتراك ' + r.name + ' حتى ' + fmtD(base + d * 86400)); return spReload(); }
+    if (name === 'trial7') { await spSave(Object.assign({}, r, { status: 'trial', exp: base + 7 * 86400 }), true); toast('مُدّدت تجربة ' + r.name + ' حتى ' + fmtD(base + 7 * 86400)); return spReload(); }
+    if (name === 'toggle') { const off = r.status !== 'off'; if (off && !confirm('إيقاف حساب ' + r.name + '؟ لن يستطيع الدخول حتى تعيد تفعيله.')) return; await spSave(Object.assign({}, r, { status: off ? 'off' : (r.exp && r.exp < t && r.status === 'trial' ? 'trial' : 'active') }), false); toast(off ? 'أُوقف الحساب' : 'أُعيد تفعيل الحساب'); return spReload(); }
+    if (name === 'saveWa') { const v = $('#dwa').value.trim(); await spSave(Object.assign({}, r, { wa: v }), false); toast(v ? 'حُفظ رقم الواتساب' : 'حُذف رقم الواتساب'); return spReload(); }
+    if (name === 'devFree') { if (!confirm('تحرير هذا الجهاز؟ سيُطلب منه الدخول من جديد.')) return; await api('DELETE', '/api/specialists/' + encodeURIComponent(r.email) + '/devices/' + encodeURIComponent(el.dataset.dev)); toast('حُرّر الجهاز'); return spReload(); }
+    if (name === 'spDel') { const t2 = prompt('حذف ' + r.name + ' نهائياً من «زنها Pro»؟ لن يستطيع الدخول، وتبقى بيانات عملائه على أجهزته.\nللتأكيد اكتب بريده:'); if (t2 === null) return; if (t2.trim().toLowerCase() !== r.email) { toast('لم يُحذف: البريد غير مطابق'); return; } await api('DELETE', '/api/specialists/' + encodeURIComponent(r.email)); $('#dlg').close(); toast('حُذف ' + r.name); return spReload(); }
+  }
+  document.addEventListener('change', async (e) => { if (e.target.id !== 'ddm' || !S.open) return; const r = (S.sp || []).find((x) => x.email === S.open); try { await spSave(Object.assign({}, r, { devmax: +e.target.value }), false); toast('حُدّث حد الأجهزة'); await spReload(); } catch (x) { toast(x.message); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'kpw') { e.preventDefault(); act('unlock'); } });
 
   function render() {
     const pg = page(), body = pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : ovPage();
@@ -123,6 +177,7 @@
     const go = e.target.closest('[data-go]'); if (go) { location.hash = '#/' + go.dataset.go; return; }
     const f = e.target.closest('[data-f]'); if (f) { S.f = f.dataset.f; render(); return; }
     const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.k, i = a.dataset.i;
+    if (['unlock', 'spNew', 'spAdd', 'sub', 'trial7', 'toggle', 'saveWa', 'devFree', 'spDel', 'spOpen'].indexOf(a.dataset.a) >= 0) { e.preventDefault(); try { if (a.dataset.a === 'spOpen') drawer(a.dataset.e); else await act(a.dataset.a, a); } catch (x) { toast(x.message); } return; }
     try {
       if (a.dataset.a === 'bkNow') { const j = await api('POST', '/api/backup'); toast(j.r2 ? 'أُخذت نسخة وحُفظت خارج القاعدة' : 'أُخذت نسخة داخل القاعدة'); S.bk = null; S.ov = null; await load(); }
       if (a.dataset.a === 'dl') await getFile(k ? '/api/backups/r2?key=' + encodeURIComponent(k) : '/api/backups/' + i);

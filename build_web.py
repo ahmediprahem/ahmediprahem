@@ -67,7 +67,7 @@ open(os.path.join(H, 'worker', 'admin', 'public', '_headers'), 'w', encoding='ut
 def _console():
     alex = ''.join("@font-face{font-family:'Zn Alexandria';font-style:normal;font-display:swap;font-weight:500 800;src:url(data:font/woff2;base64,%s) format('woff2');unicode-range:%s}\n" % (base64.b64encode(open(os.path.join(H, 'assets', 'fonts', 'alexandria-%s-500-800.woff2' % sub), 'rb').read()).decode(), rng) for sub, rng in RANGES.items())
     t = R(os.path.join('admin_console', 'console.html'))
-    return t.replace('/*FONTS*/', font_css() + alex).replace('/*CSS*/', R(os.path.join('admin_console', 'console.css'))).replace('/*ICONS*/', R('icons_lucide.js')).replace('/*JS*/', R(os.path.join('admin_console', 'console.js')))
+    return t.replace('/*FONTS*/', font_css() + alex).replace('/*CSS*/', R(os.path.join('admin_console', 'console.css'))).replace('/*ICONS*/', R('icons_lucide.js') + '\n' + R('sec.js')).replace('/*JS*/', R(os.path.join('admin_console', 'console.js')))
 os.makedirs(os.path.join(H, 'worker', 'admin', 'public', 'console'), exist_ok=True)
 open(os.path.join(H, 'worker', 'admin', 'public', 'console', 'index.html'), 'w', encoding='utf-8').write(_console())
 # «حصتي»: تطبيق العميل ملف واحد (hissati.html)، ونسخة المحطة الوسيطة الجاهزة للصق في Cloudflare (worker/relay/dist/worker.js) وهي تقدّمه على «/»

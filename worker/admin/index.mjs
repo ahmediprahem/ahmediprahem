@@ -7,7 +7,7 @@
 // (تحكّم تفاؤلي بالتزامن: الكتابة على إصدار قديم تُرفض 409 بدل أن تمحو تعديل غيرك). كل كتابة في سجل التدقيق، ونسخة احتياطية يومية.
 // الإعداد (متغيرات Worker): ACCESS_TEAM = اسم الفريق (xxx في xxx.cloudflareaccess.com)، ACCESS_AUD = رمز الجمهور لتطبيق Access،
 // OWNER_EMAIL = بريد المالك الأول (يُضاف تلقائياً مالكاً ولا يمكن حذفه أو تخفيضه). D1 باسم DB.
-const VER = '0.3';
+const VER = '0.4';
 export const PERMS = ['users', 'lic', 'settings', 'publish', 'clients', 'audit'];   // الأخصائيون والأجهزة | إصدار الرخص والأكواد | الإعدادات الرئيسية | النشر | العملاء والخطط | سجل التدقيق
 const KEY_PERM = { users: 'users', keys: 'lic', lic: 'lic', settings: 'settings', site: 'publish', clients: 'clients' };   // بادئة المفتاح ← الصلاحية المطلوبة
 const LIM = { box: 4 * 1024 * 1024, keyLen: 80, members: 50, auditPage: 100, backups: 30, skew: 60, hist: 20, r2daily: 35, r2manual: 50, r2monthly: 13 };
@@ -27,6 +27,7 @@ const SCHEMA = [
 ];
 const MIGRATE = ['ALTER TABLE specialists ADD COLUMN devmax INTEGER DEFAULT 2', 'ALTER TABLE specialists ADD COLUMN wa TEXT'];      // wa: واتساب الأخصائي (1.88)   // لقواعد أُنشئت قبل العمود؛ الخطأ «موجود» يُتجاهل
 const now = () => Math.floor(Date.now() / 1000);
+const normWa = (v) => { let t = String(v || '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s\-().]/g, ''); if (t.startsWith('00')) t = '+' + t.slice(2); return /^\+[1-9]\d{7,14}$/.test(t) ? t : ''; };      // 0.4: نفس توحيد موقع الأخصائيين
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 const err = (s, code, msg) => json({ ok: false, code, error: msg }, s);
 const one = (db, q, ...a) => db.prepare(q).bind(...a).first();
@@ -127,10 +128,12 @@ async function api(req, env, url) {
     const email = normEmail(J.email); if (!emailOk(email)) return err(400, 'email', 'بريد غير صالح'); const name = String(J.name || '').trim().slice(0, 60); if (!name) return err(400, 'name', 'اكتب اسم الأخصائي');
     const status = J.status === 'off' ? 'off' : 'active', exp = Math.max(0, parseInt(J.exp || '0', 10) || 0), lic = J.lic == null ? null : String(J.lic), devmax = J.devmax == null ? 2 : Math.max(0, Math.min(50, parseInt(J.devmax, 10) || 0));
     if (lic !== null && (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(lic) || lic.length > 4000)) return err(400, 'lic', 'رخصة غير صالحة');
+    const status2 = J.status === 'off' ? 'off' : J.status === 'trial' ? 'trial' : 'active', wa = J.wa === undefined ? undefined : J.wa === '' ? '' : normWa(J.wa); if (J.wa && !wa) return err(400, 'wa', 'رقم واتساب غير صالح (اكتبه بمفتاح الدولة)');
     const ex = await one(db, 'SELECT email FROM specialists WHERE email = ?', email); const n = await one(db, 'SELECT COUNT(*) AS n FROM specialists'); if (!ex && n && n.n >= 2000) return err(429, 'many', 'عدد كبير');
-    if (ex) await run(db, 'UPDATE specialists SET name = ?, exp = ?, status = ?, lic = COALESCE(?, lic), updated = ?, updated_by = ?, note = ?, devmax = ? WHERE email = ?', name, exp, status, lic, now(), me.email, String(J.note || '').slice(0, 200), devmax, email);
-    else await run(db, 'INSERT INTO specialists (email, name, exp, status, lic, created, updated, updated_by, note, devmax) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', email, name, exp, status, lic, now(), now(), me.email, String(J.note || '').slice(0, 200), devmax);
-    await audit(db, me.email, ex ? 'spec.update' : 'spec.add', email + ' ' + status + (exp ? ' حتى ' + new Date(exp * 1000).toISOString().slice(0, 10) : '') + (lic ? ' +رخصة' : '') + ' أجهزة:' + (devmax || '∞'));
+    if (ex) await run(db, 'UPDATE specialists SET name = ?, exp = ?, status = ?, lic = COALESCE(?, lic), updated = ?, updated_by = ?, note = ?, devmax = ? WHERE email = ?', name, exp, status2, lic, now(), me.email, String(J.note || '').slice(0, 200), devmax, email);
+    else await run(db, 'INSERT INTO specialists (email, name, exp, status, lic, created, updated, updated_by, note, devmax) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', email, name, exp, status2, lic, now(), now(), me.email, String(J.note || '').slice(0, 200), devmax);
+    if (wa !== undefined) await run(db, 'UPDATE specialists SET wa = ? WHERE email = ?', wa || null, email);      // 0.4
+    await audit(db, me.email, ex ? 'spec.update' : 'spec.add', email + ' ' + status2 + (exp ? ' حتى ' + new Date(exp * 1000).toISOString().slice(0, 10) : '') + (lic ? ' +رخصة' : '') + ' أجهزة:' + (devmax || '∞'));
     return json({ ok: true });
   }
   const sdm = /^\/api\/specialists\/([^/]+)\/devices\/([A-Za-z0-9_-]{1,64})$/.exec(p);

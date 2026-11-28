@@ -44,6 +44,38 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   await env.DB.prepare("DELETE FROM specialists WHERE email = 'rana@clinic.test'").run(); p.once('dialog', (d) => d.accept('استرجاع'));
   await p.click('[data-a="res"] >> nth=0'); await p.waitForFunction(() => /تم الاسترجاع/.test(document.body.textContent)); assert((await env.DB.prepare("SELECT email FROM specialists WHERE email = 'rana@clinic.test'").first()));
   ok('النسخ والاسترجاع: «نسخة الآن» وتنزيل ملف، وبعد حذف أخصائية بالخطأ «استرجاع» بكلمة التأكيد يعيدها');
+  // 5) إ2: إدارة الأخصائي بمفتاح التوقيع (يُفتح بكلمة سر المدير في المتصفح فقط)
+  const PW = 'Admin#Pass2026', pub = await p.evaluate(async (pw) => { const k = await HSec.genKeys(), wrap = await HSec.wrapPriv(k.priv, pw), auth = { key: 'auth', user: 'hamed', wrap, pub: k.pub, saltD: HSec.b64(HSec.rand(16)) };
+    const r = await fetch('/api/store/keys:auth', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ v: { _e: 1, iv: 'wrapped', ct: btoa(unescape(encodeURIComponent(JSON.stringify({ auth, gatecfg: null })))) }, ver: 0 }) }); if (!r.ok) throw new Error('auth put ' + r.status); return k.pub; }, PW);
+  const row = async (e) => env.DB.prepare('SELECT * FROM specialists WHERE email = ?').bind(e).first();
+  await p.click('[data-go="sp"]'); await p.waitForSelector('[data-a="spOpen"]'); await p.click('[data-a="spOpen"][data-e="mahmoud@clinic.test"]'); await p.waitForSelector('dialog.drawer[open]');
+  assert(await p.isDisabled('dialog [data-a="sub"][data-d="365"]')); assert(/انتهت التجربة/.test(await p.textContent('dialog .dh'))); if (SHOT) await p.screenshot({ path: SHOT + '_drawer_locked.png' });
+  await p.fill('#kpw', 'wrong-password'); await p.click('[data-a="unlock"]'); await p.waitForFunction(() => /غير صحيحة/.test(document.querySelector('#kerr').textContent));
+  await p.fill('#kpw', PW); await p.click('[data-a="unlock"]'); await p.waitForSelector('dialog .keyst.on'); assert(!(await p.isDisabled('dialog [data-a="sub"][data-d="365"]')));
+  await p.click('dialog [data-a="sub"][data-d="365"]'); await p.waitForFunction(() => /نشط/.test(document.querySelector('dialog .dh').textContent));
+  let r1 = await row('mahmoud@clinic.test'); assert.strictEqual(r1.status, 'active'); assert(Math.abs(r1.exp - (T + 365 * D)) < 120, 'سنة من اليوم');
+  const v1 = await p.evaluate(([pk, t]) => HSec.verify(pk, t), [pub, r1.lic]); assert.strictEqual(v1.em, 'mahmoud@clinic.test'); assert.strictEqual(v1.exp, r1.exp);
+  if (SHOT) await p.screenshot({ path: SHOT + '_drawer.png' });
+  ok('إ2: «إدارة» تفتح لوحة الأخصائي؛ التفعيل معطّل حتى يُفتح مفتاح التوقيع بكلمة سر المدير (الخاطئة تُرفض)، و«سنة» تفعّل اشتراكاً من اليوم برخصة موقّعة بمفتاح المدير تتحقق بمفتاحه العام');
+  await p.fill('#dwa', '٠٠٢٠ ١٢٢ ٣٣٣ ٤٤٤٤'); await p.click('[data-a="saveWa"]'); await p.waitForFunction(() => document.querySelector('dialog a.wa')); assert.strictEqual((await row('mahmoud@clinic.test')).wa, '+201223334444');
+  await p.keyboard.press('Escape'); await p.click('[data-a="spOpen"][data-e="salma@clinic.test"]'); await p.waitForSelector('dialog [data-a="trial7"]'); const e0 = (await row('salma@clinic.test')).exp;
+  await p.click('dialog [data-a="trial7"]'); await p.waitForFunction((x) => true, null); await p.waitForTimeout(600); r1 = await row('salma@clinic.test'); assert.strictEqual(r1.status, 'trial'); assert.strictEqual(r1.exp, e0 + 7 * D);
+  ok('رقم الواتساب يُحفظ من اللوحة (يُوحَّد بمفتاح الدولة)، و«تمديد التجربة 7 أيام» يمدّ من نهاية التجربة ويبقيها تجربة');
+  await p.keyboard.press('Escape'); await p.click('[data-a="spOpen"][data-e="rana@clinic.test"]'); await p.waitForSelector('dialog [data-a="devFree"]'); p.once('dialog', (d) => d.accept()); await p.click('dialog [data-a="devFree"]');
+  await p.waitForFunction(() => !document.querySelector('dialog [data-a="devFree"]')); assert.strictEqual((await env.DB.prepare("SELECT COUNT(*) AS n FROM spdevices WHERE email = 'rana@clinic.test'").first()).n, 0);
+  await p.selectOption('#ddm', '5'); await p.waitForTimeout(700); assert.strictEqual((await row('rana@clinic.test')).devmax, 5);
+  p.once('dialog', (d) => d.accept()); await p.click('dialog [data-a="toggle"]'); await p.waitForFunction(() => /موقوف/.test(document.querySelector('dialog .dh').textContent)); assert.strictEqual((await row('rana@clinic.test')).status, 'off');
+  await p.click('dialog [data-a="toggle"]'); await p.waitForFunction(() => /نشط/.test(document.querySelector('dialog .dh').textContent));
+  ok('الأجهزة: تحرير جهاز وتغيير الحد؛ والحساب: إيقاف (بتأكيد) وإعادة تفعيل');
+  await p.keyboard.press('Escape'); await p.click('[data-a="spNew"]'); await p.waitForSelector('#nem'); await p.click('[data-a="spAdd"]'); await p.waitForFunction(() => /اكتب بريد/.test(document.querySelector('#nerr').textContent));
+  await p.fill('#nem', 'Yasmin@Clinic.test'); await p.fill('#nnm', 'د. ياسمين علي'); await p.fill('#nwa', '+966 55 123 4567'); await p.selectOption('#nd', '90'); if (SHOT) await p.screenshot({ path: SHOT + '_new.png' });
+  await p.click('[data-a="spAdd"]'); await p.waitForFunction(() => [...document.querySelectorAll('tbody td b')].some((b) => b.textContent === 'د. ياسمين علي'));
+  r1 = await row('yasmin@clinic.test'); assert.strictEqual(r1.status, 'active'); assert.strictEqual(r1.wa, '+966551234567'); assert(Math.abs(r1.exp - (T + 90 * D)) < 120); assert.strictEqual((await p.evaluate(([pk, t]) => HSec.verify(pk, t), [pub, r1.lic])).n, 'د. ياسمين علي');
+  ok('«أخصائي جديد»: البريد والاسم والواتساب والمدة وحد الأجهزة، برخصة موقّعة، ويظهر في القائمة فوراً');
+  await p.click('[data-a="spOpen"][data-e="yasmin@clinic.test"]'); await p.waitForSelector('dialog [data-a="spDel"]'); p.once('dialog', (d) => d.accept('wrong@x.com')); await p.click('dialog [data-a="spDel"]'); await p.waitForTimeout(500); assert(await row('yasmin@clinic.test'));
+  p.once('dialog', (d) => d.accept('yasmin@clinic.test')); await p.click('dialog [data-a="spDel"]'); await p.waitForFunction(() => ![...document.querySelectorAll('tbody td b')].some((b) => b.textContent === 'د. ياسمين علي')); assert(!(await row('yasmin@clinic.test')));
+  const au = (await env.DB.prepare("SELECT action FROM audit WHERE action LIKE 'spec.%'").all()).results.map((x) => x.action); assert(au.includes('spec.add') && au.includes('spec.del') && au.includes('spec.devfree'));
+  ok('الحذف يحتاج كتابة بريد الأخصائي (الخاطئ لا يحذف)، وكل الإجراءات في سجل التدقيق');
   // 4) الجوال
   const m = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOT ? 2 : 1 })).newPage(); m.on('pageerror', (e) => errs.push(String(e))); await m.goto(U); await m.waitForSelector('.journey');
   const sw = await m.evaluate(() => { const W = innerWidth, o = []; document.querySelectorAll('body *').forEach((e) => { const r = e.getBoundingClientRect(); if ((r.right > W + 1 || r.left < -1) && !e.closest('.tblwrap')) o.push(e.tagName + '.' + e.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); }); return [document.documentElement.scrollWidth, W, o.slice(0, 6)]; }); assert(sw[0] <= sw[1] + 1, JSON.stringify(sw)); if (SHOT) await m.screenshot({ path: SHOT + '_mobile.png', fullPage: true });
