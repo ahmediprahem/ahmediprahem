@@ -21,8 +21,8 @@ function vtZip(u8, on) { if (typeof CompressionStream === 'undefined') return Pr
 function vtB64(u8) { var s = '', CH = 0x8000; for (var i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function vtPost(path, body, signed) { return hxFetch('POST', path, body, signed); }
 // ---------- إنشاء النسخة ورفعها
-function vtSnapshot() {
-  return Promise.all([dbAll('clients'), dbAll('versions')]).then(function (r) {
+function vtSnapshot() {                                                // 1.89: يُكمل أي حفظ مؤجّل أولاً، فلا تفوت النسخة آخر تعديل
+  return Promise.resolve(typeof flush === 'function' ? flush() : 0).then(function () { return saveQ; }).then(function () { return Promise.all([dbAll('clients'), dbAll('versions')]); }).then(function (r) {
     return { v: 1, at: Date.now(), dev: VT.st.dev || '', clients: r[0], versions: r[1].map(function (x) { var y = Object.assign({}, x); delete y.id; return y; }), settings: S.settings, tomb: VT.st.tomb || [], hx: HX.st && HX.st.reg ? HX.st : null };
   });
 }
@@ -84,8 +84,8 @@ function vtMerge(snap, opt) {
     return Promise.all(ops).then(function () { return out; });
   });
 }
-function vtSync() {                                                    // سحب نسخ الأجهزة الأخرى ودمجها
-  if (!VT.st || !VT.st.on || !VT.st.sync || VT.busy || !hxOn()) return Promise.resolve(null);
+function vtSync() {                                                    // سحب نسخ الأجهزة الأخرى ودمجها (1.89: السحب لا يحتاج ربط المحطة؛ الرفع وحده يحتاجه)
+  if (!VT.st || !VT.st.on || !VT.st.sync || VT.busy) return Promise.resolve(null);
   return vtPost('/v1/vault/head', { vid: VT.st.vid, auth: VT.st.auth }).then(function (h) {
     var top = h.vers[0]; if (!top || top.ver <= (VT.st.seenVer || 0)) return null;
     if (top.dev === VT.st.dev) { VT.st.seenVer = top.ver; return vtSave().then(function () { return null; }); }
@@ -102,7 +102,34 @@ function vtTimer() {
   var tick = function () { if (document.visibilityState === 'hidden') return; vtSync().then(function () { var age = Date.now() - (VT.st.last || 0); if ((VT.dirtyAt && Date.now() - VT.dirtyAt > VT.delay) || age > 86400000) vtBackup(); }); };
   VT.timer = setInterval(tick, VT.every); setTimeout(tick, 1500);
 }
-VT.every = 120000; VT.delay = 600000;                                   // كل دقيقتين: سحب؛ ورفع بعد 10 دقائق من آخر تعديل (أو يومياً)
+VT.every = 60000; VT.delay = 20000;                                     // 1.89: كل دقيقة سحب، ورفع بعد 20 ثانية من آخر تعديل (أو يومياً)، وعند إخفاء الصفحة
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && VT.dirtyAt && VT.st && VT.st.on) vtBackup(); else if (document.visibilityState === 'visible' && VT.st && VT.st.on) vtSync(); });
+// ---------- 1.89 مزامنة الحساب تلقائياً (بلا إعداد ولا رسائل): عند الدخول تُفعَّل الخزنة بمفتاح الحساب، وتُسحب آخر نسخة من أجهزته الأخرى قبل أول عرض
+function vtDevName() { var u = navigator.userAgent || '', os = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iPhone' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /Linux/.test(u) ? 'Linux' : 'جهاز', br = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : ''; return os + (br ? ' · ' + br : '') + ' · ' + HXC0.b64u(crypto.getRandomValues(new Uint8Array(3))); }
+function vtPull() {                                                     // مثل vtSync لكن بلا شرط ربط المحطة (التنزيل لا يحتاج توقيعاً)
+  if (!VT.st || !VT.st.on || VT.busy) return Promise.resolve(null);
+  return vtPost('/v1/vault/head', { vid: VT.st.vid, auth: VT.st.auth }).then(function (h) {
+    var top = h.vers[0]; if (!top || top.ver <= (VT.st.seenVer || 0) || top.dev === VT.st.dev) return null;
+    VT.busy = true; return vtFetch(VT.st, top.ver).then(function (snap) { return vtMerge(snap, {}); }).then(function (o) { VT.busy = false; VT.st.seenVer = top.ver; VT.st.syncAt = Date.now(); if (o.localNewer) VT.dirtyAt = VT.dirtyAt || Date.now(); return vtSave().then(function () { return o; }); });
+  }, function (e) { if (e.code === 'novault' || /novault|لا توجد نسخة/.test(e.message)) return null; throw e; }).catch(function (e) { VT.busy = false; if (VT.st) VT.st.err = e.message; return null; });
+}
+function vtBoot(cfg) {
+  var vc = cfg && cfg.vcred; if (!vc || !vc.vid || !DB) return Promise.resolve();
+  return vtLoad().then(function () {
+    var st = VT.st, same = st.vid === vc.vid;
+    VT.st = Object.assign(st, { key: VKEY, on: 1, auto: 1, id: vc.id, dev: st.dev || vtDevName(), vid: vc.vid, auth: vc.auth, enc: vc.enc, sync: 1, tomb: st.tomb || [], seenVer: same ? st.seenVer || 0 : 0, syncAt: same ? st.syncAt || 0 : 0 });
+    if (!same) VT.dirtyAt = Date.now();                                  // أول مرة على هذا المفتاح: ما على الجهاز يُرفع أيضاً
+    return vtSave();
+  }).then(function () {
+    var wait = S.clients.length ? 3000 : 25000;                         // جهاز جديد: ننتظر البيانات قبل أول عرض؛ جهاز معتاد: نعرض فوراً تقريباً ويكمل السحب في الخلفية
+    return Promise.race([vtPull(), new Promise(function (r) { setTimeout(r, wait); })]);
+  }).then(function () { vtTimer(); }).catch(function (e) { try { console.warn('vault boot', e); } catch (x) { } });
+}
+function vtRekey(vc) {                                                  // بعد تغيير كلمة السر: الخزنة تنتقل للمفتاح الجديد وتُرفع نسخة كاملة فوراً
+  if (!vc || !VT.st) return Promise.resolve(false);
+  Object.assign(VT.st, { on: 1, auto: 1, id: vc.id, vid: vc.vid, auth: vc.auth, enc: vc.enc, seenVer: 0, syncAt: 0 }); VT.dirtyAt = Date.now();
+  return vtSave().then(function () { return vtBackup('rekey'); });
+}
 // ---------- تتبع التعديلات (لرفعها) والحذف (لنقله)
 var saveSettings0 = saveSettings, dbDel0 = dbDel;
 function vtDirty() { VT.dirtyAt = VT.dirtyAt || Date.now(); vtRail(); }

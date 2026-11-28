@@ -75,7 +75,10 @@
       if (!rec) return { err: bad }; var p; try { p = await H.verify(window.ADMIN_PUB, rec.token); } catch (e) { return { err: 'الكود المحفوظ غير صالح — فعّل الجهاز من جديد' }; }
       var v = H.validate(p, ctx()); if (!v.ok) return { reason: v.reason, err: H.REASONS[v.reason] }; if (!(await H.checkPw(pw, p))) return { err: bad }; return { ok: true, p: p };
     }
-    async function enter(p, pw, stay) { resetFails(); dev.maxSeen = Math.max(dev.maxSeen || 0, Date.now()); await kvPut(db, 'kv', dev); var key = await H.dataKey(pw, p.sd, p.it); openGate(); window.HApp.start({ mode: 'user', dbName: 'hissa_u_' + p.u.toLowerCase(), key: key, base: window.BASE_SETTINGS, userLabel: p.n, exp: p.exp, lockMin: 30, stay: !!stay, signOut: function () { return REM.signOut(p.u); },
+    // 1.89 مزامنة الحساب بين الأجهزة: مفتاح الخزنة يُشتق في الجهاز من (البريد + كلمة سر الحساب) بنفس اشتقاق «☁ النسخ والمزامنة»؛ كلمة السر لا تغادر الجهاز
+    async function vaultCred(u, pw) { var m = /^em_(.+?)(_r\d+)?$/.exec(String(u || '')), id = m ? m[1] : String(u || ''); if (!id || !pw) return null; var k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('hissa-vault-v1:' + id.trim().toLowerCase()), iterations: 310000 }, k, 512)); return { id: id, vid: H.b64u(b.slice(0, 16)), auth: H.b64u(b.slice(16, 32)), enc: H.b64u(b.slice(32, 64)) }; }
+    window.HK.vaultCred = vaultCred;
+    async function enter(p, pw, stay) { resetFails(); dev.maxSeen = Math.max(dev.maxSeen || 0, Date.now()); await kvPut(db, 'kv', dev); var key = await H.dataKey(pw, p.sd, p.it), vcred = await vaultCred(p.u, pw).catch(function () { return null; }); openGate(); window.HApp.start({ mode: 'user', dbName: 'hissa_u_' + p.u.toLowerCase(), key: key, vcred: vcred, base: window.BASE_SETTINGS, userLabel: p.n, exp: p.exp, lockMin: 30, stay: !!stay, signOut: function () { return REM.signOut(p.u); },
       aiToken: async function () { var r = await kvGet(db, 'kv', 'token:' + p.u.toLowerCase()); return r && r.token; },     // الوسيط يتحقق من توقيع كود التفعيل؛ لا مفتاح سري في التطبيق
       legacyKeys: async function (pw, tokenText) {            // مفاتيح قديمة لهذا المستخدم: من الأكواد السابقة المحفوظة أو من كود قديم يلصقه المستخدم
         var toks = tokenText ? [tokenText] : (await kvAll(db, 'kv')).filter(function (r) { return r.key.indexOf('prev:' + p.u.toLowerCase() + ':') === 0; }).map(function (r) { return r.token; }), keys = [];
@@ -156,6 +159,7 @@
       if (!srv.ok && srv.code !== 'auth') throw new Error(srv.error || 'تعذّر تحديث كلمة السر على الخادم');
       var nv = await H.makeVerifier(newPw), key = await H.dataKey(newPw, nv.sd, nv.it); await window.HApp.reencrypt(key);
       var a2 = Object.assign({}, EMCUR.a, nv); await kvPut(db, 'kv', a2); EMCUR.a = a2;
+      try { var vc2 = await vaultCred(a2.u, newPw); if (vc2 && window.HApp.vaultRekey) await window.HApp.vaultRekey(vc2); } catch (e) { console.warn('vault rekey', e); }      // 1.89: الخزنة تنتقل للمفتاح الجديد
       var st = await REM.staying(), pr = await REM.prefs(); if ((st && st.u.toLowerCase() === a2.u.toLowerCase()) || pr.fill) await REM.save(a2.u, newPw, { stay: !!(st && st.u.toLowerCase() === a2.u.toLowerCase()), fill: pr.fill }); else await REM.clear(a2.u);
       return { server: srv.ok };
     };

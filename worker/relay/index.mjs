@@ -4,16 +4,16 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.38';
+const VER = '1.39';
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
-async function licOk(tok, env) {
-  const t = String(tok || '').replace(/\s+/g, ''), parts = t.split('.'); if (!env.ADMIN_PUB || parts.length !== 2 || !parts[0] || !parts[1] || t.length > 4000) return false;
-  try {
-    const key = await crypto.subtle.importKey('jwk', JSON.parse(env.ADMIN_PUB), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-    if (!(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64uBytes(parts[1]), new TextEncoder().encode(parts[0])))) return false;
-    const p = JSON.parse(new TextDecoder().decode(b64uBytes(parts[0]))); return p.v === 1 && !!p.u && (!p.exp || p.exp > Math.floor(Date.now() / 1000));
-  } catch { return false; }
+async function licOk(tok, env) {      // رخصة «زنها Pro»: موقّعة بمفتاح المدير، أو (1.89) رخصة تجربة مجانية موقّعة بمفتاح التجارب (trial:1، مدتها ≤ 16 يوماً)
+  const t = String(tok || '').replace(/\s+/g, ''), parts = t.split('.'); if (parts.length !== 2 || !parts[0] || !parts[1] || t.length > 4000) return false;
+  const ver = async (jwk) => { try { const key = await crypto.subtle.importKey('jwk', JSON.parse(jwk), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64uBytes(parts[1]), new TextEncoder().encode(parts[0])); } catch { return false; } };
+  let p; try { p = JSON.parse(new TextDecoder().decode(b64uBytes(parts[0]))); } catch { return false; } const now = Math.floor(Date.now() / 1000);
+  if (!p || p.v !== 1 || !p.u || (p.exp && p.exp <= now)) return false;
+  if (env.ADMIN_PUB && await ver(env.ADMIN_PUB)) return true;
+  return !!(env.TRIAL_PUB && p.trial === 1 && p.exp && p.iat && p.exp - p.iat <= 16 * 86400 && await ver(env.TRIAL_PUB));
 }
 
 const APP_HTML = /*HISSATI_HTML*/'<!doctype html><meta charset="utf-8"><title>زنها</title><p>ابنِ الملف بـ py build_web.py</p>'/*END*/;

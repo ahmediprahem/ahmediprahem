@@ -9320,8 +9320,8 @@ function vtZip(u8, on) { if (typeof CompressionStream === 'undefined') return Pr
 function vtB64(u8) { var s = '', CH = 0x8000; for (var i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function vtPost(path, body, signed) { return hxFetch('POST', path, body, signed); }
 // ---------- إنشاء النسخة ورفعها
-function vtSnapshot() {
-  return Promise.all([dbAll('clients'), dbAll('versions')]).then(function (r) {
+function vtSnapshot() {                                                // 1.89: يُكمل أي حفظ مؤجّل أولاً، فلا تفوت النسخة آخر تعديل
+  return Promise.resolve(typeof flush === 'function' ? flush() : 0).then(function () { return saveQ; }).then(function () { return Promise.all([dbAll('clients'), dbAll('versions')]); }).then(function (r) {
     return { v: 1, at: Date.now(), dev: VT.st.dev || '', clients: r[0], versions: r[1].map(function (x) { var y = Object.assign({}, x); delete y.id; return y; }), settings: S.settings, tomb: VT.st.tomb || [], hx: HX.st && HX.st.reg ? HX.st : null };
   });
 }
@@ -9383,8 +9383,8 @@ function vtMerge(snap, opt) {
     return Promise.all(ops).then(function () { return out; });
   });
 }
-function vtSync() {                                                    // سحب نسخ الأجهزة الأخرى ودمجها
-  if (!VT.st || !VT.st.on || !VT.st.sync || VT.busy || !hxOn()) return Promise.resolve(null);
+function vtSync() {                                                    // سحب نسخ الأجهزة الأخرى ودمجها (1.89: السحب لا يحتاج ربط المحطة؛ الرفع وحده يحتاجه)
+  if (!VT.st || !VT.st.on || !VT.st.sync || VT.busy) return Promise.resolve(null);
   return vtPost('/v1/vault/head', { vid: VT.st.vid, auth: VT.st.auth }).then(function (h) {
     var top = h.vers[0]; if (!top || top.ver <= (VT.st.seenVer || 0)) return null;
     if (top.dev === VT.st.dev) { VT.st.seenVer = top.ver; return vtSave().then(function () { return null; }); }
@@ -9401,7 +9401,34 @@ function vtTimer() {
   var tick = function () { if (document.visibilityState === 'hidden') return; vtSync().then(function () { var age = Date.now() - (VT.st.last || 0); if ((VT.dirtyAt && Date.now() - VT.dirtyAt > VT.delay) || age > 86400000) vtBackup(); }); };
   VT.timer = setInterval(tick, VT.every); setTimeout(tick, 1500);
 }
-VT.every = 120000; VT.delay = 600000;                                   // كل دقيقتين: سحب؛ ورفع بعد 10 دقائق من آخر تعديل (أو يومياً)
+VT.every = 60000; VT.delay = 20000;                                     // 1.89: كل دقيقة سحب، ورفع بعد 20 ثانية من آخر تعديل (أو يومياً)، وعند إخفاء الصفحة
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && VT.dirtyAt && VT.st && VT.st.on) vtBackup(); else if (document.visibilityState === 'visible' && VT.st && VT.st.on) vtSync(); });
+// ---------- 1.89 مزامنة الحساب تلقائياً (بلا إعداد ولا رسائل): عند الدخول تُفعَّل الخزنة بمفتاح الحساب، وتُسحب آخر نسخة من أجهزته الأخرى قبل أول عرض
+function vtDevName() { var u = navigator.userAgent || '', os = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iPhone' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /Linux/.test(u) ? 'Linux' : 'جهاز', br = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : ''; return os + (br ? ' · ' + br : '') + ' · ' + HXC0.b64u(crypto.getRandomValues(new Uint8Array(3))); }
+function vtPull() {                                                     // مثل vtSync لكن بلا شرط ربط المحطة (التنزيل لا يحتاج توقيعاً)
+  if (!VT.st || !VT.st.on || VT.busy) return Promise.resolve(null);
+  return vtPost('/v1/vault/head', { vid: VT.st.vid, auth: VT.st.auth }).then(function (h) {
+    var top = h.vers[0]; if (!top || top.ver <= (VT.st.seenVer || 0) || top.dev === VT.st.dev) return null;
+    VT.busy = true; return vtFetch(VT.st, top.ver).then(function (snap) { return vtMerge(snap, {}); }).then(function (o) { VT.busy = false; VT.st.seenVer = top.ver; VT.st.syncAt = Date.now(); if (o.localNewer) VT.dirtyAt = VT.dirtyAt || Date.now(); return vtSave().then(function () { return o; }); });
+  }, function (e) { if (e.code === 'novault' || /novault|لا توجد نسخة/.test(e.message)) return null; throw e; }).catch(function (e) { VT.busy = false; if (VT.st) VT.st.err = e.message; return null; });
+}
+function vtBoot(cfg) {
+  var vc = cfg && cfg.vcred; if (!vc || !vc.vid || !DB) return Promise.resolve();
+  return vtLoad().then(function () {
+    var st = VT.st, same = st.vid === vc.vid;
+    VT.st = Object.assign(st, { key: VKEY, on: 1, auto: 1, id: vc.id, dev: st.dev || vtDevName(), vid: vc.vid, auth: vc.auth, enc: vc.enc, sync: 1, tomb: st.tomb || [], seenVer: same ? st.seenVer || 0 : 0, syncAt: same ? st.syncAt || 0 : 0 });
+    if (!same) VT.dirtyAt = Date.now();                                  // أول مرة على هذا المفتاح: ما على الجهاز يُرفع أيضاً
+    return vtSave();
+  }).then(function () {
+    var wait = S.clients.length ? 3000 : 25000;                         // جهاز جديد: ننتظر البيانات قبل أول عرض؛ جهاز معتاد: نعرض فوراً تقريباً ويكمل السحب في الخلفية
+    return Promise.race([vtPull(), new Promise(function (r) { setTimeout(r, wait); })]);
+  }).then(function () { vtTimer(); }).catch(function (e) { try { console.warn('vault boot', e); } catch (x) { } });
+}
+function vtRekey(vc) {                                                  // بعد تغيير كلمة السر: الخزنة تنتقل للمفتاح الجديد وتُرفع نسخة كاملة فوراً
+  if (!vc || !VT.st) return Promise.resolve(false);
+  Object.assign(VT.st, { on: 1, auto: 1, id: vc.id, vid: vc.vid, auth: vc.auth, enc: vc.enc, seenVer: 0, syncAt: 0 }); VT.dirtyAt = Date.now();
+  return vtSave().then(function () { return vtBackup('rekey'); });
+}
 // ---------- تتبع التعديلات (لرفعها) والحذف (لنقله)
 var saveSettings0 = saveSettings, dbDel0 = dbDel;
 function vtDirty() { VT.dirtyAt = VT.dirtyAt || Date.now(); vtRail(); }
@@ -14743,8 +14770,8 @@ Object.assign(A,{
 });
 function header(){var h=$('#hd'),left=CFG.exp?Math.ceil((CFG.exp*1000-Date.now())/86400000):null;h.innerHTML='<button class="sec sm" id="menuBtn" data-a="menu" aria-label="القائمة">☰</button><img class="hlogo" src="'+(document.documentElement.dataset.tone==='light'&&document.documentElement.dataset.dw!=='dark'?window.ASSETS.light:window.ASSETS.dark)+'" alt="زنها Pro"><label class="hsrch gonly">'+IC('search')+'<input id="hq" type="search" placeholder="بحث عن عميل" aria-label="بحث عن عميل"></label><span class="hinfo">'+esc(CFG.userLabel||'')+(left!==null?' • ينتهي التفعيل بعد '+left+' يوم'+(left<=7?' ⚠ جدّد الكود':''):'')+'</span>'+dwBtn()+themeBtn()+'<button class="sec sm hdast" data-a="dtToggle" aria-label="افتح المساعد">🤖<span class="hdl"> المساعد</span></button><button class="sec sm" data-a="lock">🔒 قفل</button><span class="uchip gonly" title="'+esc(CFG.userLabel||'')+'">'+meAv()+'<span><b>'+esc(firstName())+'</b>'+(left!==null?'<small'+(left<=7?' class="warn"':'')+'>ينتهي التفعيل بعد '+left+' يوم</small>':'')+'</span></span>'}
 window.HApp={start:function(cfg){CFG=cfg;window.__appStarted=true;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}if(window.HNative)HNative.appInfo().then(function(i){if(i){S.appVer=i.version;if(!S.cur&&S.view==='client')main()}});DKEY=cfg.key||null;S.legacyRecs=[];S.mode=cfg.mode;S.base=cfg.base||null;header();var lt;function bump(){clearTimeout(lt);if(cfg.stay)return;lt=setTimeout(function(){location.reload()},(cfg.lockMin||30)*60000)}['click','keydown','mousemove','touchstart'].forEach(function(ev){document.addEventListener(ev,bump,{passive:true})});bump();
-return open().then(function(){return dbAll('meta')}).then(function(m){var r=m.filter(function(x){return x.key==='settings'})[0];if(r)S.settings=Object.assign({colors:{},over:{},deleted:[],custom:[]},r);if(r&&r.me&&r.me.photo)setTimeout(function(){if($('#hd .uchip'))header()},0);S.legacyRecs=S.legacyRecs.concat(m.filter(function(x){return x&&x.legacy}));var ac=m.filter(function(x){return x&&x.key==='aiconsent'})[0];S.aiConsent=!!(ac&&ac.ok);applyS();return dbAll('clients')}).then(function(a){S.clients=a;return S.legacyRecs.length?dbAll('versions'):0}).then(function(){render()}).catch(function(e){renderFatal(e)})},
-refresh:function(){render()},reencrypt:function(newKey){var stores=['clients','versions','meta'],plain={};return Promise.all(stores.map(function(st){return tx(st,'readonly',function(x){return x.getAll()}).then(function(rs){return Promise.all(rs.map(function(r){return decRec(st,r)}))}).then(function(v){plain[st]=v})})).then(function(){var old=DKEY;DKEY=newKey;return Promise.all(stores.map(function(st){return Promise.all(plain[st].map(function(v){return dbPut(st,v)}))})).catch(function(e){DKEY=old;throw e})})},getSettings:function(){return JSON.parse(JSON.stringify(S.settings))},download:dlFile,toast:toast,state:S};
+return open().then(function(){return dbAll('meta')}).then(function(m){var r=m.filter(function(x){return x.key==='settings'})[0];if(r)S.settings=Object.assign({colors:{},over:{},deleted:[],custom:[]},r);if(r&&r.me&&r.me.photo)setTimeout(function(){if($('#hd .uchip'))header()},0);S.legacyRecs=S.legacyRecs.concat(m.filter(function(x){return x&&x.legacy}));var ac=m.filter(function(x){return x&&x.key==='aiconsent'})[0];S.aiConsent=!!(ac&&ac.ok);applyS();return dbAll('clients')}).then(function(a){S.clients=a;return S.legacyRecs.length?dbAll('versions'):0}).then(function(){return typeof vtBoot==='function'?vtBoot(cfg):0}).then(function(){render()}).catch(function(e){renderFatal(e)})},
+refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='function'?vtRekey(vc):Promise.resolve(false)},reencrypt:function(newKey){var stores=['clients','versions','meta'],plain={};return Promise.all(stores.map(function(st){return tx(st,'readonly',function(x){return x.getAll()}).then(function(rs){return Promise.all(rs.map(function(r){return decRec(st,r)}))}).then(function(v){plain[st]=v})})).then(function(){var old=DKEY;DKEY=newKey;return Promise.all(stores.map(function(st){return Promise.all(plain[st].map(function(v){return dbPut(st,v)}))})).catch(function(e){DKEY=old;throw e})})},getSettings:function(){return JSON.parse(JSON.stringify(S.settings))},download:dlFile,toast:toast,state:S};
 })();
 </script><script>// ================= 1.62 شاشة الدخول بتصميم صفحة الاستقبال (طلب المالك): لوحة صورة بجانب البطاقة، خلفية فاتحة، رسومات مطبخ خطية متحركة
 // شكل فقط: نفس #gsp و#gcard ونفس الحقول والمعرّفات والمنطق في auth.js. يعمل مع الخلفية الافتراضية فقط؛ إن خصّص المدير خلفية أو فيديو يبقى تخصيصه كما هو.
@@ -14900,7 +14927,10 @@ refresh:function(){render()},reencrypt:function(newKey){var stores=['clients','v
       if (!rec) return { err: bad }; var p; try { p = await H.verify(window.ADMIN_PUB, rec.token); } catch (e) { return { err: 'الكود المحفوظ غير صالح — فعّل الجهاز من جديد' }; }
       var v = H.validate(p, ctx()); if (!v.ok) return { reason: v.reason, err: H.REASONS[v.reason] }; if (!(await H.checkPw(pw, p))) return { err: bad }; return { ok: true, p: p };
     }
-    async function enter(p, pw, stay) { resetFails(); dev.maxSeen = Math.max(dev.maxSeen || 0, Date.now()); await kvPut(db, 'kv', dev); var key = await H.dataKey(pw, p.sd, p.it); openGate(); window.HApp.start({ mode: 'user', dbName: 'hissa_u_' + p.u.toLowerCase(), key: key, base: window.BASE_SETTINGS, userLabel: p.n, exp: p.exp, lockMin: 30, stay: !!stay, signOut: function () { return REM.signOut(p.u); },
+    // 1.89 مزامنة الحساب بين الأجهزة: مفتاح الخزنة يُشتق في الجهاز من (البريد + كلمة سر الحساب) بنفس اشتقاق «☁ النسخ والمزامنة»؛ كلمة السر لا تغادر الجهاز
+    async function vaultCred(u, pw) { var m = /^em_(.+?)(_r\d+)?$/.exec(String(u || '')), id = m ? m[1] : String(u || ''); if (!id || !pw) return null; var k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('hissa-vault-v1:' + id.trim().toLowerCase()), iterations: 310000 }, k, 512)); return { id: id, vid: H.b64u(b.slice(0, 16)), auth: H.b64u(b.slice(16, 32)), enc: H.b64u(b.slice(32, 64)) }; }
+    window.HK.vaultCred = vaultCred;
+    async function enter(p, pw, stay) { resetFails(); dev.maxSeen = Math.max(dev.maxSeen || 0, Date.now()); await kvPut(db, 'kv', dev); var key = await H.dataKey(pw, p.sd, p.it), vcred = await vaultCred(p.u, pw).catch(function () { return null; }); openGate(); window.HApp.start({ mode: 'user', dbName: 'hissa_u_' + p.u.toLowerCase(), key: key, vcred: vcred, base: window.BASE_SETTINGS, userLabel: p.n, exp: p.exp, lockMin: 30, stay: !!stay, signOut: function () { return REM.signOut(p.u); },
       aiToken: async function () { var r = await kvGet(db, 'kv', 'token:' + p.u.toLowerCase()); return r && r.token; },     // الوسيط يتحقق من توقيع كود التفعيل؛ لا مفتاح سري في التطبيق
       legacyKeys: async function (pw, tokenText) {            // مفاتيح قديمة لهذا المستخدم: من الأكواد السابقة المحفوظة أو من كود قديم يلصقه المستخدم
         var toks = tokenText ? [tokenText] : (await kvAll(db, 'kv')).filter(function (r) { return r.key.indexOf('prev:' + p.u.toLowerCase() + ':') === 0; }).map(function (r) { return r.token; }), keys = [];
@@ -14981,6 +15011,7 @@ refresh:function(){render()},reencrypt:function(newKey){var stores=['clients','v
       if (!srv.ok && srv.code !== 'auth') throw new Error(srv.error || 'تعذّر تحديث كلمة السر على الخادم');
       var nv = await H.makeVerifier(newPw), key = await H.dataKey(newPw, nv.sd, nv.it); await window.HApp.reencrypt(key);
       var a2 = Object.assign({}, EMCUR.a, nv); await kvPut(db, 'kv', a2); EMCUR.a = a2;
+      try { var vc2 = await vaultCred(a2.u, newPw); if (vc2 && window.HApp.vaultRekey) await window.HApp.vaultRekey(vc2); } catch (e) { console.warn('vault rekey', e); }      // 1.89: الخزنة تنتقل للمفتاح الجديد
       var st = await REM.staying(), pr = await REM.prefs(); if ((st && st.u.toLowerCase() === a2.u.toLowerCase()) || pr.fill) await REM.save(a2.u, newPw, { stay: !!(st && st.u.toLowerCase() === a2.u.toLowerCase()), fill: pr.fill }); else await REM.clear(a2.u);
       return { server: srv.ok };
     };
