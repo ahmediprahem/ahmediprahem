@@ -31,6 +31,12 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   const sp = (await acall('/api/specialists')).specialists; assert.deepStrictEqual(sp.find((x) => x.email === 'salma@x.com').clients, { total: 42, active: 30, linked: 2, at: st.dietitians.find((d) => d.em === 'salma@x.com').rep }); assert.strictEqual(sp.find((x) => x.email === 'nour@x.com').clients, null);
   const ov = await acall('/api/overview'); assert.deepStrictEqual([ov.clients.total, ov.clients.active, ov.clients.reported, ov.clients.linked], [42, 30, 1, 3]); assert(ov.alerts.length >= 3);
   ok('عملاء كل أخصائي في القائمة (الكل والنشطون والمرتبطون بزنها)، ومجموعهم في «نظرة عامة» مع التنبيهات؛ ومن لم يبلّغ بعد يظهر بلا رقم');
+  // 1.92 مستخدمو «زنها»: آخر ظهور بالفئات، وتابع لأي أخصائي، بأسماء الدعوة فقط
+  await DB.prepare("UPDATE clients SET last = ? WHERE id = 'c1'").bind(T - 3600).run(); await DB.prepare("UPDATE clients SET last = ? WHERE id = 'c2'").bind(T - 40 * 86400).run();
+  const st2 = await (await rcall('/v1/admin/stats', { 'x-admin-key': 'k'.repeat(40) })).json(); assert.deepStrictEqual(st2.zusers.counts, { total: 3, today: 1, week: 1, idle7: 1, idle30: 1, unknown: 1 });
+  assert.deepStrictEqual(Object.keys(st2.zusers.list[0]).sort(), ['created', 'last', 'name', 'spec']); assert.strictEqual(st2.zusers.list[0].spec, 'salma@x.com');
+  A._test.reset(); const zu = await acall('/api/zusers'); assert(zu.linked); assert.strictEqual(zu.list.find((u) => u.last === T - 3600).spec, 'د. سلمى'); assert.strictEqual(zu.bySpec.find((z) => z.spec === 'د. سلمى').total, 2);
+  ok('1.92 مستخدمو «زنها»: الكل، ودخلوا اليوم، وخلال أسبوع، وغائبون أكثر من أسبوع/شهر، ومن لم يُسجَّل بعد؛ وكل مستخدم باسمه وأخصائيه وآخر ظهوره فقط (لا حقول أخرى)');
   delete aenv.RELAY; const res2 = await acall('/api/resources'); assert(res2.ok && !res2.relay); ok('بلا وصلة المحطة: الصفحة تعمل بما تعرفه (قاعدة الإدارة والنسخ) بلا خطأ');
   console.log('\nنجح', n, 'اختبارات الموارد والحدود 1.91');
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1400)); process.exit(1); });

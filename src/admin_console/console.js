@@ -16,12 +16,12 @@
   const ic = (k) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (EXTRA[k] || (window.ZICO || {})[k] || '') + '</svg>';
   const S = { me: null, ov: null, sp: null, bk: null, q: '', f: 'all', err: '' };
   const NAV = [
-    ['المتابعة', [['ov', 'home', 'نظرة عامة'], ['sp', 'users', 'الأخصائيون'], ['org', 'building', 'العيادات والفرق', 1]]],
+    ['المتابعة', [['ov', 'home', 'نظرة عامة'], ['sp', 'users', 'الأخصائيون'], ['zu', 'phone', 'مستخدمو «زنها»'], ['org', 'building', 'العيادات والفرق', 1]]],
     ['المال', [['bill', 'card', 'الاشتراكات والفوترة', 1], ['plans', 'tag', 'الخطط والأسعار', 1]]],
     ['المنتج', [['use', 'chart', 'الاستخدام', 1], ['ai', 'sparkles', 'الذكاء الاصطناعي', 1], ['content', 'book', 'المحتوى المشترك', 1], ['news', 'megaphone', 'الإعلانات والدعم', 1]]],
     ['النظام', [['res', 'gauge', 'الموارد والحدود'], ['bk', 'shield', 'النسخ والاسترجاع'], ['audit', 'receipt', 'سجل التدقيق', 1]]]
   ];
-  const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع', res: 'الموارد والحدود' };
+  const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع', res: 'الموارد والحدود', zu: 'مستخدمو «زنها»' };
   const LOC = 'ar-EG-u-nu-latn';      // أرقام لاتينية في التواريخ أيضاً، فلا يختلط ٢٨ مع 28
   const ST_L = { trial: 'في التجربة', trial_ended: 'انتهت التجربة', active: 'نشط', expired: 'انتهى اشتراكه', off: 'موقوف' };
   const fmtD = (ts) => { if (!ts) return '—'; const d = new Date(ts * 1000), o = { day: 'numeric', month: 'long' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString(LOC, o); };      // السنة تظهر إن لم تكن الحالية
@@ -130,6 +130,26 @@
       + '<div class="panel" style="margin-top:18px"><h2>' + ic('sparkles') + 'الذكاء الاصطناعي اليوم<span class="aside">يُصفَّر يومياً منتصف الليل UTC</span></h2><div class="tblwrap">' + ai + '</div></div>';
   }
 
+  // ---------- 1.92 مستخدمو تطبيق «زنها»
+  S.zf = 'all'; S.zq = '';
+  const zSt = (u) => { const t = Date.now() / 1000; if (!u.last) return ['unk', 'لم يُسجَّل بعد']; const d = t - u.last; return d < 86400 ? ['today', 'دخل اليوم'] : d < 7 * 86400 ? ['week', 'هذا الأسبوع'] : d < 30 * 86400 ? ['idle7', 'غائب أكثر من أسبوع'] : ['idle30', 'غائب أكثر من شهر']; };
+  const ZP = { today: 'p-active', week: 'p-trial', idle7: 'p-trial_ended', idle30: 'p-expired', unk: 'p-off' };
+  function zuPage() {
+    const z = S.zu; if (!z) return head('جارٍ التحميل…') + '<div class="panel empty">جارٍ تحميل المستخدمين…</div>';
+    if (!z.linked) return head('') + '<div class="panel empty">وصلة المحطة غير مربوطة بعد.</div>';
+    const c = z.counts, q = S.zq.trim().toLowerCase(), rows = z.list.map((u) => Object.assign({ st: zSt(u) }, u));
+    const pass = (u) => (S.zf === 'all' || u.st[0] === S.zf || (S.zf === 'idle7' && u.st[0] === 'idle30')) && (!q || (u.name + ' ' + u.spec).toLowerCase().includes(q)), list = rows.filter(pass);
+    const kp = [['all', 'كل المستخدمين', c.total, 'users'], ['today', 'دخلوا اليوم', c.today, 'sunrise'], ['week', 'خلال 7 أيام', c.week, 'calendar'], ['idle7', 'غائبون أكثر من أسبوع', c.idle7, 'clock'], ['idle30', 'غائبون أكثر من شهر', c.idle30, 'hourglass']];
+    return head('مستخدمو تطبيق العملاء «زنها» • أعداد وأسماء وآخر ظهور فقط، بلا أي بيانات صحية أو رسائل')
+      + '<div class="zk">' + kp.map(([k, l, v, i]) => '<button class="zkc' + (S.zf === k ? ' on' : '') + '" data-zf="' + k + '">' + ic(i) + '<b class="num">' + (v || 0) + '</b><span>' + l + '</span></button>').join('') + '</div>'
+      + (c.unknown ? '<p class="small muted" style="margin:-6px 0 14px">' + n(c.unknown) + ' لم يُسجَّل آخر ظهورهم بعد؛ يُسجَّل عند فتحهم التطبيق بعد هذا التحديث.</p>' : '')
+      + '<div class="row2" style="margin-top:0"><div class="panel" style="padding:6px 12px"><div class="tools" style="margin:10px 4px"><label class="srch">' + ic('search') + '<input id="zq" type="search" placeholder="ابحث بالاسم أو الأخصائي" value="' + esc(S.zq) + '" aria-label="بحث"></label></div><div class="tblwrap"><table><thead><tr><th>المستخدم</th><th>الأخصائي</th><th>آخر ظهور</th><th>انضم</th></tr></thead><tbody>'
+      + (list.length ? list.map((u) => '<tr><td><b>' + esc(u.name || 'بلا اسم') + '</b></td><td class="small">' + esc(u.spec) + '</td><td><span class="pill ' + ZP[u.st[0]] + '">' + u.st[1] + '</span>' + (u.last ? '<br><span class="small muted">' + ago(u.last) + '</span>' : '') + '</td><td class="small">' + fmtD(u.created) + '</td></tr>').join('') : '<tr><td colspan="4" class="empty">لا نتائج.</td></tr>') + '</tbody></table></div></div>'
+      + '<div class="panel"><h2>' + ic('users') + 'حسب الأخصائي</h2><div class="tblwrap"><table><thead><tr><th>الأخصائي</th><th>مستخدموه</th><th>اليوم</th><th>غائبون +7</th></tr></thead><tbody>' + z.bySpec.map((s2) => '<tr><td>' + esc(s2.spec) + '</td><td class="num">' + s2.total + '</td><td class="num">' + s2.today + '</td><td class="num">' + s2.idle7 + '</td></tr>').join('') + '</tbody></table></div></div></div>';
+  }
+  document.addEventListener('click', (e) => { const z = e.target.closest('[data-zf]'); if (z) { S.zf = z.dataset.zf; render(); } });
+  document.addEventListener('input', (e) => { if (e.target.id !== 'zq') return; S.zq = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#zq'); q.focus(); q.setSelectionRange(pos, pos); });
+
   // ---------- إ2: إدارة الأخصائي (لوحة جانبية) ومفتاح التوقيع
   // الرخصة توقَّع في هذا المتصفح بمفتاح المدير الخاص بعد فتحه بكلمة سر المدير؛ المفتاح لا يُرسل ولا يُحفظ، ويُقفل تلقائياً بعد 15 دقيقة.
   const K = { priv: null, t: 0, pub: null };
@@ -185,7 +205,7 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'kpw') { e.preventDefault(); act('unlock'); } });
 
   function render() {
-    const pg = page(), body = pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : pg === 'res' ? resPage() : ovPage();
+    const pg = page(), body = pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : pg === 'res' ? resPage() : pg === 'zu' ? zuPage() : ovPage();
     document.title = TITLE[pg] + ' — إدارة زنها';
     $('#app').innerHTML = '<div class="shell">' + side() + '<main id="main" tabindex="-1">' + (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') + body + '</main></div>';
   }
@@ -197,6 +217,7 @@
       if (pg === 'sp' && !S.sp) S.sp = (await api('GET', '/api/specialists')).specialists;
       if (pg === 'bk' && !S.bk) S.bk = await api('GET', '/api/backups');
       if (pg === 'res' && !S.res) S.res = await api('GET', '/api/resources');
+      if (pg === 'zu' && !S.zu) S.zu = await api('GET', '/api/zusers');
     } catch (e) { S.err = e.status === 401 ? 'انتهت جلسة الدخول. أعد تحميل الصفحة لتدخل من جديد.' : e.status === 403 ? 'هذا القسم لا يتاح بصلاحياتك.' : e.message; }
     render();
   }

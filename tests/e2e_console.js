@@ -10,7 +10,8 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   const rf = path.join(TMP, 'relay_console.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/relay/index.mjs'), rf); const RW = await import(fileUrl(rf)), renv = { DB: d1(), ADMIN_STATS_KEY: 'z'.repeat(40) };
   await RW.default.fetch(new Request('https://r.x/v1/health'), renv); const dday = new Date().toISOString().slice(0, 10), TT = Math.floor(Date.now() / 1000);
   for (const [id, em, cnt, act] of [['d1', 'rana@clinic.test', 48, 31], ['d2', 'hany@clinic.test', 22, 9], ['d3', 'salma@clinic.test', 6, 6]]) await renv.DB.prepare("INSERT INTO dietitians (id, sig, enc, name, created, em, cnt, act, rep) VALUES (?, '{}', '{}', '', ?, ?, ?, ?, ?)").bind(id, TT, em, cnt, act, TT).run();
-  for (let i = 0; i < 7; i++) await renv.DB.prepare("INSERT INTO clients (id, did, sig, enc, label, created) VALUES (?, ?, '{}', '{}', 'x', 1)").bind('c' + i, i < 5 ? 'd1' : 'd2').run();
+  const ZN = ['منة', 'هدى', 'كريم', 'ريم', 'ياسر', 'سلوى', 'عمر'], ZL = [3600, 7200, 3 * 86400, 10 * 86400, 45 * 86400, 0, 20 * 3600];
+  for (let i = 0; i < 7; i++) await renv.DB.prepare("INSERT INTO clients (id, did, sig, enc, label, created, last) VALUES (?, ?, '{}', '{}', ?, ?, ?)").bind('c' + i, i < 5 ? 'd1' : 'd2', ZN[i], TT - 60 * 86400, ZL[i] ? TT - ZL[i] : null).run();
   await renv.DB.prepare("INSERT INTO vaults (vid, ah, head, owner, created) VALUES ('v1', 'h', 1, 'd1', 1)").run(); await renv.DB.prepare("INSERT INTO vault_chunks (vid, up, idx, data, ts) VALUES ('v1', 'u', 0, ?, 1)").bind('x'.repeat(240000)).run();
   await renv.DB.prepare("INSERT INTO msgs (rcpt, sender, kind, body, ts) VALUES ('c1', 'd1', 'm', ?, 1)").bind('y'.repeat(90000)).run();
   for (const [k, v] of [['ai.m.d1.' + dday, 57], ['ai.pl.d2.' + dday, 120], ['ai.' + 'd1.' + dday, 12], ['ai.img.' + dday, 139]]) await renv.DB.prepare('INSERT INTO kv (k, v) VALUES (?, ?)').bind(k, String(v)).run();
@@ -96,6 +97,12 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   assert(await p.$('main a.btn[href*="dash.cloudflare.com"]')); assert(await p.$('.meter i.crit') && await p.$('.meter i.warn'));
   if (SHOT) await p.screenshot({ path: SHOT + '_res.png', fullPage: true });
   ok('«الموارد والحدود»: الحدود بأشرطة ملوّنة (أخضر/برتقالي/أحمر)، والمساحة لكل وظيفة، واستهلاك الذكاء الاصطناعي لكل خدمة، والتنبيهات (93% خطر، 75% تنبيه)، وزر «أضف مساحة»، وطلبات الخادم «غير مربوطة» حتى يُضاف مفتاح الإحصاءات');
+  // 7) 1.92 مستخدمو «زنها»
+  await p.click('[data-go="zu"]'); await p.waitForSelector('.zk'); const zk = await p.textContent('.zk'); assert(/7\s*كل المستخدمين/.test(zk) && /3\s*دخلوا اليوم/.test(zk) && /4\s*خلال 7 أيام/.test(zk) && /2\s*غائبون أكثر من أسبوع/.test(zk) && /1\s*غائبون أكثر من شهر/.test(zk), zk);
+  assert.strictEqual(await p.locator('tbody tr').first().locator('td').first().textContent(), 'منة'); assert(/د. رنا خالد/.test(await p.textContent('tbody')));
+  await p.click('[data-zf="idle7"]'); assert.strictEqual(await p.locator('.row2 .panel:first-child tbody tr').count(), 2); await p.click('[data-zf="all"]'); await p.fill('#zq', 'هاني'); await p.waitForFunction(() => document.querySelectorAll('.row2 .panel:first-child tbody tr').length === 2);
+  await p.fill('#zq', ''); if (SHOT) await p.screenshot({ path: SHOT + '_zu.png', fullPage: true });
+  ok('1.92 «مستخدمو زنها»: الكل (7)، ودخلوا اليوم (3)، وخلال أسبوع (4)، والغائبون أكثر من أسبوع (2) وشهر (1)؛ والقائمة بالاسم والأخصائي وآخر ظهور مع التصفية والبحث، وجدول حسب الأخصائي');
   // 4) الجوال
   const m = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOT ? 2 : 1 })).newPage(); m.on('pageerror', (e) => errs.push(String(e))); await m.goto(U); await m.waitForSelector('.journey');
   const sw = await m.evaluate(() => { const W = innerWidth, o = []; document.querySelectorAll('body *').forEach((e) => { const r = e.getBoundingClientRect(); if ((r.right > W + 1 || r.left < -1) && !e.closest('.tblwrap')) o.push(e.tagName + '.' + e.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); }); return [document.documentElement.scrollWidth, W, o.slice(0, 6)]; }); assert(sw[0] <= sw[1] + 1, JSON.stringify(sw)); if (SHOT) await m.screenshot({ path: SHOT + '_mobile.png', fullPage: true });

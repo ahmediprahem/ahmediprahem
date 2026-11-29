@@ -25,7 +25,7 @@ function r2() {   // حاوية R2 مبسّطة بالواجهة نفسها (put
   assert(BK.m.has('daily/' + day + '.json') && BK.m.has('monthly/' + mon + '.json')); const snap = JSON.parse(BK.m.get('daily/' + day + '.json').v);
   assert.strictEqual(snap.app, 'zenha-admin'); assert.strictEqual(snap.store[0].k, 'users'); assert.strictEqual(snap.specialists[0].email, 'dr.a@gmail.com'); assert(snap.audit.length > 0);
   assert(/^[0-9a-f]{64}$/.test(BK.m.get('daily/' + day + '.json').meta.sha256));
-  const h = await (await W.default.fetch(new Request('https://admin.example/health'), env)).json(); assert.strictEqual(h.offsite, true); assert.strictEqual(h.ver, '0.5');
+  const h = await (await W.default.fetch(new Request('https://admin.example/health'), env)).json(); assert.strictEqual(h.offsite, true); assert.strictEqual(h.ver, '0.6');
   ok('النسخة اليومية: في القاعدة وفي R2 (daily + monthly) ببصمة SHA-256، وتشمل التخزين المشفّر والأعضاء والأخصائيين وسجل التدقيق، و/health يعلن offsite');
   // 2) القائمة والتنزيل للمالك وحده
   const m1 = await call(O, 'POST', '/api/backup'); assert(m1.j.r2 && /^manual\//.test(m1.j.r2)); const L = await call(O, 'GET', '/api/backups');

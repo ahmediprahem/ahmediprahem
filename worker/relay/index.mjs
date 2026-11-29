@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.40';
+const VER = '1.41';
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function licOk(tok, env) {      // رخصة «زنها Pro»: موقّعة بمفتاح المدير، أو (1.89) رخصة تجربة مجانية موقّعة بمفتاح التجارب (trial:1، مدتها ≤ 16 يوماً)
@@ -77,7 +77,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS vault_chunks (vid TEXT NOT NULL, up TEXT NOT NULL, idx INTEGER NOT NULL, data TEXT NOT NULL, ts INTEGER, PRIMARY KEY (vid, up, idx))'
 ];
 let ready = null;
-const MIGRATE = ['ALTER TABLE push_subs ADD COLUMN kind TEXT', 'ALTER TABLE dietitians ADD COLUMN em TEXT', 'ALTER TABLE dietitians ADD COLUMN cnt INTEGER', 'ALTER TABLE dietitians ADD COLUMN act INTEGER', 'ALTER TABLE dietitians ADD COLUMN rep INTEGER'];      // 1.91: بريد الأخصائي وعدد عملائه (أرقام فقط)          // جداول قديمة: أعمدة جديدة (يُتجاهل الخطأ إن وُجد العمود)
+const MIGRATE = ['ALTER TABLE push_subs ADD COLUMN kind TEXT', 'ALTER TABLE dietitians ADD COLUMN em TEXT', 'ALTER TABLE dietitians ADD COLUMN cnt INTEGER', 'ALTER TABLE dietitians ADD COLUMN act INTEGER', 'ALTER TABLE dietitians ADD COLUMN rep INTEGER', 'ALTER TABLE clients ADD COLUMN last INTEGER'];      // 1.92: آخر ظهور لمستخدم «زنها» (وقت فقط)      // 1.91: بريد الأخصائي وعدد عملائه (أرقام فقط)          // جداول قديمة: أعمدة جديدة (يُتجاهل الخطأ إن وُجد العمود)
 const init = (db) => ready || (ready = (async () => { for (const q of SCHEMA) await db.prepare(q).run(); for (const q of MIGRATE) { try { await db.prepare(q).run(); } catch { } } })().catch((e) => { ready = null; throw e; }));
 const one = (db, q, ...a) => db.prepare(q).bind(...a).first();
 const all = async (db, q, ...a) => (await db.prepare(q).bind(...a).all()).results || [];
@@ -85,7 +85,7 @@ const run = (db, q, ...a) => db.prepare(q).bind(...a).run();
 const now = () => Math.floor(Date.now() / 1000);
 async function whoIs(db, id) {
   const d = await one(db, 'SELECT id, sig, enc, name FROM dietitians WHERE id = ?', id); if (d) return { role: 'd', id, sig: JSON.parse(d.sig), enc: JSON.parse(d.enc), name: d.name };
-  const c = await one(db, 'SELECT id, did, sig, enc FROM clients WHERE id = ?', id); if (c) return { role: 'c', id, did: c.did, sig: JSON.parse(c.sig), enc: JSON.parse(c.enc) };
+  const c = await one(db, 'SELECT id, did, sig, enc, last FROM clients WHERE id = ?', id); if (c) return { role: 'c', id, did: c.did, sig: JSON.parse(c.sig), enc: JSON.parse(c.enc), last: c.last || 0 };
   return null;
 }
 async function authed(req, db, path, body, selfPub) {   // selfPub: للتسجيل والانضمام (المفتاح في الجسم نفسه)
@@ -95,6 +95,7 @@ async function authed(req, db, path, body, selfPub) {   // selfPub: للتسجي
   if (selfPub) { if (a.id !== await idOf(selfPub)) return { e: err(401, 'auth', 'المعرّف لا يطابق المفتاح') }; }
   else { who = await whoIs(db, a.id); if (!who) return { e: err(401, 'unknown', 'غير مسجّل') }; pub = who.sig; }
   if (!await verify(pub, a, req.method, path, body)) return { e: err(401, 'auth', 'توقيع غير صالح') };
+  if (who && who.role === 'c' && now() - (who.last || 0) > 3600) await run(db, 'UPDATE clients SET last = ? WHERE id = ?', now(), a.id).catch(() => { });      // 1.92: آخر ظهور، مرة كل ساعة على الأكثر
   return { id: a.id, who };
 }
 
@@ -323,7 +324,13 @@ async function adminStats(db) {
     const mode = parts.length === 4 ? parts[1] : parts.length === 3 ? '' : null, id = parts.length === 4 ? parts[2] : parts[1]; if (mode === null || !ai[mode]) return;
     ai[mode].used += n; const pct = Math.round(n / CAP[mode] * 100); if (pct > ai[mode].maxPct) { ai[mode].maxPct = pct; top[mode] = id; } });
   Object.keys(top).forEach((k) => { const d = ds.find((x) => x.id === top[k]); ai[k].top = d ? (d.em || d.name || '') : ''; });
-  return { ok: true, ver: VER, day, db: { size }, storage, linkedTotal: Object.values(lk).reduce((a, b) => a + b, 0), dietitians: ds.map((d) => ({ name: d.name || '', em: d.em || '', linked: lk[d.id] || 0, cnt: d.cnt == null ? null : d.cnt, act: d.act == null ? null : d.act, rep: d.rep || 0, vault: vb[d.id] || 0, created: d.created || 0 })), ai };
+  // 1.92 مستخدمو تطبيق «زنها»: أعداد، والاسم الذي كتبه الأخصائي عند الدعوة، وآخر ظهور، وتابع لأي أخصائي — بلا أي بيانات صحية أو تواصل
+  const tn = now(), cs = await all(db, 'SELECT label, did, last, created FROM clients'), dm = {}; ds.forEach((d) => { dm[d.id] = d; });
+  const zb = { total: cs.length, today: 0, week: 0, idle7: 0, idle30: 0, unknown: 0 }, zper = {};
+  cs.forEach((c) => { const L = c.last || 0, k = c.did; if (!L) zb.unknown++; else { if (tn - L < 86400) zb.today++; if (tn - L < 7 * 86400) zb.week++; else zb.idle7++; if (tn - L >= 30 * 86400) zb.idle30++; }
+    const z = zper[k] || (zper[k] = { em: (dm[k] || {}).em || '', name: (dm[k] || {}).name || '', total: 0, today: 0, idle7: 0, unknown: 0 }); z.total++; if (!L) z.unknown++; else if (tn - L < 86400) z.today++; if (L && tn - L >= 7 * 86400) z.idle7++; });
+  const zusers = { counts: zb, bySpec: Object.values(zper).sort((a, b) => b.total - a.total), list: cs.sort((a, b) => (b.last || 0) - (a.last || 0)).slice(0, 500).map((c) => ({ name: String(c.label || '').slice(0, 60), spec: (dm[c.did] || {}).em || (dm[c.did] || {}).name || '', last: c.last || 0, created: c.created || 0 })) };
+  return { ok: true, ver: VER, day, db: { size }, storage, zusers, linkedTotal: Object.values(lk).reduce((a, b) => a + b, 0), dietitians: ds.map((d) => ({ name: d.name || '', em: d.em || '', linked: lk[d.id] || 0, cnt: d.cnt == null ? null : d.cnt, act: d.act == null ? null : d.act, rep: d.rep || 0, vault: vb[d.id] || 0, created: d.created || 0 })), ai };
 }
 async function aiCount(db, k, lim) { const r = await one(db, 'SELECT v FROM kv WHERE k = ?', k), n = r ? +r.v || 0 : 0; if (n >= lim) return false; await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(n + 1)); return true; }
 async function aiFood(req, env, db, path, body, J) {

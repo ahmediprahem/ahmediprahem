@@ -7,7 +7,7 @@
 // (تحكّم تفاؤلي بالتزامن: الكتابة على إصدار قديم تُرفض 409 بدل أن تمحو تعديل غيرك). كل كتابة في سجل التدقيق، ونسخة احتياطية يومية.
 // الإعداد (متغيرات Worker): ACCESS_TEAM = اسم الفريق (xxx في xxx.cloudflareaccess.com)، ACCESS_AUD = رمز الجمهور لتطبيق Access،
 // OWNER_EMAIL = بريد المالك الأول (يُضاف تلقائياً مالكاً ولا يمكن حذفه أو تخفيضه). D1 باسم DB.
-const VER = '0.5';
+const VER = '0.6';
 export const PERMS = ['users', 'lic', 'settings', 'publish', 'clients', 'audit'];   // الأخصائيون والأجهزة | إصدار الرخص والأكواد | الإعدادات الرئيسية | النشر | العملاء والخطط | سجل التدقيق
 const KEY_PERM = { users: 'users', keys: 'lic', lic: 'lic', settings: 'settings', site: 'publish', clients: 'clients' };   // بادئة المفتاح ← الصلاحية المطلوبة
 const LIM = { box: 4 * 1024 * 1024, keyLen: 80, members: 50, auditPage: 100, backups: 30, skew: 60, hist: 20, r2daily: 35, r2manual: 50, r2monthly: 13 };
@@ -173,6 +173,11 @@ async function api(req, env, url) {
   if (sdm && method === 'DELETE') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const email = normEmail(decodeURIComponent(sdm[1])); await run(db, 'DELETE FROM spdevices WHERE email = ? AND dev = ?', email, sdm[2]); await audit(db, me.email, 'spec.devfree', email + ' ' + sdm[2]); return json({ ok: true }); }
   const spm = /^\/api\/specialists\/(.+)$/.exec(p);
   if (spm && method === 'DELETE') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const email = normEmail(decodeURIComponent(spm[1])); await run(db, 'DELETE FROM specialists WHERE email = ?', email); await run(db, 'DELETE FROM spdevices WHERE email = ?', email); await audit(db, me.email, 'spec.del', email); return json({ ok: true }); }
+  if (p === '/api/zusers' && method === 'GET') {      // 1.92 مستخدمو تطبيق «زنها»: أعداد وأسماء وآخر ظهور وتابع لأي أخصائي
+    if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const rs = await relayStats(env); if (!rs || !rs.zusers) return json({ ok: true, linked: false });
+    const sp = {}; (await all(db, 'SELECT email, name FROM specialists')).forEach((r) => { sp[r.email] = r.name; }); const nm = (x) => sp[x] || x || 'أخصائي غير معروف';
+    return json({ ok: true, linked: true, counts: rs.zusers.counts, bySpec: rs.zusers.bySpec.map((z) => Object.assign({}, z, { spec: nm(z.em || z.name) })), list: rs.zusers.list.map((u) => Object.assign({}, u, { spec: nm(u.spec) })) });
+  }
   if (p === '/api/resources' && method === 'GET') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); return json(Object.assign({ ok: true }, await resources(env, db))); }
   // ---- 0.3 لوحة المالك: «نظرة عامة» بأرقام حقيقية من الأخصائيين والنسخ (أرقام مجمّعة؛ لا بيانات عملاء)
   if (p === '/api/overview' && method === 'GET') {
@@ -275,4 +280,4 @@ export default {
   },
   async scheduled(event, env, ctx) { if (!env.DB) return 0; await init(env.DB, env); const r = await backup(env.DB, env, 'daily'); await audit(env.DB, 'system', 'backup', 'daily #' + r.id + (r.r2 ? ' +R2 ' + r.r2 : ' (بلا R2)')); return r.id; }
 };
-export const _test = { reset: () => { ready = null; certs = { at: 0, keys: null }; }, setVerifier: (f) => { verifierOverride = f; } };
+export const _test = { reset: () => { ready = null; certs = { at: 0, keys: null }; rsCache = { at: 0, v: null }; }, setVerifier: (f) => { verifierOverride = f; } };

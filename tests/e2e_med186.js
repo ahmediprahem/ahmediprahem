@@ -5,7 +5,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEklEQVR4nGP4z8CAB+GTG8HSALfKY52fTcuYAAAAAElFTkSuQmCC', 'base64');
 (async () => {
   const img = path.join(TMP, 'meds186.png'); fs.writeFileSync(img, PNG);
-  const { d, m, C, cPoll, hxCheck, close } = await linked('med186', errs); const seen = [], info = [];
+  const { d, m, C, cPoll, hxCheck, close, env: renv } = await linked('med186', errs); const seen = [], info = [];
   await d.route('**/v1/ai/food', async (rt) => { const b = JSON.parse(rt.request().postData() || '{}'); seen.push(b); if (b.mode !== 'meds') return rt.fulfill({ status: 400, body: '{}' });
     await rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, prov: 'gl', items: [{ name: 'Glucophage 500', generic: 'metformin', strength: '500 mg', form: 'أقراص', kind: 'drug', conf: 'high' }, { name: 'Euthyrox', generic: 'levothyroxine', strength: '50 mcg', form: 'أقراص', kind: 'drug', conf: 'high' }, { name: '???', generic: '', strength: '', form: '', kind: 'drug', conf: 'low' }] }) }); });
   await d.route('**/v1/meds/info', async (rt) => { const b = JSON.parse(rt.request().postData() || '{}'); info.push(b); const g = String(b.generic).toLowerCase();
@@ -38,6 +38,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEklEQVR
   const [fc2] = await Promise.all([d.waitForEvent('filechooser'), d.click('.md186sec [data-a="md186Cam"]')]); await fc2.setFiles(img); await d.waitForFunction(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return c.med.medph.length === 2 && c.med.medph[1].from === 'pro'; }, null, { timeout: 15000 });
   await d.waitForFunction(() => DPApp.S.clients.find((x) => x.code === DPApp.S.cur).med.meds.filter((e) => e.from === 'pro' && e.ph).length >= 2, null, { timeout: 15000 }); ok('«📷 صوّر الأدوية» من الملف الطبي: صورة الأخصائي نفسه تُحلَّل وتُحفظ بالطريقة نفسها');
   const dr = await d.evaluate(() => MD186.drugs(DPApp.S.clients.find((x) => x.code === DPApp.S.cur))); assert(dr.includes('ميتفورمين') && dr.includes('ليفوثيروكسين'), JSON.stringify(dr)); ok('تنبيهات الأدوية في التوليد تلتقط الأدوية المحفوظة تلقائياً (ميتفورمين، ليفوثيروكسين)');
+  const ls = await renv.DB.prepare('SELECT last FROM clients').first(); assert(ls.last > Date.now() / 1000 - 600, '1.92 آخر ظهور'); ok('1.92: فتح العميل تطبيق «زنها» يسجّل آخر ظهوره في المحطة (وقت فقط)');
   assert.deepStrictEqual(errs, [], errs.join(' | ')); ok('لا أخطاء');
   await close(); console.log('\nنجح', n, 'اختبارات صورة الأدوية 1.86');
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1400)); process.exit(1); });
