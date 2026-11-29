@@ -50,10 +50,10 @@
 
   function side() {
     const cur = page(), soonN = (S.ov && S.ov.soon || []).length;
-    return '<aside class="side" aria-label="أقسام الإدارة"><div class="brand"><img class="mark" alt="" src="' + (($('link[rel="apple-touch-icon"]') || {}).href || '') + '"><div><b>إدارة زنها</b><small>لوحة المالك</small></div></div>'
+    return '<aside class="side" aria-label="أقسام الإدارة"><div class="brand"><img class="mark" alt="" src="' + (($('link[rel="apple-touch-icon"]') || {}).href || '') + '"><div><b>إدارة زنها</b><small>لوحة المالك</small></div></div><nav class="navs" aria-label="الأقسام">'
       + NAV.map(([g, items]) => '<div class="grp">' + g + '</div>' + items.map(([k, i, l, soon]) => soon
         ? '<span class="nv soon" aria-disabled="true">' + ic(i) + l + '<span class="tail">قريباً</span></span>'
-        : '<button class="nv" data-go="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + ic(i) + l + (k === 'sp' && soonN ? '<span class="cnt" title="رخص تنتهي خلال 7 أيام">' + soonN + '</span>' : '') + '</button>').join('')).join('')
+        : '<button class="nv" data-go="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + ic(i) + l + (k === 'sp' && soonN ? '<span class="cnt" title="رخص تنتهي خلال 7 أيام">' + soonN + '</span>' : '') + '</button>').join('')).join('') + '</nav>'
       + (S.canInstall && !standalone() ? '<button class="nv inst" data-a="install">' + ic('download') + 'تثبيت على سطح المكتب</button>' : '')
       + '<div class="foot">إصدار الخادم <span class="num">' + esc(S.ov ? S.ov.ver : '') + '</span><br><a href="/">الإدارة الكاملة (الرخص والأعضاء)</a></div></aside>';
   }
@@ -311,7 +311,8 @@
     const off = S.off ? '<div class="note off" role="status">' + ic('wifiOff') + '<span><b>أنت غير متصل بالإنترنت.</b> تعرض الصفحة آخر ما حُمّل، وتتحدّث تلقائياً عند عودة الاتصال.</span></div>' : '';
     const bad = S.err && !failed ? '<div class="note bad" role="alert">' + ic('alert') + '<span>' + esc(S.err) + '</span><button class="lnk" data-a="retry">أعد المحاولة</button></div>' : '';
     const g = { v: S.gq, f: document.activeElement && document.activeElement.id === 'gq' };
-    $('#app').innerHTML = '<div class="shell">' + side() + '<main id="main" tabindex="-1" data-pg="' + pg + '">' + off + bad + body + '</main></div>';
+    $('#app').innerHTML = '<button class="skip" data-a="skip">تخطَّ إلى المحتوى</button><div class="shell">' + side() + '<main id="main" tabindex="-1" data-pg="' + pg + '">' + off + bad + body + '</main></div>';
+    const cur = $('.navs [aria-current="page"]'); if (cur && innerWidth <= 820) { const nv = cur.parentElement; nv.scrollLeft += cur.getBoundingClientRect().left - nv.getBoundingClientRect().left - (nv.clientWidth - cur.offsetWidth) / 2; }      // الجوال: القسم الحالي ظاهر في شريط الأقسام
     if (g.f) { const q = $('#gq'); q.focus(); q.setSelectionRange(g.v.length, g.v.length); gsUpdate(); }
   }
   async function load() {
@@ -338,6 +339,7 @@
     const f = e.target.closest('[data-f]'); if (f) { S.f = f.dataset.f; render(); return; }
     const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.k, i = a.dataset.i;
     if (a.dataset.a === 'install') { doInstall(); return; }
+    if (a.dataset.a === 'skip') { const m = $('#main'); if (m) m.focus(); return; }
     if (a.dataset.a === 'refresh') { if (!S.busy) refresh(); return; }
     if (a.dataset.a === 'retry') { S.err = ''; render(); load(); return; }
     if (a.dataset.a === 'reload') { location.reload(); return; }

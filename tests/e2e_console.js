@@ -160,13 +160,21 @@ const SHOT = process.env.SHOT || '', DPR = +process.env.SHOT_DPR || 2; let n = 0
   ok('أرقام الجداول بمحاذاة بداية العمود في الاتجاه العربي');
   // 4) الجوال
   const m = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOT ? DPR : 1 })).newPage(); m.on('pageerror', (e) => errs.push(String(e))); await m.goto(U); await m.waitForSelector('.journey');
-  const sw = await m.evaluate(() => { const W = innerWidth, o = []; document.querySelectorAll('body *').forEach((e) => { const r = e.getBoundingClientRect(); if ((r.right > W + 1 || r.left < -1) && !e.closest('.tblwrap')) o.push(e.tagName + '.' + e.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); }); return [document.documentElement.scrollWidth, W, o.slice(0, 6)]; }); assert(sw[0] <= sw[1] + 1, JSON.stringify(sw)); if (SHOT) await m.screenshot({ path: SHOT + '_mobile.png', fullPage: true });
+  const sw = await m.evaluate(() => { const W = innerWidth, o = []; document.querySelectorAll('body *').forEach((e) => { const r = e.getBoundingClientRect(); if ((r.right > W + 1 || r.left < -1) && !e.closest('.tblwrap, .navs')) o.push(e.tagName + '.' + e.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); }); return [document.documentElement.scrollWidth, W, o.slice(0, 6)]; }); assert(sw[0] <= sw[1] + 1, JSON.stringify(sw)); if (SHOT) await m.screenshot({ path: SHOT + '_mobile.png', fullPage: true });
   for (const pg of MPAGES) {      // كل صفحة حقيقية على الجوال: بلا تمرير أفقي (والجداول داخل غلافها القابل للتمرير)
     await m.goto(U + '#/' + pg); await m.waitForSelector(MSEL[pg]); await m.waitForTimeout(150);
     const w2 = await m.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); assert(w2[0] <= w2[1] + 1, pg + ' ' + JSON.stringify(w2));
     if (SHOT) await m.screenshot({ path: SHOT + '_m_' + pg + '.png', fullPage: true });
   }
   ok('الجوال 390px: بلا تمرير أفقي في كل الصفحات، والقائمة أفقية فوق المحتوى');
+  await m.goto(U + '#/audit'); await m.waitForSelector('table.au'); const nvRow = await m.evaluate(() => { const v = [...document.querySelectorAll('.navs .nv')].filter((x) => x.offsetHeight), c = document.querySelector('.navs [aria-current="page"]').getBoundingClientRect(); return [new Set(v.map((x) => Math.round(x.getBoundingClientRect().top))).size, c.left >= 0 && c.right <= innerWidth]; });
+  assert.deepStrictEqual(nvRow, [1, true], 'شريط الأقسام صف واحد والقسم الحالي ظاهر');
+  ok('الجوال: الأقسام صف واحد يتمرّر أفقياً، والقسم الحالي (سجل التدقيق، آخرها) يُعرض تلقائياً');
+  const lum = (c) => { const v = c.match(/\d+(\.\d+)?/g).slice(0, 3).map((x) => { x = x / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }, ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p2, q2) => q2 - p2); return (x + 0.05) / (y + 0.05); };
+  await p.goto(U + '#/sp'); await p.waitForSelector('#q'); const cols = await p.evaluate(() => { const g = (sel) => { const e = document.querySelector(sel), cs = getComputedStyle(e); return [cs.color, cs.backgroundColor]; }; return { btn: g('[data-a="spNew"]'), soon: [getComputedStyle(document.querySelector('.nv.soon')).color, 'rgb(255, 255, 255)'], act: g('.nv[aria-current="page"]'), pill: g('.pill.p-active') }; });
+  for (const [k, [c, bg]] of Object.entries(cols)) assert(ratio(c, bg) >= 4.5, k + ' ' + ratio(c, bg).toFixed(2));
+  await fresh('sp', '#q'); await p.keyboard.press('Tab'); assert.strictEqual(await p.evaluate(() => document.activeElement.dataset.a), 'skip'); await p.keyboard.press('Enter'); assert.strictEqual(await p.evaluate(() => document.activeElement.id), 'main');
+  ok('إتاحة: تباين AA (4.5:1 فأكثر) للزر الأساسي والقسم الحالي و«قريباً» وشارة «نشط»، وأول Tab يُظهر «تخطَّ إلى المحتوى» وينقل التركيز إلى المحتوى');
   assert.deepStrictEqual(errs, [], errs.join(' | ')); ok('لا أخطاء');
   await b.close(); srv.close(); console.log('\nنجح', n, 'اختبارات لوحة المالك (إ1)');
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1400)); process.exit(1); });
