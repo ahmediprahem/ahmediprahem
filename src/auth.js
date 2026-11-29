@@ -29,10 +29,11 @@
       v.addEventListener('error', swap);
     });
   }
-  function gate(inner, wide) {
+  function gate(inner, wide, back) {
     var g = $('#gate'), cfg = gateCfg(), sig = JSON.stringify([cfg.splash, cfg.video.length]); document.body.classList.add('gating'); g.style.display = 'flex'; g.style.background = bgCss(cfg);
     if (!g.querySelector('#gsp') || g.dataset.sig !== sig) { g.dataset.sig = sig; g.innerHTML = '<div id="gsp">' + splashHtml(cfg, 'gvid') + '</div><div class="gcard" id="gcard"></div>'; bindVideo(g); }
-    var card = g.querySelector('#gcard'); card.style.maxWidth = (wide ? 580 : 410) + 'px'; card.innerHTML = inner; $('#app').style.display = 'none'; $('#hd').innerHTML = ''; if (window.G161) window.G161(g, cfg);      // 1.62 تصميم شاشة الدخول
+    var card = g.querySelector('#gcard'); card.style.maxWidth = (wide ? 580 : 410) + 'px'; card.innerHTML = inner;
+    var bk = typeof back === 'function' ? back : window.__gBackDefault; if (bk && !card.querySelector('#sem')) { card.insertAdjacentHTML('afterbegin', '<button type="button" class="gback" id="gback" aria-label="رجوع للخطوة السابقة">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' + '<span>رجوع</span></button>'); card.querySelector('#gback').onclick = bk; }   /* 1.94 زر رجوع أعلى كل خطوة */ $('#app').style.display = 'none'; $('#hd').innerHTML = ''; if (window.G161) window.G161(g, cfg);      // 1.62 تصميم شاشة الدخول
   }
   function openGate() { $('#gate').style.display = 'none'; document.body.classList.remove('gating'); $('#app').style.display = ''; }
   function copy(txt, ok) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { ok && ok(); }, function () { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok && ok(); } catch (e) { } ta.remove(); }); }
@@ -149,12 +150,12 @@
         await enter(P(a), pw, stay);
       };
       var afg = $('#eacctfg'); if (afg) afg.onclick = function () {      // 1.93 نسيت كلمة سر الحساب: دخولك بـ Google يكفي لتعيين كلمة جديدة لحسابك
-        M.reset = 1; $('#eacct').innerHTML = acctForm(); $('#eacctTip').textContent = 'دخلت بحساب Google، فيمكنك تعيين كلمة سر جديدة لحسابك الآن. استعملها بعد ذلك على كل أجهزتك.'; afg.parentNode.remove(); $('#eerr').innerHTML = ''; $('#ebtn').textContent = 'احفظ وادخل'; $('#ep').focus();
+        M.reset = 1; if ($('#gback')) $('#gback').onclick = function () { emailFlow(x); }; $('#eacct').innerHTML = acctForm(); $('#eacctTip').textContent = 'دخلت بحساب Google، فيمكنك تعيين كلمة سر جديدة لحسابك الآن. استعملها بعد ذلك على كل أجهزتك.'; afg.parentNode.remove(); $('#eerr').innerHTML = ''; $('#ebtn').textContent = 'احفظ وادخل'; $('#ep').focus();
         $('#ep').onkeydown = function (e) { if (e.key === 'Enter' && !$('#ep2')) go(); }; if ($('#ep2')) $('#ep2').onkeydown = function (e) { if (e.key === 'Enter') go(); };
       };
       var fgt = $('#eforgot'); if (fgt) fgt.onclick = function () {      // 1.64 «نسيت كلمة السر؟»: لا يمكن فك تشفير بيانات هذا الجهاز بدونها؛ نبدأ دخولاً جديداً ونسترجع العملاء من النسخة الاحتياطية بكود الاسترداد
         gate('<h2>نسيت كلمة السر؟</h2><p class="small">كلمة سر الجهاز هي مفتاح تشفير بيانات عملائك عليه، ولا يملك أحد نسخة منها، حتى «زنها».</p><div class="gok"><b>إن كنت فعّلت «حماية البيانات»</b> فبياناتك محفوظة مشفّرة على المحطة: ابدأ دخولاً جديداً على هذا الجهاز، ثم اختر «استرجاع عملائي» واكتب <b>كود الاسترداد</b> الذي حفظته.</div><p class="small">بيانات هذا الجهاز القديمة لا تُحذف، وتبقى مقفلة إن تذكّرت كلمة السر لاحقاً (تواصل مع الإدارة لفتحها).</p><p><button id="fgNew">ابدأ من جديد واسترجع عملائي</button></p><p><button class="sec" id="fgBack">تذكّرتها — رجوع</button></p>');
-        $('#fgBack').onclick = function () { emailFlow(x); };
+        $('#fgBack').onclick = function () { emailFlow(x); }; if ($('#gback')) $('#gback').onclick = function () { emailFlow(x); };
         $('#fgNew').onclick = async function () { x.needPw = !!window.GOOGLE_CID; if (!confirm('سيُنشأ دخول جديد على هذا الجهاز بكلمة سر جديدة، وتبقى بياناتك القديمة مقفلة كما هي. متابعة؟')) return; var t = Date.now(); await kvPut(db, 'kv', Object.assign({}, acct, { key: 'emacct_old:' + em + ':' + t })); await kvPut(db, 'kv', { key: 'emreset:' + em, u: 'em_' + em + '_r' + t, at: t }); await kvDel(db, 'kv', 'emacct:' + em); await REM.clear(acct.u); emailFlow(x); };
       };
       $('#ebtn').onclick = go; $('#ep').onkeydown = function (e) { if (e.key === 'Enter' && !$('#ep2')) go(); }; if ($('#ep2')) $('#ep2').onkeydown = function (e) { if (e.key === 'Enter') go(); };
@@ -181,6 +182,7 @@
     function waVal() { var cc = $('#ewacc').value, n = String($('#ewa').value || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^\d+]/g, ''); if (!cc) return n.charAt(0) === '+' ? n : (n.slice(0, 2) === '00' ? '+' + n.slice(2) : ''); n = n.replace(/^\+/, '').replace(new RegExp('^(00)?' + cc), '').replace(/^0+/, ''); return /^\d{6,13}$/.test(n) ? '+' + cc + n : ''; }
     async function apost(path, body) { try { var r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body || {}) }), j = await r.json().catch(function () { return {}; }); j.ok = r.ok && j.ok !== false; return j; } catch (e) { return { ok: false, error: 'لا اتصال بالإنترنت' }; } }
     async function acctHash(em, pw) { var k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('zenha-acct-v1:' + String(em).trim().toLowerCase()), iterations: 310000 }, k, 256)); return H.b64u(b); }      // كلمة السر لا تغادر الجهاز؛ يصل الخادمَ ناتج الاشتقاق فقط
+    window.__gBackDefault = async function () { try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch (e) { } signin(); };      // 1.94 الرجوع العام: شاشة الدخول الأولى
     function signin(msg) {
       gate('<h2>أهلاً بك في «زنها Pro»</h2><p class="small">ادخل بحساب Google، أو ببريدك وكلمة سرك.</p><div id="gbtn" class="gbtn" aria-live="polite"></div><div class="gor"><span>أو</span></div>'
         + '<label for="sem">البريد الإلكتروني</label><input id="sem" type="email" dir="ltr" autocomplete="username"><label for="spw">كلمة السر</label><input id="spw" type="password" autocomplete="current-password"><div id="serr">' + (msg ? '<div class="gerr">' + esc(msg) + '</div>' : '') + '</div>'

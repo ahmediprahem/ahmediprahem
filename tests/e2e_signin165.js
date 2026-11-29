@@ -42,6 +42,11 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   // 4) إعادة التحميل على الجهاز الأول: الجلسة باقية، تُطلب كلمة سر الجهاز فقط
   await A.reload(); await A.waitForSelector('#ep'); assert.strictEqual(await A.locator('#ep2').count(), 0); await A.fill('#ep', 'Mona#Pass2026'); await A.click('#ebtn'); await A.waitForSelector('aside .sidebtn', { state: 'attached' }); assert(await A.evaluate(() => DPApp.S.clients.some((c) => c.name === 'عميلة منى')));
   ok('الجلسة تبقى بعد إعادة التحميل (30 يوماً)، وكلمة السر تفتح بيانات الجهاز وعملاؤه موجودون');
+  // 1.94 زر «رجوع» أعلى كل خطوة: الخطوة الداخلية ترجع خطوة، والعامة ترجع لشاشة الدخول الأولى
+  await A.reload(); await A.waitForSelector('#gback'); if (SHOT) await A.screenshot({ path: SHOT + '_back.png' }); await A.click('#eforgot'); await A.waitForSelector('#fgNew'); await A.click('#gback'); await A.waitForSelector('#ep'); assert.strictEqual(await A.locator('#fgNew').count(), 0);
+  await A.click('#gback'); await A.waitForSelector('#sem'); assert.strictEqual(await A.locator('#gback').count(), 0, 'لا رجوع في الشاشة الأولى');
+  await A.fill('#sem', 'mona@x.com'); await A.fill('#spw', 'Mona#New2027'); await A.click('#sgo'); await A.waitForSelector('#ep'); await A.fill('#ep', 'Mona#Pass2026'); await A.click('#ebtn'); await A.waitForSelector('aside .sidebtn', { state: 'attached', timeout: 30000 });      // كلمة سر الجهاز القديمة (الحل الثاني لم يُنفَّذ بعد)
+  ok('1.94 زر «رجوع» أعلى كل خطوة: من «نسيت كلمة السر؟» يرجع للخطوة السابقة، ومن شاشة الجهاز يرجع لشاشة الدخول الأولى (ولا يظهر فيها)، ثم الدخول يعمل');
   // 5) انتهاء التجربة: تتوقف النسخة برسالة واضحة، والخروج متاح
   await db.prepare("UPDATE specialists SET exp = ? WHERE email = 'mona@x.com'").bind(Math.floor(Date.now() / 1000) - 5).run(); await A.reload(); await A.waitForSelector('#emOut'); assert(/انتهت تجربتك المجانية/.test(await A.textContent('#gcard')));
   await A.click('#emOut'); await A.waitForSelector('#gbtn'); ok('بعد 14 يوماً: «انتهت تجربتك المجانية… بياناتك محفوظة» ولا دخول، و«تسجيل الخروج» يعيد شاشة الدخول');

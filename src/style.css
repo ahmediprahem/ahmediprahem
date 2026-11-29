@@ -529,3 +529,7 @@ header .hdast{display:none!important}
 /* 1.88 رقم واتساب الأخصائي في شاشة إكمال الحساب: الدولة + الرقم في صف واحد */
 .warow{display:flex;gap:8px;align-items:stretch}.warow select{flex:0 0 auto;max-width:46%}.warow input{flex:1;min-width:0;direction:ltr;text-align:left}
 .wabox{margin:6px 0 2px}.wabox .small{margin-top:4px}
+/* 1.94 زر «رجوع» أعلى كل خطوة في شاشات الدخول: صغير وهادئ (لا يشبه زر «دخول»)، والسهم يشير لليمين في الواجهة العربية */
+#gate #gcard button.gback{display:inline-flex;width:auto;height:auto;min-height:0;align-items:center;gap:4px;margin:-6px 0 10px;padding:6px 12px 6px 14px;border-radius:999px;border:1px solid rgba(11,20,64,.16)!important;background:#fff!important;color:#1d2a5b!important;font-size:13px;font-weight:600;line-height:1.2;box-shadow:none;cursor:pointer}
+#gate #gcard button.gback:hover{background:#f1f5f9!important}
+#gate #gcard button.gback svg{transform:none!important;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
