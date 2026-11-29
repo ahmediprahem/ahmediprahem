@@ -1,7 +1,8 @@
 // لوحة مالك «زنها» (إ1، الإدارة 0.3): الخادم الحقيقي (worker/admin) بقاعدة اختبار؛ نظرة عامة، الأخصائيون (بحث وتصفية وواتساب)، النسخ والاسترجاع، الجوال
 // البيانات هنا بيانات اختبار تُنشأ في قاعدة مؤقتة. SHOT=مسار لحفظ اللقطات.
 const assert = require('assert'), path = require('path'), fs = require('fs'), http = require('http'), { chromium } = require('playwright'), d1 = require('./d1_shim.js'), { fileUrl, TMP } = require('./_tmp.js');
-const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
+const MPAGES = ['ov', 'sp', 'zu', 'res', 'bk'], MSEL = { ov: '.journey', sp: '#q', zu: '.zk', res: '.mrow', bk: '[data-a="bkNow"]' };
+const SHOT = process.env.SHOT || '', DPR = +process.env.SHOT_DPR || 2; let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const wf = path.join(TMP, 'admin_worker_console.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf);
   const W = await import(fileUrl(wf)), html = fs.readFileSync(path.resolve(__dirname, '../worker/admin/public/console/index.html'));
@@ -30,7 +31,7 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
     ['rana@clinic.test', 'د. رنا خالد', 'active', T + 200 * D, T - 70 * D, T - 7200, '+971501234567', 'owner@zenha.test'], ['hany@clinic.test', 'د. هاني فؤاد', 'active', T + 5 * D, T - 120 * D, T - D, '+201112223344', 'owner@zenha.test'], ['dina@clinic.test', 'د. دينا مراد', 'off', 0, T - 150 * D, T - 40 * D, null, 'owner@zenha.test']];
   for (const s of S) await env.DB.prepare('INSERT INTO specialists (email, name, status, exp, created, last_seen, wa, updated_by, updated, devmax) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 2)').bind(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[4]).run();
   await env.DB.prepare("INSERT INTO spdevices VALUES ('rana@clinic.test', 'dev1', 'Android', ?, ?)").bind(T, T).run(); await W.default.scheduled({}, env, {});
-  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: SHOT ? 2 : 1 }), p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: SHOT ? DPR : 1 }), p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   // 1) نظرة عامة
   await p.goto(U); await p.waitForSelector('.journey'); const jt = await p.textContent('.journey');
   assert(/كل الأخصائيين\s*6/.test(jt) && /في التجربة المجانية\s*2/.test(jt) && /انتهت تجربتهم ولم يشتركوا\s*1/.test(jt) && /مشتركون نشطون\s*2/.test(jt), jt);
@@ -104,10 +105,45 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   await p.click('[data-zf="idle7"]'); assert.strictEqual(await p.locator('.row2 .panel:first-child tbody tr').count(), 2); await p.click('[data-zf="all"]'); await p.fill('#zq', 'هاني'); await p.waitForFunction(() => document.querySelectorAll('.row2 .panel:first-child tbody tr').length === 2);
   await p.fill('#zq', ''); if (SHOT) await p.screenshot({ path: SHOT + '_zu.png', fullPage: true });
   ok('1.92 «مستخدمو زنها»: الكل (7)، ودخلوا اليوم (3)، وخلال أسبوع (4)، والغائبون أكثر من أسبوع (2) وشهر (1)؛ والقائمة بالاسم والأخصائي وآخر ظهور مع التصفية والبحث، وجدول حسب الأخصائي');
+  // 8) Ralph 1: الرأس الموحّد، البحث الشامل، هياكل التحميل، الخطأ وإعادة المحاولة، عدم الاتصال، وصياغة الأيام والنسب
+  const fresh = async (pg, sel) => { await p.goto('about:blank'); await p.goto(U + '#/' + pg); await p.waitForSelector(sel); };
+  for (const [pg, sel] of Object.entries(MSEL)) { await fresh(pg, sel); await p.waitForSelector('#upd'); const hd = await p.textContent('.head'); assert(/آخر تحديث\s*\d/.test(hd) && /20\d\d/.test(hd) && (await p.$('.head [data-a="refresh"]')) && (await p.$('.topbar #gq')), pg + ' ' + hd); }
+  await fresh('sp', '#q'); const c0 = await p.locator('tbody tr').count();
+  await env.DB.prepare("INSERT INTO specialists (email, name, status, exp, created, last_seen, wa, updated_by, updated, devmax) VALUES ('new@clinic.test', 'د. جديد', 'trial', ?, ?, 0, '', 'x', ?, 2)").bind(T + 9 * D, T, T).run();
+  assert.strictEqual(await p.locator('tbody tr').count(), c0); await p.click('[data-a="refresh"]'); await p.waitForFunction((c) => document.querySelectorAll('tbody tr').length === c + 1, c0); await p.waitForFunction(() => /حُدّثت البيانات/.test(document.body.textContent));
+  await env.DB.prepare("DELETE FROM specialists WHERE email = 'new@clinic.test'").run();
+  ok('رأس موحّد في كل صفحة: العنوان والتاريخ و«آخر تحديث» وزر «تحديث» (يجلب الجديد من الخادم) والبحث الشامل');
+  await fresh('ov', '.journey'); await p.keyboard.press('/'); assert.strictEqual(await p.evaluate(() => document.activeElement.id), 'gq');
+  await p.keyboard.type('رنا'); await p.waitForSelector('.gso'); assert.strictEqual(await p.locator('.gso').count(), 1); assert.strictEqual(await p.getAttribute('#gq', 'aria-expanded'), 'true');
+  await p.keyboard.press('Enter'); await p.waitForSelector('dialog.drawer[open]'); assert(/د. رنا خالد/.test(await p.textContent('dialog .dh'))); await p.keyboard.press('Escape');
+  await p.fill('#gq', '٩٧١٥٠'); await p.waitForFunction(() => document.querySelectorAll('.gso').length === 1 && /رنا/.test(document.querySelector('.gso').textContent));
+  await p.fill('#gq', 'clinic.test'); await p.waitForFunction(() => document.querySelectorAll('.gso').length >= 3); await p.keyboard.press('ArrowDown'); assert.strictEqual(await p.getAttribute('#gq', 'aria-activedescendant'), 'gso1');
+  const second = await p.getAttribute('#gso1', 'data-gse'); await p.keyboard.press('Enter'); await p.waitForSelector('dialog.drawer[open]'); assert((await p.textContent('dialog .dh')).includes(second)); await p.keyboard.press('Escape');
+  await p.fill('#gq', 'لا أحد بهذا الاسم'); await p.waitForFunction(() => /لا أخصائي يطابق/.test(document.querySelector('#gsr').textContent)); await p.fill('#gq', '');
+  ok('البحث الشامل: «/» يفتحه، ويجد الأخصائي بالاسم أو بالرقم (بالأرقام العربية أيضاً)، والأسهم وEnter تفتح لوحة إدارته، ورسالة واضحة إن لم يجد');
+  await p.route('**/api/zusers', async (r) => { await new Promise((x) => setTimeout(x, 900)); await r.continue(); });
+  await p.goto('about:blank'); await p.goto(U + '#/zu'); await p.waitForSelector('.skw[aria-busy="true"] .sk'); await p.waitForSelector('.zkc'); assert(!(await p.$('.skw'))); await p.unroute('**/api/zusers');
+  let fail = 'abort'; await p.route('**/api/resources', (r) => fail === 'abort' ? r.abort() : fail === '500' ? r.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'خطأ تجريبي من الخادم' }) }) : r.continue());
+  await fresh('res', '.state [data-a="retry"]'); assert(/تعذّر تحميل هذه الصفحة/.test(await p.textContent('.state')) && /تعذّر الوصول إلى الخادم/.test(await p.textContent('.state')));
+  fail = '500'; await p.click('.state [data-a="retry"]'); await p.waitForFunction(() => /خطأ تجريبي من الخادم/.test(document.querySelector('main').textContent));
+  fail = ''; await p.click('.state [data-a="retry"]'); await p.waitForSelector('.mrow'); await p.unroute('**/api/resources');
+  for (let i = errs.length - 1; i >= 0; i--) if (/Failed to load resource/.test(errs[i])) errs.splice(i, 1);      // الأخطاء المقصودة أعلاه فقط
+  await ctx.setOffline(true); await p.waitForSelector('.note.off'); assert(/غير متصل بالإنترنت/.test(await p.textContent('.note.off'))); assert(await p.$('.mrow'), 'تبقى آخر بيانات محمّلة');
+  await ctx.setOffline(false); await p.waitForFunction(() => !document.querySelector('.note.off')); await p.waitForSelector('.mrow');
+  ok('حالات: هياكل تحميل بشكل الصفحة، وخطأ بسبب واضح وزر «أعد المحاولة» (انقطاع الشبكة أو خطأ الخادم)، ورسالة «غير متصل» تبقي آخر البيانات وتختفي بعودة الاتصال');
+  await fresh('ov', '.journey'); const at3 = await p.textContent('.row2 .panel:nth-child(2)'); assert(/الاشتراك تنتهي بعد 5 أيام/.test(at3) && !/\d+ يوم —/.test(at3), at3);
+  assert((await p.$$eval('.stat2 .v', (v) => v.filter((x) => /%/.test(x.textContent)).map((x) => x.querySelector('.num') && /^\d+%$/.test(x.querySelector('.num').textContent)))).every(Boolean));
+  await fresh('sp', '#q'); await p.fill('#q', 'لا أحد'); await p.waitForSelector('[data-a="clearF"]'); await p.click('[data-a="clearF"]'); await p.waitForFunction(() => document.querySelectorAll('tbody tr').length >= 6 && !document.querySelector('#q').value);
+  ok('الصياغة: «تنتهي بعد 5 أيام» بدل «5 يوم»، والنسب «67%» معزولة الاتجاه، وحالة «لا نتائج» فيها زر «امسح البحث والتصفية»');
   // 4) الجوال
-  const m = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOT ? 2 : 1 })).newPage(); m.on('pageerror', (e) => errs.push(String(e))); await m.goto(U); await m.waitForSelector('.journey');
+  const m = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOT ? DPR : 1 })).newPage(); m.on('pageerror', (e) => errs.push(String(e))); await m.goto(U); await m.waitForSelector('.journey');
   const sw = await m.evaluate(() => { const W = innerWidth, o = []; document.querySelectorAll('body *').forEach((e) => { const r = e.getBoundingClientRect(); if ((r.right > W + 1 || r.left < -1) && !e.closest('.tblwrap')) o.push(e.tagName + '.' + e.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); }); return [document.documentElement.scrollWidth, W, o.slice(0, 6)]; }); assert(sw[0] <= sw[1] + 1, JSON.stringify(sw)); if (SHOT) await m.screenshot({ path: SHOT + '_mobile.png', fullPage: true });
-  ok('الجوال 390px: بلا تمرير أفقي، والقائمة أفقية فوق المحتوى');
+  for (const pg of MPAGES) {      // كل صفحة حقيقية على الجوال: بلا تمرير أفقي (والجداول داخل غلافها القابل للتمرير)
+    await m.goto(U + '#/' + pg); await m.waitForSelector(MSEL[pg]); await m.waitForTimeout(150);
+    const w2 = await m.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); assert(w2[0] <= w2[1] + 1, pg + ' ' + JSON.stringify(w2));
+    if (SHOT) await m.screenshot({ path: SHOT + '_m_' + pg + '.png', fullPage: true });
+  }
+  ok('الجوال 390px: بلا تمرير أفقي في كل الصفحات، والقائمة أفقية فوق المحتوى');
   assert.deepStrictEqual(errs, [], errs.join(' | ')); ok('لا أخطاء');
   await b.close(); srv.close(); console.log('\nنجح', n, 'اختبارات لوحة المالك (إ1)');
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1400)); process.exit(1); });
