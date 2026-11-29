@@ -15,6 +15,13 @@
       "skillPath": "SKILL.md",
       "computedHash": "2d25caaf477db23e0c6eac1ea1c171f7e8e33a9922cdf7263213b6993c0f1403"
     },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c"
+    },
     "graphic-designer": {
       "source": "charlie947/social-media-skills",
       "commit": "10ca79c0ec0be0f7654d19cd4f0c86b6fa6ed23b",
