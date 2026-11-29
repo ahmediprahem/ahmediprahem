@@ -67,9 +67,17 @@ open(os.path.join(H, 'worker', 'admin', 'public', '_headers'), 'w', encoding='ut
 def _console():
     alex = ''.join("@font-face{font-family:'Zn Alexandria';font-style:normal;font-display:swap;font-weight:500 800;src:url(data:font/woff2;base64,%s) format('woff2');unicode-range:%s}\n" % (base64.b64encode(open(os.path.join(H, 'assets', 'fonts', 'alexandria-%s-500-800.woff2' % sub), 'rb').read()).decode(), rng) for sub, rng in RANGES.items())
     t = R(os.path.join('admin_console', 'console.html'))
+    du = lambda f: 'data:image/png;base64,' + base64.b64encode(open(os.path.join(H, 'assets', 'admin_icon', f), 'rb').read()).decode()
+    t = t.replace('/*FAVICON*/', du('favicon-32.png')).replace('/*APPLE*/', du('apple-180.png'))
     return t.replace('/*FONTS*/', font_css() + alex).replace('/*CSS*/', R(os.path.join('admin_console', 'console.css'))).replace('/*ICONS*/', R('icons_lucide.js') + '\n' + R('sec.js')).replace('/*JS*/', R(os.path.join('admin_console', 'console.js')))
 os.makedirs(os.path.join(H, 'worker', 'admin', 'public', 'console'), exist_ok=True)
 open(os.path.join(H, 'worker', 'admin', 'public', 'console', 'index.html'), 'w', encoding='utf-8').write(_console())
+# 0.7: قابل للتثبيت على سطح المكتب — الأيقونات مضمّنة في الملف (data:) فلا تحتاج دخول Access منفصلاً، وعامل خدمة بنطاق /console/
+_ai = lambda f: 'data:image/png;base64,' + base64.b64encode(open(os.path.join(H, 'assets', 'admin_icon', f), 'rb').read()).decode()
+open(os.path.join(H, 'worker', 'admin', 'public', 'console', 'manifest.webmanifest'), 'w', encoding='utf-8').write(json.dumps({'id': '/console/', 'name': 'إدارة زنها', 'short_name': 'إدارة زنها', 'description': 'لوحة مالك «زنها»: الأخصائيون، ومستخدمو زنها، والموارد، والنسخ', 'lang': 'ar', 'dir': 'rtl', 'start_url': '/console/', 'scope': '/console/', 'display': 'standalone', 'background_color': '#1E1B4B', 'theme_color': '#1E1B4B',
+  'icons': [{'src': _ai('icon-192.png'), 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'}, {'src': _ai('icon-512.png'), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'}, {'src': _ai('maskable-512.png'), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}],
+  'shortcuts': [{'name': 'الأخصائيون', 'url': '/console/#/sp'}, {'name': 'مستخدمو زنها', 'url': '/console/#/zu'}, {'name': 'الموارد والحدود', 'url': '/console/#/res'}]}, ensure_ascii=False))
+shutil.copy(os.path.join(H, 'src', 'admin_console', 'sw.js'), os.path.join(H, 'worker', 'admin', 'public', 'console', 'sw.js'))
 # «حصتي»: تطبيق العميل ملف واحد (hissati.html)، ونسخة المحطة الوسيطة الجاهزة للصق في Cloudflare (worker/relay/dist/worker.js) وهي تقدّمه على «/»
 import re
 A = R('assets.js'); js = lambda k: json.loads('"' + re.search(k + r':"((?:[^"\\]|\\.)*)"', A).group(1) + '"')

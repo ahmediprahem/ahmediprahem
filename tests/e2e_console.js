@@ -18,6 +18,7 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   const env = { DB: d1(), OWNER_EMAIL: 'owner@zenha.test', BK, ADMIN_STATS_KEY: 'z'.repeat(40), RELAY: { fetch: (u, i) => RW.default.fetch(new Request(u, i), renv) } };
   W._test.reset(); W._test.setVerifier((req) => ({ email: 'owner@zenha.test' }));
   const srv = http.createServer(async (q, r) => {
+    if (/\/(sw\.js|manifest\.webmanifest)$/.test(q.url.split('?')[0])) { const f = q.url.split('?')[0].split('/').pop(); r.writeHead(200, { 'content-type': f === 'sw.js' ? 'text/javascript' : 'application/manifest+json' }); return r.end(fs.readFileSync(path.resolve(__dirname, '../worker/admin/public/console/' + f))); }      // 0.7
     if (!q.url.startsWith('/api/')) { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return r.end(html); }
     const ch = []; for await (const c of q) ch.push(c); const res = await W.default.fetch(new Request('http://127.0.0.1' + q.url, { method: q.method, headers: q.headers, body: ['GET', 'HEAD', 'DELETE'].includes(q.method) ? undefined : Buffer.concat(ch) }), env);
     const h = {}; res.headers.forEach((v, k) => { h[k] = v; }); r.writeHead(res.status, h); r.end(Buffer.from(await res.arrayBuffer()));

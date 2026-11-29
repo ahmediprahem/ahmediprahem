@@ -42,10 +42,11 @@
 
   function side() {
     const cur = page(), soonN = (S.ov && S.ov.soon || []).length;
-    return '<aside class="side" aria-label="أقسام الإدارة"><div class="brand"><div class="mark">ز</div><div><b>إدارة زنها</b><small>لوحة المالك</small></div></div>'
+    return '<aside class="side" aria-label="أقسام الإدارة"><div class="brand"><img class="mark" alt="" src="' + (($('link[rel="apple-touch-icon"]') || {}).href || '') + '"><div><b>إدارة زنها</b><small>لوحة المالك</small></div></div>'
       + NAV.map(([g, items]) => '<div class="grp">' + g + '</div>' + items.map(([k, i, l, soon]) => soon
         ? '<span class="nv soon" aria-disabled="true">' + ic(i) + l + '<span class="tail">قريباً</span></span>'
         : '<button class="nv" data-go="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + ic(i) + l + (k === 'sp' && soonN ? '<span class="cnt" title="رخص تنتهي خلال 7 أيام">' + soonN + '</span>' : '') + '</button>').join('')).join('')
+      + (S.canInstall && !standalone() ? '<button class="nv inst" data-a="install">' + ic('download') + 'تثبيت على سطح المكتب</button>' : '')
       + '<div class="foot">إصدار الخادم <span class="num">' + esc(S.ov ? S.ov.ver : '') + '</span><br><a href="/">الإدارة الكاملة (الرخص والأعضاء)</a></div></aside>';
   }
   function head(sub, act) {
@@ -204,6 +205,13 @@
   document.addEventListener('change', async (e) => { if (e.target.id !== 'ddm' || !S.open) return; const r = (S.sp || []).find((x) => x.email === S.open); try { await spSave(Object.assign({}, r, { devmax: +e.target.value }), false); toast('حُدّث حد الأجهزة'); await spReload(); } catch (x) { toast(x.message); } });
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'kpw') { e.preventDefault(); act('unlock'); } });
 
+  // ---------- 0.7 التثبيت على سطح المكتب
+  const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+  let instEv = null; window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instEv = e; S.canInstall = true; render(); });
+  window.addEventListener('appinstalled', () => { instEv = null; S.canInstall = false; render(); toast('ثُبّتت «إدارة زنها» على جهازك'); });
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => { });
+  async function doInstall() { if (!instEv) { toast('من قائمة المتصفح اختر «تثبيت إدارة زنها»'); return; } instEv.prompt(); const r = await instEv.userChoice.catch(() => null); instEv = null; S.canInstall = false; render(); if (r && r.outcome === 'accepted') toast('جارٍ التثبيت…'); }
+
   function render() {
     const pg = page(), body = pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : pg === 'res' ? resPage() : pg === 'zu' ? zuPage() : ovPage();
     document.title = TITLE[pg] + ' — إدارة زنها';
@@ -226,6 +234,7 @@
     const go = e.target.closest('[data-go]'); if (go) { location.hash = '#/' + go.dataset.go; return; }
     const f = e.target.closest('[data-f]'); if (f) { S.f = f.dataset.f; render(); return; }
     const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.k, i = a.dataset.i;
+    if (a.dataset.a === 'install') { doInstall(); return; }
     if (['unlock', 'spNew', 'spAdd', 'sub', 'trial7', 'toggle', 'saveWa', 'devFree', 'spDel', 'spOpen'].indexOf(a.dataset.a) >= 0) { e.preventDefault(); try { if (a.dataset.a === 'spOpen') drawer(a.dataset.e); else await act(a.dataset.a, a); } catch (x) { toast(x.message); } return; }
     try {
       if (a.dataset.a === 'bkNow') { const j = await api('POST', '/api/backup'); toast(j.r2 ? 'أُخذت نسخة وحُفظت خارج القاعدة' : 'أُخذت نسخة داخل القاعدة'); S.bk = null; S.ov = null; await load(); }
