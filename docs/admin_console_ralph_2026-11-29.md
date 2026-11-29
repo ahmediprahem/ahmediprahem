@@ -1,7 +1,7 @@
 # تلميع «إدارة زنها» بحلقة Ralph — 2026-11-29
 
 البرومبت: `docs/prompts/ralph_admin_polish.md`. ثلاث دورات (الحد الأقصى)، كل دورة: مراجعة بلقطات ← تحسين بأقل نطاق ← تحقق بمهارات `frontend-design` و`arabic-design` و`ux-writing-arabic` ← اختبارات ← حفظ ورفع.
-لم يتغير شيء في الخادم (`worker/admin/index.mjs`) ولا API ولا قاعدة D1 ولا الدخول (Cloudflare Access + الأدوار) ولا توقيع الرخص. لا بيانات وهمية في المنتج؛ بيانات الاختبار في `tests/e2e_console.js` فقط. لم يُنشر شيء.
+لم يتغير شيء في الخادم (`worker/admin/index.mjs`) ولا API ولا قاعدة D1 ولا الدخول (Cloudflare Access + الأدوار) ولا توقيع الرخص. لا بيانات وهمية في المنتج؛ بيانات الاختبار في `tests/e2e_console.js` فقط. نُشرت بعد «انشر» من المالك في 2026-11-29 (zenha-admin، النسخة 7428ab22).
 
 اللقطات (سطح المكتب 1440×900 والجوال 390×844، من خادم اختبار `tests/e2e_console.js` ببياناته) في `docs/shots/console/`:
 - قبل الدورة 1: `ralph_1_<page>.png` و`ralph_1_m_<page>.png`
