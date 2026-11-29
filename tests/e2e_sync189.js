@@ -51,6 +51,19 @@ const serve = async (fetcher) => { const s = http.createServer(async (q, r) => {
   const tC = Date.now(); const C = await mk('C'); await C.goto(URL0); await C.waitForSelector('#sem'); await C.fill('#sem', 'mona@x.com'); await C.fill('#spw', 'Mona#New2027'); await C.click('#sgo');
   try { await C.waitForSelector('aside .sidebtn, #serr .gerr, #eerr .gerr, #ep', { state: 'attached', timeout: 90000 }); } catch (x) { await C.screenshot({ path: '/tmp/claude-0/-home-user-ahmediprahem/3ee601e6-9bed-5a20-a723-3675399a47e8/scratchpad/s189_C.png' }); throw new Error('C stuck: ' + (await C.evaluate(() => document.body.innerText.slice(0, 400))) + ' | cp=' + JSON.stringify(cp)); } if (!(await C.$('aside .sidebtn'))) throw new Error('C: ' + (await C.textContent('#gcard')).slice(0, 300) + ' | pw=' + JSON.stringify(cp) + ' vids=' + (await renv.DB.prepare('SELECT COUNT(DISTINCT vid) AS n FROM vault_vers').first()).n); assert.deepStrictEqual(await names(C), ['سارة', 'نور']);
   ok('بعد تغيير كلمة السر: جهاز ثالث بكلمة السر الجديدة يجد العملاء كاملين (الخزنة انتقلت للمفتاح الجديد)');
+  // 1.93 جهاز جديد بـ Google: «كلمة سر حسابك» يتحقق منها الخادم (لا كلمة جديدة للجهاز)، و«نسيت كلمة سر حسابك؟» يعيّن كلمة واحدة للحساب
+  await db.prepare("UPDATE specialists SET devmax = 8 WHERE email = 'mona@x.com'").run();
+  const D = await mk('D'); await D.goto(URL0); await D.waitForSelector('#gbtn #gfake'); await D.evaluate(() => window.__zgCred({ credential: 'tok-mona' })); await D.waitForSelector('#eacct #ep');
+  assert.strictEqual(await D.locator('#ep2').count(), 0); assert(/كلمة سر حسابك/.test(await D.textContent('#gcard')) && !/اختر كلمة سر لهذا الجهاز/.test(await D.textContent('#gcard')));
+  await D.fill('#ep', 'Some#Other2028'); await D.click('#ebtn'); await D.waitForFunction(() => /كلمة سر حسابك غير صحيحة/.test(document.querySelector('#eerr').textContent));
+  if (SHOT) await D.screenshot({ path: SHOT + '_acctpw.png' });
+  await D.waitForTimeout(2100); await D.fill('#ep', 'Mona#New2027'); await D.click('#ebtn'); await D.waitForSelector('aside .sidebtn', { state: 'attached', timeout: 40000 }); assert.deepStrictEqual(await names(D), ['سارة', 'نور']);
+  ok('1.93 جهاز جديد بـ Google: يُطلب «كلمة سر حسابك» (لا «اختر كلمة سر لهذا الجهاز»)، والخاطئة تُرفض من الخادم، والصحيحة تفتحه بعملائه من الخزنة نفسها');
+  const E = await mk('E'); await E.goto(URL0); await E.waitForSelector('#gbtn #gfake'); await E.evaluate(() => window.__zgCred({ credential: 'tok-mona' })); await E.waitForSelector('#eacctfg'); await E.click('#eacctfg'); await E.waitForSelector('#ep2');
+  await E.fill('#ep', 'Mona#Reset2029'); await E.fill('#ep2', 'Mona#Reset2029'); await E.click('#ebtn'); await E.waitForSelector('aside .sidebtn', { state: 'attached', timeout: 40000 });
+  const F = await mk('F'); await F.goto(URL0); await F.waitForSelector('#sem'); await F.fill('#sem', 'mona@x.com'); await F.fill('#spw', 'Mona#New2027'); await F.click('#sgo'); await F.waitForSelector('#serr .gerr'); assert(/ادخل بزر Google/.test(await F.textContent('#serr')));
+  await F.waitForTimeout(2100); await F.fill('#spw', 'Mona#Reset2029'); await F.click('#sgo'); await F.waitForSelector('aside .sidebtn', { state: 'attached', timeout: 40000 });
+  ok('«نسيت كلمة سر حسابك؟» بعد دخول Google يعيّن كلمة سر واحدة للحساب: الجديدة تعمل بالبريد من جهاز آخر، والقديمة تُرفض برسالة تدل على زر Google');
   assert.deepStrictEqual(errs, [], errs.join(' | ')); ok('لا أخطاء');
   await b.close(); rs.close(); ss.close(); console.log('\nنجح', n, 'اختبارات مزامنة الحساب بين الأجهزة 1.89');
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1600)); console.log(errs.join('\n').slice(0, 800)); process.exit(1); });
