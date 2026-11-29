@@ -7,7 +7,7 @@
 // (تحكّم تفاؤلي بالتزامن: الكتابة على إصدار قديم تُرفض 409 بدل أن تمحو تعديل غيرك). كل كتابة في سجل التدقيق، ونسخة احتياطية يومية.
 // الإعداد (متغيرات Worker): ACCESS_TEAM = اسم الفريق (xxx في xxx.cloudflareaccess.com)، ACCESS_AUD = رمز الجمهور لتطبيق Access،
 // OWNER_EMAIL = بريد المالك الأول (يُضاف تلقائياً مالكاً ولا يمكن حذفه أو تخفيضه). D1 باسم DB.
-const VER = '0.4';
+const VER = '0.5';
 export const PERMS = ['users', 'lic', 'settings', 'publish', 'clients', 'audit'];   // الأخصائيون والأجهزة | إصدار الرخص والأكواد | الإعدادات الرئيسية | النشر | العملاء والخطط | سجل التدقيق
 const KEY_PERM = { users: 'users', keys: 'lic', lic: 'lic', settings: 'settings', site: 'publish', clients: 'clients' };   // بادئة المفتاح ← الصلاحية المطلوبة
 const LIM = { box: 4 * 1024 * 1024, keyLen: 80, members: 50, auditPage: 100, backups: 30, skew: 60, hist: 20, r2daily: 35, r2manual: 50, r2monthly: 13 };
@@ -69,6 +69,38 @@ const memberOut = (m) => ({ email: m.email, role: m.role, perms: JSON.parse(m.pe
 const can = (m, perm) => m.role === 'owner' || m.role === 'admin' || JSON.parse(m.perms || '[]').indexOf(perm) >= 0;
 const permOfKey = (k) => KEY_PERM[String(k).split(':')[0]] || null;
 async function audit(db, email, action, detail) { await run(db, 'INSERT INTO audit (ts, email, action, detail) VALUES (?, ?, ?, ?)', now(), email, action, String(detail || '').slice(0, 500)); }
+// ---------- 0.5 الموارد والحدود: أرقام المحطة (وصلة داخلية RELAY + ADMIN_STATS_KEY) + حجم قاعدة الإدارة ونسخ R2 + طلبات Cloudflare اليومية (اختياري CF_ANALYTICS_TOKEN)
+const LIMITS = { free: { d1db: 500 * 1048576, d1all: 5 * 1073741824, r2: 10 * 1073741824, req: 100000 }, paid: { d1db: 10 * 1073741824, d1all: 250 * 1073741824, r2: 10 * 1073741824, req: 10000000 / 30 } };
+let rsCache = { at: 0, v: null };
+async function relayStats(env) {
+  if (!env.RELAY || !env.ADMIN_STATS_KEY) return null; if (rsCache.v && Date.now() - rsCache.at < 60e3) return rsCache.v;
+  try { const r = await env.RELAY.fetch('https://relay.internal/v1/admin/stats', { headers: { 'x-admin-key': env.ADMIN_STATS_KEY } }); if (!r.ok) return null; rsCache = { at: Date.now(), v: await r.json() }; return rsCache.v; } catch (e) { return null; }
+}
+async function cfRequests(env) {
+  if (!env.CF_ANALYTICS_TOKEN || !env.CF_ACCOUNT_ID) return null; const d = new Date().toISOString().slice(0, 10);
+  try {
+    const r = await fetch('https://api.cloudflare.com/client/v4/graphql', { method: 'POST', headers: { authorization: 'Bearer ' + env.CF_ANALYTICS_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify({ query: 'query($a:String!,$d:Date!){viewer{accounts(filter:{accountTag:$a}){workersInvocationsAdaptive(limit:100,filter:{date:$d}){sum{requests}dimensions{scriptName}}}}}', variables: { a: env.CF_ACCOUNT_ID, d } }) });
+    const j = await r.json(), rows = (((((j.data || {}).viewer || {}).accounts || [])[0] || {}).workersInvocationsAdaptive) || []; const by = {}; rows.forEach((x) => { by[x.dimensions.scriptName] = (by[x.dimensions.scriptName] || 0) + x.sum.requests; });
+    return { total: Object.values(by).reduce((a, b) => a + b, 0), by };
+  } catch (e) { return null; }
+}
+const AI_L = { '': 'تحليل الطعام والصور', m: 'وجبة بالذكاء الاصطناعي', pl: 'المخطِّط الذكي', r: 'الوصفات', md: 'قراءة علب الأدوية', mi: 'معلومات الأدوية', fl: 'استيراد المكوّنات', i: 'صور الطعام', img: 'صور الوصفات (للمحطة كلها)', demo: 'التجربة المجانية للعملاء' };
+async function resources(env, db) {
+  const plan = env.CF_PLAN === 'paid' ? 'paid' : 'free', L = LIMITS[plan], rs = await relayStats(env), cf = await cfRequests(env);
+  let adb = 0; try { const r = await db.prepare('SELECT 1').run(); adb = (r.meta && (r.meta.size_after || r.meta.db_size)) || 0; } catch (e) { }
+  let bk = 0; if (env.BK) { for (const pre of ['daily/', 'monthly/', 'manual/']) { try { const l = await env.BK.list({ prefix: pre, limit: 1000 }); (l.objects || []).forEach((o) => { bk += o.size || 0; }); } catch (e) { } } }
+  const relayDb = rs ? rs.db.size || Object.values(rs.storage).reduce((a, b) => a + b, 0) : 0, alerts = [], add = (key, used, cap, title, unit) => { if (!cap) return; const pct = Math.round(used / cap * 100); if (pct >= 70) alerts.push({ key, level: pct >= 90 ? 'crit' : 'warn', pct, title, used, cap, unit }); return pct; };
+  const meters = [
+    { key: 'relaydb', title: 'قاعدة المحطة (الرسائل والخزنات والعملاء)', used: relayDb, cap: L.d1db, unit: 'b', known: !!rs },
+    { key: 'admindb', title: 'قاعدة الإدارة', used: adb, cap: L.d1db, unit: 'b', known: true },
+    { key: 'd1all', title: 'كل قواعد البيانات معاً', used: relayDb + adb, cap: L.d1all, unit: 'b', known: !!rs },
+    { key: 'r2', title: 'مخزن الملفات R2 (النسخ الاحتياطية + الصور)', used: bk + (rs ? rs.storage.mediaR2 : 0), cap: L.r2, unit: 'b', known: true },
+    { key: 'req', title: 'طلبات الخادم اليوم (كل الخدمات)', used: cf ? cf.total : 0, cap: Math.round(L.req), unit: 'n', known: !!cf }
+  ];
+  meters.forEach((m) => { if (m.known) m.pct = add(m.key, m.used, m.cap, m.title, m.unit); });
+  const ai = rs ? Object.keys(rs.ai).map((k) => { const a = rs.ai[k], glob = k === 'img' || k === 'demo', pct = glob ? Math.round(a.used / a.cap * 100) : a.maxPct; if (pct >= 70) alerts.push({ key: 'ai.' + k, level: pct >= 90 ? 'crit' : 'warn', pct, title: AI_L[k] || k, glob, top: a.top || '', unit: 'ai' }); return { key: k, title: AI_L[k] || k, used: a.used, cap: a.cap, glob, maxPct: pct, top: a.top || '' }; }) : null;
+  return { plan, limits: L, meters, ai, storage: rs ? Object.assign({ backups: bk, admin: adb }, rs.storage) : { backups: bk, admin: adb }, relay: rs ? { ver: rs.ver, linkedTotal: rs.linkedTotal, dietitians: rs.dietitians } : null, requests: cf, alerts: alerts.sort((a, b) => b.pct - a.pct) };
+}
 async function api(req, env, url) {
   const db = env.DB; await init(db, env);
   const who = await verifyAccess(req, env); if (!who) return err(401, 'access', 'الدخول عبر Cloudflare Access مطلوب');
@@ -122,7 +154,8 @@ async function api(req, env, url) {
     await run(db, 'DELETE FROM members WHERE email = ?', email); await audit(db, me.email, 'member.del', email); return json({ ok: true });
   }
   // ---- الأخصائيون بالبريد (صلاحية «users»): القائمة والإضافة/التعديل والحذف. الرخصة تأتي موقّعة من متصفح المدير
-  if (p === '/api/specialists' && method === 'GET') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const rows = await all(db, 'SELECT email, name, exp, status, created, updated, updated_by, last_seen, note, devmax, wa FROM specialists ORDER BY created DESC'), devs = await all(db, 'SELECT email, dev, label, first, last FROM spdevices ORDER BY last DESC'); rows.forEach((r) => { r.devices = devs.filter((d) => d.email === r.email).map((d) => ({ dev: d.dev, label: d.label, first: d.first, last: d.last })); }); return json({ ok: true, specialists: rows }); }
+  if (p === '/api/specialists' && method === 'GET') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const rows = await all(db, 'SELECT email, name, exp, status, created, updated, updated_by, last_seen, note, devmax, wa FROM specialists ORDER BY created DESC'), devs = await all(db, 'SELECT email, dev, label, first, last FROM spdevices ORDER BY last DESC'); const rs = await relayStats(env), byEm = {}; ((rs && rs.dietitians) || []).forEach((d) => { if (d.em) byEm[d.em] = d; });
+    rows.forEach((r) => { r.devices = devs.filter((d) => d.email === r.email).map((d) => ({ dev: d.dev, label: d.label, first: d.first, last: d.last })); const x = byEm[r.email]; r.clients = x ? { total: x.cnt, active: x.act, linked: x.linked, at: x.rep } : null; }); return json({ ok: true, specialists: rows, relayOk: !!rs }); }
   if (p === '/api/specialists' && method === 'POST') {
     if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); if (J.lic && !can(me, 'lic')) return err(403, 'perm', 'إصدار الرخص يحتاج صلاحية «lic»');
     const email = normEmail(J.email); if (!emailOk(email)) return err(400, 'email', 'بريد غير صالح'); const name = String(J.name || '').trim().slice(0, 60); if (!name) return err(400, 'name', 'اكتب اسم الأخصائي');
@@ -140,6 +173,7 @@ async function api(req, env, url) {
   if (sdm && method === 'DELETE') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const email = normEmail(decodeURIComponent(sdm[1])); await run(db, 'DELETE FROM spdevices WHERE email = ? AND dev = ?', email, sdm[2]); await audit(db, me.email, 'spec.devfree', email + ' ' + sdm[2]); return json({ ok: true }); }
   const spm = /^\/api\/specialists\/(.+)$/.exec(p);
   if (spm && method === 'DELETE') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const email = normEmail(decodeURIComponent(spm[1])); await run(db, 'DELETE FROM specialists WHERE email = ?', email); await run(db, 'DELETE FROM spdevices WHERE email = ?', email); await audit(db, me.email, 'spec.del', email); return json({ ok: true }); }
+  if (p === '/api/resources' && method === 'GET') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); return json(Object.assign({ ok: true }, await resources(env, db))); }
   // ---- 0.3 لوحة المالك: «نظرة عامة» بأرقام حقيقية من الأخصائيين والنسخ (أرقام مجمّعة؛ لا بيانات عملاء)
   if (p === '/api/overview' && method === 'GET') {
     if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const t = now(), rows = await all(db, 'SELECT email, name, exp, status, created, last_seen, wa, updated_by FROM specialists');
@@ -149,7 +183,9 @@ async function api(req, env, url) {
     const months = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - i); const k = d.toISOString().slice(0, 7); months.push({ m: k, signups: rows.filter((r) => r.created && new Date(r.created * 1000).toISOString().slice(0, 7) === k).length, trials: rows.filter((r) => r.updated_by === 'google-trial' && r.created && new Date(r.created * 1000).toISOString().slice(0, 7) === k).length }); }
     const recent = rows.slice().sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 8).map((r) => ({ email: r.email, name: r.name, status: st(r), exp: r.exp || 0, created: r.created || 0, last_seen: r.last_seen || 0, wa: r.wa || '' }));
     const bk = await one(db, 'SELECT id, ts FROM backups ORDER BY id DESC LIMIT 1'), fail = await one(db, "SELECT ts, detail FROM audit WHERE action = 'backup' ORDER BY id DESC LIMIT 1");
-    return json({ ok: true, at: t, counts: cnt, soon, months, recent, backup: { last: bk ? bk.ts : 0, id: bk ? bk.id : 0, offsite: !!env.BK, lastDetail: fail ? fail.detail : '' }, ver: VER, role: me.role });
+    const R = await resources(env, db).catch(() => null), byEm = {}; ((R && R.relay && R.relay.dietitians) || []).forEach((d) => { if (d.em) byEm[d.em] = d; });
+    const cl = { total: 0, active: 0, reported: 0, linked: R && R.relay ? R.relay.linkedTotal : null }; rows.forEach((r) => { const d = byEm[r.email]; if (d && d.cnt != null) { cl.total += d.cnt; cl.active += d.act || 0; cl.reported++; } });
+    return json({ ok: true, at: t, counts: cnt, clients: cl, alerts: R ? R.alerts : [], relayOk: !!(R && R.relay), soon, months, recent, backup: { last: bk ? bk.ts : 0, id: bk ? bk.id : 0, offsite: !!env.BK, lastDetail: fail ? fail.detail : '' }, ver: VER, role: me.role });
   }
   // ---- سجل التدقيق والنسخ الاحتياطية
   if (p === '/api/audit' && method === 'GET') {

@@ -6,7 +6,15 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   const wf = path.join(TMP, 'admin_worker_console.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf);
   const W = await import(fileUrl(wf)), html = fs.readFileSync(path.resolve(__dirname, '../worker/admin/public/console/index.html'));
   const store = new Map(), BK = { put: async (k, v) => store.set(k, { v: String(v), up: new Date() }), get: async (k) => store.has(k) ? { text: async () => store.get(k).v } : null, list: async ({ prefix }) => ({ objects: [...store.keys()].filter((k) => k.startsWith(prefix)).map((k) => ({ key: k, size: store.get(k).v.length, uploaded: store.get(k).up })) }), delete: async (k) => store.delete(k) };
-  const env = { DB: d1(), OWNER_EMAIL: 'owner@zenha.test', BK };
+  // 1.91 محطة حقيقية عبر «الوصلة الداخلية» ببيانات اختبار (أعداد العملاء واستهلاك يتجاوز الحدود)
+  const rf = path.join(TMP, 'relay_console.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/relay/index.mjs'), rf); const RW = await import(fileUrl(rf)), renv = { DB: d1(), ADMIN_STATS_KEY: 'z'.repeat(40) };
+  await RW.default.fetch(new Request('https://r.x/v1/health'), renv); const dday = new Date().toISOString().slice(0, 10), TT = Math.floor(Date.now() / 1000);
+  for (const [id, em, cnt, act] of [['d1', 'rana@clinic.test', 48, 31], ['d2', 'hany@clinic.test', 22, 9], ['d3', 'salma@clinic.test', 6, 6]]) await renv.DB.prepare("INSERT INTO dietitians (id, sig, enc, name, created, em, cnt, act, rep) VALUES (?, '{}', '{}', '', ?, ?, ?, ?, ?)").bind(id, TT, em, cnt, act, TT).run();
+  for (let i = 0; i < 7; i++) await renv.DB.prepare("INSERT INTO clients (id, did, sig, enc, label, created) VALUES (?, ?, '{}', '{}', 'x', 1)").bind('c' + i, i < 5 ? 'd1' : 'd2').run();
+  await renv.DB.prepare("INSERT INTO vaults (vid, ah, head, owner, created) VALUES ('v1', 'h', 1, 'd1', 1)").run(); await renv.DB.prepare("INSERT INTO vault_chunks (vid, up, idx, data, ts) VALUES ('v1', 'u', 0, ?, 1)").bind('x'.repeat(240000)).run();
+  await renv.DB.prepare("INSERT INTO msgs (rcpt, sender, kind, body, ts) VALUES ('c1', 'd1', 'm', ?, 1)").bind('y'.repeat(90000)).run();
+  for (const [k, v] of [['ai.m.d1.' + dday, 57], ['ai.pl.d2.' + dday, 120], ['ai.' + 'd1.' + dday, 12], ['ai.img.' + dday, 139]]) await renv.DB.prepare('INSERT INTO kv (k, v) VALUES (?, ?)').bind(k, String(v)).run();
+  const env = { DB: d1(), OWNER_EMAIL: 'owner@zenha.test', BK, ADMIN_STATS_KEY: 'z'.repeat(40), RELAY: { fetch: (u, i) => RW.default.fetch(new Request(u, i), renv) } };
   W._test.reset(); W._test.setVerifier((req) => ({ email: 'owner@zenha.test' }));
   const srv = http.createServer(async (q, r) => {
     if (!q.url.startsWith('/api/')) { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return r.end(html); }
@@ -76,6 +84,18 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   p.once('dialog', (d) => d.accept('yasmin@clinic.test')); await p.click('dialog [data-a="spDel"]'); await p.waitForFunction(() => ![...document.querySelectorAll('tbody td b')].some((b) => b.textContent === 'د. ياسمين علي')); assert(!(await row('yasmin@clinic.test')));
   const au = (await env.DB.prepare("SELECT action FROM audit WHERE action LIKE 'spec.%'").all()).results.map((x) => x.action); assert(au.includes('spec.add') && au.includes('spec.del') && au.includes('spec.devfree'));
   ok('الحذف يحتاج كتابة بريد الأخصائي (الخاطئ لا يحذف)، وكل الإجراءات في سجل التدقيق');
+  // 6) 1.91 عملاء كل أخصائي والموارد والحدود
+  await p.click('[data-go="ov"]'); await p.waitForSelector('.journey'); const s2 = await p.textContent('.stat2'); assert(/76/.test(s2) && /46/.test(s2) && /عملاء الأخصائيين/.test(s2) && /مرتبطون بتطبيق/.test(s2), s2);
+  const at2 = await p.evaluate(() => [...document.querySelectorAll('.panel')].find((x) => /يحتاج انتباهك/.test(x.querySelector('h2') ? x.querySelector('h2').textContent : '')).textContent); assert(/وجبة بالذكاء الاصطناعي — 95%/.test(at2), at2);
+  if (SHOT) await p.screenshot({ path: SHOT + '_ov2.png', fullPage: true });
+  await p.click('[data-go="sp"]'); await p.waitForSelector('#q'); const rr = await p.textContent('tbody'); assert(/48 \(31 نشط\)/.test(rr) && /5 على «زنها»/.test(rr) && /لم يبلّغ بعد/.test(rr), rr.slice(0, 400));
+  if (SHOT) await p.screenshot({ path: SHOT + '_sp2.png', fullPage: true });
+  ok('1.91: عملاء كل أخصائي في القائمة (48، منهم 31 نشطاً، و5 على «زنها»؛ ومن لم يبلّغ بعد)، ومجموعهم في «نظرة عامة» (76، منهم 46 نشطاً)، وتنبيه الذكاء الاصطناعي 95% في «يحتاج انتباهك»');
+  await p.click('[data-go="res"]'); await p.waitForSelector('.mrow'); const rt = await p.textContent('main');
+  assert(/خزنات الأخصائيين/.test(rt) && /الرسائل والمحادثات/.test(rt) && /غير مربوطة/.test(rt) && /صور الوصفات \(للمحطة كلها\) — 93% \(خطر\)/.test(rt) && /المخطِّط الذكي — 75%/.test(rt), rt.slice(0, 600));
+  assert(await p.$('main a.btn[href*="dash.cloudflare.com"]')); assert(await p.$('.meter i.crit') && await p.$('.meter i.warn'));
+  if (SHOT) await p.screenshot({ path: SHOT + '_res.png', fullPage: true });
+  ok('«الموارد والحدود»: الحدود بأشرطة ملوّنة (أخضر/برتقالي/أحمر)، والمساحة لكل وظيفة، واستهلاك الذكاء الاصطناعي لكل خدمة، والتنبيهات (93% خطر، 75% تنبيه)، وزر «أضف مساحة»، وطلبات الخادم «غير مربوطة» حتى يُضاف مفتاح الإحصاءات');
   // 4) الجوال
   const m = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOT ? 2 : 1 })).newPage(); m.on('pageerror', (e) => errs.push(String(e))); await m.goto(U); await m.waitForSelector('.journey');
   const sw = await m.evaluate(() => { const W = innerWidth, o = []; document.querySelectorAll('body *').forEach((e) => { const r = e.getBoundingClientRect(); if ((r.right > W + 1 || r.left < -1) && !e.closest('.tblwrap')) o.push(e.tagName + '.' + e.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); }); return [document.documentElement.scrollWidth, W, o.slice(0, 6)]; }); assert(sw[0] <= sw[1] + 1, JSON.stringify(sw)); if (SHOT) await m.screenshot({ path: SHOT + '_mobile.png', fullPage: true });

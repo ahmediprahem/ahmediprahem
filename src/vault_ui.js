@@ -36,7 +36,7 @@ function vtBackup(why) {
     var up = HXC0.b64u(crypto.getRandomValues(new Uint8Array(12))), CH = 800000, n = Math.max(1, Math.ceil(blob.length / CH)), i = 0, last;
     if (n > 40) throw new Error('حجم البيانات أكبر من حد الخزنة (32 ميغابايت)');
     var next = function () { if (i >= n) return last; var part = blob.slice(i * CH, (i + 1) * CH), idx = i++; return vtPost('/v1/vault/put', { vid: VT.st.vid, auth: VT.st.auth, up: up, idx: idx, n: n, data: part, dev: VT.st.dev || '' }, true).then(function (r) { last = r; return next(); }); };
-    return next().then(function (r) { VT.st.last = Date.now(); VT.st.lastVer = r.ver; VT.st.seenVer = Math.max(VT.st.seenVer || 0, r.ver); VT.st.size = blob.length; VT.st.err = ''; VT.dirtyAt = 0; return vtSave(); });
+    return next().then(function (r) { VT.st.last = Date.now(); VT.st.lastVer = r.ver; VT.st.seenVer = Math.max(VT.st.seenVer || 0, r.ver); VT.st.size = blob.length; VT.st.err = ''; VT.dirtyAt = 0; vtReport(); return vtSave(); });
   }).then(function () { VT.busy = false; vtRail(); if (S.view === 'settings' && S.setTab === 'vault') main(); return true; })
     .catch(function (e) { VT.busy = false; VT.st.err = e.message; vtRail(); if (S.view === 'settings' && S.setTab === 'vault') main(); return false; });
 }
@@ -124,6 +124,12 @@ function vtBoot(cfg) {
     var wait = S.clients.length ? 3000 : 25000;                         // جهاز جديد: ننتظر البيانات قبل أول عرض؛ جهاز معتاد: نعرض فوراً تقريباً ويكمل السحب في الخلفية
     return Promise.race([vtPull(), new Promise(function (r) { setTimeout(r, wait); })]);
   }).then(function () { vtTimer(); }).catch(function (e) { try { console.warn('vault boot', e); } catch (x) { } });
+}
+// 1.91 أعداد فقط للوحة الإدارة (إجمالي العملاء والنشطون خلال 30 يوماً) مع بريد الحساب — بلا أسماء ولا بيانات صحية؛ مرة كل 6 ساعات على الأكثر
+function vtReport(force) {
+  if (!hxOn() || (!force && VT.repAt && Date.now() - VT.repAt < 6 * 3600e3)) return Promise.resolve(false); VT.repAt = Date.now();
+  var t30 = Date.now() - 30 * 864e5, act = S.clients.filter(function (c) { return (c.updated || 0) > t30 || ((c.hx && (c.hx.last || c.hx.at)) || 0) > t30; }).length, em = /@/.test((VT.st && VT.st.id) || '') ? VT.st.id : '';
+  return hxFetch('POST', '/v1/me/stats', { em: em, total: S.clients.length, active: act }, true).then(function () { return true; }, function () { VT.repAt = 0; return false; });
 }
 function vtRekey(vc) {                                                  // بعد تغيير كلمة السر: الخزنة تنتقل للمفتاح الجديد وتُرفع نسخة كاملة فوراً
   if (!vc || !VT.st) return Promise.resolve(false);

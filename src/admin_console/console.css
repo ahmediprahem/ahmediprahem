@@ -141,3 +141,13 @@ dialog.drawer::backdrop{background:rgba(11,20,64,.32)}
 .fl{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut);margin-bottom:12px}.fl input,.fl select{color:var(--text);font-size:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .danger h4{color:var(--err)}
+
+/* 1.91 الموارد والحدود */
+.meter{height:9px;background:var(--panel2);border-radius:9px;overflow:hidden;flex:1;min-width:60px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--acc));border-radius:9px}
+.meter i.warn{background:linear-gradient(90deg,#f0b35a,var(--warn))}.meter i.crit{background:linear-gradient(90deg,#ee7a7f,var(--err))}
+.meter.thin{height:6px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 140px 44px;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}.mrow .mt b{display:block;font-size:13.5px}.mrow .mp{font-weight:700;font-size:13px;text-align:end}
+.okbar{display:flex;align-items:center;gap:9px;color:var(--ok);margin-bottom:18px;font-weight:600}
+@media (max-width:820px){.mrow{grid-template-columns:1fr 90px 40px}}

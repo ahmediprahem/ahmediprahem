@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.39';
+const VER = '1.40';
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function licOk(tok, env) {      // رخصة «زنها Pro»: موقّعة بمفتاح المدير، أو (1.89) رخصة تجربة مجانية موقّعة بمفتاح التجارب (trial:1، مدتها ≤ 16 يوماً)
@@ -77,7 +77,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS vault_chunks (vid TEXT NOT NULL, up TEXT NOT NULL, idx INTEGER NOT NULL, data TEXT NOT NULL, ts INTEGER, PRIMARY KEY (vid, up, idx))'
 ];
 let ready = null;
-const MIGRATE = ['ALTER TABLE push_subs ADD COLUMN kind TEXT'];          // جداول قديمة: أعمدة جديدة (يُتجاهل الخطأ إن وُجد العمود)
+const MIGRATE = ['ALTER TABLE push_subs ADD COLUMN kind TEXT', 'ALTER TABLE dietitians ADD COLUMN em TEXT', 'ALTER TABLE dietitians ADD COLUMN cnt INTEGER', 'ALTER TABLE dietitians ADD COLUMN act INTEGER', 'ALTER TABLE dietitians ADD COLUMN rep INTEGER'];      // 1.91: بريد الأخصائي وعدد عملائه (أرقام فقط)          // جداول قديمة: أعمدة جديدة (يُتجاهل الخطأ إن وُجد العمود)
 const init = (db) => ready || (ready = (async () => { for (const q of SCHEMA) await db.prepare(q).run(); for (const q of MIGRATE) { try { await db.prepare(q).run(); } catch { } } })().catch((e) => { ready = null; throw e; }));
 const one = (db, q, ...a) => db.prepare(q).bind(...a).first();
 const all = async (db, q, ...a) => (await db.prepare(q).bind(...a).all()).results || [];
@@ -304,6 +304,26 @@ function aiSchema(mode) {                                            // 1.57: م
   const p = AI_P[mode], i = p.lastIndexOf('أعد: '); let ex; try { ex = JSON.parse(p.slice(i + 5).replace(/:bool/g, ':true')); } catch { return null; }
   const conv = (v) => v === null ? { type: 'NUMBER', nullable: true } : Array.isArray(v) ? { type: 'ARRAY', items: conv(v[0] === undefined ? '' : v[0]) } : typeof v === 'object' ? { type: 'OBJECT', properties: Object.fromEntries(Object.keys(v).map((k) => [k, conv(v[k])])), required: Object.keys(v) }      /* 1.58: كل المفاتيح مطلوبة (null مسموح) — وإلا كان Flash-Lite يحذف أرقام الملصق ويكتفي بالسعرات */ : typeof v === 'number' ? { type: 'NUMBER' } : typeof v === 'boolean' ? { type: 'BOOLEAN' } : /\|/.test(v) ? { type: 'STRING', enum: v.split('|') } : { type: 'STRING' };
   return (AI_SCH[mode] = conv(ex));
+}
+// 1.91 أرقام المحطة للوحة الإدارة: حجم القاعدة والمساحة لكل وظيفة، وعملاء كل أخصائي، واستهلاك الذكاء الاصطناعي اليوم مقابل حدوده
+async function adminStats(db) {
+  const sum = async (q) => { try { const r = await one(db, q); return (r && +r.b) || 0; } catch (e) { return 0; } }, day = new Date().toISOString().slice(0, 10);
+  let size = 0; try { const r = await db.prepare('SELECT 1').run(); size = (r.meta && (r.meta.size_after || r.meta.db_size)) || 0; } catch (e) { }
+  const storage = { vault: await sum('SELECT COALESCE(SUM(LENGTH(data)),0) AS b FROM vault_chunks'), msgs: await sum('SELECT COALESCE(SUM(LENGTH(body)),0) AS b FROM msgs') + await sum('SELECT COALESCE(SUM(LENGTH(body)),0) AS b FROM gmsgs'),
+    media: await sum("SELECT COALESCE(SUM(LENGTH(data)),0) AS b FROM media WHERE data IS NOT NULL"), mediaR2: await sum("SELECT COALESCE(SUM(size),0) AS b FROM media WHERE store = 'r2'"),
+    posts: await sum('SELECT COALESCE(SUM(LENGTH(COALESCE(title,\'\'))+LENGTH(COALESCE(body,\'\'))+LENGTH(COALESCE(media,\'\'))),0) AS b FROM posts') + await sum('SELECT COALESCE(SUM(LENGTH(COALESCE(body,\'\'))),0) AS b FROM comments'),
+    xfer: await sum('SELECT COALESCE(SUM(LENGTH(blob)),0) AS b FROM xfer'), other: await sum('SELECT COALESCE(SUM(LENGTH(v)),0) AS b FROM kv') + await sum('SELECT COALESCE(SUM(LENGTH(blob)),0) AS b FROM creds') + await sum('SELECT COALESCE(SUM(LENGTH(COALESCE(cat,\'\'))),0) AS b FROM invites') };
+  const ds = await all(db, 'SELECT id, name, em, cnt, act, rep, created FROM dietitians'), lk = {}, vb = {};
+  (await all(db, 'SELECT did, COUNT(*) AS n FROM clients GROUP BY did')).forEach((r) => { lk[r.did] = r.n; });
+  (await all(db, 'SELECT v.owner AS o, SUM(LENGTH(c.data)) AS b FROM vault_chunks c JOIN vaults v ON v.vid = c.vid GROUP BY v.owner').catch(() => [])).forEach((r) => { vb[r.o] = r.b; });
+  const CAP = { '': AI.perDay, m: AI.mealPerDay, pl: AI.planPerDay, r: AI.recipePerDay, md: AI.medsPerDay, mi: AI.medInfoPerDay, fl: AI.lookPerDay, i: AI.imgPerDay }, ai = {}, top = {};
+  Object.keys(CAP).forEach((k) => { ai[k] = { used: 0, cap: CAP[k], maxPct: 0 }; });
+  (await all(db, "SELECT k, v FROM kv WHERE k LIKE 'ai.%' AND k LIKE ?", '%' + day + '%')).forEach((r) => {
+    const n = +r.v || 0, parts = r.k.split('.'); if (r.k.startsWith('ai.img.' + day)) { ai.img = { used: n, cap: AI.imgAll }; return; } if (r.k.startsWith('ai.demo.' + day)) { ai.demo = { used: n, cap: AI.demoPerDay }; return; } if (r.k.startsWith('ai.ip.')) return;
+    const mode = parts.length === 4 ? parts[1] : parts.length === 3 ? '' : null, id = parts.length === 4 ? parts[2] : parts[1]; if (mode === null || !ai[mode]) return;
+    ai[mode].used += n; const pct = Math.round(n / CAP[mode] * 100); if (pct > ai[mode].maxPct) { ai[mode].maxPct = pct; top[mode] = id; } });
+  Object.keys(top).forEach((k) => { const d = ds.find((x) => x.id === top[k]); ai[k].top = d ? (d.em || d.name || '') : ''; });
+  return { ok: true, ver: VER, day, db: { size }, storage, linkedTotal: Object.values(lk).reduce((a, b) => a + b, 0), dietitians: ds.map((d) => ({ name: d.name || '', em: d.em || '', linked: lk[d.id] || 0, cnt: d.cnt == null ? null : d.cnt, act: d.act == null ? null : d.act, rep: d.rep || 0, vault: vb[d.id] || 0, created: d.created || 0 })), ai };
 }
 async function aiCount(db, k, lim) { const r = await one(db, 'SELECT v FROM kv WHERE k = ?', k), n = r ? +r.v || 0 : 0; if (n >= lim) return false; await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(n + 1)); return true; }
 async function aiFood(req, env, db, path, body, J) {
@@ -566,6 +586,10 @@ async function api(req, env, url, ctx) {
   const body = method === 'POST' ? await req.text() : ''; if (body.length > LIM.body) return err(413, 'big', 'الطلب أكبر من المسموح');
   let J = {}; if (body) { try { J = JSON.parse(body); } catch { return err(400, 'json', 'صيغة غير صالحة'); } }
   if (p === '/v1/health') return json({ ok: true, ver: VER, reg: !!env.REG_KEY, lic: !!env.ADMIN_PUB });
+  if (p === '/v1/admin/stats' && method === 'GET') {      // 1.91 للوحة الإدارة فقط (وصلة داخلية + مفتاح سري ADMIN_STATS_KEY): أرقام مجمّعة، لا محتوى
+    const k = req.headers.get('x-admin-key') || ''; if (!env.ADMIN_STATS_KEY || k.length !== env.ADMIN_STATS_KEY.length || k !== env.ADMIN_STATS_KEY) return err(401, 'key', 'غير مصرّح');
+    return json(await adminStats(db));
+  }
   if (p === '/v1/st' && method === 'GET') {                         // 1.12 حزمة الملصقات (عامة، تُخزَّن في المتصفح)
     const n = await one(db, "SELECT v FROM kv WHERE k = 'st.n'"); if (!n) return json({ ok: true, st: {} });
     const [cnt, ver] = String(n.v).split('|'), rows = await all(db, "SELECT k, v FROM kv WHERE k LIKE 'st.%' AND k != 'st.n'"), parts = [];
@@ -644,6 +668,10 @@ async function api(req, env, url, ctx) {
   if (p === '/v1/meds/info' && method === 'POST') return medInfo(req, env, db, path, body, J);      // 1.86 معلومات الدواء للأخصائي      // 1.82 استيراد مكوّن خارجي      // 1.28: يتحقق من التوقيع بنفسه (أو وضع المعاينة)
   // كل ما يلي يحتاج طرفاً مسجّلاً
   const a = await authed(req, db, path, body); if (a.e) return a.e; const me = a.who;
+  if (p === '/v1/me/stats' && method === 'POST') {      // 1.91 تطبيق الأخصائي يبلّغ أعداداً فقط (عملاؤه والنشطون) مع بريد حسابه، فتعرضها لوحة الإدارة
+    if (me.role !== 'd') return err(403, 'role', 'للأخصائي فقط'); const em = String(J.em || '').trim().toLowerCase().slice(0, 120), int = (v) => Math.max(0, Math.min(100000, parseInt(v, 10) || 0));
+    await run(db, 'UPDATE dietitians SET em = ?, cnt = ?, act = ?, rep = ? WHERE id = ?', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? em : null, int(J.total), int(J.active), now(), me.id); return json({ ok: true });
+  }
   if (p === '/v1/invites' && method === 'POST') {
     if (me.role !== 'd') return err(403, 'role', 'للأخصائي فقط');
     if (!/^[A-Za-z0-9_-]{32}$/.test(J.h || '')) return err(400, 'invite', 'رمز غير صالح');

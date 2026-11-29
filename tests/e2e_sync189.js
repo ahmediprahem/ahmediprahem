@@ -28,6 +28,9 @@ const serve = async (fetcher) => { const s = http.createServer(async (q, r) => {
   await A.waitForFunction(() => DPApp.S.clients.find((x) => x.name === 'سارة').plan); await addClient(A, 'ليلى'); await upload(A);
   assert(await renv.DB.prepare("SELECT COUNT(*) AS n FROM dietitians").first().then((r) => r.n) >= 1, 'التسجيل برخصة التجربة');
   const blob = JSON.stringify((await renv.DB.prepare('SELECT data FROM vault_chunks').all()).results); assert(!blob.includes('سارة') && !blob.includes('mona@x.com'));
+  for (let i = 0; i < 40 && !(await renv.DB.prepare("SELECT cnt FROM dietitians WHERE em = 'mona@x.com'").first()); i++) await A.waitForTimeout(250);
+  const rp = await renv.DB.prepare("SELECT cnt, act FROM dietitians WHERE em = 'mona@x.com'").first(); assert.deepStrictEqual([rp.cnt, rp.act], [2, 2], '1.91: تبليغ الأعداد');
+  ok('1.91: بعد الرفع يبلّغ «زنها Pro» المحطة بأعداد فقط (عميلان، كلاهما نشط) مع بريد حسابه، لتعرضها لوحة الإدارة');
   ok('الجهاز الأول (تجربة مجانية): يُربط بالمحطة برخصة التجربة، وتُرفع بيانات عملائه تلقائياً مشفّرة (المحطة لا ترى اسماً ولا بريداً)، بلا أي إعداد');
   // 2) جهاز جديد تماماً: يدخل ويجد عملاءه وخططهم من أول شاشة
   const B = await mk('B'); await B.goto(URL0); await B.waitForSelector('#sem'); await B.fill('#sem', 'mona@x.com'); await B.fill('#spw', 'Mona#Pass2026'); await B.click('#sgo');

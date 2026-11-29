@@ -19,9 +19,9 @@
     ['المتابعة', [['ov', 'home', 'نظرة عامة'], ['sp', 'users', 'الأخصائيون'], ['org', 'building', 'العيادات والفرق', 1]]],
     ['المال', [['bill', 'card', 'الاشتراكات والفوترة', 1], ['plans', 'tag', 'الخطط والأسعار', 1]]],
     ['المنتج', [['use', 'chart', 'الاستخدام', 1], ['ai', 'sparkles', 'الذكاء الاصطناعي', 1], ['content', 'book', 'المحتوى المشترك', 1], ['news', 'megaphone', 'الإعلانات والدعم', 1]]],
-    ['النظام', [['bk', 'shield', 'النسخ والاسترجاع'], ['audit', 'receipt', 'سجل التدقيق', 1]]]
+    ['النظام', [['res', 'gauge', 'الموارد والحدود'], ['bk', 'shield', 'النسخ والاسترجاع'], ['audit', 'receipt', 'سجل التدقيق', 1]]]
   ];
-  const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع' };
+  const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع', res: 'الموارد والحدود' };
   const LOC = 'ar-EG-u-nu-latn';      // أرقام لاتينية في التواريخ أيضاً، فلا يختلط ٢٨ مع 28
   const ST_L = { trial: 'في التجربة', trial_ended: 'انتهت التجربة', active: 'نشط', expired: 'انتهى اشتراكه', off: 'موقوف' };
   const fmtD = (ts) => { if (!ts) return '—'; const d = new Date(ts * 1000), o = { day: 'numeric', month: 'long' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString(LOC, o); };      // السنة تظهر إن لم تكن الحالية
@@ -71,9 +71,10 @@
     const att = '<div class="panel"><h2>' + ic('bell') + 'يحتاج انتباهك</h2>'
       + (o.soon.length ? o.soon.slice(0, 4).map((r) => '<div class="att"><div class="dot w">' + ic('hourglass') + '</div><div class="t"><b>' + esc(r.name) + '</b><span>' + (r.status === 'trial' ? 'تجربته' : 'اشتراكه') + ' تنتهي بعد ' + n(daysLeft(r.exp)) + ' يوم — ' + fmtD(r.exp) + '</span></div>' + waBtn(r, 'تواصل') + '</div>').join('') : '<div class="att"><div class="dot o">' + ic('checkCircle') + '</div><div class="t"><b>لا رخص تنتهي هذا الأسبوع</b><span>كل الأخصائيين ضمن مدتهم</span></div></div>')
       + '<div class="att"><div class="dot ' + (bkOk ? 'o' : 'e') + '">' + ic('shield') + '</div><div class="t"><b>' + (bkOk ? 'آخر نسخة احتياطية ' + fmtDT(o.backup.last) : 'لا نسخة احتياطية حديثة') + '</b><span>' + (o.backup.offsite ? 'في القاعدة وخارجها (R2، مقفلة)' : 'داخل القاعدة فقط — التخزين الخارجي غير مربوط') + '</span></div><button class="lnk" data-go="bk">التفاصيل</button></div>'
+      + alertsHtml(o.alerts, 3)
       + (c.total - c.wa > 0 ? '<div class="att"><div class="dot w">' + ic('wa') + '</div><div class="t"><b>' + n(c.total - c.wa) + ' أخصائي بلا رقم واتساب</b><span>يُطلب منهم عند دخولهم القادم</span></div></div>' : '') + '</div>';
     const recent = '<div class="panel"><h2>' + ic('userPlus') + 'أحدث الأخصائيين<span class="aside"><button class="lnk" data-go="sp">الكل</button></span></h2>' + (o.recent.length ? '<div class="tblwrap"><table><thead><tr><th>الأخصائي</th><th>الحالة</th><th>سجّل</th><th>آخر دخول</th><th></th></tr></thead><tbody>' + o.recent.map((r) => '<tr><td class="nm"><b>' + esc(r.name) + '</b><span class="ltr">' + esc(r.email) + '</span></td><td><span class="pill p-' + r.status + '">' + ST_L[r.status] + '</span></td><td class="small">' + fmtD(r.created) + '</td><td class="small muted">' + ago(r.last_seen) + '</td><td>' + waBtn(r) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">لا أخصائيين بعد. أول من يدخل بحساب Google يظهر هنا.</div>') + '</div>';
-    const side2 = '<div class="panel"><h2>' + ic('activity') + 'في سطرين</h2><div class="stat2"><div><div class="v">' + n(pct(c.wa)) + '<span class="small">%</span></div><div class="k">تركوا رقم واتساب</div></div><div><div class="v">' + n(c.trial_ended + c.trial ? Math.round(c.active / Math.max(1, c.active + c.trial_ended) * 100) : 0) + '<span class="small">%</span></div><div class="k">نسبة النشطين من المنتهية تجربتهم</div></div><div><div class="v">' + n(c.off) + '</div><div class="k">موقوفون</div></div><div><div class="v">' + n(o.months[5] ? o.months[5].signups : 0) + '</div><div class="k">سجّلوا هذا الشهر</div></div></div><p class="small muted" style="margin:12px 0 0">الإيراد والاشتراكات المدفوعة تظهر هنا بعد ربط الدفع (المرحلة إ4).</p></div>';
+    const cl = o.clients || {}, side2 = '<div class="panel"><h2>' + ic('activity') + 'العملاء والأخصائيون</h2><div class="stat2"><div><div class="v">' + n(cl.total) + '</div><div class="k">عملاء الأخصائيين' + (cl.reported < c.total ? ' <span class="muted">(' + n(cl.reported) + ' من ' + n(c.total) + ' أبلغوا)</span>' : '') + '</div></div><div><div class="v">' + n(cl.active) + '</div><div class="k">عملاء نشطون (30 يوماً)</div></div>' + (cl.linked != null ? '<div><div class="v">' + n(cl.linked) + '</div><div class="k">مرتبطون بتطبيق «زنها»</div></div>' : '') + '<div><div class="v">' + n(pct(c.wa)) + '<span class="small">%</span></div><div class="k">تركوا رقم واتساب</div></div><div><div class="v">' + n(c.trial_ended + c.trial ? Math.round(c.active / Math.max(1, c.active + c.trial_ended) * 100) : 0) + '<span class="small">%</span></div><div class="k">نسبة النشطين من المنتهية تجربتهم</div></div><div><div class="v">' + n(c.off) + '</div><div class="k">موقوفون</div></div></div><p class="small muted" style="margin:12px 0 0">الإيراد والاشتراكات المدفوعة تظهر هنا بعد ربط الدفع (المرحلة إ4).</p></div>';
     return head(today) + journey + '<div class="row2">' + chart + att + '</div><div class="row3">' + recent + side2 + '</div>';
   }
 
@@ -85,8 +86,8 @@
     const chips = [['all', 'الكل'], ['trial', 'في التجربة'], ['trial_ended', 'انتهت التجربة'], ['active', 'نشط'], ['expired', 'انتهى اشتراكه'], ['off', 'موقوف'], ['nowa', 'بلا واتساب']].map(([k, l]) => '<button class="chip" data-f="' + k + '" aria-pressed="' + (S.f === k) + '">' + l + '<span class="num">' + cnt(k) + '</span></button>').join('');
     return head(n(rows.length) + ' أخصائي • اضغط «إدارة» لتفعيل اشتراك أو تمديد أو إيقاف', '<button class="btn" data-a="spNew">' + ic('userPlus') + 'أخصائي جديد</button>')
       + '<div class="tools"><label class="srch">' + ic('search') + '<input id="q" type="search" placeholder="ابحث بالاسم أو البريد أو الرقم" value="' + esc(S.q) + '" aria-label="بحث"></label><div class="chips" role="group" aria-label="تصفية بالحالة">' + chips + '</div></div>'
-      + '<div class="panel" style="padding:6px 12px"><div class="tblwrap"><table><thead><tr><th>الأخصائي</th><th>الحالة</th><th>تنتهي</th><th>الأجهزة</th><th>آخر دخول</th><th>سجّل</th><th>التواصل</th><th></th></tr></thead><tbody>'
-      + (list.length ? list.map((r) => '<tr><td class="nm"><b>' + esc(r.name) + '</b><span class="ltr">' + esc(r.email) + '</span></td><td><span class="pill p-' + r.st + '">' + ST_L[r.st] + '</span></td><td class="small">' + (r.exp ? fmtD(r.exp) + (r.exp > Date.now() / 1000 ? '<br><span class="muted">بعد ' + dayW(daysLeft(r.exp)) + '</span>' : '') : '<span class="muted">بلا انتهاء</span>') + '</td><td class="small">' + n((r.devices || []).length) + ' من ' + (r.devmax ? n(r.devmax) : 'بلا حد') + '</td><td class="small muted">' + ago(r.last_seen) + '</td><td class="small">' + fmtD(r.created) + '</td><td>' + (r.wa ? '<span class="ltr small muted">' + esc(r.wa) + '</span><br>' : '') + waBtn(r) + '</td><td><button class="btn sm ghost" data-a="spOpen" data-e="' + esc(r.email) + '">إدارة</button></td></tr>').join('') : '<tr><td colspan="8" class="empty">لا نتائج' + (q ? ' لـ «' + esc(S.q) + '»' : '') + '.</td></tr>')
+      + '<div class="panel" style="padding:6px 12px"><div class="tblwrap"><table><thead><tr><th>الأخصائي</th><th>الحالة</th><th>العملاء</th><th>تنتهي</th><th>الأجهزة</th><th>آخر دخول</th><th>سجّل</th><th>التواصل</th><th></th></tr></thead><tbody>'
+      + (list.length ? list.map((r) => '<tr><td class="nm"><b>' + esc(r.name) + '</b><span class="ltr">' + esc(r.email) + '</span></td><td><span class="pill p-' + r.st + '">' + ST_L[r.st] + '</span></td><td class="small">' + clCell(r) + '</td><td class="small">' + (r.exp ? fmtD(r.exp) + (r.exp > Date.now() / 1000 ? '<br><span class="muted">بعد ' + dayW(daysLeft(r.exp)) + '</span>' : '') : '<span class="muted">بلا انتهاء</span>') + '</td><td class="small">' + n((r.devices || []).length) + ' من ' + (r.devmax ? n(r.devmax) : 'بلا حد') + '</td><td class="small muted">' + ago(r.last_seen) + '</td><td class="small">' + fmtD(r.created) + '</td><td>' + (r.wa ? '<span class="ltr small muted">' + esc(r.wa) + '</span><br>' : '') + waBtn(r) + '</td><td><button class="btn sm ghost" data-a="spOpen" data-e="' + esc(r.email) + '">إدارة</button></td></tr>').join('') : '<tr><td colspan="9" class="empty">لا نتائج' + (q ? ' لـ «' + esc(S.q) + '»' : '') + '.</td></tr>')
       + '</tbody></table></div></div>';
   }
 
@@ -101,6 +102,32 @@
       + (rows.length ? '<div class="tblwrap"><table><thead><tr><th>الوقت</th><th>المكان</th><th>الحجم</th><th></th></tr></thead><tbody>' + rows.map((r) => '<tr><td class="small">' + fmtDT(r.ts) + '</td><td>' + r.where + '</td><td class="small muted">' + kb(r.size) + '</td><td style="white-space:nowrap"><button class="btn sm ghost" data-a="dl" ' + (r.k ? 'data-k="' + esc(r.k) + '"' : 'data-i="' + r.i + '"') + '>' + ic('download') + 'تنزيل</button> <button class="btn sm ghost danger" data-a="res" ' + (r.k ? 'data-k="' + esc(r.k) + '"' : 'data-i="' + r.i + '"') + '>' + ic('history') + 'استرجاع</button></td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">لا نسخ بعد. اضغط «نسخة الآن».</div>') + '</div>'
       + '<div class="panel"><h2>' + ic('help') + 'كيف تحمي بياناتك</h2><div class="att"><div class="dot o">' + ic('shield') + '</div><div class="t"><b>مقفلة ضد الحذف</b><span>النسخ اليومية 30 يوماً، والشهرية سنة، لا يحذفها أحد قبل ذلك.</span></div></div><div class="att"><div class="dot o">' + ic('history') + '</div><div class="t"><b>الاسترجاع آمن</b><span>يأخذ لقطة من الوضع الحالي أولاً، فيمكن التراجع عنه.</span></div></div><div class="att"><div class="dot w">' + ic('download') + '</div><div class="t"><b>احتفظ بنسخة عندك</b><span>نزّل نسخة كل أسبوع واحفظها في Google Drive أو جهازك.</span></div></div>'
       + (b.offsite ? '' : '<div class="err" style="margin:10px 0 0">التخزين الخارجي (R2) غير مربوط بهذا الخادم.</div>') + '</div></div>';
+  }
+
+  // ---------- 1.91 عملاء كل أخصائي، والموارد والحدود
+  const clCell = (r) => { const c = r.clients; if (!c || c.total == null) return '<span class="muted">لم يبلّغ بعد</span>'; return '<b class="num">' + c.total + '</b> <span class="muted">(' + n(c.active) + ' نشط)</span>' + (c.linked ? '<br><span class="muted">' + n(c.linked) + ' على «زنها»</span>' : ''); };
+  const BILL = 'https://dash.cloudflare.com/?to=/:account/workers/plans';
+  const bytes = (b) => b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' ج.ب' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' م.ب' : b >= 1024 ? Math.round(b / 1024) + ' ك.ب' : (b || 0) + ' بايت';
+  const qty = (m, v) => m.unit === 'b' ? bytes(v) : Number(v || 0).toLocaleString('en-US');
+  function alertsHtml(list, max) {
+    return (list || []).slice(0, max || 99).map((a) => { const store = a.unit === 'b' || a.key === 'req', ai = a.unit === 'ai';
+      return '<div class="att"><div class="dot ' + (a.level === 'crit' ? 'e' : 'w') + '">' + ic(ai ? 'sparkles' : store ? 'gauge' : 'alert') + '</div><div class="t"><b>' + esc(a.title) + ' — <span class="num">' + a.pct + '%</span>' + (a.level === 'crit' ? ' (خطر)' : '') + '</b><span>'
+        + (ai ? (a.glob ? 'من الحد اليومي للمحطة كلها' : 'أعلى أخصائي اليوم من حده اليومي' + (a.top ? ' (<span class="ltr">' + esc(a.top) + '</span>)' : '')) : 'من الحد المسموح في خطتك الحالية') + '</span></div>'
+        + (store ? '<a class="btn sm ' + (a.level === 'crit' ? '' : 'ghost') + '" href="' + BILL + '" target="_blank" rel="noopener">أضف مساحة</a>' : '<button class="lnk" data-go="res">التفاصيل</button>') + '</div>'; }).join('');
+  }
+  const bar = (pct) => { const p = Math.min(100, pct || 0); return '<div class="meter"><i class="' + (p >= 90 ? 'crit' : p >= 70 ? 'warn' : '') + '" style="width:' + Math.max(p, 1) + '%"></i></div>'; };
+  function resPage() {
+    const r = S.res; if (!r) return head('جارٍ التحميل…') + '<div class="panel empty">جارٍ تحميل الأرقام…</div>';
+    const crit = r.alerts.some((a) => a.level === 'crit' && a.unit !== 'ai');
+    const meters = r.meters.map((m) => '<div class="mrow"><div class="mt"><b>' + esc(m.title) + '</b><span class="muted small">' + (m.known ? qty(m, m.used) + ' من ' + qty(m, m.cap) : 'غير مربوطة') + '</span></div>' + (m.known ? bar(m.pct) + '<span class="num mp">' + m.pct + '%</span>' : '<span class="muted small">' + (m.key === 'req' ? 'تحتاج مفتاح إحصاءات Cloudflare' : 'وصلة المحطة غير مربوطة') + '</span>') + '</div>').join('');
+    const ST = [['vault', 'خزنات الأخصائيين (بيانات العملاء المشفّرة)'], ['msgs', 'الرسائل والمحادثات'], ['media', 'الصور والوسائط (في القاعدة)'], ['mediaR2', 'الصور والوسائط (في R2)'], ['posts', 'المنشورات والتعليقات'], ['xfer', 'نقل الحسابات بين الأجهزة'], ['backups', 'نسخ الإدارة الاحتياطية (R2)'], ['admin', 'قاعدة الإدارة'], ['other', 'أخرى (إعدادات ودعوات وعدّادات)']].filter(([k]) => r.storage[k] != null);
+    const tot = ST.reduce((a, [k]) => a + (r.storage[k] || 0), 0) || 1;
+    const store = '<table><thead><tr><th>الوظيفة</th><th>المساحة</th><th style="width:40%"></th></tr></thead><tbody>' + ST.map(([k, l]) => '<tr><td>' + l + '</td><td class="small">' + bytes(r.storage[k]) + '</td><td>' + '<div class="meter thin"><i style="width:' + Math.max(1, Math.round(r.storage[k] / tot * 100)) + '%"></i></div></td></tr>').join('') + '</tbody></table>';
+    const ai = r.ai ? '<table><thead><tr><th>الخدمة</th><th>استهلاك اليوم</th><th>الحد</th><th>الأعلى</th></tr></thead><tbody>' + r.ai.map((a) => '<tr><td>' + esc(a.title) + '</td><td class="num">' + a.used + '</td><td class="small muted">' + (a.glob ? n(a.cap) + ' للمحطة' : n(a.cap) + ' لكل أخصائي') + '</td><td>' + bar(a.maxPct) + '</td></tr>').join('') + '</tbody></table>' : '<div class="empty">وصلة المحطة غير مربوطة.</div>';
+    return head('خطتك الحالية: ' + (r.plan === 'paid' ? 'Workers المدفوعة' : 'المجانية') + ' • تنبيه عند 70% وخطر عند 90%', '<a class="btn ' + (crit ? '' : 'ghost') + '" href="' + BILL + '" target="_blank" rel="noopener">' + ic('plus') + 'أضف مساحة</a>')
+      + (r.alerts.length ? '<div class="panel" style="margin-bottom:18px"><h2>' + ic('bell') + 'تنبيهات</h2>' + alertsHtml(r.alerts) + '</div>' : '<div class="panel okbar">' + ic('checkCircle') + 'كل الموارد ضمن الحدود الآمنة.</div>')
+      + '<div class="row2" style="margin-top:0"><div class="panel"><h2>' + ic('gauge') + 'الحدود</h2>' + meters + '</div><div class="panel"><h2>' + ic('layers') + 'المساحة لكل وظيفة</h2><div class="tblwrap">' + store + '</div></div></div>'
+      + '<div class="panel" style="margin-top:18px"><h2>' + ic('sparkles') + 'الذكاء الاصطناعي اليوم<span class="aside">يُصفَّر يومياً منتصف الليل UTC</span></h2><div class="tblwrap">' + ai + '</div></div>';
   }
 
   // ---------- إ2: إدارة الأخصائي (لوحة جانبية) ومفتاح التوقيع
@@ -158,7 +185,7 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'kpw') { e.preventDefault(); act('unlock'); } });
 
   function render() {
-    const pg = page(), body = pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : ovPage();
+    const pg = page(), body = pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : pg === 'res' ? resPage() : ovPage();
     document.title = TITLE[pg] + ' — إدارة زنها';
     $('#app').innerHTML = '<div class="shell">' + side() + '<main id="main" tabindex="-1">' + (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') + body + '</main></div>';
   }
@@ -169,6 +196,7 @@
       if (!S.ov) S.ov = await api('GET', '/api/overview');
       if (pg === 'sp' && !S.sp) S.sp = (await api('GET', '/api/specialists')).specialists;
       if (pg === 'bk' && !S.bk) S.bk = await api('GET', '/api/backups');
+      if (pg === 'res' && !S.res) S.res = await api('GET', '/api/resources');
     } catch (e) { S.err = e.status === 401 ? 'انتهت جلسة الدخول. أعد تحميل الصفحة لتدخل من جديد.' : e.status === 403 ? 'هذا القسم لا يتاح بصلاحياتك.' : e.message; }
     render();
   }

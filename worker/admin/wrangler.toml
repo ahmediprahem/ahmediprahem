@@ -19,6 +19,11 @@ database_id = "6711c840-e769-4f9c-92e5-177bbf6256e0"
 binding = "BK"
 bucket_name = "zenha-admin-backups"
 
+# 0.5: وصلة داخلية بالمحطة لقراءة أرقام «الموارد والحدود» (مع السر ADMIN_STATS_KEY على الخادمين)
+[[services]]
+binding = "RELAY"
+service = "hissati"
+
 [triggers]
 crons = ["17 3 * * *"]
 
