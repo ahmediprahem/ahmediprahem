@@ -1,7 +1,7 @@
 // لوحة مالك «زنها» (إ1، الإدارة 0.3): الخادم الحقيقي (worker/admin) بقاعدة اختبار؛ نظرة عامة، الأخصائيون (بحث وتصفية وواتساب)، النسخ والاسترجاع، الجوال
 // البيانات هنا بيانات اختبار تُنشأ في قاعدة مؤقتة. SHOT=مسار لحفظ اللقطات.
 const assert = require('assert'), path = require('path'), fs = require('fs'), http = require('http'), { chromium } = require('playwright'), d1 = require('./d1_shim.js'), { fileUrl, TMP } = require('./_tmp.js');
-const MPAGES = ['ov', 'sp', 'zu', 'res', 'bk'], MSEL = { ov: '.journey', sp: '#q', zu: '.zk', res: '.mrow', bk: '[data-a="bkNow"]' };
+const MPAGES = ['ov', 'sp', 'zu', 'res', 'bk', 'audit'], MSEL = { ov: '.journey', sp: '#q', zu: '.zkc', res: '.mrow', bk: '[data-a="bkNow"]', audit: 'table.au' };
 const SHOT = process.env.SHOT || '', DPR = +process.env.SHOT_DPR || 2; let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const wf = path.join(TMP, 'admin_worker_console.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf);
@@ -135,6 +135,29 @@ const SHOT = process.env.SHOT || '', DPR = +process.env.SHOT_DPR || 2; let n = 0
   assert((await p.$$eval('.stat2 .v', (v) => v.filter((x) => /%/.test(x.textContent)).map((x) => x.querySelector('.num') && /^\d+%$/.test(x.querySelector('.num').textContent)))).every(Boolean));
   await fresh('sp', '#q'); await p.fill('#q', 'لا أحد'); await p.waitForSelector('[data-a="clearF"]'); await p.click('[data-a="clearF"]'); await p.waitForFunction(() => document.querySelectorAll('tbody tr').length >= 6 && !document.querySelector('#q').value);
   ok('الصياغة: «تنتهي بعد 5 أيام» بدل «5 يوم»، والنسب «67%» معزولة الاتجاه، وحالة «لا نتائج» فيها زر «امسح البحث والتصفية»');
+  // 9) Ralph 2: سجل التدقيق الحقيقي (GET /api/audit) بالصفحات والتصفية، وتصدير الأخصائيين CSV
+  for (let i = 0; i < 130; i++) await env.DB.prepare('INSERT INTO audit (id, ts, email, action, detail) VALUES (?, ?, ?, ?, ?)').bind(-1 - i, T - 40 * D - i * 60, 'helper@zenha.test', i % 2 ? 'member.update' : 'store.put', 'سجل قديم ' + i).run();
+  const auN = (await env.DB.prepare('SELECT COUNT(*) AS n FROM audit').first()).n;
+  assert.strictEqual(await p.locator('.nv.soon').filter({ hasText: 'سجل التدقيق' }).count(), 0);
+  await fresh('ov', '.journey'); await p.click('[data-go="audit"]'); await p.waitForSelector('table.au'); assert(/#\/audit$/.test(p.url()));
+  const auRows = () => p.locator('table.au tbody tr:not(.day)').count(); assert.strictEqual(await auRows(), 100); assert(/اليوم/.test(await p.textContent('table.au tr.day >> nth=0')));
+  const t1 = await p.textContent('table.au tbody'); assert(/حذف أخصائي/.test(t1) && /yasmin@clinic.test/.test(t1) && /إضافة أخصائي/.test(t1) && /تلقائي \(النظام\)/.test(t1) && /استرجاع نسخة/.test(t1), t1.slice(0, 300));
+  await p.click('[data-a="auMore"]'); await p.waitForFunction((n) => document.querySelectorAll('table.au tbody tr:not(.day)').length === n, auN); assert(!(await p.$('[data-a="auMore"]'))); assert(/بداية السجل/.test(await p.textContent('.more')));
+  await p.click('[data-af="sp"]'); const tags = await p.$$eval('table.au tbody .tagA', (x) => [...new Set(x.map((e) => e.textContent))]); assert(tags.length && tags.every((x) => /أخصائي|جهاز/.test(x)), tags.join());
+  await p.click('[data-af="all"]'); await p.fill('#aq', 'yasmin'); await p.waitForFunction(() => document.querySelectorAll('table.au tbody tr:not(.day)').length === 2); assert.strictEqual(await p.evaluate(() => document.activeElement.id), 'aq');
+  await p.fill('#aq', 'لا شيء هنا'); await p.waitForSelector('[data-a="clearA"]'); await p.click('[data-a="clearA"]'); await p.waitForFunction((n) => document.querySelectorAll('table.au tbody tr:not(.day)').length === n, auN);
+  assert(/yasmin@clinic.test: نشط، حتى \d{4}-\d\d-\d\d، برخصة جديدة، الأجهزة: 2/.test(await p.textContent('table.au tbody')), 'تفاصيل الأخصائي بجملة عربية');
+  if (SHOT) await p.screenshot({ path: SHOT + '_audit.png', clip: { x: 0, y: 0, width: 1440, height: 900 } });
+  ok('«سجل التدقيق» صار صفحة حقيقية: 100 إجراء ثم «حمّل الأقدم» حتى بداية السجل، مجمّعة باليوم، بأسماء عربية للإجراءات و«تلقائي (النظام)»، مع تصفية بالنوع وبحث');
+  await env.DB.prepare("INSERT INTO specialists (email, name, status, exp, created, last_seen, wa, updated_by, updated, devmax) VALUES ('inj@clinic.test', '=HYPERLINK(\"http://x\")', 'trial', ?, ?, 0, '', 'x', ?, 2)").bind(T + 3 * D, T, T).run();
+  await fresh('sp', '#q'); await p.click('.chip[data-f="trial"]'); const trialN = await p.locator('tbody tr').count();
+  const [cf] = await Promise.all([p.waitForEvent('download'), p.click('[data-a="csv"]')]); assert(/^zenha_specialists_\d{4}-\d\d-\d\d\.csv$/.test(cf.suggestedFilename()));
+  const csv = fs.readFileSync(await cf.path(), 'utf8'), lines = csv.replace(/^﻿/, '').split('\r\n'); assert(csv.charCodeAt(0) === 0xfeff, 'BOM لعرض العربية في Excel');
+  assert.strictEqual(lines.length - 1, trialN); assert(/^الاسم,البريد,الحالة,واتساب/.test(lines[0])); assert(lines.some((l) => l.startsWith('"\'=HYPERLINK(""http://x"")"')), 'خلية تبدأ بـ= تُحيَّد'); assert(lines.some((l) => /,\+201001234567,/.test(l)), 'رقم الواتساب كما هو');
+  await env.DB.prepare("DELETE FROM specialists WHERE email = 'inj@clinic.test'").run(); await p.click('[data-a="refresh"]'); await p.waitForFunction(() => { const b = document.querySelector('tbody'); return b && !/HYPERLINK/.test(b.textContent); });
+  ok('«تصدير CSV»: القائمة كما تظهر بعد التصفية، بترويسة عربية وBOM لـExcel، والخلايا التي تبدأ بصيغة تُحيَّد، ورقم الواتساب كما هو');
+  await fresh('zu', '.zkc'); const al = await p.evaluate(() => { const td = document.querySelector('.row2 .panel:last-child tbody td.num'), tr = td.closest('tr').getBoundingClientRect(), r = td.getBoundingClientRect(), s = document.createRange(); s.selectNodeContents(td); const t = s.getBoundingClientRect(); return [Math.round(r.right - t.right)]; }); assert(al[0] < 14, 'أرقام الجدول بمحاذاة بداية العمود (يمين) ' + al);
+  ok('أرقام الجداول بمحاذاة بداية العمود في الاتجاه العربي');
   // 4) الجوال
   const m = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOT ? DPR : 1 })).newPage(); m.on('pageerror', (e) => errs.push(String(e))); await m.goto(U); await m.waitForSelector('.journey');
   const sw = await m.evaluate(() => { const W = innerWidth, o = []; document.querySelectorAll('body *').forEach((e) => { const r = e.getBoundingClientRect(); if ((r.right > W + 1 || r.left < -1) && !e.closest('.tblwrap')) o.push(e.tagName + '.' + e.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); }); return [document.documentElement.scrollWidth, W, o.slice(0, 6)]; }); assert(sw[0] <= sw[1] + 1, JSON.stringify(sw)); if (SHOT) await m.screenshot({ path: SHOT + '_mobile.png', fullPage: true });

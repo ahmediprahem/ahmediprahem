@@ -108,7 +108,9 @@ tbody tr:hover td{background:#fafcfe}
 .muted{color:var(--mut)}.small{font-size:12.5px}
 .empty{padding:26px 10px;text-align:center;color:var(--mut)}
 .err{background:var(--err-bg);border:1px solid #f4c4c7;color:var(--err);border-radius:12px;padding:10px 14px;margin-bottom:14px}
-.toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;box-shadow:var(--sh);z-index:9;font-size:13.5px}
+.toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;box-shadow:0 12px 30px rgba(11,20,64,.25);z-index:9;font-size:13.5px;max-width:calc(100vw - 32px);animation:tin .18s ease-out}
+.toast.out{opacity:0;transition:opacity .2s}
+@keyframes tin{from{opacity:0;transform:translate(50%,8px)}}
 
 /* نظرة عامة: رحلة الأخصائي (العنصر المميز) */
 .journey{display:grid;grid-template-columns:1.25fr repeat(3,1fr);background:var(--navy);color:#fff;border-radius:20px;overflow:hidden;box-shadow:0 14px 34px rgba(11,20,64,.18)}
@@ -205,3 +207,13 @@ img.mark{display:block;object-fit:cover;background:none}      /* 0.7: الشعا
 
 /* Ralph 1: على الجوال لا بحثان في صفحة الأخصائيين، والجداول تتمرّر أفقياً بدل تكسير التواريخ سطراً سطراً */
 @media (max-width:820px){main[data-pg="sp"] .topbar .gs{visibility:hidden}.tblwrap td,.tblwrap th{white-space:nowrap}.tblwrap{margin-inline:-4px;padding-inline:4px}}
+
+/* Ralph 2: الرسم يملأ لوحته، أرقام الجداول بمحاذاة عمودها، بطاقات «زنها» بترتيب واحد، وسجل التدقيق */
+.panel.col{display:flex;flex-direction:column}.panel.col .chart{flex:1;height:auto;min-height:170px}
+td.num{text-align:start;direction:rtl}
+.zkc{text-align:start}.zkc .ic{align-self:start;margin-top:4px}
+.tagA{display:inline-block;font-size:12px;font-weight:600;border-radius:8px;padding:2px 9px;white-space:nowrap;background:var(--panel2);color:var(--navy2)}
+.a-sp{background:#eef2ff;color:#3b4cb8}.a-bk{background:var(--acc-bg);color:var(--ok)}.a-mem{background:#f3eefe;color:#5b3aa8}.a-del{background:var(--err-bg);color:var(--err)}
+table.au tr.day th{background:var(--panel2);color:var(--navy2);font:700 12.5px/1.4 var(--f-disp);padding:8px 10px}
+table.au .det{color:var(--mut);max-width:520px;overflow-wrap:anywhere}
+.more{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 8px 8px;border-top:1px solid var(--line)}

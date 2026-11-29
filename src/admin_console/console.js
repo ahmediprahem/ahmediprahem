@@ -17,14 +17,14 @@
   };
   const ic = (k) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (EXTRA[k] || (window.ZICO || {})[k] || '') + '</svg>';
   const S = { me: null, ov: null, sp: null, bk: null, q: '', f: 'all', err: '', at: {}, gq: '', gr: [], gi: -1, off: !navigator.onLine, busy: false };
-  const KEY = { ov: 'ov', sp: 'sp', bk: 'bk', res: 'res', zu: 'zu' };      // بيانات كل صفحة في S (لآخر تحديث والهياكل وإعادة المحاولة)
+  const KEY = { ov: 'ov', sp: 'sp', bk: 'bk', res: 'res', zu: 'zu', audit: 'au' };      // بيانات كل صفحة في S (لآخر تحديث والهياكل وإعادة المحاولة)
   const NAV = [
     ['المتابعة', [['ov', 'home', 'نظرة عامة'], ['sp', 'users', 'الأخصائيون'], ['zu', 'phone', 'مستخدمو «زنها»'], ['org', 'building', 'العيادات والفرق', 1]]],
     ['المال', [['bill', 'card', 'الاشتراكات والفوترة', 1], ['plans', 'tag', 'الخطط والأسعار', 1]]],
     ['المنتج', [['use', 'chart', 'الاستخدام', 1], ['ai', 'sparkles', 'الذكاء الاصطناعي', 1], ['content', 'book', 'المحتوى المشترك', 1], ['news', 'megaphone', 'الإعلانات والدعم', 1]]],
-    ['النظام', [['res', 'gauge', 'الموارد والحدود'], ['bk', 'shield', 'النسخ والاسترجاع'], ['audit', 'receipt', 'سجل التدقيق', 1]]]
+    ['النظام', [['res', 'gauge', 'الموارد والحدود'], ['bk', 'shield', 'النسخ والاسترجاع'], ['audit', 'listCheck', 'سجل التدقيق']]]
   ];
-  const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع', res: 'الموارد والحدود', zu: 'مستخدمو «زنها»' };
+  const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع', res: 'الموارد والحدود', zu: 'مستخدمو «زنها»', audit: 'سجل التدقيق' };
   const LOC = 'ar-EG-u-nu-latn';      // أرقام لاتينية في التواريخ أيضاً، فلا يختلط ٢٨ مع 28
   const ST_L = { trial: 'في التجربة', trial_ended: 'انتهت التجربة', active: 'نشط', expired: 'انتهى اشتراكه', off: 'موقوف' };
   const fmtD = (ts) => { if (!ts) return '—'; const d = new Date(ts * 1000), o = { day: 'numeric', month: 'long' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString(LOC, o); };      // السنة تظهر إن لم تكن الحالية
@@ -40,7 +40,7 @@
   const stOf = (r) => { const t = Date.now() / 1000; return r.status === 'off' ? 'off' : r.exp && r.exp < t ? (r.status === 'trial' ? 'trial_ended' : 'expired') : r.status === 'trial' ? 'trial' : 'active'; };
   const waLink = (wa, name) => { const d = String(wa || '').replace(/\D/g, ''); return d ? 'https://wa.me/' + d + '?text=' + encodeURIComponent('مرحباً ' + (name || '') + '، معك فريق «زنها». ') : ''; };
   const waBtn = (r, label) => r.wa ? '<a class="btn sm wa" href="' + esc(waLink(r.wa, r.name)) + '" target="_blank" rel="noopener">' + ic('wa') + (label || 'واتساب') + '</a>' : '<span class="muted small">بلا رقم</span>';
-  const toast = (m) => { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); };
+  let toastT = 0; const toast = (m) => { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = m; t.classList.remove('out'); clearTimeout(toastT); toastT = setTimeout(() => { t.classList.add('out'); toastT = setTimeout(() => t.remove(), 220); }, 3200); };      // إشعار واحد في كل مرة، يستبدل السابق
   async function api(method, p, body) {
     let r; try { r = await fetch(p, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin', cache: 'no-store' }); }
     catch (x) { const e = new Error(navigator.onLine ? 'تعذّر الوصول إلى الخادم. تحقّق من اتصالك ثم أعد المحاولة.' : 'لا يوجد اتصال بالإنترنت. أعد المحاولة عند عودة الاتصال.'); e.net = true; throw e; }
@@ -115,7 +115,7 @@
       + '<div class="st"><div class="k">' + ic('checkCircle') + 'مشتركون نشطون</div><div class="v">' + n(c.active) + '</div><div class="h">' + (c.expired ? n(c.expired) + ' انتهى اشتراكهم' : 'لا اشتراكات منتهية') + '</div></div>'
       + '<div class="bar" aria-hidden="true"><i style="width:' + pct(c.trial) + '%;background:#7d8fe0"></i><i style="width:' + pct(c.trial_ended) + '%;background:#e3a14f"></i><i style="width:' + pct(c.active) + '%;background:var(--mint)"></i><i style="width:' + pct(c.expired + c.off) + '%;background:#56607e"></i></div></section>';
     const mx = Math.max(1, ...o.months.map((m) => m.signups)), mName = (k) => new Date(k + '-15').toLocaleDateString(LOC, { month: 'long' });
-    const chart = '<div class="panel"><h2>' + ic('chart') + 'التسجيلات الجديدة<span class="aside">آخر 6 أشهر</span></h2><div class="chart">' + o.months.map((m) => '<div class="c"><span class="n">' + m.signups + '</span><div class="b" style="height:' + Math.max(4, m.signups / mx * 130) + 'px"><i style="height:' + (m.signups ? m.trials / m.signups * 100 : 0) + '%"></i></div><span class="m">' + mName(m.m) + '</span></div>').join('') + '</div><div class="legend"><span>بدأ بتجربة Google</span><span class="l2">أضافته الإدارة</span></div></div>';
+    const chart = '<div class="panel col"><h2>' + ic('chart') + 'التسجيلات الجديدة<span class="aside">آخر 6 أشهر</span></h2><div class="chart">' + o.months.map((m) => '<div class="c"><span class="n">' + m.signups + '</span><div class="b" style="height:' + Math.max(3, m.signups / mx * 84) + '%"><i style="height:' + (m.signups ? m.trials / m.signups * 100 : 0) + '%"></i></div><span class="m">' + mName(m.m) + '</span></div>').join('') + '</div><div class="legend"><span>بدأ بتجربة Google</span><span class="l2">أضافته الإدارة</span></div></div>';
     const bkOk = o.backup.last && Date.now() / 1000 - o.backup.last < 36 * 3600;
     const att = '<div class="panel"><h2>' + ic('bell') + 'يحتاج انتباهك</h2>'
       + (o.soon.length ? o.soon.slice(0, 4).map((r) => '<div class="att"><div class="dot w">' + ic('hourglass') + '</div><div class="t"><b>' + esc(r.name) + '</b><span>' + (r.status === 'trial' ? 'التجربة' : 'الاشتراك') + ' ' + left(r.exp) + ' — ' + fmtD(r.exp) + '</span></div>' + waBtn(r, 'تواصل') + '</div>').join('') : '<div class="att"><div class="dot o">' + ic('checkCircle') + '</div><div class="t"><b>لا رخص تنتهي هذا الأسبوع</b><span>كل الأخصائيين ضمن مدتهم</span></div></div>')
@@ -133,12 +133,56 @@
     const rows = S.sp.map((r) => Object.assign({ st: stOf(r) }, r)), cnt = (k) => rows.filter((r) => k === 'all' || r.st === k || (k === 'nowa' && !r.wa)).length;
     const q = S.q.trim().toLowerCase(), list = rows.filter((r) => (S.f === 'all' || r.st === S.f || (S.f === 'nowa' && !r.wa)) && (!q || (r.name + ' ' + r.email + ' ' + (r.wa || '')).toLowerCase().includes(q)));
     const chips = [['all', 'الكل'], ['trial', 'في التجربة'], ['trial_ended', 'انتهت التجربة'], ['active', 'نشط'], ['expired', 'انتهى اشتراكه'], ['off', 'موقوف'], ['nowa', 'بلا واتساب']].map(([k, l]) => '<button class="chip" data-f="' + k + '" aria-pressed="' + (S.f === k) + '">' + l + '<span class="num">' + cnt(k) + '</span></button>').join('');
-    return head(n(rows.length) + ' أخصائي • اضغط «إدارة» لتفعيل اشتراك أو تمديد أو إيقاف', '<button class="btn" data-a="spNew">' + ic('userPlus') + 'أخصائي جديد</button>')
+    return head(n(rows.length) + ' أخصائي. اضغط «إدارة» بجانب أي اسم لتفعيل اشتراكه أو تمديده أو إيقافه.', '<button class="btn ghost" data-a="csv">' + ic('download') + 'تصدير CSV</button><button class="btn" data-a="spNew">' + ic('userPlus') + 'أخصائي جديد</button>')
       + '<div class="tools"><label class="srch">' + ic('search') + '<input id="q" type="search" placeholder="ابحث بالاسم أو البريد أو الرقم" value="' + esc(S.q) + '" aria-label="بحث"></label><div class="chips" role="group" aria-label="تصفية بالحالة">' + chips + '</div></div>'
       + '<div class="panel" style="padding:6px 12px"><div class="tblwrap"><table><thead><tr><th>الأخصائي</th><th>الحالة</th><th>العملاء</th><th>تنتهي</th><th>الأجهزة</th><th>آخر دخول</th><th>سجّل</th><th>التواصل</th><th></th></tr></thead><tbody>'
       + (list.length ? list.map((r) => '<tr><td class="nm"><b>' + esc(r.name) + '</b><span class="ltr">' + esc(r.email) + '</span></td><td><span class="pill p-' + r.st + '">' + ST_L[r.st] + '</span></td><td class="small">' + clCell(r) + '</td><td class="small">' + (r.exp ? fmtD(r.exp) + (r.exp > Date.now() / 1000 ? '<br><span class="muted">بعد ' + dayW(daysLeft(r.exp)) + '</span>' : '') : '<span class="muted">بلا انتهاء</span>') + '</td><td class="small">' + n((r.devices || []).length) + ' من ' + (r.devmax ? n(r.devmax) : 'بلا حد') + '</td><td class="small muted">' + ago(r.last_seen) + '</td><td class="small">' + fmtD(r.created) + '</td><td>' + (r.wa ? '<span class="ltr small muted">' + esc(r.wa) + '</span><br>' : '') + waBtn(r) + '</td><td><button class="btn sm ghost" data-a="spOpen" data-e="' + esc(r.email) + '">إدارة</button></td></tr>').join('') : '<tr><td colspan="9" class="empty">لا أخصائي يطابق ' + (q ? '«' + esc(S.q) + '»' : 'هذه التصفية') + '.<br><button class="btn sm ghost" data-a="clearF">امسح البحث والتصفية</button></td></tr>')
       + '</tbody></table></div></div>';
   }
+
+  // تصدير قائمة الأخصائيين كما تظهر (بعد البحث والتصفية) إلى CSV في المتصفح، بلا طلب للخادم
+  function spList() { const rows = (S.sp || []).map((r) => Object.assign({ st: stOf(r) }, r)), q = S.q.trim().toLowerCase(); return rows.filter((r) => (S.f === 'all' || r.st === S.f || (S.f === 'nowa' && !r.wa)) && (!q || (r.name + ' ' + r.email + ' ' + (r.wa || '')).toLowerCase().includes(q))); }
+  const csvCell = (v) => { let t = v == null ? '' : String(v); if (/^[=@\t\r]/.test(t) || /^[+-](?![\d\s]+$)/.test(t)) t = "'" + t; return /[",\n\r']/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };      // يمنع تنفيذ الصيغ في Excel
+  const isoD = (ts) => ts ? new Date(ts * 1000).toISOString().slice(0, 10) : '';
+  function spCsv() {
+    const list = spList(); if (!list.length) { toast('لا أخصائيين في هذه القائمة للتصدير'); return; }
+    const H = ['الاسم', 'البريد', 'الحالة', 'واتساب', 'تنتهي', 'الأجهزة', 'حد الأجهزة', 'العملاء', 'العملاء النشطون', 'على «زنها»', 'آخر دخول', 'سجّل'];
+    const L = list.map((r) => { const c = r.clients || {}; return [r.name, r.email, ST_L[r.st], r.wa || '', r.exp ? isoD(r.exp) : 'بلا انتهاء', (r.devices || []).length, r.devmax || 'بلا حد', c.total == null ? '' : c.total, c.active == null ? '' : c.active, c.linked == null ? '' : c.linked, isoD(r.last_seen), isoD(r.created)]; });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [H].concat(L).map((x) => x.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'zenha_specialists_' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('صُدّر ' + list.length + ' أخصائي إلى ملف CSV');
+  }
+
+  // ---------- سجل التدقيق (GET /api/audit، 100 في الصفحة، الأحدث أولاً)
+  const AU = { 'spec.add': ['إضافة أخصائي', 'sp'], 'spec.update': ['تعديل أخصائي', 'sp'], 'spec.del': ['حذف أخصائي', 'del'], 'spec.devfree': ['تحرير جهاز', 'sp'],
+    'member.add': ['إضافة عضو', 'mem'], 'member.update': ['تعديل عضو', 'mem'], 'member.del': ['حذف عضو', 'del'],
+    backup: ['نسخة احتياطية', 'bk'], 'backup.download': ['تنزيل نسخة', 'bk'], restore: ['استرجاع نسخة', 'del'], 'store.put': ['حفظ بيانات الإدارة', 'st'], 'store.del': ['حذف بيانات الإدارة', 'del'], 'store.undo': ['تراجع عن تعديل', 'st'] };
+  const AUG = [['all', 'الكل'], ['sp', 'الأخصائيون'], ['bk', 'النسخ والاسترجاع'], ['mem', 'أعضاء الإدارة'], ['st', 'بيانات الإدارة']];
+  const auGrp = (a) => { const g = (AU[a] || [])[1]; return g === 'del' ? (/^spec/.test(a) ? 'sp' : /^member/.test(a) ? 'mem' : /^store/.test(a) ? 'st' : 'bk') : g || 'st'; };
+  // تفاصيل تعديل الأخصائي بجملة عربية بدل نص الخادم الخام («x@y active حتى 2027-02-27 +رخصة أجهزة:2»)
+  const auDet = (r) => { const m = /^(spec\.(?:add|update))$/.test(r.action) && /^(\S+) (\w+)(?: حتى (\S+))?( \+رخصة)? أجهزة:(\S+)$/.exec(r.detail || '');
+    if (!m) return '<span dir="auto">' + esc(r.detail) + '</span>';
+    return '<span class="ltr">' + esc(m[1]) + '</span>: ' + esc(ST_L[m[2]] || m[2]) + (m[3] ? '، حتى <span class="num">' + esc(m[3]) + '</span>' : '') + (m[4] ? '، برخصة جديدة' : '') + '، الأجهزة: ' + (m[5] === '∞' ? 'بلا حد' : '<span class="num">' + esc(m[5]) + '</span>'); };
+  S.af = 'all'; S.aq = '';
+  async function auMore() { const last = S.au.rows[S.au.rows.length - 1]; S.au.busy = true; render(); try { const j = await api('GET', '/api/audit?before=' + last.id); S.au.rows = S.au.rows.concat(j.rows); S.au.end = j.rows.length < 100; } catch (e) { toast(e.message); } S.au.busy = false; render(); }
+  function auPage() {
+    const a = S.au; if (!a) return skel('audit');
+    const q = S.aq.trim().toLowerCase(), cnt = (g) => a.rows.filter((r) => g === 'all' || auGrp(r.action) === g).length;
+    const list = a.rows.filter((r) => (S.af === 'all' || auGrp(r.action) === S.af) && (!q || (r.email + ' ' + r.detail + ' ' + ((AU[r.action] || [])[0] || r.action)).toLowerCase().includes(q)));
+    const dayK = (ts) => new Date(ts * 1000).toDateString(), dayL = (ts) => { const d = Math.round((new Date(new Date().toDateString()) - new Date(dayK(ts))) / 864e5); return d === 0 ? 'اليوم' : d === 1 ? 'أمس' : new Date(ts * 1000).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
+    let prev = '', body = '';
+    list.forEach((r) => { const k = dayK(r.ts); if (k !== prev) { prev = k; body += '<tr class="day"><th colspan="4" scope="rowgroup">' + dayL(r.ts) + '</th></tr>'; }
+      const m = AU[r.action], g = m ? m[1] : 'st';
+      body += '<tr><td class="small num">' + new Date(r.ts * 1000).toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' }) + '</td><td>' + (r.email === 'system' ? '<span class="muted">تلقائي (النظام)</span>' : '<span class="ltr small">' + esc(r.email) + '</span>') + '</td><td><span class="tagA a-' + g + '">' + esc(m ? m[0] : r.action) + '</span></td><td class="small det">' + auDet(r) + '</td></tr>'; });
+    const chips = AUG.map(([k, l]) => '<button class="chip" data-af="' + k + '" aria-pressed="' + (S.af === k) + '">' + l + '<span class="num">' + cnt(k) + '</span></button>').join('');
+    return head('كل إجراء في الإدارة: من قام به، ومتى، وعلى ماذا. لا يُعدَّل ولا يُحذف.')
+      + '<div class="tools"><label class="srch">' + ic('search') + '<input id="aq" type="search" placeholder="ابحث بالبريد أو التفاصيل" value="' + esc(S.aq) + '" aria-label="بحث في السجل"></label><div class="chips" role="group" aria-label="تصفية بنوع الإجراء">' + chips + '</div></div>'
+      + '<div class="panel" style="padding:6px 12px"><div class="tblwrap"><table class="au"><thead><tr><th style="width:90px">الوقت</th><th>بواسطة</th><th>الإجراء</th><th>التفاصيل</th></tr></thead><tbody>'
+      + (list.length ? body : '<tr><td colspan="4" class="empty">' + (a.rows.length ? 'لا إجراء يطابق البحث أو التصفية فيما حُمّل.<br><button class="btn sm ghost" data-a="clearA">امسح البحث والتصفية</button>' : 'السجل فارغ بعد. أول إجراء في الإدارة يظهر هنا.') + '</td></tr>') + '</tbody></table></div>'
+      + '<div class="more"><span class="small muted">يعرض ' + n(list.length) + ' من ' + n(a.rows.length) + ' إجراء محمّل' + (a.end ? '، وهذه بداية السجل.' : '.') + '</span>' + (a.end ? '' : '<button class="btn sm ghost" data-a="auMore"' + (a.busy ? ' disabled' : '') + '>' + (a.busy ? 'جارٍ التحميل…' : 'حمّل الأقدم') + '</button>') + '</div></div>';
+  }
+  document.addEventListener('click', (e) => { const z = e.target.closest('[data-af]'); if (z) { S.af = z.dataset.af; render(); } });
+  document.addEventListener('input', (e) => { if (e.target.id !== 'aq') return; S.aq = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#aq'); q.focus(); q.setSelectionRange(pos, pos); });
 
   // ---------- النسخ والاسترجاع
   function bkPage() {
@@ -173,7 +217,7 @@
     const tot = ST.reduce((a, [k]) => a + (r.storage[k] || 0), 0) || 1;
     const store = '<table><thead><tr><th>الوظيفة</th><th>المساحة</th><th style="width:40%"></th></tr></thead><tbody>' + ST.map(([k, l]) => '<tr><td>' + l + '</td><td class="small">' + bytes(r.storage[k]) + '</td><td>' + '<div class="meter thin"><i style="width:' + Math.max(1, Math.round(r.storage[k] / tot * 100)) + '%"></i></div></td></tr>').join('') + '</tbody></table>';
     const ai = r.ai ? '<table><thead><tr><th>الخدمة</th><th>استهلاك اليوم</th><th>الحد</th><th>الأعلى</th></tr></thead><tbody>' + r.ai.map((a) => '<tr><td>' + esc(a.title) + '</td><td class="num">' + a.used + '</td><td class="small muted">' + (a.glob ? n(a.cap) + ' للمحطة' : n(a.cap) + ' لكل أخصائي') + '</td><td>' + bar(a.maxPct) + '</td></tr>').join('') + '</tbody></table>' : '<div class="empty">وصلة المحطة غير مربوطة.</div>';
-    return head('خطتك الحالية: ' + (r.plan === 'paid' ? 'Workers المدفوعة' : 'المجانية') + ' • تنبيه عند 70% وخطر عند 90%', '<a class="btn ' + (crit ? '' : 'ghost') + '" href="' + BILL + '" target="_blank" rel="noopener">' + ic('plus') + 'أضف مساحة</a>')
+    return head('خطتك الحالية: ' + (r.plan === 'paid' ? 'Workers المدفوعة' : 'المجانية') + '. ننبّهك عند ' + pc(70) + ' من أي حد، ونعدّه خطراً عند ' + pc(90) + '.', '<a class="btn ' + (crit ? '' : 'ghost') + '" href="' + BILL + '" target="_blank" rel="noopener">' + ic('plus') + 'أضف مساحة</a>')
       + (r.alerts.length ? '<div class="panel" style="margin-bottom:18px"><h2>' + ic('bell') + 'تنبيهات</h2>' + alertsHtml(r.alerts) + '</div>' : '<div class="panel okbar">' + ic('checkCircle') + 'كل الموارد ضمن الحدود الآمنة.</div>')
       + '<div class="row2" style="margin-top:0"><div class="panel"><h2>' + ic('gauge') + 'الحدود</h2>' + meters + '</div><div class="panel"><h2>' + ic('layers') + 'المساحة لكل وظيفة</h2><div class="tblwrap">' + store + '</div></div></div>'
       + '<div class="panel" style="margin-top:18px"><h2>' + ic('sparkles') + 'الذكاء الاصطناعي اليوم<span class="aside">يُصفَّر يومياً منتصف الليل UTC</span></h2><div class="tblwrap">' + ai + '</div></div>';
@@ -189,7 +233,7 @@
     const c = z.counts, q = S.zq.trim().toLowerCase(), rows = z.list.map((u) => Object.assign({ st: zSt(u) }, u));
     const pass = (u) => (S.zf === 'all' || u.st[0] === S.zf || (S.zf === 'idle7' && u.st[0] === 'idle30')) && (!q || (u.name + ' ' + u.spec).toLowerCase().includes(q)), list = rows.filter(pass);
     const kp = [['all', 'كل المستخدمين', c.total, 'users'], ['today', 'دخلوا اليوم', c.today, 'sunrise'], ['week', 'خلال 7 أيام', c.week, 'calendar'], ['idle7', 'غائبون أكثر من أسبوع', c.idle7, 'clock'], ['idle30', 'غائبون أكثر من شهر', c.idle30, 'hourglass']];
-    return head('مستخدمو تطبيق العملاء «زنها» • أعداد وأسماء وآخر ظهور فقط، بلا أي بيانات صحية أو رسائل')
+    return head('مستخدمو تطبيق العملاء «زنها»: الأعداد والأسماء وآخر ظهور فقط، بلا أي بيانات صحية أو رسائل.')
       + '<div class="zk">' + kp.map(([k, l, v, i]) => '<button class="zkc' + (S.zf === k ? ' on' : '') + '" data-zf="' + k + '">' + ic(i) + '<b class="num">' + (v || 0) + '</b><span>' + l + '</span></button>').join('') + '</div>'
       + (c.unknown ? '<p class="small muted" style="margin:-6px 0 14px">' + n(c.unknown) + ' لم يُسجَّل آخر ظهورهم بعد؛ يُسجَّل عند فتحهم التطبيق بعد هذا التحديث.</p>' : '')
       + '<div class="row2" style="margin-top:0"><div class="panel" style="padding:6px 12px"><div class="tools" style="margin:10px 4px"><label class="srch">' + ic('search') + '<input id="zq" type="search" placeholder="ابحث بالاسم أو الأخصائي" value="' + esc(S.zq) + '" aria-label="بحث"></label></div><div class="tblwrap"><table><thead><tr><th>المستخدم</th><th>الأخصائي</th><th>آخر ظهور</th><th>انضم</th></tr></thead><tbody>'
@@ -230,7 +274,7 @@
       + '<div class="two"><label class="fl">المدة<select id="nd"><option value="14">تجربة 14 يوماً</option><option value="30" selected>شهر</option><option value="90">3 أشهر</option><option value="365">سنة</option><option value="0">بلا انتهاء</option></select></label><label class="fl">حد الأجهزة<select id="ndm"><option>1</option><option selected>2</option><option>3</option><option>5</option><option value="0">بلا حد</option></select></label></div>'
       + keyBox('إضافة أخصائي تحتاج مفتاح التوقيع') + '<div id="nerr" class="small" style="color:var(--err)"></div><p><button class="btn" data-a="spAdd"' + (keyOn() ? '' : ' disabled') + '>' + ic('userPlus') + 'إضافة</button></p></div>');
   }
-  async function spReload() { S.sp = (await api('GET', '/api/specialists')).specialists; S.ov = null; S.ov = await api('GET', '/api/overview'); render(); if (S.open) drawer(S.open); }
+  async function spReload() { S.au = null; S.sp = (await api('GET', '/api/specialists')).specialists; S.ov = null; S.ov = await api('GET', '/api/overview'); render(); if (S.open) drawer(S.open); }
   async function act(name, el) {
     const r = (S.sp || []).find((x) => x.email === S.open), t = Math.floor(Date.now() / 1000);
     if (name === 'unlock') { const pw = ($('#kpw') || {}).value || ''; if (!pw) return; try { await unlock(pw); } catch (e) { $('#kerr').textContent = e.message; return; } if (S.open) drawer(S.open); else newForm(); toast('فُتح مفتاح التوقيع لمدة 15 دقيقة'); return; }
@@ -262,7 +306,7 @@
 
   function render() {
     const pg = page(), ready = S[KEY[pg]], failed = S.err && !ready;
-    const body = failed ? errState() : pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : pg === 'res' ? resPage() : pg === 'zu' ? zuPage() : ovPage();
+    const body = failed ? errState() : pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : pg === 'res' ? resPage() : pg === 'zu' ? zuPage() : pg === 'audit' ? auPage() : ovPage();
     document.title = TITLE[pg] + ' — إدارة زنها';
     const off = S.off ? '<div class="note off" role="status">' + ic('wifiOff') + '<span><b>أنت غير متصل بالإنترنت.</b> تعرض الصفحة آخر ما حُمّل، وتتحدّث تلقائياً عند عودة الاتصال.</span></div>' : '';
     const bad = S.err && !failed ? '<div class="note bad" role="alert">' + ic('alert') + '<span>' + esc(S.err) + '</span><button class="lnk" data-a="retry">أعد المحاولة</button></div>' : '';
@@ -280,6 +324,7 @@
       if (pg === 'bk' && !S.bk) S.bk = await api('GET', '/api/backups');
       if (pg === 'res' && !S.res) S.res = await api('GET', '/api/resources');
       if (pg === 'zu' && !S.zu) S.zu = await api('GET', '/api/zusers');
+      if (pg === 'audit' && !S.au) { const j = await api('GET', '/api/audit'); S.au = { rows: j.rows, end: j.rows.length < 100 }; }
       if (fresh || !S.at[pg]) S.at[pg] = Date.now();
     } catch (e) { S.err = e.status === 401 ? 'انتهت جلسة الدخول. أعد تحميل الصفحة لتدخل من جديد.' : e.status === 403 ? 'هذا القسم لا يتاح بصلاحياتك.' : e.message; }
     S.busy = false; render();
@@ -298,14 +343,17 @@
     if (a.dataset.a === 'reload') { location.reload(); return; }
     if (a.dataset.a === 'clearF') { S.q = ''; S.f = 'all'; render(); return; }
     if (a.dataset.a === 'clearZ') { S.zq = ''; S.zf = 'all'; render(); return; }
+    if (a.dataset.a === 'clearA') { S.aq = ''; S.af = 'all'; render(); return; }
+    if (a.dataset.a === 'auMore') { if (!S.au.busy) auMore(); return; }
+    if (a.dataset.a === 'csv') { spCsv(); return; }
     if (['unlock', 'spNew', 'spAdd', 'sub', 'trial7', 'toggle', 'saveWa', 'devFree', 'spDel', 'spOpen'].indexOf(a.dataset.a) >= 0) { e.preventDefault(); try { if (a.dataset.a === 'spOpen') drawer(a.dataset.e); else await act(a.dataset.a, a); } catch (x) { toast(x.message); } return; }
     try {
-      if (a.dataset.a === 'bkNow') { const j = await api('POST', '/api/backup'); toast(j.r2 ? 'أُخذت نسخة وحُفظت خارج القاعدة' : 'أُخذت نسخة داخل القاعدة'); S.bk = null; S.ov = null; await load(); }
+      if (a.dataset.a === 'bkNow') { const j = await api('POST', '/api/backup'); toast(j.r2 ? 'أُخذت نسخة وحُفظت خارج القاعدة' : 'أُخذت نسخة داخل القاعدة'); S.bk = null; S.ov = null; S.au = null; await load(); }
       if (a.dataset.a === 'dl') await getFile(k ? '/api/backups/r2?key=' + encodeURIComponent(k) : '/api/backups/' + i);
       if (a.dataset.a === 'res') {
         const t = prompt('الاسترجاع يستبدل بيانات الإدارة الحالية كلها بهذه النسخة، وتُؤخذ لقطة من الوضع الحالي قبله.\nللتأكيد اكتب كلمة: استرجاع'); if (t === null) return;
         if (t.trim() !== 'استرجاع') { toast('لم يُسترجع شيء: كلمة التأكيد غير مطابقة'); return; }
-        const j = await api('POST', '/api/restore', Object.assign({ confirm: 'استرجاع' }, k ? { key: k } : { id: +i })); toast('تم الاسترجاع. لقطة الأمان قبله رقم ' + j.safety); S.bk = S.ov = S.sp = null; await load();
+        const j = await api('POST', '/api/restore', Object.assign({ confirm: 'استرجاع' }, k ? { key: k } : { id: +i })); toast('تم الاسترجاع. لقطة الأمان قبله رقم ' + j.safety); S.bk = S.ov = S.sp = S.au = null; await load();
       }
     } catch (x) { toast(x.message); }
   });
