@@ -1,8 +1,8 @@
 // ================= 2.07 «🔬 قراءة الفحوص» في «زنها Pro» — طلب المالك 2026-12-04
 // العميل يرسل صورة الفحص أو PDF من شات «زنها» (مشفّرة، HXD) ← هنا عند الأخصائي فقط:
 //   1) فك التشفير على الجهاز؛ 2) قراءة النص على الجهاز: PDF بـ pdf.js، والصورة بـ Tesseract (OCR) بعد إزالة خطوط الجداول؛
-//   3) تجهيل النص (حذف أسطر الاسم والهوية والهاتف والطبيب والأرقام الطويلة)؛ 4) بموافقة العميل فقط: المساعد يرتّب النتائج (المحطة: mode lab، نص فقط)،
-//      وبدونها: قراءة محلية بالقواعد بلا أي اتصال؛ 5) الأخصائي يراجع كل قيمة ثم يحفظها في الملف الطبي (c.med.labs).
+//   3) تجهيل النص (قائمة سماح: سطور التحاليل والتاريخ فقط)؛ 4) المساعد يرتّب النتائج (المحطة: mode lab، نص فقط) — قرار الأخصائي وحده مثل صورة الأدوية (طلب المالك 2026-12-04)،
+//      وإن لم يكن مربوطاً بالمحطة أو تعذّر المساعد: قراءة محلية بالقواعد بلا أي اتصال؛ 5) الأخصائي يراجع كل قيمة ثم يحفظها في الملف الطبي (c.med.labs).
 // التقييم والملخص ونقاط الخطة من جدول الملف الطبي الموجود (LAB وmedLabFlag وMED_ADVICE وmedAlerts) — لا شيء سريري جديد ولا نص من المساعد.
 // الوحدة المختلفة عن وحدة الملف الطبي لا تُحوَّل آلياً (قرار سريري): تُعلَّم ولا تُحفظ حتى يكتب الأخصائي القيمة بوحدة الملف.
 var LB7 = { m: null, c: null, st: '', err: '', rows: [], txt: '', date: '', by: '', img: '', ocrW: null }, LB7_VER = '7.0.0';
@@ -95,7 +95,7 @@ function lb7Post(p, o) { return hxFetch('POST', p, o, true); }
 function lb7Btns(m) {
   if (!m || !m.doc || m.from !== 'c' || !window.HXD) return '';
   var gone = HXD.gone(m.doc), saved = m.lb7 && m.lb7.saved;
-  return '<span class="lb7b">' + (gone ? '' : '<button class="sec sm" data-a="lb7Open" data-v="' + esc(String(m.ts)) + '">📂 فتح</button>') + (gone ? '<small class="dim">انتهت صلاحية الملف على الخادم</small>' : '<button class="sm' + (saved ? ' sec' : '') + '" data-a="lb7Read" data-v="' + esc(String(m.ts)) + '">' + (m.ai ? '✨ اقرأ الفحص' : '📄 اقرأ الفحص محلياً') + '</button>') + (saved ? '<small class="ok">✓ حُفظ في الملف الطبي</small>' : '') + '</span>';
+  return '<span class="lb7b">' + (gone ? '' : '<button class="sec sm" data-a="lb7Open" data-v="' + esc(String(m.ts)) + '">📂 فتح</button>') + (gone ? '<small class="dim">انتهت صلاحية الملف على الخادم</small>' : '<button class="sm' + (saved ? ' sec' : '') + '" data-a="lb7Read" data-v="' + esc(String(m.ts)) + '">' + '✨ اقرأ الفحص' + '</button>') + (saved ? '<small class="ok">✓ حُفظ في الملف الطبي</small>' : '') + '</span>';
 }
 function lb7Close() { var el = document.getElementById('lb7'); if (el) el.remove(); if (LB7.img) { try { URL.revokeObjectURL(LB7.img); } catch (e) { } } LB7 = { m: null, c: null, st: '', err: '', rows: [], txt: '', date: '', by: '', img: '' }; }
 function lb7Draw() {
@@ -137,7 +137,7 @@ function lb7Run(ts) {
   }).then(function (r) {
     LB7.txt = r.t; var clean = lb7Deid(r.t); if (clean.replace(/\D/g, '').length < 2) throw new Error('لم أقرأ أي أرقام في الفحص. اطلب من العميل صورة أوضح (إضاءة جيدة ومن غير ميل).');
     var linked = typeof HX !== 'undefined' && HX.st && HX.st.ident;
-    if (!f.m.ai || !linked) { LB7.by = 'local'; if (!f.m.ai) LB7.err = ''; else LB7.err = 'اربط «زنها Pro» بالمحطة لاستعمال القراءة الذكية؛ هذه قراءة محلية.'; return { items: lb7Local(clean) }; }
+    if (!linked) { LB7.by = 'local'; LB7.err = 'اربط «زنها Pro» بالمحطة لاستعمال القراءة الذكية؛ هذه قراءة محلية.'; return { items: lb7Local(clean) }; }
     LB7.st = 'جارٍ ترتيب النتائج بالمساعد (نص الأرقام فقط، بلا اسم)…'; lb7Draw();
     return lb7Post('/v1/ai/food', { mode: 'lab', text: clean }).then(function (j) { LB7.by = 'ai'; LB7.date = j.date || ''; return j; }, function (e) { LB7.by = 'local'; LB7.err = 'تعذّر المساعد (' + e.message + ')؛ هذه قراءة محلية.'; return { items: lb7Local(clean) }; });
   }).then(function (j) {

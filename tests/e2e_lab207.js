@@ -11,15 +11,13 @@ const VEN = path.resolve(__dirname, '../worker/site/static/vendor');
   const img = path.join(TMP, 'lab207.jpg'), pdf = path.join(TMP, 'lab207.pdf'); await rp.screenshot({ path: img, type: 'jpeg', quality: 92, fullPage: true }); await rp.pdf({ path: pdf, format: 'A4' }); await rp.close();
   await d.route('**/vendor/**', (rt) => { const f = path.join(VEN, path.basename(new URL(rt.request().url()).pathname)); if (!fs.existsSync(f)) return rt.fulfill({ status: 404, body: '' });
     rt.fulfill({ status: 200, body: fs.readFileSync(f), contentType: f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }); });
-  const seen = []; await d.route('**/v1/ai/food', async (rt) => { const q = JSON.parse(rt.request().postData() || '{}'); seen.push(q); if (q.mode !== 'lab') return rt.fulfill({ status: 400, body: '{}' });
+  const seen = []; await d.route('**/v1/ai/food', async (rt) => { const q = JSON.parse(rt.request().postData() || '{}'); seen.push(q); if (q.mode !== 'lab' || globalThis.AIDOWN) return rt.fulfill({ status: 400, body: '{}' });
     await rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, prov: 'goss', date: '2026-11-12', items: [{ key: 'fbg', name: 'Fasting Blood Glucose', value: 112, unit: 'mg/dL', ref: '70 - 100' }, { key: 'hba1c', name: 'HbA1c', value: 6.1, unit: '%', ref: '4.0 - 5.6' }, { key: 'ldl', name: 'LDL Cholesterol', value: 156, unit: 'mg/dL', ref: '< 130' }, { key: 'vitd', name: 'Vitamin D (25-OH)', value: 17.5, unit: 'ng/mL', ref: '30 - 100' }, { key: 'tsh', name: 'TSH', value: 2.31, unit: 'uIU/mL', ref: '0.4 - 4.0' }] }) }); });
   const code = await d.evaluate(() => DPApp.S.clients[0].code), cname = (await C()).name;
   // «زنها»: 🔬 في الشات ← موافقة لمرة واحدة ← اختيار الصورة
-  await m.click('.chatbtn'); await m.waitForSelector('.composer [data-act="labAtt"]'); await m.click('.composer [data-act="labAtt"]');
-  await m.waitForSelector('[data-act="labOk"][data-v="1"]'); if (process.env.SHOTS) await m.screenshot({ path: 'docs/shots/p207/client_consent.png' }); const sh = await m.textContent('.sheet, .sh, body'); assert(/بدون قراءة ذكية/.test(sh));
-  const [fc] = await Promise.all([m.waitForEvent('filechooser'), m.click('[data-act="labOk"][data-v="1"]')]); await fc.setFiles(img);
-  await m.waitForFunction(() => document.querySelector('.thread .hxd'), null, { timeout: 15000 }); assert.strictEqual(await m.evaluate(() => window.HissatiApp.state().labAI), 1);
-  await m.evaluate(() => window.HissatiApp.flush()); ok('«زنها»: 🔬 في الشات ← موافقة صريحة لمرة واحدة ← الصورة تُشفَّر وتُرسل وتظهر بطاقة «فحص طبي» (يُحذف من الخادم بعد 7 أيام)');
+  await m.click('.chatbtn'); await m.waitForSelector('.composer [data-act="labAtt"]'); const [fc] = await Promise.all([m.waitForEvent('filechooser'), m.click('.composer [data-act="labAtt"]')]); await fc.setFiles(img);
+  await m.waitForFunction(() => document.querySelector('.thread .hxd'), null, { timeout: 15000 }); assert(!/مساعد|ذكي/.test(await m.textContent('.thread')));
+  await m.evaluate(() => window.HissatiApp.flush()); ok('«زنها»: 🔬 في الشات ← الصورة مباشرة (بلا أي خيار للقراءة الذكية عند العميل) ← تُشفَّر وتُرسل وتظهر بطاقة «فحص طبي» (يُحذف من الخادم بعد 7 أيام)');
   // «زنها Pro»: الاستلام ← «✨ اقرأ الفحص» ← OCR على الجهاز ← المساعد بنص مُجهّل
   await d.evaluate(() => DPApp.A.hxCheck()); await d.waitForFunction(() => ((DPApp.S.clients[0].hx || {}).msgs || []).some((x) => x.doc), null, { timeout: 15000 }); await d.evaluate((c) => { DPApp.A.zchat(); DPApp.A.czOpen(c); }, code);
   await d.waitForSelector('[data-a="lb7Read"]', { timeout: 15000 }); assert(/✨ اقرأ الفحص/.test(await d.textContent('[data-a="lb7Read"]')));
@@ -37,16 +35,16 @@ const VEN = path.resolve(__dirname, '../worker/site/static/vendor');
   let c1 = await C(); const lab = c1.med.labs.find((x) => x.src === 'lab207'); assert(lab); assert.deepStrictEqual(lab.v, { fbg: 112, hba1c: 6.1, ldl: 156, vitd: 17.5 }); assert.strictEqual(lab.d, '2026-11-12');
   assert(c1.hx.msgs.find((x) => x.doc).lb7.saved === lab.id); await d.waitForSelector('.lb7b .ok'); ok('الحفظ: القيم المحددة فقط تُحفظ في الملف الطبي ← التحاليل بتاريخ الفحص، والرسالة تُعلَّم «✓ حُفظ»');
   // بلا موافقة: PDF ← قراءة محلية بلا أي اتصال بالمساعد
-  await m.evaluate(() => { const S = window.HissatiApp.state(); S.labAI = 0; }); const [fc2] = await Promise.all([m.waitForEvent('filechooser'), m.click('.composer [data-act="labAtt"]')]); await fc2.setFiles(pdf);
+  const [fc2] = await Promise.all([m.waitForEvent('filechooser'), m.click('.composer [data-act="labAtt"]')]); await fc2.setFiles(pdf);
   await m.waitForFunction(() => document.querySelectorAll('.thread .hxd').length >= 2, null, { timeout: 15000 }); await m.evaluate(() => window.HissatiApp.flush());
   await d.evaluate(() => DPApp.A.hxCheck()); await d.waitForFunction(() => DPApp.S.clients[0].hx.msgs.filter((x) => x.doc).length >= 2, null, { timeout: 15000 }); await d.evaluate((c) => { DPApp.A.zchat(); DPApp.A.czOpen(c); }, code);
-  await d.waitForFunction(() => [...document.querySelectorAll('[data-a="lb7Read"]')].some((x) => /محلياً/.test(x.textContent)), null, { timeout: 15000 });
-  const nAi = seen.length; const btn = d.locator('[data-a="lb7Read"]', { hasText: 'محلياً' }); await btn.click(); await d.waitForSelector('#lb7 .lb7t', { timeout: 60000 });
-  assert.strictEqual(seen.length, nAi, 'استُدعي المساعد بلا موافقة');
+  await d.waitForFunction(() => document.querySelectorAll('[data-a="lb7Read"]').length >= 2, null, { timeout: 15000 });
+  globalThis.AIDOWN = 1; const btn = d.locator('[data-a="lb7Read"]').last(); await btn.click(); await d.waitForSelector('#lb7 .lb7t', { timeout: 60000 });
+  
   const L2 = await d.evaluate(() => Object.fromEntries(LB7API.st().rows.filter((r) => r.key).map((r) => [r.key, +r.value])));
   for (const [k, v] of Object.entries({ fbg: 112, hba1c: 6.1, tc: 232, tg: 188, hdl: 38, ldl: 156, alt: 54, vitd: 17.5, tsh: 2.31, hb: 14.8 })) assert.strictEqual(L2[k], v, k + ' ' + JSON.stringify(L2));
   if (process.env.SHOTS) await d.screenshot({ path: 'docs/shots/p207/pro_lab_local_pdf.png' });
-  assert(/قراءة محلية على جهازك/.test(await d.textContent('#lb7'))); ok('بلا موافقة العميل: PDF يُقرأ نصه على الجهاز بالقواعد المحلية (العشرة تحاليل صحيحة) ولا يُستدعى المساعد إطلاقاً');
+  const t2 = await d.textContent('#lb7'); assert(/قراءة محلية على جهازك/.test(t2) && /تعذّر المساعد/.test(t2)); ok('PDF، والمساعد متعذّر: يُقرأ نصه على الجهاز ويُرتَّب بالقواعد المحلية (العشرة تحاليل صحيحة) مع تنبيه');
   await d.click('#lb7 [data-a="lb7X"]');
   // الحماية: ملف غير مسموح، وبيانات ملف واردة مشوّهة
   const bad = await m.evaluate(() => window.HXD.upload(new Blob(['x'], { type: 'text/html' }), 'a.html', () => Promise.resolve({})).then(() => 'ok', (e) => e.message)); assert(/صورة أو ملف PDF/.test(bad));
