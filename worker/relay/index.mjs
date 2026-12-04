@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.41';
+const VER = '1.42';
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function licOk(tok, env) {      // رخصة «زنها Pro»: موقّعة بمفتاح المدير، أو (1.89) رخصة تجربة مجانية موقّعة بمفتاح التجارب (trial:1، مدتها ≤ 16 يوماً)
@@ -132,7 +132,7 @@ async function pushTo(db, id, origin, kind) {
 
 // ---------- 1.28 مساعد الطعام بالذكاء الاصطناعي (Gemini) — المفتاح سرّ على الخادم فقط (env.GEMINI_API_KEY) ولا يصل للمتصفح أبداً
 const AI = { model: 'gemini-2.5-flash-lite', fallback: 'gemini-3.5-flash-lite',      // طلب المالك 2.5؛ وغوغل لا تتيحه للحسابات الجديدة (404) فيُستعمل البديل الذي توصي به تلقائياً
-  perDay: 40, mealPerDay: 60, recipePerDay: 30, planPerDay: 160, medsPerDay: 40, medInfoPerDay: 150, imgPerDay: 20, imgAll: 150, lookPerDay: 80, demoPerDay: 150, demoIpPerDay: 40, img: 1200000, text: 600, timeout: 28000, budget: 45000, cacheDays: 30, cool: {} };
+  perDay: 40, mealPerDay: 60, recipePerDay: 30, planPerDay: 160, medsPerDay: 40, medInfoPerDay: 150, labRefPerDay: 60, imgPerDay: 20, imgAll: 150, lookPerDay: 80, demoPerDay: 150, demoIpPerDay: 40, img: 1200000, text: 600, timeout: 28000, budget: 45000, cacheDays: 30, cool: {} };
 const AI_BASE = 'أنت مساعد تغذية داخل تطبيق «زنها» العربي. اكتب بالعربية الفصحى البسيطة القصيرة التي يفهمها أي شخص، وكل نقطة في القوائم جملة قصيرة واحدة (نحو 15 كلمة أو أقل). القيم الغذائية تقديرية دائماً؛ لا تدّعِ الدقة. لا تشخّص أمراضاً ولا تصف علاجاً. أعد JSON فقط بالمفاتيح المطلوبة.';
 // 1.56 تقييم المكملات — الجدول المرجعي (اعتمده المالك 2026-11-27؛ يعمل حيث env.AI_SUPP='1': hissati وhissati-preview).
 // [المكمّل، المدى المعتاد للبالغين، الحد الأعلى الآمن، درجة الدليل وفق AIS (أ قوي/ب ناشئ/ج ضعيف/د خطِر)، الفوائد المثبتة، تحذيرات، المصدر، التوقيت والتعارض مع الطعام]
@@ -217,6 +217,11 @@ const AI_P = {
     + 'strength = التركيز كما على العلبة، form = الشكل (أقراص، كبسولات، شراب، حقن…)، kind = drug أو supp أو herb، conf = high إن قُرئ بوضوح أو low إن لم يُقرأ بثقة. '
     + 'لا تخمّن اسماً لم يُقرأ: اجعله conf=low واكتب ما قرأته فقط. إن لم تكن الصورة لأدوية فأعد ok=false مع reason. '
     + 'أعد: {"ok":true,"items":[{"name":"","generic":"","strength":"","form":"","kind":"","conf":""}],"reason":""}',
+  labref: 'أنت أخصائي مختبرات إكلينيكي يساعد أخصائي التغذية. يصلك اسم قياس جسدي أو تحليل دم بالعربية أو الإنجليزية، وقد يصلك اسمه الرسمي من قاعدة LOINC. '
+    + 'أعد المدى المرجعي المعتاد للبالغين كما في المراجع الطبية المعتمدة (MedlinePlus وإرشادات الجمعيات الطبية)، ولا تخترع رقماً: إن لم يكن له مدى موحد فاجعل lo وhi فارغين واكتب ذلك في ref. '
+    + 'ar = الاسم العربي الشائع، en = الاسم الإنجليزي الرسمي، unit = الوحدة الشائعة عربياً (مثل ملغ/دل، نانوغرام/مل، %، كجم، سم)، lo وhi = حدود الطبيعي أرقاماً لهذه الوحدة (للرجال إن اختلفت)، loF وhiF = للنساء إن اختلفت وإلا فارغة، '
+    + 'ref = سطر عربي قصير بالمدى كما يُكتب في التقرير، why = جملة عربية عن أهميته في التغذية، conf = high إن كان المدى موحداً ومعروفاً وإلا low. إن لم يكن الاسم قياساً أو تحليلاً فأعد ok=false مع reason. '
+    + 'أعد: {"ok":true,"ar":"","en":"","unit":"","lo":null,"hi":null,"loF":null,"hiF":null,"ref":"","why":"","conf":""}',
   medinfo: 'أنت صيدلي إكلينيكي يساعد أخصائي التغذية. يصلك اسم الدواء، ونص نشرته الرسمية (label) إن وُجد. إن وُجدت النشرة فلخّص منها فقط ولا تضف ما يخالفها؛ وإن لم توجد فاكتب من المعرفة الدوائية العامة الموثوقة باختصار. '
     + 'اكتب بالعربية: class = فئة الدواء، how = كيف يعمل في جملة، take = طريقة أخذه مع الطعام وتوقيته، food = التداخلات الغذائية [{x: الطعام أو المشروب أو المكمل، do: avoid (يُتجنب) أو space (يُفصل عنه بوقت) أو limit (يُقلَّل) أو steady (تُثبَّت كميته يومياً)، why: السبب في جملة}]، '
     + 'weight = أثره على الوزن والشهية {dir: up أو down أو neutral، note}، glucose = أثره على سكر الدم إن وُجد، nutrients = مغذيات قد ينقصها أو يرفعها، plan = ملاحظات قصيرة لأخصائي التغذية عند بناء الخطة. '
@@ -256,6 +261,13 @@ function aiClean(mode, o, J) {                                        // لا ي
     if (o.ok === false) return { ok: false, reason: aiStr(o.reason, 200) || 'لم أجد أدوية واضحة في الصورة' };
     const items = (Array.isArray(o.items) ? o.items : []).slice(0, 12).map((x) => ({ name: aiStr(x && x.name, 60), generic: String(x && x.generic || '').replace(/[^A-Za-z0-9 +\-,.()/]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80), strength: aiStr(x && x.strength, 40), form: aiStr(x && x.form, 30), kind: ['drug', 'supp', 'herb'].includes(x && x.kind) ? x.kind : 'drug', conf: x && x.conf === 'high' ? 'high' : 'low' })).filter((x) => x.name || x.generic);
     return items.length ? { ok: true, items } : { ok: false, reason: 'لم أجد أدوية واضحة في الصورة' };
+  }
+  if (mode === 'labref') {      // 1.98 (المحطة): مدى مرجعي لقياس يضيفه الأخصائي — أرقام بحدود معقولة فقط، ويعتمدها الأخصائي قبل الحفظ
+    if (o.ok === false) return { ok: false, reason: aiStr(o.reason, 200) || 'لم أتعرّف على هذا القياس' };
+    const n = (x) => { const v = typeof x === 'string' ? parseFloat(x) : x; return typeof v === 'number' && isFinite(v) && v >= 0 && v < 1e6 ? Math.round(v * 1000) / 1000 : null; };
+    const r = { ok: true, ar: aiStr(o.ar, 60), en: String(o.en || '').replace(/[^A-Za-z0-9 ,.()/%+\-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80), unit: aiStr(o.unit, 24), lo: n(o.lo), hi: n(o.hi), loF: n(o.loF), hiF: n(o.hiF), ref: aiStr(o.ref, 160), why: aiStr(o.why, 240), conf: o.conf === 'high' ? 'high' : 'low' };
+    if (r.lo != null && r.hi != null && r.lo > r.hi) { r.lo = r.hi = null; r.conf = 'low'; } if (r.loF != null && r.hiF != null && r.loF > r.hiF) r.loF = r.hiF = null;
+    return r;
   }
   if (mode === 'medinfo') { const DO = ['avoid', 'space', 'limit', 'steady'], W = o.weight || {};
     return { ok: true, class: aiStr(o.class, 80), how: aiStr(o.how, 240), take: aiStr(o.take, 200), food: (Array.isArray(o.food) ? o.food : []).slice(0, 8).map((f) => ({ x: aiStr(f && f.x, 60), do: DO.includes(f && f.do) ? f.do : 'limit', why: aiStr(f && f.why, 200) })).filter((f) => f.x),
@@ -317,7 +329,7 @@ async function adminStats(db) {
   const ds = await all(db, 'SELECT id, name, em, cnt, act, rep, created FROM dietitians'), lk = {}, vb = {};
   (await all(db, 'SELECT did, COUNT(*) AS n FROM clients GROUP BY did')).forEach((r) => { lk[r.did] = r.n; });
   (await all(db, 'SELECT v.owner AS o, SUM(LENGTH(c.data)) AS b FROM vault_chunks c JOIN vaults v ON v.vid = c.vid GROUP BY v.owner').catch(() => [])).forEach((r) => { vb[r.o] = r.b; });
-  const CAP = { '': AI.perDay, m: AI.mealPerDay, pl: AI.planPerDay, r: AI.recipePerDay, md: AI.medsPerDay, mi: AI.medInfoPerDay, fl: AI.lookPerDay, i: AI.imgPerDay }, ai = {}, top = {};
+  const CAP = { '': AI.perDay, m: AI.mealPerDay, pl: AI.planPerDay, r: AI.recipePerDay, md: AI.medsPerDay, mi: AI.medInfoPerDay, lr: AI.labRefPerDay, fl: AI.lookPerDay, i: AI.imgPerDay }, ai = {}, top = {};
   Object.keys(CAP).forEach((k) => { ai[k] = { used: 0, cap: CAP[k], maxPct: 0 }; });
   (await all(db, "SELECT k, v FROM kv WHERE k LIKE 'ai.%' AND k LIKE ?", '%' + day + '%')).forEach((r) => {
     const n = +r.v || 0, parts = r.k.split('.'); if (r.k.startsWith('ai.img.' + day)) { ai.img = { used: n, cap: AI.imgAll }; return; } if (r.k.startsWith('ai.demo.' + day)) { ai.demo = { used: n, cap: AI.demoPerDay }; return; } if (r.k.startsWith('ai.ip.')) return;
@@ -505,6 +517,32 @@ export function fdaText(r) {
   return [['آلية العمل', sec('mechanism_of_action') || sec('clinical_pharmacology')], ['الاستعمال', sec('dosage_and_administration')], ['التداخلات', sec('drug_interactions')], ['تحذيرات', sec('warnings_and_cautions') || sec('warnings')], ['آثار جانبية', sec('adverse_reactions')], ['للمريض', sec('information_for_patients') || sec('patient_counseling_information')]]
     .filter((x) => x[1]).map((x) => x[0] + ': ' + x[1].slice(0, 1300)).join('\n').slice(0, 7000);
 }
+// 1.98 (المحطة): المدى المرجعي لقياس جديد يكتبه الأخصائي — الاسم الرسمي ورمزه من قاعدة LOINC (المكتبة الوطنية الأمريكية للطب) ورابط MedlinePlus إن وُجد، والمسودة من Groq ثم GLM (لا جيميناي، طلب المالك)، ولا تُعتمد إلا بموافقة الأخصائي في التطبيق
+async function loincFind(term) {
+  try { const r = await fetch('https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search?type=question&maxList=3&df=LOINC_NUM,text&terms=' + encodeURIComponent(term)), j = r.ok ? await r.json() : null, row = j && j[3] && j[3][0];
+    return row ? { code: String(row[0] || '').replace(/[^0-9-]/g, '').slice(0, 12), name: String(row[1] || '').slice(0, 160) } : null; } catch { return null; }
+}
+async function mlpLink(code) {
+  if (!code) return '';
+  try { const r = await fetch('https://connect.medlineplus.gov/service?mainSearchCriteria.v.cs=2.16.840.1.113883.6.1&mainSearchCriteria.v.c=' + encodeURIComponent(code) + '&knowledgeResponseType=application/json&informationRecipient.languageCode.c=en'), j = r.ok ? await r.json() : null, e = j && j.feed && (j.feed.entry || [])[0], l = e && (e.link || [])[0];
+    const u = String(l && l.href || ''); return /^https:\/\/[a-z0-9.-]*(medlineplus|nlm\.nih)\.gov\//.test(u) ? u : ''; } catch { return ''; }
+}
+async function labRef(req, env, db, path, body, J) {
+  const day = new Date().toISOString().slice(0, 10), q = String(J.q || '').replace(/[^A-Za-z0-9؀-ۿ +\-,.()/%]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); if (q.length < 2) return err(400, 'empty', 'اكتب اسم القياس أو التحليل');
+  const demo = env.AI_DEMO === '1' && J.demo === 1; let who = 'demo';
+  if (demo) { if (!await aiCount(db, 'ai.demo.' + day, AI.demoPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للتجربة. حاول غداً.'); }
+  else { const a = await authed(req, db, path, body); if (a.e) return a.e; if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); who = a.id; }
+  const ck = 'lr.' + b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(q.toLowerCase())))).slice(0, 24);
+  const h = await one(db, 'SELECT v FROM kv WHERE k = ?', ck), i = h ? h.v.indexOf('|') : -1; if (i > 0 && +h.v.slice(0, i) > Date.now() - 90 * 864e5) { try { return json(Object.assign(JSON.parse(h.v.slice(i + 1)), { cached: 1 })); } catch { /* تُعاد */ } }
+  if (!demo && !await aiCount(db, 'ai.lr.' + who + '.' + day, AI.labRefPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي لإضافة القياسات. حاول غداً.');
+  let lc = /^[A-Za-z]/.test(q) ? await loincFind(q) : null, out = null;
+  for (const p of ['groq', 'zai']) { if (!env[AI_PV[p].key]) continue; let r; try { r = await aiCall(p, env, 'labref', 'القياس: ' + q + (lc ? '\nالاسم في LOINC: ' + lc.name + ' (' + lc.code + ')' : ''), '', '', '', 25000); } catch { continue; } if (!r || !r.o) continue; const c = aiClean('labref', r.o, J); if (!aiGuard('labref', c)) { out = Object.assign(c, { pv: p }); break; } }
+  if (!out) return json({ ok: false, reason: 'تعذّر الوصول لمعلومات هذا القياس الآن' });
+  if (!out.ok) return json(out);
+  if (!lc && out.en) lc = await loincFind(out.en);
+  Object.assign(out, { q, loinc: lc ? lc.code : '', loincName: lc ? lc.name : '', link: lc ? await mlpLink(lc.code) : '', src: lc ? 'loinc' : 'ai' });
+  await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', ck, Date.now() + '|' + JSON.stringify(out)); return json(out);
+}
 async function medInfo(req, env, db, path, body, J) {
   const day = new Date().toISOString().slice(0, 10), demo = env.AI_DEMO === '1' && J.demo === 1, bench = demo && !!env.AI_BENCH && J.bench === env.AI_BENCH;
   const g0 = String(J.generic || J.name || '').replace(/[^A-Za-z0-9؀-ۿ +\-,.()/]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80), kind = ['drug', 'supp', 'herb'].includes(J.kind) ? J.kind : 'drug'; if (g0.length < 2) return err(400, 'empty', 'اكتب اسم الدواء');
@@ -551,6 +589,7 @@ export function aiGuard(mode, c) {                                   // حارس
   if (mode === 'fname') return c.en && /[A-Za-z]{3}/.test(c.en) ? '' : 'lang';
   if (mode === 'meds') return '';
   if (mode === 'medinfo') return AR.test(c.how + c.take + c.class) ? '' : 'lang';
+  if (mode === 'labref') return AR.test(c.ar) ? '' : 'lang';
   if (mode === 'plan') return !c.meals.length ? 'empty' : c.meals.some((m) => m.why && !AR.test(m.why)) ? 'lang' : '';      // 1.80: الوصفة بالعربية
   const en = (k, p, cb, f) => k > 60 && p + cb + f > 0 && Math.abs(k - (4 * p + 4 * cb + 9 * f)) / k > 0.3;
   if (mode === 'text' || mode === 'photo') { const t = c.total; if (en(t.kcal, t.p, t.c, t.f)) return 'energy'; return AR.test(c.title + c.items.map((x) => x.name).join('')) ? '' : 'lang'; }
@@ -672,6 +711,7 @@ async function api(req, env, url, ctx) {
   if (p === '/v1/ai/food' && method === 'POST') return aiFood(req, env, db, path, body, J);
   if (p === '/v1/ai/recipe-img' && method === 'POST') return aiImg(req, env, db, path, body, J);      // 1.80 (ر5)
   if (p === '/v1/food/lookup' && method === 'POST') return foodLookup(req, env, db, path, body, J);
+  if (p === '/v1/labs/ref' && method === 'POST') return labRef(req, env, db, path, body, J);      // 1.98 مدى مرجعي لقياس جديد
   if (p === '/v1/meds/info' && method === 'POST') return medInfo(req, env, db, path, body, J);      // 1.86 معلومات الدواء للأخصائي      // 1.82 استيراد مكوّن خارجي      // 1.28: يتحقق من التوقيع بنفسه (أو وضع المعاينة)
   // كل ما يلي يحتاج طرفاً مسجّلاً
   const a = await authed(req, db, path, body); if (a.e) return a.e; const me = a.who;

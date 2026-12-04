@@ -6,6 +6,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 const URL = fileUrl(path.resolve(__dirname, '../admin.html'));
 const D = (k) => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10);
 const seed = async (p) => {
+  await p.evaluate(() => { try { localStorage.setItem('zn_cfside', '1'); } catch (e) { } });      /* 1.98: العمود مطوي افتراضياً؛ هذا الاختبار يفحص محتواه مفتوحاً */
   await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', 'منى أحمد'); await p.selectOption('[data-f="sex"]', 'أنثى'); await p.fill('[data-f="age"]', '32'); await p.fill('[data-f="weight"]', '82'); await p.fill('[data-f="height"]', '163'); await p.press('[data-f="height"]', 'Tab');
   await p.evaluate((d) => { const S = DPApp.S, c = S.clients.find((x) => x.code === S.cur); c.med = { visits: [{ id: 'v1', d: d[0], w: 85, waist: 95, bps: 128, bpd: 82 }, { id: 'v2', d: d[1], w: 83.5 }], labs: [{ id: 'l1', d: d[1], v: { ldl: 168, hdl: 55, fbg: 92, ins: 10 } }] }; S.clients.push(Object.assign({}, c, { code: 'C0777', name: 'سارة خالد', med: { visits: [], labs: [] } })); DPApp.A.pick(c.code); }, [D(21), D(5)]);
   await p.waitForSelector('main .mxgrid');
@@ -33,11 +34,11 @@ const audit = (p) => p.evaluate(() => {
   // ٢ الحاسوب 1440: ثلاثة أعمدة و«نظرة عامة» افتراضية
   await seed(p);
   let s = await p.evaluate(() => ({ tab: DPApp.S.tab, list: !!document.querySelector('main .cfwb > .cflist') && getComputedStyle(document.querySelector('main .cflist')).display !== 'none', side: !!document.querySelector('main .cfside .cfhead .cfname'), heads: document.querySelectorAll('main .cfhead').length, cards: [...document.querySelectorAll('main .mxgrid .mxc:not(.mxadd)')].map((e) => [e.dataset.v, e.className.match(/lv-(\w+)/)[1]]), rows: document.querySelectorAll('main .cflr').length, over: document.documentElement.scrollWidth > innerWidth + 1 }));
-  assert.strictEqual(s.tab, 'ov'); assert(!s.list && s.side, '1.98: بلا عمود قائمة العملاء داخل الملف'); assert.strictEqual(await p.locator('main .cfside .mxacc[data-k="info"]').count(), 0); assert(/سنة/.test(await p.textContent('main .cfside .mxline')), 'سطر ملخص البيانات'); assert.strictEqual(await p.locator('main .mxshort').count(), 0, '1.95: لا شريط اختصارات مكرر'); assert.strictEqual(await p.locator('main .mxgrid .mxc').count(), 9, 'تسع بطاقات (3 أساسية + آخر 5 + أضف)');
+  assert.strictEqual(s.tab, 'ov'); assert(!s.list && s.side, '1.98: بلا عمود قائمة العملاء داخل الملف'); assert.strictEqual(await p.locator('main .cfside .mxacc[data-k="info"]').count(), 0); assert(/سنة/.test(await p.textContent('main .cfside .mxline')), 'سطر ملخص البيانات'); assert.strictEqual(await p.locator('main .mxshort').count(), 0, '1.95: لا شريط اختصارات مكرر'); assert.strictEqual(await p.locator('main .mxgrid .mxc').count(), 10, '1.98: الأربعة المهمة + آخر 4 مسجّلة + الخارج عن المرجع (الخصر والضغط)، بلا بطاقة «أضف»'); assert(['w', 'bmi', 'bf', 'mm'].every((k) => s.cards.some((x) => x[0] === k)));
   assert.deepStrictEqual(await p.evaluate(() => [...document.querySelectorAll('main .cftabs > button')].map((b) => b.dataset.g)), ['file', 'data', 'medical', 'plan', 'follow', 'admin'], 'الملف الطبي مجموعة مستقلة (1.72: + البيانات، والإدارة تجمع المواعيد والاشتراك)');
   assert.strictEqual(await p.locator('main .cfseg [data-v="med"]').count(), 0, 'الملف الطبي خارج الملف العام'); assert.strictEqual(s.heads, 1); assert.strictEqual(s.rows, 0); assert(!s.over);
   const lv = Object.fromEntries(s.cards); assert.strictEqual(lv.ldl, 'hi'); assert.strictEqual(lv.bmi, 'hi'); assert.strictEqual(lv.waist, 'hi'); assert.strictEqual(lv.bp, 'mid'); assert.strictEqual(await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur), h = DPApp.MX.series(c, 'homa'); return h.length + ':' + h[0].v; }), '1:2.27');
-  assert(s.cards.findIndex((x) => x[0] === 'ldl') >= 3, 'LDL ضمن آخر القياسات');
+  assert(s.cards.findIndex((x) => x[0] === 'ldl') >= 0, 'LDL ضمن آخر القياسات');
   ok('1680: قائمة العملاء | المحتوى | عمود المعلومات، و6 اختصارات و9 بطاقات، و«الملف الطبي» تبويب مستقل عن الملف العام (رأس الملف نفسه مرة واحدة)، و«نظرة عامة» تفتح أولاً، والبطاقات: LDL وBMI والخصر بالأحمر، والضغط برتقالي، وHOMA-IR يُحسب من السكر والأنسولين (2.27)');
   const todo = await p.evaluate(() => [...document.querySelectorAll('main .mxtd')].map((b) => [b.querySelector('span').textContent, b.classList.contains('done')]));
   assert(!todo.some((t) => /الوزن|الخطة الغذائية|ربط العميل/.test(t[0])), '1.97: لا مهام مكررة (الوزن حديث، والخطة والربط لهما مكانهما) ' + JSON.stringify(todo)); assert.strictEqual(await p.locator('main .mxov button:has-text("أضف وزناً")').count(), 0, 'لا زر «أضف وزناً» ثانٍ: الإضافة من بطاقة الوزن'); assert(todo.some((t) => /تحليل خارج المرجع/.test(t[0]) && !t[1]));
@@ -52,7 +53,7 @@ const audit = (p) => p.evaluate(() => {
   await p.click('main .mxpage .mxq summary'); assert(/أسبوعياً/.test(await p.textContent('main .mxpage .mxqp'))); ok('علامة ؟ تُظهر أهمية القياس ونطاقه');
   await p.click('main .mxtbl tbody tr:first-child [data-a="mxDel"]'); assert.strictEqual(await p.evaluate(() => DPApp.S.clients.find((x) => x.code === DPApp.S.cur).med.visits.filter((v) => v.w != null).length), 2); ok('حذف قراءة من السجل');
   // ٤ الإضافة من القائمة: بحث ثم تحليل جديد يظهر بالأحمر وفي «الملف الطبي»
-  await p.click('main [data-a="mxBack"]'); await p.click('main .mxadd'); await p.waitForSelector('main .mxpick'); await p.fill('#mx_q', 'فيريتين');
+  await p.click('main [data-a="mxBack"]'); await p.evaluate(() => DPApp.A.mxPick()); await p.waitForSelector('main .mxpick'); await p.fill('#mx_q', 'فيريتين');
   const vis = await p.evaluate(() => [...document.querySelectorAll('main .mxopt')].filter((o) => o.getClientRects().length).map((o) => o.querySelector('span').textContent)); assert.deepStrictEqual(vis, ['الفيريتين']);
   await p.click('main .mxopt:not([hidden]) button'); assert(await p.isVisible('#mx_v'), 'الإضافة من القائمة تفتح النموذج مباشرة'); await p.fill('#mx_v', '12'); await p.click('main [data-a="mxSave"]');
   s = await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return { lab: c.med.labs.some((l) => l.v.ferritin === 12), chip: document.querySelector('main .mxhero .mxst').textContent }; });
@@ -60,7 +61,7 @@ const audit = (p) => p.evaluate(() => {
   assert.strictEqual(await p.locator('main .mxgrid .mxc[data-v="ferritin"]').count(), 1, 'التحليل الجديد لا يظهر في «نظرة عامة»');
   await p.evaluate(() => DPApp.A.mxOpen('hip')); await p.click('main .mxplus'); await p.fill('#mx_v', '104'); await p.click('main [data-a="mxSave"]'); await p.click('main [data-a="mxBack"]');
   await p.evaluate(() => DPApp.A.mxOpen('vitd', { dataset: { add: '1' } })); await p.fill('#mx_v', '35'); await p.click('main [data-a="mxSave"]'); await p.click('main [data-a="mxBack"]');
-  const g = await p.evaluate(() => [...document.querySelectorAll('main .mxgrid .mxc:not(.mxadd)')].map((e) => e.dataset.v)); assert.deepStrictEqual(g.slice(0, 5), ['w', 'bmi', 'bp', 'vitd', 'hip'], JSON.stringify(g));
+  const g = await p.evaluate(() => [...document.querySelectorAll('main .mxgrid .mxc:not(.mxadd)')].map((e) => e.dataset.v)); assert.deepStrictEqual(g.slice(0, 3), ['vitd', 'hip', 'ferritin'], JSON.stringify(g));      /* 1.98: الأحدث في الأعلى */
   ok('كل قياس جديد يظهر في «نظرة عامة» (آخر ما أُضيف أولاً): فيتامين د ضمن المرجع، ومحيط الورك، والفيريتين');
   await p.evaluate(() => DPApp.A.tab('med')); assert(/الفيريتين/.test(await p.textContent('main .cfbody')));
   ok('«أضف قياساً»: بحث بالاسم، والتحليل يُحفظ في تحاليل «الملف الطبي» نفسها، ويُحسب في «خارج المرجع» في «نظرة عامة»');

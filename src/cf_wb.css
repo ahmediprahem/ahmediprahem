@@ -329,3 +329,31 @@ html:not(#mxz):not(#mxy) .dxsp{min-width:130px}
 html:not(#mxz):not(#mxy) .cfwb{grid-template-columns:264px minmax(0,1fr)!important}
 html:not(#mxz):not(#mxy) .cfwb>.cflist{display:none!important}
 html:not(#mxz):not(#mxy) .cfside .mxline{margin:4px 0 10px;font-size:14px;line-height:1.7;color:var(--c-text-muted)}
+/* 1.98 بطاقات القياسات لكل عميل: زرّا ＋ و− وقائمتاهما، ونموذج «قياس جديد» */
+html:not(#mxz):not(#mxy) .mxgha{display:flex;align-items:center;gap:8px}
+html:not(#mxz):not(#mxy) main button.sec.mxpm{width:36px;height:36px;min-height:36px;padding:0!important;display:inline-grid!important;place-items:center;border-radius:12px!important;border:1px solid var(--c-border)!important;font-size:20px;line-height:1}
+html:not(#mxz):not(#mxy) main button.sec.mxpm svg{width:18px;height:18px}
+html:not(#mxz):not(#mxy) main button.sec.mxpm.on{background:var(--mx-acc)!important;color:#fff!important;border-color:var(--mx-acc)!important}
+html:not(#mxz):not(#mxy) .mxmenu{margin:10px 0 14px;padding:12px;border:1px solid var(--c-border);border-radius:16px;background:var(--c-surface,#fff);box-shadow:0 10px 28px rgba(22,50,74,.10);display:flex;flex-direction:column;gap:8px}
+html:not(#mxz):not(#mxy) .mxmenu .mxmenub{max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+html:not(#mxz):not(#mxy) .mxmenu .mxgrp h4{margin:0 0 6px;font-size:13px;color:var(--c-text-muted);display:flex;align-items:center;gap:6px}
+html:not(#mxz):not(#mxy) .mxmenu .mxgrp h4 svg{width:15px;height:15px}
+html:not(#mxz):not(#mxy) main button.sec.mxmi{display:flex!important;justify-content:space-between;align-items:center;width:100%;text-align:right;padding:9px 12px!important;border:1px solid var(--c-border)!important;border-radius:12px!important}
+html:not(#mxz):not(#mxy) main button.sec.mxmi small{color:var(--c-danger,#B83A34);font-size:12px}
+html:not(#mxz):not(#mxy) .mxmenu .mxnewb{align-self:flex-start;display:inline-flex;align-items:center;gap:6px}
+html:not(#mxz):not(#mxy) .mxmenu .mxnewb svg{width:16px;height:16px}
+html:not(#mxz):not(#mxy) .mxnew h4{margin:0;font-size:15px}
+html:not(#mxz):not(#mxy) .mxnew .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+html:not(#mxz):not(#mxy) .mxnew .row>div{flex:1 1 140px;min-width:0}
+html:not(#mxz):not(#mxy) .mxnew .mxnact button{display:inline-flex;align-items:center;gap:6px}
+html:not(#mxz):not(#mxy) .mxnew .mxnact svg{width:16px;height:16px}
+html:not(#mxz):not(#mxy) .mxdraft{margin:0;padding:8px 10px;border-radius:12px;background:var(--c-accent-soft,#E8F4F2);font-size:13px;line-height:1.7}
+/* 1.98 عمود المعلومات: مطوي (شريط رفيع) أو مفتوح، بنفس السلوك في كل التبويبات */
+html:not(#mxz):not(#mxy) .cfwb.cfcol{grid-template-columns:56px minmax(0,1fr)!important}
+html:not(#mxz):not(#mxy) .cfrail{position:sticky;top:calc(var(--hh,64px) + 16px)}
+html:not(#mxz):not(#mxy) main button.sec.cfrailb{display:flex!important;flex-direction:column;align-items:center;gap:10px;width:56px;padding:10px 0!important;border:1px solid var(--c-border)!important;border-radius:16px!important;background:var(--c-surface,#fff)!important}
+html:not(#mxz):not(#mxy) .cfrailb .cav{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--c-accent-soft);color:var(--c-link);font-weight:700}
+html:not(#mxz):not(#mxy) .cfrailb .cfraill{writing-mode:vertical-rl;font-size:13px;font-weight:600;color:var(--c-text)}
+html:not(#mxz):not(#mxy) .cfrailb svg{width:16px;height:16px;transform:scaleX(-1)}
+html:not(#mxz):not(#mxy) .cfside .cfsidex{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:0;margin-bottom:6px}
+html:not(#mxz):not(#mxy) .cfside .cfsidex svg{width:14px;height:14px}
