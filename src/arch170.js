@@ -118,3 +118,65 @@ document.addEventListener('click', function (e) {
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('.st170')) A.st170x(); });
 // زر «خطة جديدة» في شريط تبويب «الخطة» حين توجد خطة (1.97: نُقل من رأس الملف ليكون للخطة مكان واحد؛ بلا خطة يفتح «✦ أنشئ الخطة» النافذة نفسها)
 (function () { if (window.MutationObserver) new MutationObserver(function () { var h = document.querySelector('main .pbar'), c = typeof cur === 'function' ? cur() : null; if (!h || !c || h.querySelector('.np170')) return; var b = document.createElement('button'); b.className = 'sec sm np170'; b.setAttribute('data-a', 'newPlan'); b.innerHTML = IC('plus') + ' خطة جديدة'; h.insertBefore(b, h.firstChild); }).observe(document.documentElement, { childList: true, subtree: true }); })();
+// ================= 2.03 «الإصدارات» (البند 7 في docs/todo_199_AR.md): الخطط المرسلة إلى «زنها» بتاريخها و«فتح» والتزام العميل أثناء كل منها،
+// و«الالتزام أسبوعاً بأسبوع»: لكل أسبوع (السبت–الجمعة) «التفاصيل» من تسجيل العميل اليومي في «زنها» فقط؛ الأسبوع بلا تسجيل «لا بيانات» ولا يُقدَّر.
+var V203_HN = { adhkarPm: 'أذكار المساء', adhkar: 'أذكار الصباح', social: 'بلا سوشيال ميديا', sunset: 'شاشات مطفأة قبل النوم', gratitude: 'الامتنان', sunlight: 'الشمس', breaks: 'فواصل الحركة', reading: 'القراءة', meds: 'الدواء في موعده', stretch: 'التمدّد', postwalk: 'المشي بعد الأكل', steps: 'الخطوات', sugar: 'بلا سكر', move: 'النشاط', breath: 'التنفّس', mindful: 'الأكل بوعي', kitchen: 'المطبخ مغلق ليلاً', coffee: 'القهوة' };
+function v203Key(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function v203Range(L, a, b) {         // ملخص التسجيل بين التاريخين [a، b) (مفاتيح أيام)
+  var r = { days: 0, done: 0, n: 0, water: 0, wd: 0, sl: 0, sn: 0, walk: 0, steps: 0, stn: 0, off: 0, offK: {}, skip: 0, sw: 0, hb: {} };
+  Object.keys(L || {}).forEach(function (k) {
+    if (k < a || k >= b) return; var l = L[k] || {}, h = l.h || {}; r.days++;
+    if (l.n) { r.done += +l.done || 0; r.n += +l.n; }
+    if (+l.water) { r.water += +l.water; r.wd++; }
+    if (+h.sleep) { r.sl += +h.sleep; r.sn++; }
+    if (+h.walkMin) r.walk += +h.walkMin; if (+h.steps) { r.steps += +h.steps; r.stn++; }
+    var of = Object.keys(l.off || {}); if (of.length || l.offT) { r.off++; of.forEach(function (q) { r.offK[q] = (r.offK[q] || 0) + 1; }); }
+    r.skip += Object.keys(l.skip || {}).length; r.sw += Object.keys(l.sw || {}).length;
+    if (typeof HX_HB !== 'undefined') Object.keys(h).forEach(function (q) { var d = HX_HB[q]; if (!d || h[q] == null || q === 'sleep' || q === 'sleepQ') return; var o = r.hb[q] = r.hb[q] || [0, 0]; o[1]++; if (d[2](h[q])) o[0]++; });
+  });
+  r.pct = r.n ? Math.round(r.done / r.n * 100) : null; return r;
+}
+function v203Weeks(c) {              // الأسابيع من أول تسجيل أو أول إرسال حتى الأسبوع الحالي (الأحدث أولاً، 12 أسبوعاً على الأكثر)
+  var L = (c.hx && c.hx.logs) || {}, ks = Object.keys(L).sort(), sends = (S.versions || []).filter(function (v) { return v.kind === 'arch' && (v.why || []).indexOf('send') >= 0; });
+  var first = ks[0], fs = sends.length ? v203Key(new Date(Math.min.apply(null, sends.map(function (v) { return v.at; })))) : null; if (fs && (!first || fs < first)) first = fs; if (!first) return [];
+  var t = new Date(); t.setHours(12, 0, 0, 0); var s = new Date(t.getTime() - ((t.getDay() + 1) % 7) * 864e5), out = [];      // بداية الأسبوع: السبت
+  while (out.length < 12) { var e = new Date(s.getTime() + 7 * 864e5), a = v203Key(s), b = v203Key(e); if (b <= first) break; out.push({ a: a, b: b, s: new Date(s), r: v203Range(L, a, b) }); s = new Date(s.getTime() - 7 * 864e5); }
+  return out;
+}
+function v203D(d) { return d.toLocaleDateString('ar', { day: 'numeric', month: 'short' }); }
+function v203Plan(c, wk) {           // الخطة المرسلة السارية في ذلك الأسبوع (آخر إرسال قبل نهايته)
+  var e = Date.parse(wk.b + 'T00:00'); return (S.versions || []).filter(function (v) { return v.kind === 'arch' && (v.why || []).indexOf('send') >= 0 && v.at < e; }).sort(function (x, y) { return y.at - x.at; })[0];
+}
+function v203Week(c, w, prev, i) {
+  var r = w.r, end = new Date(w.s.getTime() + 6 * 864e5), lbl = v203D(w.s) + ' – ' + v203D(end) + (i === 0 ? ' <em class="arnow">هذا الأسبوع</em>' : '');
+  if (!r.days) return '<details class="v203w v203none" data-w="' + w.a + '"><summary><b>' + lbl + '</b><span class="v203p dim">لا بيانات</span><span class="v203t">التفاصيل</span></summary><div class="v203b"><p class="small dim">لم يسجّل العميل في «زنها» هذا الأسبوع، فلا يُقدَّر التزامه.</p></div></details>';
+  var dp = prev && prev.r.pct != null && r.pct != null ? r.pct - prev.r.pct : null, pl = v203Plan(c, w);
+  var cell = function (t, v, s) { return '<div class="v203c"><small>' + t + '</small><b>' + v + '</b>' + (s ? '<small class="dim">' + s + '</small>' : '') + '</div>'; };
+  var cells = [cell('الوجبات', r.pct != null ? r.pct + '%' : '—', r.n ? r.done + ' من ' + r.n + ' وجبة' : ''), cell('أيام مسجّلة', r.days + ' من 7', '')];
+  if (r.wd) cells.push(cell('الماء', (r.water / r.wd * 0.25).toFixed(1).replace(/\.0$/, '') + ' ل/يوم', r.wd + ' أيام'));
+  if (r.sn) cells.push(cell('النوم', (r.sl / r.sn).toFixed(1).replace(/\.0$/, '') + ' س/ليلة', r.sn + ' ليالٍ'));
+  if (r.walk || r.stn) cells.push(cell('المشي', r.walk ? r.walk + ' دقيقة' : Math.round(r.steps / r.stn) + ' خطوة/يوم', r.walk && r.stn ? Math.round(r.steps / r.stn) + ' خطوة/يوم' : ''));
+  cells.push(cell('خارج النظام', r.off + (r.off === 1 ? ' يوم' : ' أيام'), Object.keys(r.offK).map(function (q) { return (HX_OFF[q] || q) + ' ' + r.offK[q]; }).join('، ')));
+  if (r.skip || r.sw) cells.push(cell('تخطٍّ وتبديل', r.skip + ' / ' + r.sw, 'وجبات متخطاة / بدائل'));
+  var hb = Object.keys(r.hb).map(function (q) { var d = HX_HB[q], o = r.hb[q]; return '<span class="v203h" title="أيام تحقق فيها الهدف من الأيام المسجّلة">' + d[0] + ' ' + esc(V203_HN[q] || q) + ' <b>' + o[0] + '/' + o[1] + '</b></span>'; }).join('');
+  return '<details class="v203w" data-w="' + w.a + '"><summary><b>' + lbl + '</b><span class="v203p"><span class="hxbar"><i style="width:' + (r.pct || 0) + '%"></i></span> ' + (r.pct != null ? r.pct + '%' : '—') + '</span>'
+    + (dp != null ? '<span class="v203d ' + (dp > 0 ? 'good' : dp < 0 ? 'bad' : '') + '">' + (dp > 0 ? '↑ ' : dp < 0 ? '↓ ' : '= ') + Math.abs(dp) + ' نقطة</span>' : '') + '<span class="v203t">التفاصيل</span></summary>'
+    + '<div class="v203b"><div class="v203cs">' + cells.join('') + '</div>' + (hb ? '<p class="v203hs">' + hb + '</p>' : '')
+    + (pl ? '<p class="small">الخطة المرسلة السارية: ' + esc(arDate(pl.at)) + (pl.kcal ? ' • ' + pl.kcal + ' سعرة' : '') + ' <button class="link" data-a="arOpen" data-v="' + pl.at + '">فتح</button></p>' : '') + '</div></details>';
+}
+function v203Card(c) {
+  if (!c.hx) return '<section class="ucard v203"><h3>📈 الالتزام أسبوعاً بأسبوع</h3><p class="small dim">يظهر هنا بعد ربط العميل بـ«زنها» وتسجيله اليومي.</p></section>';
+  var W = v203Weeks(c);
+  return '<section class="ucard v203"><h3>📈 الالتزام أسبوعاً بأسبوع</h3><p class="small dim">من تسجيل العميل اليومي في «زنها» فقط؛ الأسبوع من السبت إلى الجمعة، والأسبوع بلا تسجيل «لا بيانات».</p>'
+    + (W.length ? W.map(function (w, i) { return v203Week(c, w, W[i + 1], i); }).join('') : '<p class="small dim">لم يسجّل العميل بعد.</p>') + '</section>';
+}
+// كل خطة مرسلة: شارة «أُرسلت إلى زنها» والتزام العميل أثناءها (من إرسالها حتى الإرسال التالي)
+arList = (function (f) { return function (c) {
+  var h = f.apply(this, arguments), L = (c.hx && c.hx.logs) || {}, S0 = (S.versions || []).filter(function (v) { return v.kind === 'arch' && (v.why || []).indexOf('send') >= 0; }).sort(function (a, b) { return a.at - b.at; });
+  S0.forEach(function (m, i) {
+    var nx = S0[i + 1], r = v203Range(L, v203Key(new Date(m.at)), nx ? v203Key(new Date(nx.at)) : '9999'), tag = '<span class="v203s">أُرسلت إلى «زنها»</span>' + (c.hx ? '<span class="v203a">' + (r.pct != null ? 'الالتزام أثناءها ' + r.pct + '% (' + r.days + ' أيام)' : 'لا بيانات التزام') + '</span>' : '');
+    h = h.replace('<div class="ara"><button class="sec sm" data-a="arOpen" data-v="' + m.at + '">', '<span class="v203tag">' + tag + '</span><div class="ara"><button class="sec sm" data-a="arOpen" data-v="' + m.at + '">');
+  });
+  return h;
+}; })(arList);
+verTab = (function (f) { return function (c) { return f.apply(this, arguments) + v203Card(c); }; })(verTab);

@@ -38,3 +38,13 @@ html[data-theme="glass"]:not([data-tone="light"]) .ar170r,html[data-theme="linea
 html[data-theme="glass"]:not([data-tone="light"]) .ar170r .arm small,html[data-theme="linear"] .ar170r .arm small{color:#B8C2D3}
 html[data-theme="glass"]:not([data-tone="light"]) .ar170r .arnow,html[data-theme="linear"] .ar170r .arnow{background:#173A36;color:#9BE6D6}
 .np170{position:relative;z-index:2}
+/* 2.03 الإصدارات: شارة الخطط المرسلة والتزامها، والالتزام أسبوعاً بأسبوع */
+.v203tag{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}.v203s,.v203a{font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid var(--line,#e3e6ef)}
+.v203s{background:#DDF3EE;color:#0b5f54;border-color:transparent}
+.v203{margin-top:16px}.v203w{border:1px solid var(--line,#e3e6ef);border-radius:12px;margin:8px 0;overflow:hidden}
+.v203w>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;min-height:44px}.v203w>summary::-webkit-details-marker{display:none}
+.v203w>summary>b{flex:1 1 180px}.v203p{display:inline-flex;align-items:center;gap:6px;font-weight:700}.v203p .hxbar{width:90px}
+.v203d{font-size:12px;font-weight:700}.v203d.good{color:#1e8c4e}.v203d.bad{color:#c0392b}.v203t{font-size:12px;opacity:.75}.v203w[open]>summary .v203t::after{content:' ▴'}
+.v203w[open]>summary{border-bottom:1px solid var(--line,#e3e6ef)}.v203b{padding:10px 12px}
+.v203cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.v203c{border:1px solid var(--line,#e3e6ef);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.v203c>b{font-size:17px}
+.v203hs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.v203h{font-size:12px;border:1px solid var(--line,#e3e6ef);border-radius:999px;padding:2px 10px}
