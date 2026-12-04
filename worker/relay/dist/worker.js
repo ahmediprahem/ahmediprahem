@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.45';
+const VER = '1.46';
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function licOk(tok, env) {      // رخصة «زنها Pro»: موقّعة بمفتاح المدير، أو (1.89) رخصة تجربة مجانية موقّعة بمفتاح التجارب (trial:1، مدتها ≤ 16 يوماً)
@@ -404,7 +404,7 @@ async function aiFood(req, env, db, path, body, J) {
   let order = route ? String(env['AI_ORDER_' + mode.toUpperCase()] || '').split(',').map((x) => x.trim()).filter((x) => AI_PV[x]) : ['gl', 'gl'];      // بلا الموزّع: Gemini وحده بمحاولة ثانية (كما في 1.28)
   if (route && !order.length) order = AI_ORD[mode];
   if (bench && AI_PV[J.prov]) order = [J.prov];
-  order = order.filter((p) => AI_PV[p].k === 'cf' ? !!(env.AI && env.AI.run) : !!env[AI_PV[p].key]);
+  order = order.filter((p) => (!img || !AI_PV[p].txt) && (AI_PV[p].k === 'cf' ? !!(env.AI && env.AI.run) : !!env[AI_PV[p].key]));
   if (!order.length) return err(503, 'noai', 'المساعد الذكي غير مفعّل بعد');
   const ck = route && !(bench && J.nocache) ? 'aic.' + b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(mode + '|' + ut.replace(/\s+/g, ' ').trim().toLowerCase() + '|' + note + '|' + img)))).slice(0, 32) : '';
   if (ck) {                                                       // طبقة 0: نتيجة طلب مطابق (نفس النص بعد التطبيع أو نفس الصورة) خلال 30 يوماً — بلا أي بيانات عن العميل
@@ -589,11 +589,12 @@ const AI_PV = {
   groq: { k: 'oai', key: 'GROQ_API_KEY', m: 'qwen/qwen3.8-27b', u: 'https://api.groq.com/openai/v1/chat/completions' },
   goss: { k: 'oai', key: 'GROQ_API_KEY', m: 'openai/gpt-oss-120b', u: 'https://api.groq.com/openai/v1/chat/completions' },      // 1.84 المخطِّط: gpt-oss (تفكير منخفض)
   zai: { k: 'oai', key: 'ZAI_API_KEY', m: 'glm-4.6v-flash', u: 'https://api.z.ai/api/paas/v4/chat/completions' },
+  or: { k: 'oai', key: 'OPENROUTER_API_KEY', m: 'nvidia/nemotron-3-ultra-550b-a55b:free', alt: ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free'], u: 'https://openrouter.ai/api/v1/chat/completions', txt: 1 },      // 1.46 OpenRouter المجاني: آخر احتياط للنص فقط (مزوّدوه المجانيون قد يدرّبون على المدخلات: لا صور ولا بيانات صحية)
   cf: { k: 'cf', m: '@cf/meta/llama-4-scout-17b-16e-instruct' }                           // Workers AI داخل الحساب بلا مفتاح: آخر احتياط
 };
 // الترتيب لكل نوع من قياس الدقة على 22 حالة عربية (2026-11-27): Gemini أولاً دائماً (الأدق)، ثم الأفضل في كل نوع؛ Groq ثانياً (قارب Gemini)، ثم Cloudflare (Llama 4) ممتاز في الملصقات وصور الوجبات
 // ويفشل في المكملات والأعشاب فلا يُستعمل فيها؛ وGemini Flash بطيء (~28 ث) فلا يُستعمل. يُغيَّر بلا كود: AI_ORDER_TEXT / _PHOTO / _LABEL / _STORE / _SUPP / _HERB
-const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai'], photo: ['gl', 'groq', 'cf', 'zai'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai'], herb: ['gl', 'groq', 'zai'], meal: ['gl', 'groq', 'zai', 'cf'], recipe: ['gl', 'groq', 'zai', 'cf'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], meds: ['gl', 'groq', 'zai', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
+const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai', 'or'], photo: ['gl', 'groq', 'cf', 'zai'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai', 'or'], herb: ['gl', 'groq', 'zai', 'or'], meal: ['gl', 'groq', 'zai', 'cf', 'or'], recipe: ['gl', 'groq', 'zai', 'cf', 'or'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], meds: ['gl', 'groq', 'zai', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
 export { AI_PV, AI_ORD };
 async function aiTick(db, p, day) { const k = 'ai.p.' + day + '.' + p, r = await one(db, 'SELECT v FROM kv WHERE k = ?', k); await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String((r ? +r.v || 0 : 0) + 1)); }
 export function aiJson(t) {                                          // رد نصي ← كائن: يحذف التفكير والأسوار، ويأخذ أول { إلى آخر }، ويصلح الفواصل الزائدة
@@ -631,11 +632,12 @@ async function aiCall(p, env, mode, ut, img, mime, note, ms) {
       return { st: 200, o: aiJson(c0 && c0.content ? (c0.content.parts || []).filter((x) => !x.thought).map((x) => x.text || '').join('') : '') };
     }
     const content = [{ type: 'text', text: prompt + (ut ? '\n\n' + ut : '') + (note ? '\n' + note : '') + '\n\nأعد كائن JSON واحداً فقط بنفس المفاتيح والقيم المسموحة، بلا أي شرح خارجه.' }];
+    if (img && P.txt) return { st: 400 };      // مزوّد نصي فقط: لا تُرسل إليه صورة أبداً
     if (img) content.push({ type: 'image_url', image_url: { url: 'data:' + mime + ';base64,' + img } });
     const messages = [{ role: 'user', content }];
     if (P.k === 'cf') { const res = await env.AI.run(P.m, { messages, max_tokens: 4096, temperature: 0.2 }); const t = res && res.response; return { st: 200, o: t && typeof t === 'object' ? t : aiJson(t) }; }
     const go = (rf) => fetch(P.u, { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env[P.key], 'user-agent': 'zenha-relay/' + VER },
-      body: JSON.stringify(Object.assign({ model: P.m, messages, temperature: 0.2, max_tokens: 6000 }, rf ? { response_format: { type: 'json_object' } } : {}, p === 'zai' ? { thinking: { type: 'disabled' } } : {}, p === 'goss' ? { reasoning_effort: 'low' } : {})) });
+      body: JSON.stringify(Object.assign({ model: P.m, messages, temperature: 0.2, max_tokens: 6000 }, P.alt ? { models: [P.m].concat(P.alt) } : {}, rf ? { response_format: { type: 'json_object' } } : {}, p === 'zai' ? { thinking: { type: 'disabled' } } : {}, p === 'goss' ? { reasoning_effort: 'low' } : {})) });
     let r = await go(1); if (r.status === 400) r = await go(0);      // مزوّد لا يقبل وضع JSON: بدونه
     if (!r.ok) return { st: r.status };
     const g = await r.json().catch(() => null), m0 = g && g.choices && g.choices[0] && g.choices[0].message;
