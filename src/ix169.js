@@ -53,7 +53,7 @@ document.addEventListener('change', function (e) {
   c.ix[q.id] = v; ixSave(c);
 });
 // ألا تتكرر إجابات الملف المتكامل في «الملاحظات» عند اعتماد عميل الحصص (لها قسمها)؛ وتبقى في الملاحظات لعميل الجرامات
-if (typeof hxQA === 'function') hxQA = (function (f) { return function (q) { var r = f.apply(this, arguments); if (!q || q.sys === 'g') return r; var L = {}, d = ixDefs(); Object.keys(d).forEach(function (k) { L[d[k].label] = 1; }); return r.filter(function (x) { return !L[x[0]]; }); }; })(hxQA);
+if (typeof hxQA === 'function') hxQA = (function (f) { return function (q) { var r = f.apply(this, arguments); if (!q || q.sys === 'g') return r; var L = {}, d = ixDefs(); Object.keys(d).forEach(function (k) { L[d[k].label] = 1; }); if (typeof FM_BANK !== 'undefined') FM_BANK.forEach(function (b) { L[b.label] = 1; }); return r.filter(function (x) { return !L[x[0]]; }); }; })(hxQA);
 // ---------- 2) ملاحظة الزيارة المنظمة ADIME
 var AD169 = [['a', 'التقييم (A)', 'ما لاحظته: القياسات، والالتزام، والأكل، والأعراض'], ['dx', 'التشخيص الغذائي (D)', 'المشكلة، وسببها، والدليل عليها'], ['i', 'التدخل (I)', 'ما اتفقتما عليه: تعديل الخطة، والتثقيف، والإحالة'], ['sm', 'أهداف SMART', 'هدف محدد وقابل للقياس ومؤقت'], ['me', 'المتابعة والتقييم (M/E)', 'ما ستقيسه في الزيارة القادمة']];
 function adOf(c) { var m = medOf(c); m.adime = m.adime || []; return m.adime; }

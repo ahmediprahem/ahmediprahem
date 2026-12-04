@@ -65,3 +65,5 @@ html:not(#mxz):not(#mxy) .wdays .wdc{background:transparent!important;color:inhe
 html:not(#mxz):not(#mxy) .wdays .wdc.on{background:var(--cs-ac,#0f766e)!important;color:#fff!important;border-color:var(--cs-ac,#0f766e)!important;font-weight:700}
 html:not(#mxz):not(#mxy) .wdays .wdc.on::before{content:'✓ '}
 .genopts2 .rddd>.rdddb{position:static;max-height:none;box-shadow:none;margin-top:4px}
+/* 1.99: نص «أيام التمرين» وأزرارها بلون نص البطاقة (كان يرث لون نص الصفحة الداكنة فوق بطاقة فاتحة: تباين 1.14) */
+.cf151 .wdl,html:not(#mxz):not(#mxy) .cf151 .wdays .wdc:not(.on){color:var(--cs-ink)!important}.cf151 .wdl small{color:var(--cs-mut)}

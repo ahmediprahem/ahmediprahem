@@ -533,3 +533,11 @@ header .hdast{display:none!important}
 #gate #gcard button.gback{display:inline-flex;width:auto;height:auto;min-height:0;align-items:center;gap:4px;margin:-6px 0 10px;padding:6px 12px 6px 14px;border-radius:999px;border:1px solid rgba(11,20,64,.16)!important;background:#fff!important;color:#1d2a5b!important;font-size:13px;font-weight:600;line-height:1.2;box-shadow:none;cursor:pointer}
 #gate #gcard button.gback:hover{background:#f1f5f9!important}
 #gate #gcard button.gback svg{transform:none!important;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* 1.99 «استبيان زنها»: بنك الأسئلة، النقل بين الأقسام، والمعاينة */
+.fmbank{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:6px}
+.fmbi{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fmor{margin:6px 0 0}
+.fmmv{width:auto;min-width:0;max-width:150px;min-height:32px;padding:4px 8px;font-size:13px}
+.fmprev h4{margin:14px 0 6px}.fmpq{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.fmpo{display:flex;flex-wrap:wrap;gap:6px}.fmpo span{padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px}
+.fmpl{height:30px;border:1px solid var(--line);border-radius:8px;max-width:420px}

@@ -12,10 +12,10 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.click('.rail [data-a="ready"]'); await p.waitForSelector('.rdl'); assert(/الخطط الجاهزة/.test(await p.textContent('.rdl h2'))); await p.click('[data-a="rdTab"][data-v="lib"]'); await p.waitForSelector('.dxc'); assert.strictEqual(await p.locator('.dxc').count(), 15);      // 1.43: 15 نظاماً
   ok('التنقل: «بنك الوجبات» و«الخطط الجاهزة» (بداخلها «مكتبة الأخصائي» تبويباً) بدل ثلاثة أقسام متشابهة الأسماء');
   await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', 'ريم'); await p.selectOption('[data-f="sex"]', 'ذكر').catch(() => { }); await p.press('[data-f="name"]', 'Tab'); await p.waitForTimeout(150);
-  assert(/أنشئ الخطة/.test(await p.textContent('main [data-a="genOpen"]'))); assert(/من بنك الوجبات/.test(await p.textContent('main')));
+  assert.strictEqual(await p.locator('main [data-a="genOpen"]').count(), 0, '1.98: إنشاء الخطة ليس في «البيانات»'); await p.evaluate(() => DPApp.A.tab('plan')); await p.waitForTimeout(200); assert(/أنشئ الخطة/.test(await p.textContent('main [data-a="genOpen"]')), '… بل في تبويب «الخطة»');
   await p.click('.rail [data-a="home"]'); await p.waitForSelector('.today'); assert(/ريم/.test(await p.textContent('.today')), 'العميل الجديد يظهر في «اليوم» بعد إضافته');
   ok('بيانات العميل: «📗 اختر خطة جاهزة» و«من بنك الوجبات»، وعمود العملاء يظهر بعد أول عميل');
-  await p.click('.rail [data-a="settings"]'); await p.waitForSelector('.stgs'); assert.strictEqual(await p.locator('.stg').count(), 4); assert.strictEqual(await p.locator('.stg [data-a="setTab"]').count(), 12);
+  await p.click('.rail [data-a="settings"]'); await p.waitForSelector('.stgs'); assert.strictEqual(await p.locator('.stg').count(), 4); assert.strictEqual(await p.locator('.stg [data-a="setTab"]').count(), 11);      /* 1.99: «الاستبيانات» صارت «استبيان زنها» في القائمة الجانبية */
   assert(/المساعد/.test(await p.textContent('[data-a="setTab"][data-v="dt"]'))); assert(!/dt\/hamed/.test(await p.textContent('.stgs')));
   await p.click('[data-a="setTab"][data-v="vault"]'); assert.strictEqual(await p.getAttribute('[data-a="setTab"][data-v="vault"]', 'class'), 'on');
   ok('الإعدادات: تبويباتها (11 منذ 0.56) في أربعة أقسام (البيانات الغذائية، زنها والعملاء، المظهر والمساعد، النسخ)، و«🤖 المساعد» بدل dt/hamed');

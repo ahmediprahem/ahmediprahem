@@ -533,6 +533,14 @@ header .hdast{display:none!important}
 #gate #gcard button.gback{display:inline-flex;width:auto;height:auto;min-height:0;align-items:center;gap:4px;margin:-6px 0 10px;padding:6px 12px 6px 14px;border-radius:999px;border:1px solid rgba(11,20,64,.16)!important;background:#fff!important;color:#1d2a5b!important;font-size:13px;font-weight:600;line-height:1.2;box-shadow:none;cursor:pointer}
 #gate #gcard button.gback:hover{background:#f1f5f9!important}
 #gate #gcard button.gback svg{transform:none!important;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* 1.99 «استبيان زنها»: بنك الأسئلة، النقل بين الأقسام، والمعاينة */
+.fmbank{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:6px}
+.fmbi{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fmor{margin:6px 0 0}
+.fmmv{width:auto;min-width:0;max-width:150px;min-height:32px;padding:4px 8px;font-size:13px}
+.fmprev h4{margin:14px 0 6px}.fmpq{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.fmpo{display:flex;flex-wrap:wrap;gap:6px}.fmpo span{padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px}
+.fmpl{height:30px;border:1px solid var(--line);border-radius:8px;max-width:420px}
 </style><style id="thm">/* ===== ثيم «Linear داكن» (وهو أيضاً أساس الثيم «الزجاجي» الذي يضيف فوقه theme_glass.css) — طبقة إضافية فقط، لا تُحذف قواعد القالب الكلاسيكي ولا تُعطَّل. يعمل عند html:is([data-theme="linear"],[data-theme="glass"]) وعلى الشاشة فقط (الطباعة والتصدير كما هما). ===== */
 @media screen{
 html:is([data-theme="linear"],[data-theme="glass"]){color-scheme:dark;--lbg:#0b1329;--lpanel:rgba(255,255,255,.045);--lpanel2:rgba(255,255,255,.08);--lline:rgba(255,255,255,.10);--lline2:rgba(255,255,255,.2);--ltext:#f4f6fc;--lmut:#a3b2d6;--lacc:#22c55e;--lacc-d:#052e16;--lglow:rgba(34,197,94,.22);--lerr:#fca5a5;--lwarn:#fde68a}
@@ -2668,11 +2676,11 @@ html[data-dw="dark"] .cf151,html[data-theme="glass"]:not([data-tone="light"]) .c
 .cf151 .cfmain{display:grid;gap:14px;min-width:0}
 .cf151 .cfaside{display:grid;gap:14px;position:sticky;top:84px;min-width:0}
 /* القسم */
-html:not(#mxz) .cf151 .cfsec{background:var(--cs-card)!important;border:1px solid var(--cs-line)!important;border-radius:16px!important;margin:0!important;padding:0!important;overflow:hidden;box-shadow:0 1px 2px rgba(23,45,67,.04)}
-.cf151 .cfsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--cs-hd);user-select:none}
+html:not(#mxz) .cf151 .cfsec{background:var(--cs-card)!important;border:1px solid var(--cs-line)!important;border-radius:16px!important;margin:0!important;padding:0!important;overflow:visible;box-shadow:0 1px 2px rgba(23,45,67,.04)}
+.cf151 .cfsec>summary{list-style:none;cursor:pointer;border-radius:15px;display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--cs-hd);user-select:none}
 .cf151 .cfsec>summary::-webkit-details-marker{display:none}
 .cf151 .cfsec>summary:focus-visible{outline:2.5px solid var(--cs-ac);outline-offset:-3px;border-radius:16px}
-.cf151 .cfsec[open]>summary{border-bottom:1px solid var(--cs-line)}
+.cf151 .cfsec[open]>summary{border-bottom:1px solid var(--cs-line);border-radius:15px 15px 0 0}
 .cf151 .cfsic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--cs-tint);color:var(--cs-ac)}
 .cf151 .cfsic svg{width:20px;height:20px}
 .cf151 .cfst{display:grid;flex:1;min-width:0}
@@ -2720,6 +2728,16 @@ html:not(#mxz) .cf151 .cfside.go>h3{color:#fff!important}
 .cf151 .cfside.go .cfgo .rdgen{display:contents}
 html:not(#mxz):not(#mxy) .cf151 .cfside.go .cfgo button{width:100%;justify-content:center}
 .cf151 .cfside.go .cfgo{color:rgba(255,255,255,.9);font-size:13px}
+
+/* 1.99 أعطال المرحلة 0: (1) القوائم المنسدلة داخل الأقسام كانت تُقَصّ (overflow:hidden) فلا تظهر — صار القسم overflow:visible وزوايا رأسه مدوّرة بنفسها.
+   (2) أيام التمرين: نمط الأزرار العام كان يلوّن كل الأيام بلون واحد فلا يظهر المختار — المختار ملوّن وبعلامة ✓، وغير المختار شفاف.
+   (3) «⚙ إعدادات التوليد»: لوحة قائمة «التفصيل على المقاس» كانت تغطي قائمة «خيارات الأصناف» تحتها — اللوحات هنا داخل التدفق لا فوقه. */
+html:not(#mxz):not(#mxy) .wdays .wdc{background:transparent!important;color:inherit!important;border:1.5px solid var(--cs-line,rgba(127,140,170,.5))!important;box-shadow:none!important;font-weight:500}
+html:not(#mxz):not(#mxy) .wdays .wdc.on{background:var(--cs-ac,#0f766e)!important;color:#fff!important;border-color:var(--cs-ac,#0f766e)!important;font-weight:700}
+html:not(#mxz):not(#mxy) .wdays .wdc.on::before{content:'✓ '}
+.genopts2 .rddd>.rdddb{position:static;max-height:none;box-shadow:none;margin-top:4px}
+/* 1.99: نص «أيام التمرين» وأزرارها بلون نص البطاقة (كان يرث لون نص الصفحة الداكنة فوق بطاقة فاتحة: تباين 1.14) */
+.cf151 .wdl,html:not(#mxz):not(#mxy) .cf151 .wdays .wdc:not(.on){color:var(--cs-ink)!important}.cf151 .wdl small{color:var(--cs-mut)}
 /* ================= 1.52 «قائمة الطعام» بنمط محرر الخطة المرجعي: بطاقة الوجبة + «تحليل اليوم» الثابت */
 .g152{--g5-card:#fff;--g5-line:#E3EAEA;--g5-ink:#17303A;--g5-mut:#62747C;--g5-soft:#F4F8F8;--g5-track:#EEF2F2;--g5-c:#E9A23B;--g5-p:#4F86E8;--g5-f:#E0705A;--g5-k:#7C5CC4}
 html[data-dw="dark"] .g152,html[data-theme="glass"]:not([data-tone="light"]) .g152{--g5-card:rgba(255,255,255,.04);--g5-line:rgba(255,255,255,.12);--g5-ink:#E6F1EF;--g5-mut:#9DB3B0;--g5-soft:rgba(255,255,255,.05);--g5-track:rgba(255,255,255,.10)}
@@ -7914,7 +7932,7 @@ function athFoodsPage() {
 function setPage() {
   var tab = S.setTab || 'portions', b = function (v, t) { return '<button class="' + (tab === v ? 'on' : '') + '" data-a="setTab" data-v="' + v + '">' + t + '</button>'; }, grp = function (t, x) { return '<div class="stg"><small>' + t + '</small><div class="tabs">' + x + '</div></div>'; };
   var tabs = '<div class="stgs">' + grp('البيانات الغذائية', b('portions', 'الحصص والبدائل') + b('ath', 'أغذية نظام الجرامات') + b('supp', IC('apple') + ' المكملات والأعشاب'))     // 0.46: عشرة تبويبات في أربعة أقسام
-    + grp('زنها والعملاء', b('hx', '📲 زنها') + b('app', '📲 تطبيق الجوال') + b('forms', IC('file') + ' الاستبيانات') + b('chal', IC('sparkles') + ' التحديات'))
+    + grp('زنها والعملاء', b('hx', '📲 زنها') + b('app', '📲 تطبيق الجوال') + b('chal', IC('sparkles') + ' التحديات'))
     + grp('المظهر والمساعد', b('theme', '🌙 المظهر') + (S.mode === 'admin' ? b('gate', '🎨 واجهة الدخول') : '') + b('dt', '🤖 المساعد'))
     + grp('النسخ والأدوات', b('vault', IC('upload') + ' النسخ والمزامنة') + b('tools', IC('tool') + ' النسخ الاحتياطي والأدوات') + (window.HK && HK.acct && HK.acct() ? b('acct', '🔐 الحساب وكلمة السر') : '')) + '</div>';      // 1.66
   return '<h2>⚙ إعدادات النظام</h2>' + tabs + (tab === 'ath' ? athFoodsPage() : tab === 'app' ? appPage() : tab === 'dt' ? dtSettingsPage() : tab === 'theme' ? themePage() : tab === 'hx' ? hxSetPage() : tab === 'forms' ? formsPage() : tab === 'vault' ? vaultPage() : tab === 'tools' ? toolsPage() : tab === 'chal' ? chTplPage() : (tab === 'gate' && S.mode === 'admin') ? gatePage() : tab === 'supp' ? suppSetPage() : tab === 'acct' && typeof acctPage === 'function' ? acctPage() : portionsPage());
@@ -8464,6 +8482,7 @@ function glassSide() {
     + railBtn('clients', 'users', 'العملاء', n.clients).replace('</span></button>', '</span><i class="rcnt">' + S.clients.length + '</i></button>')
     + railBtn('genTab', 'sparkles', 'توليد الخطة', S.view === 'gen')
     + railBtn('zchat', 'message', 'شات زنها', n.chat, 1)
+    + railBtn('zforms', 'file', 'استبيان زنها', S.view === 'zforms')      /* 1.99 */
     + '<div class="rgrp" role="group" aria-label="المكتبة"><small class="rgl">المكتبة</small>' + railBtn('bank', 'utensils', 'بنك الوجبات', S.view === 'bank') + railBtn('ready', 'layers', 'الخطط الجاهزة', S.view === 'ready' || S.view === 'lib') + railBtn('feed', 'megaphone', 'التثقيف', S.view === 'feed', 1) + '</div>'
     + '<div class="rgrp" role="group" aria-label="الإدارة"><small class="rgl">الإدارة</small>' + railBtn('appts', 'calendar', 'المواعيد', S.view === 'appts', 1) + railBtn('subs', 'card', 'الاشتراكات', S.view === 'subs', 1) + railBtn('settings', 'settings', 'الإعدادات', S.view === 'settings' || S.view === 'users') + '</div>'
     + '<input type="file" id="impc" accept=".json" class="hide"><input type="file" id="imp" accept=".json" class="hide"></nav>';
@@ -8568,7 +8587,7 @@ function navRow(a, v, icon, t, d, badge) { return '<button class="mrow" data-a="
 function morePage() {
   var n = navCounts(), left = CFG.exp ? Math.ceil((CFG.exp * 1000 - Date.now()) / 86400000) : null;
   return '<div class="morepage"><h2>المزيد</h2><p class="small">' + esc(CFG.userLabel || '') + (left !== null ? ' • ينتهي التفعيل بعد ' + left + ' يوم' : '') + '</p>'
-    + '<div class="mrows">' + navRow('nav', 'library', 'book', 'المكتبة', 'بنك الوجبات والخطط الجاهزة والتثقيف') + navRow('appts', '', 'calendar', 'المواعيد', 'مواعيد اليوم والأسبوع والمتابعات', n.appt) + navRow('subs', '', 'card', 'الاشتراكات', 'المتبقي لكل عميل والمدفوعات والتمديد', n.subs) + navRow('nav', 'settings', 'settings', 'الإعدادات', 'البيانات الغذائية وزنها والمظهر والاستبيانات')
+    + '<div class="mrows">' + navRow('nav', 'library', 'book', 'المكتبة', 'بنك الوجبات والخطط الجاهزة والتثقيف') + navRow('zforms', '', 'file', 'استبيان زنها', 'الأسئلة التي يجيبها العميل في «زنها»') + navRow('appts', '', 'calendar', 'المواعيد', 'مواعيد اليوم والأسبوع والمتابعات', n.appt) + navRow('subs', '', 'card', 'الاشتراكات', 'المتبقي لكل عميل والمدفوعات والتمديد', n.subs) + navRow('nav', 'settings', 'settings', 'الإعدادات', 'البيانات الغذائية وزنها والمظهر والاستبيانات')
     + navRow('setTools', '', 'tool', 'النسخ الاحتياطي والأدوات', 'نسخة احتياطية واسترجاع واستيراد عميل' + (S.mode === 'admin' ? ' وأدوات الإدارة' : '')) + navRow('dtToggle', '', 'bot', 'المساعد', 'اطلب تعديل الخطة بالعربية واعتمد قبل التنفيذ') + '</div></div>';
 }
 // ---- «النسخ الاحتياطي والأدوات» داخل الإعدادات: ما كان أسفل القائمة الجانبية، بنفس الإجراءات ونفس شروط الظهور (أدوات الإدارة للمدير فقط)
@@ -9334,6 +9353,42 @@ document.addEventListener('change', function (e) {
     else if (k === 'opts') { var o = t.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); if (o.length >= 2) q.opts = o; else toast('خياران على الأقل'); } }
   fmSave(sp); main();
 });
+// ---- 1.99 «استبيان زنها» صفحة مستقلة في القائمة الجانبية (طلب المالك): المكان الوحيد للتحكم في الاستبيان الذي يراه العميل.
+// طرق الإضافة: سؤال جديد بأي نوع، أو من «بنك الأسئلة» (أسئلة جاهزة تُربط بملف العميل)، أو نسخة من سؤال قائم؛ ونقل أي سؤال غير أساسي لقسم آخر؛ ومعاينة كما يراه العميل.
+var FM_BANK = [{ id: 'x_job', type: 'text', label: 'طبيعة عملك', why: 'تظهر في «الاستقبال والتاريخ» ← طبيعة عمل العميل' },
+  { id: 'x_shape', type: 'one', label: 'شكل النظام الذي تريده', opts: ['يوم واحد ثابت يتكرر', 'كل يوم مختلف', 'الفطور والعشاء ثابتان والغداء متغير'], why: 'تظهر في «الاستقبال والتاريخ» ← شكل النظام، واقتراحاً في الخطة' }];
+function fmHas(sp, id) { return sp.steps.some(function (s) { return s.q.some(function (q) { return q.id === id; }); }); }
+function fmBankHtml(si) {
+  var sp = fmSpec(), L = FM_BANK.filter(function (b) { return !fmHas(sp, b.id); });
+  return '<div class="fmbank"><b>من بنك الأسئلة</b> <small class="small">أسئلة جاهزة تصل إجاباتها إلى مكانها في ملف العميل</small>' + (L.length ? L.map(function (b) { return '<div class="fmbi"><span><b>' + esc(b.label) + '</b> <small class="small">' + esc(FMT[b.type] || b.type) + ' — ' + esc(b.why) + '</small></span><button class="sec sm" data-a="fmBankAdd" data-v="' + si + ',' + b.id + '">＋ أضف</button></div>'; }).join('') : '<p class="small">كل أسئلة البنك موجودة في الاستبيان.</p>') + '</div>';
+}
+fmAddForm = (function (f) { return function (si) { return fmBankHtml(si) + '<p class="small fmor">أو اكتب سؤالاً جديداً:</p>' + f(si); }; })(fmAddForm);
+fmQRow = (function (f) { return function (q, si, qi, n) {
+  var h = f(q, si, qi, n); if (q.b) return h; var sp = fmSpec();
+  var mvs = '<select class="fmmv" data-fmmv="' + si + ',' + qi + '" aria-label="انقل السؤال إلى قسم"><option value="">انقل إلى…</option>' + sp.steps.map(function (s, j) { return j === si ? '' : '<option value="' + j + '">' + esc(s.t) + '</option>'; }).join('') + '</select>';
+  var dup = q.ix || /^x_/.test(q.id) ? '' : '<button class="sec sm" data-a="fmQDup" data-v="' + si + ',' + qi + '" title="انسخ السؤال">⧉</button>';
+  return h.replace(/<\/div><\/div>$/, dup + mvs + '</div></div>');
+}; })(fmQRow);
+function fmPreview() {
+  var st = HForms.visibleSteps(fmSpec()), ctx = fmCtx();
+  var ans = function (q) { var o = q.b ? HForms.optList(q.id, ctx).filter(function (x) { return HForms.optOn(q, x[0]); }).map(function (x) { return (q.ol && q.ol[x[0]]) || x[1]; }) : q.type === 'yn' ? ['نعم', 'لا'] : q.type === 'scale' ? ['1', '2', '3', '4', '5'] : q.opts || []; return o.length ? '<div class="fmpo">' + o.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '<div class="fmpl"></div>'; };
+  return '<div class="ucard fmprev" aria-label="معاينة الاستبيان"><h3>👁 هكذا يراه العميل في «زنها» (' + st.length + ' أقسام)</h3>' + st.map(function (s, i) { return '<h4>' + (i + 1) + '. ' + esc(s.t) + '</h4>' + s.q.filter(function (q) { return !q.hide; }).map(function (q) { return '<div class="fmpq"><b>' + esc(q.label) + (q.req ? ' *' : '') + '</b>' + (q.help ? '<small class="small">' + esc(q.help) + '</small>' : '') + ans(q) + '</div>'; }).join(''); }).join('') + '</div>';
+}
+function zfPage() {
+  return '<div class="zf199"><h2>' + IC('file') + ' استبيان زنها</h2><p class="two"><button class="' + (S.fprev ? '' : 'sec') + '" data-a="fmPrev" aria-pressed="' + !!S.fprev + '">👁 ' + (S.fprev ? 'إخفاء المعاينة' : 'معاينة كما يراه العميل') + '</button></p>' + (S.fprev ? fmPreview() : '') + formsPage() + '</div>';
+}
+Object.assign(A, {
+  zforms: function () { S.view = 'zforms'; S.cur = null; S.fadd = null; render(); window.scrollTo(0, 0); },
+  fmPrev: function () { S.fprev = !S.fprev; main(); },
+  fmBankAdd: function (v) { var a = v.split(','), sp = fmSpec(), st = sp.steps[+a[0]], b = FM_BANK.filter(function (x) { return x.id === a[1]; })[0]; if (!st || !b || fmHas(sp, b.id)) return; var q = { id: b.id, type: b.type, label: b.label, req: 0 }; if (b.opts) q.opts = b.opts.slice(); st.q.push(q); fmSave(sp); S.fadd = null; main(); toast('أُضيف «' + b.label + '» إلى «' + st.t + '»'); },
+  fmQDup: function (v) { var a = v.split(',').map(Number), sp = fmSpec(), qs = sp.steps[a[0]].q, q = qs[a[1]]; if (!q || q.b || q.ix) return; var c = JSON.parse(JSON.stringify(q)); c.id = HForms.uid('q_'); c.label = (q.label + ' (نسخة)').slice(0, 160); qs.splice(a[1] + 1, 0, c); fmSave(sp); main(); toast('نُسخ السؤال — عدّل نصه'); }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target; if (!t || !t.dataset || !t.dataset.fmmv || t.value === '') return; e.stopImmediatePropagation();
+  var a = t.dataset.fmmv.split(',').map(Number), sp = fmSpec(), from = sp.steps[a[0]], to = sp.steps[+t.value]; if (!from || !to) return; var q = from.q.splice(a[1], 1)[0]; if (!q || q.b) return;
+  to.q.push(q); fmSave(sp); main(); toast('نُقل «' + q.label + '» إلى «' + to.t + '»');
+}, true);
+main0 = (function (f) { return function () { if (S.view === 'zforms') { $('main').innerHTML = zfPage(); return; } return f.apply(this, arguments); }; })(main0);
 
 // ================= النسخ الاحتياطي التلقائي المشفّر والمزامنة بين الأجهزة (يُدمج داخل app.js عند /*VAULTUI*/) — الإعدادات ← ☁ النسخ والمزامنة
 // - «خزنة» على محطة «زنها» نفسها: من «معرّف النسخة» و«كلمة سر النسخ» يُشتق (PBKDF2 310 ألف دورة) معرّف الخزنة ومفتاح الوصول ومفتاح التشفير.
@@ -12275,7 +12330,7 @@ function hqPanel() {
   return '';
 }
 var HQ_PAGES = [['اليوم', 'home', ''], ['العملاء', 'clients', ''], ['توليد الخطة', 'genTab', ''], ['شات زنها', 'zchat', ''], ['بنك الوجبات', 'nav', 'bank'], ['الخطط الجاهزة', 'nav', 'ready'], ['التثقيف', 'feed', ''], ['المواعيد', 'appts', ''], ['الاشتراكات', 'subs', ''], ['ملفي الشخصي', 'meOpen', ''],
-  ['الإعدادات: الحصص والبدائل', 'setGo', 'portions'], ['الإعدادات: أغذية نظام الجرامات', 'setGo', 'ath'], ['الإعدادات: الاستبيانات', 'setGo', 'forms'], ['الإعدادات: زنها', 'setGo', 'hx'], ['الإعدادات: المظهر', 'setGo', 'theme'], ['الإعدادات: النسخ الاحتياطي والأدوات', 'setGo', 'tools'], ['الإعدادات: المكملات والأعشاب', 'setGo', 'supp'], ['الإعدادات: التحديات', 'setGo', 'chal']];
+  ['الإعدادات: الحصص والبدائل', 'setGo', 'portions'], ['الإعدادات: أغذية نظام الجرامات', 'setGo', 'ath'], ['استبيان زنها', 'zforms', ''], ['الإعدادات: زنها', 'setGo', 'hx'], ['الإعدادات: المظهر', 'setGo', 'theme'], ['الإعدادات: النسخ الاحتياطي والأدوات', 'setGo', 'tools'], ['الإعدادات: المكملات والأعشاب', 'setGo', 'supp'], ['الإعدادات: التحديات', 'setGo', 'chal']];
 function hqNorm(s) { return String(s || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, '').toLowerCase(); }
 function hqResults(q) {
   q = hqNorm(q).trim(); if (!q) return '<p class="small hqempty">اكتب حرفين أو أكثر للبحث في العملاء والأصناف والوجبات والصفحات.</p>';
@@ -12334,7 +12389,8 @@ Object.assign(A, {
   hqNew: function () { hqToggle('new'); }, hqSearch: function () { hqToggle('search'); }, hqBell: function () { hqToggle('bell'); }, hqClose: function () { HQ.open = ''; hqRender(); },
   hqMsg: function () { HQ.open = ''; hqRender(); A.zchat ? A.zchat() : A.nav('zchat'); },
   hqFood: function (v) { S.fq = v; S.view = 'settings'; S.setTab = 'portions'; render(); window.scrollTo(0, 0); },
-  setGo: function (v) { S.view = 'settings'; S.setTab = v; render(); window.scrollTo(0, 0); },
+  setGo: function (v) { if (v === 'forms') return A.zforms();      /* 1.99: الاستبيان صار صفحة «استبيان زنها» */
+    S.view = 'settings'; S.setTab = v; render(); window.scrollTo(0, 0); },
   meOpen: function (v) {
     S.view = 'me'; S.cur = null; HQ.open = ''; hqRender(); if (v === 'video' && typeof FD !== 'undefined') { MEP.tab = 'posts'; FD.f.kind = 'video'; if (!FD.f.title) FD.f.title = 'تمرين: '; } else if (v === 'post') MEP.tab = 'posts';
     render(); window.scrollTo(0, 0); if (typeof hxOn === 'function' && hxOn() && (!FD.at || Date.now() - FD.at > 30000)) fdLoad();
@@ -12843,11 +12899,14 @@ document.addEventListener('change', function (e) {
 //    من c.hx.intake.cq، ويكمّلها الأخصائي أو يعدّلها في المكان نفسه (c.ix يغلب ما أرسله العميل). بيانات فقط: لا تغيّر أي حساب.
 // 2) «ملاحظة زيارة منظمة» (ADIME) في «القياسات والتحاليل»: التقييم، والتشخيص الغذائي، والتدخل، وأهداف SMART، والمتابعة (c.med.adime).
 var IX169 = { G: [['xhealth', 'من الصحة', ['x_intol', 'x_supp']]] };
-function ixDefs() { return (window.HForms && HForms.IXQ) || {}; }
-function ixGroups() { return IX169.G.concat(((window.HForms && HForms.IXS) || []).map(function (s) { return [s[0], s[1], s[2]]; })); }
+// 1.99 (طلب المالك): «طبيعة عمل العميل» و«شكل النظام الذي يريده» بجانب «نظام عملك» — للأخصائي فقط (لا تُضاف لاستبيان «زنها» قبل قرار المالك)
+IX169.X = { x_job: { id: 'x_job', type: 'text', label: 'طبيعة عمل العميل' }, x_shape: { id: 'x_shape', type: 'one', label: 'شكل النظام الذي يريده العميل', opts: ['يوم واحد ثابت يتكرر', 'كل يوم مختلف', 'الفطور والعشاء ثابتان والغداء متغير'] } };
+function ixDefs() { var q = (window.HForms && HForms.IXQ) || {}, o = {}; if (!Object.keys(q).length) return q; Object.keys(q).forEach(function (k) { o[k] = q[k]; }); Object.keys(IX169.X).forEach(function (k) { o[k] = IX169.X[k]; }); return o; }
+function ixGroups() { return IX169.G.concat(((window.HForms && HForms.IXS) || []).map(function (s) { var a = s[2].slice(), i = a.indexOf('x_work'); if (i >= 0) a.splice(i + 1, 0, 'x_job', 'x_shape'); return [s[0], s[1], a]; })); }
 function ixVals(c) {      // ما أرسله العميل ثم تعديلات الأخصائي
   var cq = (c.hx && c.hx.intake && c.hx.intake.cq) || {}, d = ixDefs(), o = {};
   Object.keys(d).forEach(function (k) { if (cq[k] != null && cq[k] !== '') o[k] = cq[k]; });
+  if (c.prof && c.prof.job && !o.x_job) o.x_job = String(c.prof.job);      /* 1.99: ما كتبه العميل في «أكمل ملفك» */
   var ix = c.ix || {}; Object.keys(ix).forEach(function (k) { if (d[k]) o[k] = ix[k]; });
   return o;
 }
@@ -12890,7 +12949,7 @@ document.addEventListener('change', function (e) {
   c.ix[q.id] = v; ixSave(c);
 });
 // ألا تتكرر إجابات الملف المتكامل في «الملاحظات» عند اعتماد عميل الحصص (لها قسمها)؛ وتبقى في الملاحظات لعميل الجرامات
-if (typeof hxQA === 'function') hxQA = (function (f) { return function (q) { var r = f.apply(this, arguments); if (!q || q.sys === 'g') return r; var L = {}, d = ixDefs(); Object.keys(d).forEach(function (k) { L[d[k].label] = 1; }); return r.filter(function (x) { return !L[x[0]]; }); }; })(hxQA);
+if (typeof hxQA === 'function') hxQA = (function (f) { return function (q) { var r = f.apply(this, arguments); if (!q || q.sys === 'g') return r; var L = {}, d = ixDefs(); Object.keys(d).forEach(function (k) { L[d[k].label] = 1; }); if (typeof FM_BANK !== 'undefined') FM_BANK.forEach(function (b) { L[b.label] = 1; }); return r.filter(function (x) { return !L[x[0]]; }); }; })(hxQA);
 // ---------- 2) ملاحظة الزيارة المنظمة ADIME
 var AD169 = [['a', 'التقييم (A)', 'ما لاحظته: القياسات، والالتزام، والأكل، والأعراض'], ['dx', 'التشخيص الغذائي (D)', 'المشكلة، وسببها، والدليل عليها'], ['i', 'التدخل (I)', 'ما اتفقتما عليه: تعديل الخطة، والتثقيف، والإحالة'], ['sm', 'أهداف SMART', 'هدف محدد وقابل للقياس ومؤقت'], ['me', 'المتابعة والتقييم (M/E)', 'ما ستقيسه في الزيارة القادمة']];
 function adOf(c) { var m = medOf(c); m.adime = m.adime || []; return m.adime; }
@@ -14400,13 +14459,19 @@ function genRev(c, g) {
     + (soft.length ? '<details class="fold"><summary>⚠ بحذر (' + soft.length + '): تنبيه فقط ولا تُستبعد تلقائياً</summary><ul class="gxl">' + soft.map(row).join('') + '</ul></details>' : '')
     + '<p class="genfoot">' + (g.rev ? '<span class="ok">✔ اعتمدتَ الفحص</span> ' : '') + '<button data-a="genRevOk">اعتمد الفحص والتالي ›</button></p></div>';
 }
+function genWish(c, g) {      // 1.99: رغبة العميل من «الاستقبال والتاريخ» اقتراحٌ هنا، والاختيار للأخصائي
+  var v = typeof ixVals === 'function' ? ixVals(c).x_shape : ''; if (!v) return '';
+  var m = { 'يوم واحد ثابت يتكرر': 'fixed', 'كل يوم مختلف': 'var' }[v];
+  return '<p class="small genwish">🗣 يريد العميل: <b>' + esc(v) + '</b>' + (m ? (g.week === m ? ' ✓' : ' <button class="link" data-a="genWish" data-v="' + m + '">اختره</button>') : ' — ثبّت الفطور والعشاء عند مراجعة الخطة') + '</p>';
+}
+A.genWish = function (v) { var c = cur(); if (!c) return; genOf(c).week = v; save(); main(); };
 function genSetup(c, g) {
   var opt = function (k, v, t, d) { return '<label class="genopt' + (g[k] === v ? ' on' : '') + '"><input type="radio" name="gen_' + k + '" data-gnk="' + k + '" value="' + v + '"' + (g[k] === v ? ' checked' : '') + '><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</label>'; };
   var qz = c.hx && c.hx.quiz && window.RL && typeof rdQuizNote === 'function' ? rdQuizNote(c) + (c.hx.quiz.pick ? '<p><button class="sec" data-a="genBank">📗 اعرض اختيار العميل من الخطط الجاهزة</button></p>' : '') : '';      // 1.37: اختيار العميل في «زنها» لخطة جاهزة يبقى ظاهراً هنا (لا يضيع بحذف المدخل القديم)
   return '<div class="ucard gensetup">' + qz + genKindCards(c) + '<h3>نوع النظام الغذائي</h3>' + dxClientBox(c)
     + (c.kind === 'athlete' ? '' : '<div class="row">' + sel('meals', 'عدد الوجبات', [3, 4, 5, 6]) + '</div>' + genOpts(c))      /* 1.98: إعدادات المحرك والأصناف هنا لا في «البيانات» */
    
-    + '<h3>شكل الأسبوع</h3><div class="genopts">' + GEN_WEEK.map(function (w) { return opt('week', w[0], w[1], w[2]); }).join('') + '</div>'
+    + '<h3>شكل الأسبوع</h3>' + genWish(c, g) + '<div class="genopts">' + GEN_WEEK.map(function (w) { return opt('week', w[0], w[1], w[2]); }).join('') + '</div>'
     + (g.week === 'fast' ? '<div class="genfast"><h4>يوم الصيام</h4><div class="genopts">' + GEN_FAST.map(function (f) { return opt('fastPat', f[0], f[1], f[2] ? f[2].map(function (q) { return q[0] + ' ' + Math.round(q[1] * 100) + '%'; }).join(' • ') : 'توزيع تكتبه أنت'); }).join('') + '</div>' + (g.fastPat !== 3 ? '<div class="row genfp">' + E.FASTP[g.fastPat === 2 ? 2 : 1].map(function (x, i) { return '<div><label for="gen_fp' + i + '">' + x[0] + ' %</label><input id="gen_fp' + i + '" type="number" min="0" max="100" step="5" data-gfp="' + i + '" value="' + Math.round(genFastPct(g)[i] * 100) + '"></div>'; }).join('') + '</div>' + (Math.abs(genFastPct(g).reduce(function (a, v) { return a + v; }, 0) - 1) > 0.001 ? '<p class="warn small">⚠ مجموع النسب ' + Math.round(genFastPct(g).reduce(function (a, v) { return a + v; }, 0) * 100) + '% (يُعاد تطبيعه إلى 100%).</p>' : '') : '<p class="small">يبدأ يوم الصيام بتوزيع النمط الأول، ثم توزّعه أنت بشبكة «انقل حصة».</p>') + '<p class="small">بالسعرات نفسها لباقي الأيام. النسب قابلة للتعديل.</p></div>' : '')
     + '<p class="genfoot"><button data-a="genStep" data-v="3">التالي: الفحص ›</button></p></div>';
 }

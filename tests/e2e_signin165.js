@@ -48,7 +48,7 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   await A.fill('#sem', 'mona@x.com'); await A.fill('#spw', 'Mona#New2027'); await A.click('#sgo'); await A.waitForSelector('#ep'); await A.fill('#ep', 'Mona#Pass2026'); await A.click('#ebtn'); await A.waitForSelector('aside .sidebtn', { state: 'attached', timeout: 30000 });      // كلمة سر الجهاز القديمة (الحل الثاني لم يُنفَّذ بعد)
   ok('1.94 زر «رجوع» أعلى كل خطوة: من «نسيت كلمة السر؟» يرجع للخطوة السابقة، ومن شاشة الجهاز يرجع لشاشة الدخول الأولى (ولا يظهر فيها)، ثم الدخول يعمل');
   // 1.98 كل خطوة دخول لها رابط، وزرّا الرجوع والتقدّم في المتصفح يتنقلان بينها، ورابط الصفحة المطلوب يُفتح بعد الدخول
-  await A.evaluate(() => fetch('/api/auth/logout', { method: 'POST' })); await A.goto(URL0 + '#/chat'); await A.waitForSelector('#sem'); const HH = () => A.evaluate(() => location.hash);
+  await A.evaluate(() => fetch('/api/auth/logout', { method: 'POST' })); await A.goto(URL0 + '#/chat'); await A.reload(); await A.waitForSelector('#sem'); const HH = () => A.evaluate(() => location.hash);
   assert.strictEqual(await HH(), '#/login/signin'); await A.fill('#sem', 'mona@x.com'); await A.fill('#spw', 'Mona#New2027'); await A.click('#sgo'); await A.waitForSelector('#ep'); assert.strictEqual(await HH(), '#/login/account');
   await A.click('#eforgot'); await A.waitForSelector('#fgNew'); assert.strictEqual(await HH(), '#/login/forgot');
   await A.goBack(); await A.waitForSelector('#ep'); assert.strictEqual(await A.locator('#fgNew').count(), 0); assert.strictEqual(await HH(), '#/login/account');

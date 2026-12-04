@@ -77,3 +77,39 @@ document.addEventListener('change', function (e) {
     else if (k === 'opts') { var o = t.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); if (o.length >= 2) q.opts = o; else toast('خياران على الأقل'); } }
   fmSave(sp); main();
 });
+// ---- 1.99 «استبيان زنها» صفحة مستقلة في القائمة الجانبية (طلب المالك): المكان الوحيد للتحكم في الاستبيان الذي يراه العميل.
+// طرق الإضافة: سؤال جديد بأي نوع، أو من «بنك الأسئلة» (أسئلة جاهزة تُربط بملف العميل)، أو نسخة من سؤال قائم؛ ونقل أي سؤال غير أساسي لقسم آخر؛ ومعاينة كما يراه العميل.
+var FM_BANK = [{ id: 'x_job', type: 'text', label: 'طبيعة عملك', why: 'تظهر في «الاستقبال والتاريخ» ← طبيعة عمل العميل' },
+  { id: 'x_shape', type: 'one', label: 'شكل النظام الذي تريده', opts: ['يوم واحد ثابت يتكرر', 'كل يوم مختلف', 'الفطور والعشاء ثابتان والغداء متغير'], why: 'تظهر في «الاستقبال والتاريخ» ← شكل النظام، واقتراحاً في الخطة' }];
+function fmHas(sp, id) { return sp.steps.some(function (s) { return s.q.some(function (q) { return q.id === id; }); }); }
+function fmBankHtml(si) {
+  var sp = fmSpec(), L = FM_BANK.filter(function (b) { return !fmHas(sp, b.id); });
+  return '<div class="fmbank"><b>من بنك الأسئلة</b> <small class="small">أسئلة جاهزة تصل إجاباتها إلى مكانها في ملف العميل</small>' + (L.length ? L.map(function (b) { return '<div class="fmbi"><span><b>' + esc(b.label) + '</b> <small class="small">' + esc(FMT[b.type] || b.type) + ' — ' + esc(b.why) + '</small></span><button class="sec sm" data-a="fmBankAdd" data-v="' + si + ',' + b.id + '">＋ أضف</button></div>'; }).join('') : '<p class="small">كل أسئلة البنك موجودة في الاستبيان.</p>') + '</div>';
+}
+fmAddForm = (function (f) { return function (si) { return fmBankHtml(si) + '<p class="small fmor">أو اكتب سؤالاً جديداً:</p>' + f(si); }; })(fmAddForm);
+fmQRow = (function (f) { return function (q, si, qi, n) {
+  var h = f(q, si, qi, n); if (q.b) return h; var sp = fmSpec();
+  var mvs = '<select class="fmmv" data-fmmv="' + si + ',' + qi + '" aria-label="انقل السؤال إلى قسم"><option value="">انقل إلى…</option>' + sp.steps.map(function (s, j) { return j === si ? '' : '<option value="' + j + '">' + esc(s.t) + '</option>'; }).join('') + '</select>';
+  var dup = q.ix || /^x_/.test(q.id) ? '' : '<button class="sec sm" data-a="fmQDup" data-v="' + si + ',' + qi + '" title="انسخ السؤال">⧉</button>';
+  return h.replace(/<\/div><\/div>$/, dup + mvs + '</div></div>');
+}; })(fmQRow);
+function fmPreview() {
+  var st = HForms.visibleSteps(fmSpec()), ctx = fmCtx();
+  var ans = function (q) { var o = q.b ? HForms.optList(q.id, ctx).filter(function (x) { return HForms.optOn(q, x[0]); }).map(function (x) { return (q.ol && q.ol[x[0]]) || x[1]; }) : q.type === 'yn' ? ['نعم', 'لا'] : q.type === 'scale' ? ['1', '2', '3', '4', '5'] : q.opts || []; return o.length ? '<div class="fmpo">' + o.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '<div class="fmpl"></div>'; };
+  return '<div class="ucard fmprev" aria-label="معاينة الاستبيان"><h3>👁 هكذا يراه العميل في «زنها» (' + st.length + ' أقسام)</h3>' + st.map(function (s, i) { return '<h4>' + (i + 1) + '. ' + esc(s.t) + '</h4>' + s.q.filter(function (q) { return !q.hide; }).map(function (q) { return '<div class="fmpq"><b>' + esc(q.label) + (q.req ? ' *' : '') + '</b>' + (q.help ? '<small class="small">' + esc(q.help) + '</small>' : '') + ans(q) + '</div>'; }).join(''); }).join('') + '</div>';
+}
+function zfPage() {
+  return '<div class="zf199"><h2>' + IC('file') + ' استبيان زنها</h2><p class="two"><button class="' + (S.fprev ? '' : 'sec') + '" data-a="fmPrev" aria-pressed="' + !!S.fprev + '">👁 ' + (S.fprev ? 'إخفاء المعاينة' : 'معاينة كما يراه العميل') + '</button></p>' + (S.fprev ? fmPreview() : '') + formsPage() + '</div>';
+}
+Object.assign(A, {
+  zforms: function () { S.view = 'zforms'; S.cur = null; S.fadd = null; render(); window.scrollTo(0, 0); },
+  fmPrev: function () { S.fprev = !S.fprev; main(); },
+  fmBankAdd: function (v) { var a = v.split(','), sp = fmSpec(), st = sp.steps[+a[0]], b = FM_BANK.filter(function (x) { return x.id === a[1]; })[0]; if (!st || !b || fmHas(sp, b.id)) return; var q = { id: b.id, type: b.type, label: b.label, req: 0 }; if (b.opts) q.opts = b.opts.slice(); st.q.push(q); fmSave(sp); S.fadd = null; main(); toast('أُضيف «' + b.label + '» إلى «' + st.t + '»'); },
+  fmQDup: function (v) { var a = v.split(',').map(Number), sp = fmSpec(), qs = sp.steps[a[0]].q, q = qs[a[1]]; if (!q || q.b || q.ix) return; var c = JSON.parse(JSON.stringify(q)); c.id = HForms.uid('q_'); c.label = (q.label + ' (نسخة)').slice(0, 160); qs.splice(a[1] + 1, 0, c); fmSave(sp); main(); toast('نُسخ السؤال — عدّل نصه'); }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target; if (!t || !t.dataset || !t.dataset.fmmv || t.value === '') return; e.stopImmediatePropagation();
+  var a = t.dataset.fmmv.split(',').map(Number), sp = fmSpec(), from = sp.steps[a[0]], to = sp.steps[+t.value]; if (!from || !to) return; var q = from.q.splice(a[1], 1)[0]; if (!q || q.b) return;
+  to.q.push(q); fmSave(sp); main(); toast('نُقل «' + q.label + '» إلى «' + to.t + '»');
+}, true);
+main0 = (function (f) { return function () { if (S.view === 'zforms') { $('main').innerHTML = zfPage(); return; } return f.apply(this, arguments); }; })(main0);

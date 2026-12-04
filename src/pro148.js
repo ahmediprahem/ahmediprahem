@@ -75,7 +75,7 @@ function hqPanel() {
   return '';
 }
 var HQ_PAGES = [['اليوم', 'home', ''], ['العملاء', 'clients', ''], ['توليد الخطة', 'genTab', ''], ['شات زنها', 'zchat', ''], ['بنك الوجبات', 'nav', 'bank'], ['الخطط الجاهزة', 'nav', 'ready'], ['التثقيف', 'feed', ''], ['المواعيد', 'appts', ''], ['الاشتراكات', 'subs', ''], ['ملفي الشخصي', 'meOpen', ''],
-  ['الإعدادات: الحصص والبدائل', 'setGo', 'portions'], ['الإعدادات: أغذية نظام الجرامات', 'setGo', 'ath'], ['الإعدادات: الاستبيانات', 'setGo', 'forms'], ['الإعدادات: زنها', 'setGo', 'hx'], ['الإعدادات: المظهر', 'setGo', 'theme'], ['الإعدادات: النسخ الاحتياطي والأدوات', 'setGo', 'tools'], ['الإعدادات: المكملات والأعشاب', 'setGo', 'supp'], ['الإعدادات: التحديات', 'setGo', 'chal']];
+  ['الإعدادات: الحصص والبدائل', 'setGo', 'portions'], ['الإعدادات: أغذية نظام الجرامات', 'setGo', 'ath'], ['استبيان زنها', 'zforms', ''], ['الإعدادات: زنها', 'setGo', 'hx'], ['الإعدادات: المظهر', 'setGo', 'theme'], ['الإعدادات: النسخ الاحتياطي والأدوات', 'setGo', 'tools'], ['الإعدادات: المكملات والأعشاب', 'setGo', 'supp'], ['الإعدادات: التحديات', 'setGo', 'chal']];
 function hqNorm(s) { return String(s || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, '').toLowerCase(); }
 function hqResults(q) {
   q = hqNorm(q).trim(); if (!q) return '<p class="small hqempty">اكتب حرفين أو أكثر للبحث في العملاء والأصناف والوجبات والصفحات.</p>';
@@ -134,7 +134,8 @@ Object.assign(A, {
   hqNew: function () { hqToggle('new'); }, hqSearch: function () { hqToggle('search'); }, hqBell: function () { hqToggle('bell'); }, hqClose: function () { HQ.open = ''; hqRender(); },
   hqMsg: function () { HQ.open = ''; hqRender(); A.zchat ? A.zchat() : A.nav('zchat'); },
   hqFood: function (v) { S.fq = v; S.view = 'settings'; S.setTab = 'portions'; render(); window.scrollTo(0, 0); },
-  setGo: function (v) { S.view = 'settings'; S.setTab = v; render(); window.scrollTo(0, 0); },
+  setGo: function (v) { if (v === 'forms') return A.zforms();      /* 1.99: الاستبيان صار صفحة «استبيان زنها» */
+    S.view = 'settings'; S.setTab = v; render(); window.scrollTo(0, 0); },
   meOpen: function (v) {
     S.view = 'me'; S.cur = null; HQ.open = ''; hqRender(); if (v === 'video' && typeof FD !== 'undefined') { MEP.tab = 'posts'; FD.f.kind = 'video'; if (!FD.f.title) FD.f.title = 'تمرين: '; } else if (v === 'post') MEP.tab = 'posts';
     render(); window.scrollTo(0, 0); if (typeof hxOn === 'function' && hxOn() && (!FD.at || Date.now() - FD.at > 30000)) fdLoad();

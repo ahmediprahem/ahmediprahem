@@ -1,0 +1,36 @@
+// 1.99 «استبيان زنها» صفحة مستقلة في القائمة الجانبية: بنك الأسئلة، النسخ، النقل بين الأقسام، والمعاينة كما يراه العميل
+const { fileUrl } = require('./_tmp.js');
+const { chromium } = require('playwright'); const assert = require('assert'), path = require('path'), login = require('./auth_helper');
+let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
+(async () => {
+  const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('dialog', (d) => d.accept());
+  await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
+  const spec = () => p.evaluate(() => HForms.exSpec((DPApp.S.settings.forms || {}).ex));
+  await p.click('.rail [data-a="zforms"]'); await p.waitForSelector('.zf199 .fmstep');
+  assert(/استبيان زنها/.test(await p.textContent('.zf199 h2'))); assert.strictEqual(await p.$eval('.rail [data-a="zforms"]', (e) => e.getAttribute('aria-current')), 'page');
+  await p.click('.rail [data-a="settings"]'); assert(!(await p.$('[data-a="setTab"][data-v="forms"]'))); await p.evaluate(() => DPApp.A.setGo('forms')); await p.waitForSelector('.zf199');
+  ok('«استبيان زنها» في القائمة الجانبية مكانه الوحيد (لا تبويب في الإعدادات، والروابط القديمة تفتحه)');
+  const sp0 = await spec(), si = sp0.steps.findIndex((s) => s.id === 'xlife'); assert(si > 0);
+  await p.locator('.fmstep').nth(si).locator('[data-a="fmQAdd"]').click(); await p.waitForSelector('.fmbank');
+  assert.deepStrictEqual(await p.$$eval('.fmbank [data-a="fmBankAdd"]', (x) => x.map((e) => e.dataset.v.split(',')[1])), ['x_job', 'x_shape']);
+  await p.click('.fmbank [data-v="' + si + ',x_job"]'); await p.waitForTimeout(150);
+  let sp = await spec(); assert(sp.steps[si].q.some((q) => q.id === 'x_job' && q.type === 'text'));
+  await p.locator('.fmstep').nth(si).locator('[data-a="fmQAdd"]').click(); assert.deepStrictEqual(await p.$$eval('.fmbank [data-a="fmBankAdd"]', (x) => x.map((e) => e.dataset.v.split(',')[1])), ['x_shape']);
+  await p.click('.fmbank [data-v="' + si + ',x_shape"]'); await p.waitForTimeout(150); sp = await spec(); assert.deepStrictEqual(sp.steps[si].q.find((q) => q.id === 'x_shape').opts, ['يوم واحد ثابت يتكرر', 'كل يوم مختلف', 'الفطور والعشاء ثابتان والغداء متغير']);
+  ok('بنك الأسئلة: «طبيعة عملك» و«شكل النظام» تُضاف بلمسة، ولا يتكرر ما أُضيف');
+  await p.locator('.fmstep').nth(si).locator('[data-a="fmQAdd"]').click(); await p.selectOption('#fm_t', 'text'); await p.fill('#fm_l', 'سؤال تجربة'); await p.click('[data-a="fmQSave"]'); await p.waitForTimeout(150);
+  sp = await spec(); const qi = sp.steps[si].q.findIndex((q) => q.label === 'سؤال تجربة'); assert(qi >= 0);
+  await p.click('[data-a="fmQDup"][data-v="' + si + ',' + qi + '"]'); await p.waitForTimeout(150); sp = await spec(); const cp = sp.steps[si].q[qi + 1];
+  assert.strictEqual(cp.label, 'سؤال تجربة (نسخة)'); assert.notStrictEqual(cp.id, sp.steps[si].q[qi].id); ok('نسخ سؤال: نسخة بمعرّف جديد تحته مباشرة');
+  const to = sp.steps.findIndex((s) => s.id === 'xhab'); await p.selectOption('[data-fmmv="' + si + ',' + (qi + 1) + '"]', String(to)); await p.waitForTimeout(150);
+  sp = await spec(); assert(sp.steps[to].q.some((q) => q.label === 'سؤال تجربة (نسخة)')); assert(!sp.steps[si].q.some((q) => q.label === 'سؤال تجربة (نسخة)'));
+  assert.strictEqual(await p.$$eval('.fmstep', (x) => x[0].querySelectorAll('.fmmv').length), 0, 'الأساسية لا تُنقل'); ok('نقل سؤال إلى قسم آخر (والأساسية ثابتة في مكانها)');
+  await p.click('[data-a="fmPrev"]'); await p.waitForSelector('.fmprev'); const pv = await p.textContent('.fmprev');
+  assert(/طبيعة عملك/.test(pv) && /الفطور والعشاء ثابتان والغداء متغير/.test(pv) && /سؤال تجربة \(نسخة\)/.test(pv)); ok('المعاينة تعرض الأقسام والأسئلة والخيارات كما يراها العميل');
+  await p.evaluate(() => { DPApp.A.new('ex'); }); await p.fill('[data-f="name"]', 'منى'); await p.press('[data-f="name"]', 'Tab');
+  await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); c.hx = { intake: { cq: { x_job: 'سائقة', x_shape: 'كل يوم مختلف' } } }; DPApp.A.tab('client'); });
+  await p.waitForSelector('#ix-x_job'); assert.strictEqual(await p.inputValue('#ix-x_job'), 'سائقة'); assert.strictEqual(await p.inputValue('#ix-x_shape'), 'كل يوم مختلف');
+  ok('إجابة العميل على أسئلة البنك تصل مكانها في «الاستقبال والتاريخ»');
+  assert.deepStrictEqual(errs, [], errs.join(' | ')); ok('لا أخطاء في وحدة التحكم');
+  console.log('\nنجح', n, 'اختبارات «استبيان زنها» 1.99'); await b.close();
+})().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1200)); process.exit(1); });

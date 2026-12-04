@@ -25,7 +25,7 @@ const ADMIN = fileUrl(path.resolve(__dirname, '../admin.html'));
   await d.evaluate(() => DPApp.A.clients()); assert(await d.$('button.newm[data-a="new"]'));
   ok('النظامان الأساسيان بالاسم الجديد: «نظام الحصص» و«نظام الجرامات» (بدل «رياضي»)');
   // ---- 2) محرر الاستبيان: الحصص
-  await d.click('.rail [data-a="settings"]'); await d.click('[data-a="setTab"][data-v="forms"]'); await d.waitForSelector('.fmstep');
+  assert(!(await d.$('[data-a="setTab"][data-v="forms"]'))); await d.click('.rail [data-a="zforms"]'); await d.waitForSelector('.fmstep');      /* 1.99: «استبيان زنها» في القائمة الجانبية */
   const exSteps = await d.locator('.fmstep').count(); assert.strictEqual(exSteps, 8); for (let i = 0; i < 6; i++) assert.strictEqual(await d.locator('.fmstep').first().locator('.fmq').nth(i).locator('input[data-fm$=",show"]').count(), 0, 'الأسئلة الأساسية جداً لا تُخفى');
   let sp = await spec('ex'); assert.deepStrictEqual(sp.steps.map((s) => s.id), ['basic', 'goal', 'health', 'day', 'mfoods', 'xhab', 'xhist', 'xlife'], 'المحرر يعرض الاستبيان الذي يراه العميل');
   const gSi = sp.steps.findIndex((s) => s.id === 'goal'), acQi = sp.steps[gSi].q.findIndex((q) => q.id === 'act'), hSi = sp.steps.findIndex((s) => s.id === 'health'), mdQi = sp.steps[hSi].q.findIndex((q) => q.id === 'meds'), sfQi = sp.steps[hSi].q.findIndex((q) => q.id === 'safe'), alQi = sp.steps[hSi].q.findIndex((q) => q.id === 'allg');
@@ -48,7 +48,7 @@ const ADMIN = fileUrl(path.resolve(__dirname, '../admin.html'));
   assert(ph.includes('نظام الجرامات') && ph.includes('قيّم جودة نومك') && ph.includes('تدريب ثقيل') && ph.includes('ساعة') && !ph.includes('سؤال للحذف'));
   ok('محرر استبيان الجرامات: قسم جديد بأسئلة «مقياس» و«رقم بوحدة»، حذف سؤال وترتيب الأسئلة، ونسخة ورقية للطباعة فيها جدول التدريب والأسئلة الجديدة');
   // ---- 4) دعوة بنظام الجرامات
-  await d.click('[data-a="setTab"][data-v="hx"]'); await d.fill('#hx_relay', RELAY); await d.fill('#hx_key', 'k'); await d.fill('#hx_name', 'د. أحمد حامد'); await d.click('[data-a="hxReg"]'); await d.waitForSelector('main .ok');
+  await d.click('.rail [data-a="settings"]'); await d.click('[data-a="setTab"][data-v="hx"]'); await d.fill('#hx_relay', RELAY); await d.fill('#hx_key', 'k'); await d.fill('#hx_name', 'د. أحمد حامد'); await d.click('[data-a="hxReg"]'); await d.waitForSelector('main .ok');
   await d.evaluate(() => DPApp.A.hxv()); await d.click('main [data-a="hxInvForm"]'); if (await d.$('#hxi_s')) await d.selectOption('#hxi_s', 'ex'); await d.fill('#hxi_l', 'كابتن خالد'); await d.selectOption('#hxi_s', 'g'); await d.click('[data-a="hxInvMake"]'); await d.waitForSelector('.hxinv.made .hxlink');
   assert((await d.textContent('.hxinv.made')).includes('نظام الجرامات')); const link = (await d.textContent('.hxinv.made .hxlink')).trim();
   const cat = JSON.parse(env.DB._raw.prepare('SELECT cat FROM invites').get().cat); assert.strictEqual(cat.sys, 'g'); assert(cat.fcats.includes('نشويات وحبوب') && cat.dayTypes.includes('تدريب ثقيل') && cat.form.steps.some((s) => s.t === 'نومك وتعافيك'));
