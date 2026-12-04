@@ -676,13 +676,14 @@ export async function exFetch(url, o = {}) {
 }
 const exLog = (db, src, kind, ok, n, info) => run(db, 'INSERT INTO ex_sync_log (src, at, kind, ok, n, info) VALUES (?, ?, ?, ?, ?, ?)', src, now(), kind, ok ? 1 : 0, n || 0, String(info || '').slice(0, 300));
 // خطوة مزامنة واحدة (تُستدعى من Cron): تجلب صفحة وتحفظها؛ تبدأ دورة جديدة كل EX.every؛ آمنة لإعادة التنفيذ
-export async function exSyncStep(env, o = {}) {
+export async function exSyncStep(env, o = {}) { try { return await exSyncStep0(env, o); } catch (e) { try { await exLog(env.DB, o.src || 'wger', 'err', 0, 0, String(e && (e.stack || e.message) || e)); } catch { } return -2; } }      // خطأ غير متوقع يُسجَّل ولا يُبتلع
+async function exSyncStep0(env, o = {}) {
   const db = env.DB; if (!db) return 0; await init(db); const key = o.src || 'wger', S = EX_SRC[key], k = 'ex.sync.' + key, t = now();
   const r0 = await one(db, 'SELECT v FROM kv WHERE k = ?', k); let st = r0 ? JSON.parse(r0.v) : { pass: 0, off: 0, done: 0, until: 0 };
   if (st.until && t < st.until) return 0;
-  if ((st.dirty || 0) >= 10 || (st.done && st.dirty)) { await exIndex(db, key); st.dirty = 0; await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, JSON.stringify(st)); return 0; }      // بناء الفهرس في دورة مستقلة بلا جلب (حدود المعالج)                                    // المصدر طلب الانتظار (Retry-After) أو أخطاء متتالية
+  if ((st.dirty || 0) >= 10 || (st.done && st.dirty) || (st.dirty && !st.built)) { await exIndex(db, key); st.dirty = 0; st.built = 1; await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, JSON.stringify(st)); return 0; }      // بناء الفهرس في دورة مستقلة بلا جلب (حدود المعالج)                                    // المصدر طلب الانتظار (Retry-After) أو أخطاء متتالية
   if (st.done && t - st.done < EX.every && !o.force) return 0;              // الدورة الأسبوعية مكتملة
-  if (!st.pass || st.done) st = { pass: Math.max(t, (st.pass || 0) + 1), off: 0, done: 0, until: 0, fails: 0, dirty: 0 };      // رقم الدورة متزايد دائماً
+  if (!st.pass || st.done) st = { pass: Math.max(t, (st.pass || 0) + 1), off: 0, done: 0, until: 0, fails: 0, dirty: 0, built: st.built || 0 };      // رقم الدورة متزايد دائماً
   const res = await exFetch(S.page(st.off, o.page || EX.page), o);
   if (res.e) {
     st.fails = (st.fails || 0) + 1; st.until = t + Math.max(Math.ceil((res.wait || 0) / 1000), Math.min(6 * 3600, 900 * 2 ** (st.fails - 1)));
@@ -729,7 +730,7 @@ export async function exApi(req, env, db, url) {
   if (!exRateOk(req)) return err(429, 'rate', 'طلبات كثيرة، حاول بعد دقيقة');
   const int = (k, d, lo, hi) => { const v = Math.floor(+q.get(k)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
   const P = { src, id: int('id', 0, 0, 1e9), q: String(q.get('q') || '').trim().slice(0, 60).toLowerCase(), cat: String(q.get('cat') || '').slice(0, 30), eq: int('eq', 0, 0, 1e6), mu: int('mu', 0, 0, 1e6), media: ['img', 'vid'].includes(q.get('media')) ? q.get('media') : '', limit: int('limit', 30, 1, EX.listMax), off: int('off', 0, 0, 5000) };
-  const cache = typeof caches !== 'undefined' && caches.default, ck = new Request(url.origin + p + '?' + Object.keys(P).sort().map((k) => k + '=' + encodeURIComponent(P[k])).join('&'), { method: 'GET' });
+  const cache = p !== '/v1/ex/meta' && typeof caches !== 'undefined' && caches.default, ck = new Request(url.origin + p + '?' + Object.keys(P).sort().map((k) => k + '=' + encodeURIComponent(P[k])).join('&'), { method: 'GET' });
   if (cache) { const hit = await cache.match(ck); if (hit) return hit; }
   let out;
   if (p === '/v1/ex/get') {
@@ -744,7 +745,7 @@ export async function exApi(req, env, db, url) {
     const I = await exIdxGet(db, src), s0 = await one(db, 'SELECT v FROM kv WHERE k = ?', 'ex.sync.' + src), st = s0 ? JSON.parse(s0.v) : null, le = await one(db, 'SELECT at, kind, info FROM ex_sync_log WHERE src = ? AND ok = 0 ORDER BY id DESC LIMIT 1', src);
     out = Object.assign({ ok: true, src, site: EX_SRC[src].site, at: I.at }, I.meta, { sync: st ? { pass: st.pass, done: st.done || 0, off: st.off, total: st.total || 0, until: st.until || 0 } : null, lastErr: le || null, note: 'بيانات وروابط من wger.de (تراخيص CC). لا تُخزَّن الوسائط في زنها.' });
   } else return err(404, 'nope', 'غير موجود');
-  const res = new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + EX.cacheTtl, ...CORS } });
+  const res = new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': p !== '/v1/ex/meta' ? 'public, max-age=' + EX.cacheTtl : 'no-store', ...CORS } });
   if (cache) { try { await cache.put(ck, res.clone()); } catch { } } return res;
 }
 

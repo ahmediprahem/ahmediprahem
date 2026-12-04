@@ -30,7 +30,7 @@ const rec = (id, o = {}) => Object.assign({
   const env = { DB: d1() }; let src = Array.from({ length: 45 }, (_, i) => rec(i + 1)), urls = [];
   const fake = async (u) => { urls.push(u); const q = new URL(u), lim = +q.searchParams.get('limit'), off = +q.searchParams.get('offset'), pg = src.slice(off, off + lim); return res(200, { count: src.length, next: off + lim < src.length ? 'more' : null, results: pg }); };
   const step = (o) => W.exSyncStep(env, Object.assign({ fetch: fake, sleep }, o));
-  assert.strictEqual(await step(), 20); assert.strictEqual(await step(), 20); assert.strictEqual(await step(), 5);
+  assert.strictEqual(await step(), 20); assert.strictEqual(await step(), 0, 'فهرس أول بعد أول صفحة'); assert.strictEqual(await step(), 20); assert.strictEqual(await step(), 5);
   assert(urls.every((u) => u.startsWith('https://wger.de/api/v2/exerciseinfo/') && /limit=20/.test(u)), 'لا طلب إلا للنص، صفحة 20');
   const db = env.DB, cnt = async (w) => (await db.prepare('SELECT COUNT(*) AS n FROM ex_lib' + (w ? ' WHERE ' + w : '')).first()).n;
   assert.strictEqual(await cnt(), 45); assert.strictEqual(await step(), 0, 'الدورة الأسبوعية مكتملة: لا طلب جديد');
@@ -64,7 +64,7 @@ const rec = (id, o = {}) => Object.assign({
   assert.strictEqual((await get('/v1/ex/list?media=vid')).j.total, 1); assert.strictEqual((await get('/v1/ex/list?media=img')).j.total, 12); assert.strictEqual((await get('/v1/ex/list?q=Renamed')).j.total, 1); assert.strictEqual((await get('/v1/ex/list?q=' + encodeURIComponent('تمرين'))).j.items[0].xid, 3);
   const G = await get('/v1/ex/get?id=5'); assert.strictEqual(G.j.ex.vids[0].lic.a, 'vid5'); assert.strictEqual(G.j.ex.page, 'https://wger.de/exercise/5/view-base'); assert.strictEqual(G.j.ex.mu2[0].n, 'Glutes');
   assert.strictEqual((await get('/v1/ex/get?id=999')).s, 404); assert.strictEqual((await get('/v1/ex/get?id=x')).s, 400); assert.strictEqual((await get('/v1/ex/list?src=other')).s, 400);
-  const M = await get('/v1/ex/meta'); assert.strictEqual(M.j.count, 44); assert.strictEqual(M.j.withVid, 1); assert(M.j.equip.some((e) => e.n === 'Dumbbell')); assert(M.j.sync.done > 0);
+  const M = await get('/v1/ex/meta'); assert.strictEqual(M.cc, 'no-store', 'meta حية بلا كاش'); assert.strictEqual(M.j.count, 44); assert.strictEqual(M.j.withVid, 1); assert(M.j.equip.some((e) => e.n === 'Dumbbell')); assert(M.j.sync.done > 0);
   const wr = await W.default.fetch(new Request('https://relay.example/v1/ex/list', { method: 'POST', body: '{}' }), env); assert(wr.status >= 400, 'قراءة فقط: الكتابة مرفوضة');
   ok('/v1/ex/list وget وmeta: ترقيم، وبحث بالاسم (عربي وإنجليزي)، وفلاتر التصنيف والمعدة والعضلة والوسائط، وحالة المزامنة، وتخزين مؤقت للنص، وقراءة فقط');
   // 4ب) مراجعة ويليام: تكلفة القراءة، والحد، والنص الخارجي، والمعاملات
