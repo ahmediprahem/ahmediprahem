@@ -6,10 +6,10 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true }), p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
   await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', 'ريم'); await p.selectOption('[data-f="sex"]', 'أنثى'); await p.fill('[data-f="age"]', '41'); await p.fill('[data-f="weight"]', '86'); await p.fill('[data-f="height"]', '160');
-  await p.selectOption('[data-f="activity"]', { index: 1 }); await p.selectOption('[data-f="goal"]', { index: 1 }); await p.waitForSelector('#mtailor');
+  await p.selectOption('[data-f="activity"]', { index: 1 }); await p.selectOption('[data-f="goal"]', { index: 1 }); await p.evaluate(() => { DPApp.S.goOpen = true; DPApp.A.genOpen(2); }); await p.waitForSelector('#mtailor');      /* 1.98: المحرك في ② النظام والشكل */
   assert.strictEqual(await p.$('#trial'), null); ok('بلا v2 لا أدوات تجربة');
   await p.click('#mtailor summary').catch(() => { }); await p.check('[data-bf="v2"]'); await p.evaluate(() => DPApp.A.gen()); await p.waitForTimeout(800);
-  await p.evaluate(() => DPApp.A.tab('file')).catch(() => { }); await p.waitForSelector('#trial');
+  await p.evaluate(() => { DPApp.S.goOpen = true; DPApp.A.genOpen(2); });      /* 1.98 */ await p.waitForSelector('#trial');
   const sc = await p.textContent('#trial'); assert(/جودة الخطة: \d+\/100/.test(sc), sc); ok('درجة جودة الخطة تظهر بعد التوليد');
   await p.click('[data-a="tCompare"]'); await p.waitForSelector('.tcmp'); const t = await p.textContent('.tcmp'); assert(/المحرك الحالي/.test(t) && /وجبات مزدحمة/.test(t)); ok('المقارنة بالمحرك الحالي تعرض المقاييس للعميل نفسه');
   const before = await p.evaluate(() => DPApp.S.clients.find((x) => x.code === DPApp.S.cur).plan.generated); assert(before); 

@@ -14,7 +14,8 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.click('[data-f="age"]', { clickCount: 3 }); await p.keyboard.type('۳۲'); assert.strictEqual(await p.inputValue('[data-f="age"]'), '32');
   await p.fill('[data-f="height"]', '١٦٨'); await p.waitForTimeout(400); const c1 = await cl();
   assert.strictEqual(c1.weight, 85.5); assert.strictEqual(c1.age, 32); assert.strictEqual(c1.height, 168); assert.notStrictEqual(c1.weight, bmr0);
-  assert((await p.textContent('#tg')).includes('29.3') || (await p.textContent('#tg')).includes('30.3'), 'لم يُحدَّث مؤشر الكتلة'); ok('كتابة ٨٥٫٥ و۳۲ و١٦٨ تُحفظ 85.5 و32 و168 أرقاماً، ويُعاد حساب الأهداف فوراً');
+  await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); c.activity = c.activity || DATA.settings.activity[1][0]; c.goal = c.goal || DATA.settings.goals[1][0]; DPApp.A.genOpen(1); }); await p.waitForSelector('.g171need #tg');      /* 1.98: الأهداف في ① الاحتياج */
+  assert((await p.textContent('#tg')).includes('29.3') || (await p.textContent('#tg')).includes('30.3'), 'لم يُحدَّث مؤشر الكتلة'); await p.evaluate(() => DPApp.A.tab('client')); ok('كتابة ٨٥٫٥ و۳۲ و١٦٨ تُحفظ 85.5 و32 و168 أرقاماً، ويُعاد حساب الأهداف فوراً');
   await p.fill('[data-f="phone"]', '٠٥٥٤٠٧٩٤٠٤'); await p.waitForTimeout(300); assert.strictEqual((await cl()).phone, '0554079404'); ok('رقم الجوال بالأرقام العربية يُحفظ بأرقام لاتينية (للبحث ومنع التكرار)');
   await p.click('[data-f="age"]', { clickCount: 3 }); await p.keyboard.type('abc٣x'); assert.strictEqual(await p.inputValue('[data-f="age"]'), '3'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowUp'); assert.strictEqual(await p.inputValue('[data-f="age"]'), '5');
   await p.fill('[data-f="weight"]', '٨٠'); await p.press('[data-f="weight"]', 'ArrowDown'); assert.strictEqual(await p.inputValue('[data-f="weight"]'), '79.9'); await p.waitForTimeout(300); assert.strictEqual((await cl()).weight, 79.9);
