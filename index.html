@@ -14836,7 +14836,7 @@ function tbDetHtml(x) {
   var alt = function (a, t) { return a && a.length ? '<div class="tbalt"><b>' + t + '</b>' + a.map(function (y) { return '<button class="sec sm" data-a="tbDet" data-v="' + y.xid + '">' + esc(y.ar || y.n) + (y.l ? ' <small>(' + esc(tbLbl(TB_L, y.l)) + ')</small>' : '') + '</button>'; }).join('') + '</div>' : ''; };
   h += alt(x.alts && x.alts.ez, 'بدائل أسهل:') + alt(x.alts && x.alts.hd, 'بدائل أصعب:');
   h += '<details class="tbdesc"><summary>طريقة الأداء (من المصدر، بالإنجليزية)</summary><p dir="ltr">' + (esc(x.descr || 'لا وصف في المصدر.')).replace(/\n/g, '<br>') + '</p></details>';
-  h += '<p class="small tbsrc">المصدر: <a href="' + esc(x.page || 'https://wger.de') + '" target="_blank" rel="noopener noreferrer">wger.de</a> — ' + esc((x.lic && x.lic.l) || '') + (x.lic && x.lic.a ? ' • ' + esc(tbAuthor(x.lic.a)) : '') + '. التصنيفات والمستوى والبدائل والاسم العربي من «زنها»' + (z.v === 1 ? '' : ' (غير معتمدة)') + '، وليست من wger.</p>';
+  h += '<p class="small tbsrc">المصدر: <a href="' + esc(x.page || 'https://wger.de') + '" target="_blank" rel="noopener noreferrer">wger.de</a> — ' + esc((x.lic && x.lic.l) || '') + (x.lic && x.lic.a ? ' • ' + esc(tbAuthor(x.lic.a)) : '') + '. التصنيفات والمستوى والبدائل والاسم العربي من «زنها»' + (z.v === 1 ? '' : ' (غير معتمدة)') + '، وليست من wger' + (z.fx ? '؛ وبعض الحقائق (المستوى والمعدات ونوع الحركة) من <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">free-exercise-db</a>' : '') + '.</p>';
   return h + '<p class="two"><button data-a="tbAdd" data-v="' + x.xid + '">' + (TB.lib && TB.lib.rep != null ? 'استبدل به' : 'أضف إلى «' + esc(TB_DN[TB.lib ? TB.lib.d : 0] || '') + '»') + '</button></p></div>';
 }
 function tbLibHtml() {

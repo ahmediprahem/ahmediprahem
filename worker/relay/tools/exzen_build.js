@@ -5,6 +5,14 @@
 'use strict';
 const fs = require('fs'), path = require('path'), OUT = path.join(__dirname, '..', 'exzen.json'), AR = require('../exzen_ar.json');
 let REV = {}; try { REV = require('../exzen_review.json'); } catch (e) { }
+let FX = {}; try { FX = require('../exfacts.json').x || {}; } catch (e) { }      // 2.06: حقائق free-exercise-db للتمارين المطابقة (tools/exfacts_fedb.js)
+const FX_GYM = new Set(['barbell', 'cable', 'machine', 'e-z curl bar']), LVN = { beg: 1, int: 2, adv: 3 }, LVA = { beg: 'مبتدئ', int: 'متوسط', adv: 'متقدم' };
+function applyFacts(c, fx) {      // الحقائق تطغى على التقدير بالقواعد حيث وُجدت، وتُذكر في «لماذا هذا المستوى؟»
+  if (fx.l && fx.l !== c.lvl) { c.f = c.f.concat(['free-exercise-db يصنّفه «' + LVA[fx.l] + '» (تقدير القواعد كان «' + LVA[c.lvl] + '»)']); c.lvl = fx.l; c.sc = LVN[fx.l]; } else if (fx.l) c.f = c.f.concat(['يوافقه free-exercise-db']);
+  if (FX_GYM.has(fx.eq)) { c.place = c.place.filter((p) => p !== 'home'); if (!c.place.includes('gym')) c.place.push('gym'); c.eq = c.eq.filter((e) => e !== 'noeq'); if ((fx.eq === 'cable' || fx.eq === 'machine') && !c.eq.includes('machines')) c.eq.push('machines'); }
+  if ((fx.eq === 'dumbbell' || fx.eq === 'kettlebells') && !c.eq.includes('dumbbells')) c.eq.push('dumbbells'); if (fx.eq === 'bands' && !c.eq.includes('bands')) c.eq.push('bands');
+  c.fo = fx.fo; c.mc = fx.mc; c.fx = 1; c.pop = ['general'].concat(c.place.includes('home') ? ['home'] : [], c.lvl === 'beg' ? ['beginners'] : []);
+}
 // عضلات wger (المعرّفات كما في /api/v2/muscle/ في 2026-12-04) ← مجموعات زنها العشر
 const MG = { 4: 'chest', 3: 'chest', 12: 'back', 9: 'back', 2: 'shoulders', 1: 'biceps', 13: 'biceps', 5: 'triceps', 10: 'quads', 11: 'hamstrings', 8: 'glutes', 7: 'calves', 15: 'calves', 6: 'core', 14: 'core' };
 const CATG = { Abs: 'core', Chest: 'chest', Back: 'back', Shoulders: 'shoulders', Calves: 'calves' };
@@ -54,7 +62,7 @@ function classify(r) {
 }
 function build(rows) {
   const Z = {}, byG = {}, by = {};
-  rows.forEach((r) => { const c = classify(r); c.img = r.nimg > 0 ? 1 : 0; c.vg = r.vgroup || ''; c.fam = famOf(String(r.name_en || '').toLowerCase()); Z[r.xid] = c; by[r.xid] = r; (c.grp[0] ? [c.grp[0]] : []).forEach((g) => { (byG[g] = byG[g] || []).push(r.xid); }); });
+  rows.forEach((r) => { const c = classify(r); if (FX[r.xid]) applyFacts(c, FX[r.xid]); c.img = r.nimg > 0 ? 1 : 0; c.vg = r.vgroup || ''; c.fam = famOf(String(r.name_en || '').toLowerCase()); Z[r.xid] = c; by[r.xid] = r; (c.grp[0] ? [c.grp[0]] : []).forEach((g) => { (byG[g] = byG[g] || []).push(r.xid); }); });
   // البدائل: نفس المجموعة الأساسية ومكان مشترك؛ الأسهل بمستوى أقل والأصعب بأعلى؛ الأولوية لنفس variation_group ثم ما له صورة
   Object.keys(Z).forEach((id) => {
     const c = Z[id], cand = (c.fam ? Object.keys(Z).map(Number).filter((x) => Z[x].fam === c.fam) : (byG[c.grp[0]] || [])).filter((x) => String(x) !== id && Z[x].place.some((p) => c.place.includes(p)) && (!c.fam || Z[x].grp.some((g) => c.grp.includes(g)) || !c.grp.length));
@@ -63,7 +71,7 @@ function build(rows) {
     c.easy = pick((x) => Z[x].sc < c.sc); c.hard = pick((x) => Z[x].sc > c.sc);
   });
   const out = { _v: 1, _note: 'تصنيفات زنها الداخلية (ليست من wger). v:0 = غير معتمد (مولّد بقواعد exzen_build.js)، v:1 = راجعه المالك.', at: new Date().toISOString().slice(0, 10), x: {} };
-  Object.keys(Z).forEach((id) => { const c = Z[id], o = { g: c.grp, e: c.eq, p: c.place, t: c.type, l: c.lvl, f: c.f, pp: c.pop, ez: c.easy, hd: c.hard, v: 0 }; if (AR[id]) o.ar = AR[id]; if (REV[id]) Object.assign(o, REV[id], { v: 1 }); out.x[id] = o; });
+  Object.keys(Z).forEach((id) => { const c = Z[id], o = { g: c.grp, e: c.eq, p: c.place, t: c.type, l: c.lvl, f: c.f, pp: c.pop, ez: c.easy, hd: c.hard, v: 0 }; if (c.fx) { o.fx = 1; if (c.fo) o.fo = c.fo; if (c.mc) o.mc = c.mc; } if (AR[id]) o.ar = AR[id]; if (REV[id]) Object.assign(o, REV[id], { v: 1 }); out.x[id] = o; });
   return out;
 }
 module.exports = { classify, build };
