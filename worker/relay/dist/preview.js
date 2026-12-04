@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.46';
+const VER = '1.47';
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function licOk(tok, env) {      // رخصة «زنها Pro»: موقّعة بمفتاح المدير، أو (1.89) رخصة تجربة مجانية موقّعة بمفتاح التجارب (trial:1، مدتها ≤ 16 يوماً)
@@ -589,12 +589,13 @@ const AI_PV = {
   groq: { k: 'oai', key: 'GROQ_API_KEY', m: 'qwen/qwen3.8-27b', u: 'https://api.groq.com/openai/v1/chat/completions' },
   goss: { k: 'oai', key: 'GROQ_API_KEY', m: 'openai/gpt-oss-120b', u: 'https://api.groq.com/openai/v1/chat/completions' },      // 1.84 المخطِّط: gpt-oss (تفكير منخفض)
   zai: { k: 'oai', key: 'ZAI_API_KEY', m: 'glm-4.6v-flash', u: 'https://api.z.ai/api/paas/v4/chat/completions' },
+  nv: { k: 'oai', key: 'NVIDIA_API_KEY', m: 'nvidia/nemotron-3-ultra-550b-a55b', u: 'https://integrate.api.nvidia.com/v1/chat/completions', txt: 1 },      // 1.47 NVIDIA (واجهة تجريبية مجانية): نص فقط وبنفس قيود OpenRouter؛ قاس ~3 ث وعربي سليم
   or: { k: 'oai', key: 'OPENROUTER_API_KEY', m: 'nvidia/nemotron-3-ultra-550b-a55b:free', alt: ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free'], u: 'https://openrouter.ai/api/v1/chat/completions', txt: 1 },      // 1.46 OpenRouter المجاني: آخر احتياط للنص فقط (مزوّدوه المجانيون قد يدرّبون على المدخلات: لا صور ولا بيانات صحية)
   cf: { k: 'cf', m: '@cf/meta/llama-4-scout-17b-16e-instruct' }                           // Workers AI داخل الحساب بلا مفتاح: آخر احتياط
 };
 // الترتيب لكل نوع من قياس الدقة على 22 حالة عربية (2026-11-27): Gemini أولاً دائماً (الأدق)، ثم الأفضل في كل نوع؛ Groq ثانياً (قارب Gemini)، ثم Cloudflare (Llama 4) ممتاز في الملصقات وصور الوجبات
 // ويفشل في المكملات والأعشاب فلا يُستعمل فيها؛ وGemini Flash بطيء (~28 ث) فلا يُستعمل. يُغيَّر بلا كود: AI_ORDER_TEXT / _PHOTO / _LABEL / _STORE / _SUPP / _HERB
-const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai', 'or'], photo: ['gl', 'groq', 'cf', 'zai'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai', 'or'], herb: ['gl', 'groq', 'zai', 'or'], meal: ['gl', 'groq', 'zai', 'cf', 'or'], recipe: ['gl', 'groq', 'zai', 'cf', 'or'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], meds: ['gl', 'groq', 'zai', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
+const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai', 'nv', 'or'], photo: ['gl', 'groq', 'cf', 'zai'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai', 'nv', 'or'], herb: ['gl', 'groq', 'zai', 'nv', 'or'], meal: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], recipe: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], meds: ['gl', 'groq', 'zai', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
 export { AI_PV, AI_ORD };
 async function aiTick(db, p, day) { const k = 'ai.p.' + day + '.' + p, r = await one(db, 'SELECT v FROM kv WHERE k = ?', k); await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String((r ? +r.v || 0 : 0) + 1)); }
 export function aiJson(t) {                                          // رد نصي ← كائن: يحذف التفكير والأسوار، ويأخذ أول { إلى آخر }، ويصلح الفواصل الزائدة
