@@ -1,0 +1,14 @@
+/* 2.06 محرك القواعد والمخطِّط الذكي لبرنامج التمرين — بنفس ألوان بطاقات «زنها Pro» */
+.tbgen{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0;padding:10px 12px;border-radius:14px;background:#F4F7FB}
+.tbgen .small{flex:1 1 260px}
+.tbdb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.tbrk{border:1px solid var(--line,#E3E8EF);border-radius:14px;padding:10px 12px;margin:12px 0}
+.tbrk h4{margin:0 0 6px;font-size:16px}
+.tbrk h4 small{font-weight:400;color:var(--muted,#5B6B82)}
+.tbrk ul{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.tbrk li{font-size:13px;line-height:1.6;padding:4px 8px;border-radius:8px}
+.tbrk li.er{background:#FDECEA;color:#A1261B}
+.tbrk li.wn{background:#FFF4DB;color:#7A5200}
+.tbrk li.in{background:#F2F5F9;color:#33415C}
+.tbhack{margin:6px 0;white-space:normal}
+.tbrx{color:var(--muted,#5B6B82)}
