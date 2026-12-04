@@ -59,13 +59,19 @@ function genRev(c, g) {
     + (soft.length ? '<details class="fold"><summary>⚠ بحذر (' + soft.length + '): تنبيه فقط ولا تُستبعد تلقائياً</summary><ul class="gxl">' + soft.map(row).join('') + '</ul></details>' : '')
     + '<p class="genfoot">' + (g.rev ? '<span class="ok">✔ اعتمدتَ الفحص</span> ' : '') + '<button data-a="genRevOk">اعتمد الفحص والتالي ›</button></p></div>';
 }
+function genWish(c, g) {      // 1.99: رغبة العميل من «الاستقبال والتاريخ» اقتراحٌ هنا، والاختيار للأخصائي
+  var v = typeof ixVals === 'function' ? ixVals(c).x_shape : ''; if (!v) return '';
+  var m = { 'يوم واحد ثابت يتكرر': 'fixed', 'كل يوم مختلف': 'var' }[v];
+  return '<p class="small genwish">🗣 يريد العميل: <b>' + esc(v) + '</b>' + (m ? (g.week === m ? ' ✓' : ' <button class="link" data-a="genWish" data-v="' + m + '">اختره</button>') : ' — ثبّت الفطور والعشاء عند مراجعة الخطة') + '</p>';
+}
+A.genWish = function (v) { var c = cur(); if (!c) return; genOf(c).week = v; save(); main(); };
 function genSetup(c, g) {
   var opt = function (k, v, t, d) { return '<label class="genopt' + (g[k] === v ? ' on' : '') + '"><input type="radio" name="gen_' + k + '" data-gnk="' + k + '" value="' + v + '"' + (g[k] === v ? ' checked' : '') + '><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</label>'; };
   var qz = c.hx && c.hx.quiz && window.RL && typeof rdQuizNote === 'function' ? rdQuizNote(c) + (c.hx.quiz.pick ? '<p><button class="sec" data-a="genBank">📗 اعرض اختيار العميل من الخطط الجاهزة</button></p>' : '') : '';      // 1.37: اختيار العميل في «زنها» لخطة جاهزة يبقى ظاهراً هنا (لا يضيع بحذف المدخل القديم)
   return '<div class="ucard gensetup">' + qz + genKindCards(c) + '<h3>نوع النظام الغذائي</h3>' + dxClientBox(c)
     + (c.kind === 'athlete' ? '' : '<div class="row">' + sel('meals', 'عدد الوجبات', [3, 4, 5, 6]) + '</div>' + genOpts(c))      /* 1.98: إعدادات المحرك والأصناف هنا لا في «البيانات» */
    
-    + '<h3>شكل الأسبوع</h3><div class="genopts">' + GEN_WEEK.map(function (w) { return opt('week', w[0], w[1], w[2]); }).join('') + '</div>'
+    + '<h3>شكل الأسبوع</h3>' + genWish(c, g) + '<div class="genopts">' + GEN_WEEK.map(function (w) { return opt('week', w[0], w[1], w[2]); }).join('') + '</div>'
     + (g.week === 'fast' ? '<div class="genfast"><h4>يوم الصيام</h4><div class="genopts">' + GEN_FAST.map(function (f) { return opt('fastPat', f[0], f[1], f[2] ? f[2].map(function (q) { return q[0] + ' ' + Math.round(q[1] * 100) + '%'; }).join(' • ') : 'توزيع تكتبه أنت'); }).join('') + '</div>' + (g.fastPat !== 3 ? '<div class="row genfp">' + E.FASTP[g.fastPat === 2 ? 2 : 1].map(function (x, i) { return '<div><label for="gen_fp' + i + '">' + x[0] + ' %</label><input id="gen_fp' + i + '" type="number" min="0" max="100" step="5" data-gfp="' + i + '" value="' + Math.round(genFastPct(g)[i] * 100) + '"></div>'; }).join('') + '</div>' + (Math.abs(genFastPct(g).reduce(function (a, v) { return a + v; }, 0) - 1) > 0.001 ? '<p class="warn small">⚠ مجموع النسب ' + Math.round(genFastPct(g).reduce(function (a, v) { return a + v; }, 0) * 100) + '% (يُعاد تطبيعه إلى 100%).</p>' : '') : '<p class="small">يبدأ يوم الصيام بتوزيع النمط الأول، ثم توزّعه أنت بشبكة «انقل حصة».</p>') + '<p class="small">بالسعرات نفسها لباقي الأيام. النسب قابلة للتعديل.</p></div>' : '')
     + '<p class="genfoot"><button data-a="genStep" data-v="3">التالي: الفحص ›</button></p></div>';
 }

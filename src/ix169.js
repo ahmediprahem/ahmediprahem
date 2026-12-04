@@ -3,11 +3,14 @@
 //    من c.hx.intake.cq، ويكمّلها الأخصائي أو يعدّلها في المكان نفسه (c.ix يغلب ما أرسله العميل). بيانات فقط: لا تغيّر أي حساب.
 // 2) «ملاحظة زيارة منظمة» (ADIME) في «القياسات والتحاليل»: التقييم، والتشخيص الغذائي، والتدخل، وأهداف SMART، والمتابعة (c.med.adime).
 var IX169 = { G: [['xhealth', 'من الصحة', ['x_intol', 'x_supp']]] };
-function ixDefs() { return (window.HForms && HForms.IXQ) || {}; }
-function ixGroups() { return IX169.G.concat(((window.HForms && HForms.IXS) || []).map(function (s) { return [s[0], s[1], s[2]]; })); }
+// 1.99 (طلب المالك): «طبيعة عمل العميل» و«شكل النظام الذي يريده» بجانب «نظام عملك» — للأخصائي فقط (لا تُضاف لاستبيان «زنها» قبل قرار المالك)
+IX169.X = { x_job: { id: 'x_job', type: 'text', label: 'طبيعة عمل العميل' }, x_shape: { id: 'x_shape', type: 'one', label: 'شكل النظام الذي يريده العميل', opts: ['يوم واحد ثابت يتكرر', 'كل يوم مختلف', 'الفطور والعشاء ثابتان والغداء متغير'] } };
+function ixDefs() { var q = (window.HForms && HForms.IXQ) || {}, o = {}; if (!Object.keys(q).length) return q; Object.keys(q).forEach(function (k) { o[k] = q[k]; }); Object.keys(IX169.X).forEach(function (k) { o[k] = IX169.X[k]; }); return o; }
+function ixGroups() { return IX169.G.concat(((window.HForms && HForms.IXS) || []).map(function (s) { var a = s[2].slice(), i = a.indexOf('x_work'); if (i >= 0) a.splice(i + 1, 0, 'x_job', 'x_shape'); return [s[0], s[1], a]; })); }
 function ixVals(c) {      // ما أرسله العميل ثم تعديلات الأخصائي
   var cq = (c.hx && c.hx.intake && c.hx.intake.cq) || {}, d = ixDefs(), o = {};
   Object.keys(d).forEach(function (k) { if (cq[k] != null && cq[k] !== '') o[k] = cq[k]; });
+  if (c.prof && c.prof.job && !o.x_job) o.x_job = String(c.prof.job);      /* 1.99: ما كتبه العميل في «أكمل ملفك» */
   var ix = c.ix || {}; Object.keys(ix).forEach(function (k) { if (d[k]) o[k] = ix[k]; });
   return o;
 }

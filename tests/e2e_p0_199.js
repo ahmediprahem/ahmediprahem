@@ -10,7 +10,7 @@ const shown = (d) => d.evaluate((d) => { const b = d.querySelector('.rdddb').get
   await p.evaluate(() => DPApp.A.tab('client')); await p.waitForSelector('.cf151');
   const dds = await p.$$('.cf151 .cfsec[data-cfs="health"] details.rddd'); assert.strictEqual(dds.length, 2);
   for (const d of dds) { await (await d.$('summary')).click(); await p.waitForTimeout(150); assert(await shown(d), 'القائمة ظاهرة'); }
-  await p.click('.cf151 .cfsec[data-cfs="health"] details.rddd .rdddb input[type="checkbox"]'); await p.waitForTimeout(150);
+  await p.click('.cf151 .cfsec[data-cfs="health"] details.rddd[open] .rdddb input[type="checkbox"]'); await p.waitForTimeout(150);
   assert((await p.evaluate(() => ((c) => (c.conditions || []).length + (c.allergens || []).length)(DPApp.S.clients.find((x) => x.code === DPApp.S.cur)))) >= 1, 'الاختيار يُحفظ');
   ok('الحالة الصحية والحساسية والاستبعاد: القائمة تظهر فوق ما بعدها (لا يقصّها القسم)، والاختيار يُحفظ');
   const bg = (v) => p.$eval('.wdc[data-v="' + v + '"]', (e) => getComputedStyle(e).backgroundColor);
