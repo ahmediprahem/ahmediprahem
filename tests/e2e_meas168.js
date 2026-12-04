@@ -13,7 +13,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.evaluate(() => { const c = DPApp.S.clients[0]; c.hx = c.hx || {}; c.hx.weights = [[Date.now() + 1000, 78.5]]; c.weight = 78.5; DPApp.A.tab('client'); }); await p.waitForSelector('.m168w'); assert(/78.5|٧٨/.test(await p.textContent('.m168w')) && /زنها/.test(await p.textContent('.m168w'))); ok('وزن سجّله العميل في «زنها» وهو الأحدث يظهر بمصدره');
   await p.fill('#f-targetW', '70'); await p.press('#f-targetW', 'Tab'); await p.fill('#f-targetBy', new Date(Date.now() + 70 * 864e5).toISOString().slice(0, 10)); await p.press('#f-targetBy', 'Tab'); await p.waitForTimeout(200);
   assert.strictEqual(await p.evaluate(() => +DPApp.S.clients[0].targetW), 70); assert(/-8.5|8.5/.test(await p.textContent('.m168tg')) && /أسبوعاً/.test(await p.textContent('.m168tg'))); ok('الوزن المستهدف وتاريخه يُحفظان، ويظهر الفرق والأسابيع وكجم/أسبوع (عرض حسابي فقط)');
-  assert(await p.$('main [data-a="tab"][data-v="med"]')); assert(/القياسات والتحاليل/.test(await p.textContent('main .cftabs'))); ok('تبويب «القياسات والتحاليل» بدل «الملف الطبي»');
+  assert(await p.$('main [data-a="tab"][data-v="med"]')); assert(/الملف الطبي/.test(await p.textContent('main .cftabs'))); ok('تبويب «الملف الطبي» (2.01)');
   assert.deepStrictEqual(errs, [], errs.join(' | ')); ok('لا أخطاء في وحدة التحكم');
   console.log('\nنجح', n, 'اختبارات القياسات 1.68'); await b.close();
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1200)); process.exit(1); });

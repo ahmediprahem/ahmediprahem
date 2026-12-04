@@ -6,7 +6,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const { d, m, hxCheck, cPoll, C, close } = await linked('wlog', errs);
   await d.setInputFiles('#impc', FX); await d.waitForFunction(() => DPApp.S.clients.length === 2, null, { timeout: 5000 });
   const old = await d.evaluate(() => DPApp.S.clients.find((x) => x.name !== 'عميل تجريبي').code);
-  await d.evaluate((c) => DPApp.A.pick(c), old); await d.evaluate(() => DPApp.A.tab('ci')).catch(() => { }); await d.waitForSelector('#gymf', { state: 'attached' });
+  await d.evaluate((c) => DPApp.A.pick(c), old); await d.evaluate(() => DPApp.A.tab('wk')).catch(() => { }); await d.waitForSelector('#gymf', { state: 'attached' });
   await d.setInputFiles('#gymf', FX); await d.waitForFunction((c) => { const x = DPApp.S.clients.find((q) => q.code === c); return x.work && x.shop; }, old);
   await d.evaluate(() => DPApp.A.genOpen(5)); await d.waitForSelector('main .gensend [data-a="hxSendPlan"]');
   await d.evaluate((o) => { const c = DPApp.S.clients.find((q) => q.code === o.c); c.rawSnap = o.snap; }, { c: old, snap: require(FX).snap });

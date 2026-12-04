@@ -97,6 +97,57 @@ function medAlerts(c) {
   if (lv && lv.waist != null && lv.waist >= (c.sex === 'أنثى' ? 88 : 102)) out.push({ lvl: 1, t: 'محيط الخصر ' + lv.waist + ' سم أعلى من الحد (' + (c.sex === 'أنثى' ? 88 : 102) + ') — مؤشر على دهون البطن.' });
   return out;
 }
+// ---------- 2.01 الملف الطبي بأقسام «زنها» (البند 3 من docs/todo_199_AR.md): الوزن، قياسات الجسم، InBody، الفحوصات — لكل قسم ＋ للإضافة،
+// ويُدمج فيه ما سجّله العميل في «زنها» (c.hx.meas، c.hx.inb، c.hx.labs) معلَّماً «من زنها». الإضافات تُحفظ في c.med.visits بعلامة mf (لا تظهر في «الزيارات»)
+// والفحوصات في c.med.labs كما كانت، والفحص غير الموجود يُسجَّل قياساً مضافاً في c.mxDefs (مثل «＋ قياس جديد» في «نظرة عامة»).
+var MF_B = [['waist', 'الخصر', 'سم'], ['chest', 'الصدر', 'سم'], ['hip', 'الأرداف', 'سم'], ['arm', 'الذراع', 'سم'], ['thigh', 'الفخذ', 'سم']];
+var MF_I = [['w', 'الوزن', 'كجم', 20, 400], ['bf', 'نسبة الدهون', '%', 2, 70], ['mm', 'الكتلة العضلية', 'كجم', 5, 150], ['water', 'ماء الجسم', '%', 20, 80], ['visc', 'الدهون الحشوية', 'مستوى', 1, 40], ['bmr', 'معدل الحرق BMR', 'سعرة', 600, 6000]];
+var MF_ZK = { hip: 'hips', bf: 'fat', mm: 'mus' };
+function mfDay(t) { var d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function mfPts(c, sec, k) {           // نقاط القيمة k في القسم sec ('b' أو 'i') من الأخصائي و«زنها»، مرتبة زمنياً
+  var x = c.hx || {}, zk = MF_ZK[k] || k, out = [];
+  medOf(c).visits.forEach(function (v) { if (v[k] != null && (sec === 'b' || k !== 'w' || v.ib)) out.push({ t: Date.parse(v.d + 'T12:00'), d: v.d, v: +v[k] }); });
+  ((sec === 'b' ? x.meas : x.inb) || []).forEach(function (q) { if (q[zk] != null) out.push({ t: +q.ts, d: mfDay(q.ts), v: +q[zk], z: 1 }); });
+  return out.sort(function (a, b) { return a.t - b.t; });
+}
+function mfCell(lbl, u, a) {
+  var l = a[a.length - 1], p = a[a.length - 2]; if (!l) return '';
+  var dv = p ? Math.round((l.v - p.v) * 10) / 10 : 0;
+  return '<div class="mfc"><small>' + lbl + '</small><b>' + num(l.v) + ' <small>' + u + '</small></b>' + (p && dv ? '<span class="mfd">' + (dv > 0 ? '↑ ' : '↓ ') + num(Math.abs(dv)) + '</span>' : '') + '<small class="dim">' + esc(l.d) + (l.z ? ' • <span class="mfz">من زنها</span>' : '') + '</small></div>';
+}
+function mfForm(sec, fields) {
+  return '<div class="mfform"><div class="row"><div><label for="mf_d">التاريخ</label><input type="date" id="mf_d" value="' + medToday() + '"></div>' + fields.map(function (q) { return '<div><label for="mf_' + q[0] + '">' + q[1] + ' (' + q[2] + ')</label><input id="mf_' + q[0] + '" inputmode="decimal" autocomplete="off"></div>'; }).join('') + '</div>'
+    + (sec === 'w' || sec === 'i' ? '<label class="chk"><input type="checkbox" id="mf_upd" checked> تحديث وزن العميل في بياناته (لإعادة حساب السعرات)</label>' : '')
+    + '<p class="two"><button data-a="mfSave" data-v="' + sec + '">حفظ</button><button class="sec" data-a="mfAdd" data-v="' + sec + '">إلغاء</button></p></div>';
+}
+function mfSec(sec, ttl, body, n) {
+  var open = S.mfAdd === sec;
+  return '<section class="ucard mfsec" data-mf="' + sec + '"><div class="mfh"><h3>' + ttl + (n ? ' <small class="dim">(' + n + ')</small>' : '') + '</h3><button class="mfplus" data-a="mfAdd" data-v="' + sec + '" aria-expanded="' + open + '" aria-label="أضف إلى ' + ttl.replace(/^\S+\s/, '') + '">' + (open ? '✕' : '＋') + '</button></div>' + body + '</section>';
+}
+function mfLabOpts() {
+  if (typeof mxRegDefs === 'function') mxRegDefs();
+  return '<option value="">اختر الفحص…</option>' + LAB_CAT.map(function (g) { var L = LAB.filter(function (d) { return d[5] === g[0]; }); return L.length ? '<optgroup label="' + esc(g[1]) + '">' + L.map(function (d) { return '<option value="' + d[0] + '">' + esc(d[1]) + (d[2] ? ' (' + esc(d[2]) + ')' : '') + '</option>'; }).join('') + '</optgroup>' : ''; }).join('')
+    + '<option value="__new">＋ فحص غير موجود في القائمة</option>';
+}
+function mfSections(c) {
+  var wt = typeof ciWeights === 'function' ? ciWeights(c) : [], wl = wt.slice(-6).reverse();
+  var w = mfSec('w', '⚖ الوزن', (S.mfAdd === 'w' ? mfForm('w', [['w', 'الوزن', 'كجم']]) : '')
+    + (wl.length ? '<div class="mfws">' + wl.map(function (q, i) { var p = wl[i + 1], dv = p ? Math.round((q.w - p.w) * 10) / 10 : 0; return '<span class="mfw"><b>' + num(q.w) + '</b> كجم' + (p && dv ? ' <small class="mfd">' + (dv > 0 ? '↑' : '↓') + num(Math.abs(dv)) + '</small>' : '') + ' <small class="dim">' + mfDay(q.t) + (q.s === 'زنها' ? ' • <span class="mfz">من زنها</span>' : '') + '</small></span>'; }).join('') + '</div>' : '<p class="small dim">لا أوزان بعد.</p>'), wt.length);
+  var bc = MF_B.map(function (q) { return mfCell(q[1], q[2], mfPts(c, 'b', q[0])); }).join('');
+  var b = mfSec('b', '📏 قياسات الجسم', (S.mfAdd === 'b' ? mfForm('b', MF_B) : '') + (bc ? '<div class="mfcs">' + bc + '</div>' : '<p class="small dim">لا قياسات بعد.</p>'));
+  var ic = MF_I.map(function (q) { return mfCell(q[1], q[2], mfPts(c, 'i', q[0])); }).join('');
+  var i = mfSec('i', '🧬 InBody', (S.mfAdd === 'i' ? mfForm('i', MF_I) : '') + (ic ? '<div class="mfcs">' + ic + '</div>' : '<p class="small dim">لا قراءات InBody بعد.</p>'));
+  var lf = S.mfAdd === 'l' ? '<div class="mfform"><div class="row"><div class="mflab"><label for="mf_lab">الفحص</label><select id="mf_lab">' + mfLabOpts() + '</select></div><div><label for="mf_lv">النتيجة</label><input id="mf_lv" inputmode="decimal" autocomplete="off"></div><div><label for="mf_d">التاريخ</label><input type="date" id="mf_d" value="' + medToday() + '"></div></div>'
+    + '<div class="row mfnew" hidden><div><label for="mf_ln">اسم الفحص</label><input id="mf_ln" autocomplete="off" placeholder="مثل: الأميليز"></div><div><label for="mf_lu">الوحدة (اختياري)</label><input id="mf_lu" autocomplete="off" placeholder="مثل: وحدة/ل"></div></div>'
+    + '<p class="two"><button data-a="mfSave" data-v="l">حفظ</button><button class="sec" data-a="mfAdd" data-v="l">إلغاء</button></p></div>' : '';
+  return '<div class="mf200">' + w + b + i + '</div>' + mfSec('l', '🔬 الفحوصات', lf + '%%LABS%%', 0);
+}
+function mfZLabs(c) {                 // فحوصات سجّلها العميل في «زنها»: آخر قيمة لكل اسم
+  var ll = ((c.hx || {}).labs || []), nn = []; ll.forEach(function (q) { if (nn.indexOf(q.n) < 0) nn.push(q.n); });
+  return nn.map(function (n) { var a = ll.filter(function (q) { return q.n === n; }).sort(function (p, q) { return p.ts - q.ts; }), l = a[a.length - 1], p = a[a.length - 2];
+    return '<tr class="mfzr"><td class="g">' + esc(n) + ' <span class="mfz">من زنها</span></td><td class="v"><b>' + num(l.v) + '</b> ' + esc(l.u || '') + '</td><td class="v">—</td><td class="v">' + (p ? (l.v > p.v ? '↑' : l.v < p.v ? '↓' : '=') + ' من ' + num(p.v) : '') + '</td><td class="v">' + mfDay(l.ts) + '</td></tr>'; }).join('');
+}
+if (typeof document !== 'undefined') document.addEventListener('change', function (e) { var t = e.target; if (t && t.id === 'mf_lab') { var nw = document.querySelector('.mfnew'); if (nw) { nw.hidden = t.value !== '__new'; if (!nw.hidden) { var x = document.getElementById('mf_ln'); if (x) x.focus(); } } } });
 // ---------- التبويب
 function medTab(c) {
   var m = medOf(c), al = medAlerts(c), vs = m.visits.slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }), first = m.visits.slice().sort(function (a, b) { return a.d < b.d ? -1 : 1; })[0], last = vs[0];
@@ -109,11 +160,14 @@ function medTab(c) {
   var charts = [medChart(medSeries(c, 'w'), 'الوزن', 'كجم', '#2e9e5e'), medChart(medSeries(c, 'waist'), 'الخصر', 'سم', '#d07a2c'), medChart(medSeries(c, 'bf'), 'نسبة الدهون', '%', '#c25b9a')].filter(Boolean).join('');
   var L = medLatestLabs(c), labsRows = Object.keys(L).map(function (k) { var d = LABK[k], f = medLabFlag(c, k, L[k].v), tr = L[k].prev != null ? (L[k].v > L[k].prev ? ' ↑' : L[k].v < L[k].prev ? ' ↓' : ' =') + ' من ' + L[k].prev : ''; return '<tr><td class="g">' + esc(d[1]) + '</td><td class="v"><b>' + L[k].v + '</b> ' + esc(d[2]) + '</td><td class="v"><span class="lf l' + f[0] + '">' + esc(f[1]) + '</span></td><td class="v">' + esc(tr) + '</td><td class="v">' + esc(L[k].d) + '</td></tr>'; }).join('');
   var labForm = S.medLab ? '<div class="ucard"><h3>🧪 تحاليل جديدة</h3><div class="row"><div><label>تاريخ التحليل</label><input type="date" id="ml_d" value="' + medToday() + '"></div></div><div class="row medlabs">' + LAB.map(function (d) { return '<div><label>' + esc(d[1]) + ' <small>(' + esc(d[2]) + ')</small></label><input id="ml_' + d[0] + '" inputmode="decimal" autocomplete="off"></div>'; }).join('') + '</div><p class="small">اكتب المتوفر فقط واترك الباقي فارغاً.</p><p class="two"><button data-a="medLabSave">حفظ التحاليل</button><button class="sec" data-a="medLabForm">إلغاء</button></p></div>' : '';
+  var nv = m.visits.filter(function (v) { return !v.mf; }).length, zl = mfZLabs(c);      /* 2.01 */
+  var labs = (labForm ? labForm : '<p class="small"><button class="link" data-a="medLabForm">🧪 إدخال عدة تحاليل معاً</button></p>')
+    + (labsRows || zl ? '<div class="tw"><table class="st medt"><tr><th class="th-o">التحليل</th><th class="th-n">آخر قيمة</th><th class="th-y">التقييم</th><th class="th-g">التغيّر</th><th class="th-o">التاريخ</th></tr>' + labsRows + zl + '</table></div>' + (m.labs.length > 1 ? '<p class="small">' + m.labs.length + ' مجموعات تحاليل محفوظة. <button class="link" data-a="medLabsAll">عرض الكل</button></p>' : '') : '<p class="small dim">لا فحوصات بعد.</p>')
+    + (S.medLabsAll ? medLabsAll(c) : '') + '<p class="small">النطاقات المرجعية إرشادية للبالغين وتختلف قليلاً بين المختبرات؛ القرار الطبي للطبيب المعالج.</p>';
   return '<div class="medtab"><div class="hxtop"><h3>🩺 الملف الطبي</h3><p class="two"><button data-a="medReport">📄 تقرير التقدّم للعميل</button>' + (c.hx ? '<button class="sec" data-a="medToHx">➤ ملخص التقدّم إلى «زنها»</button>' : '') + '</p></div>'
-    + alerts + sum + (charts ? '<div class="medcharts">' + charts + '</div>' : '') + '<p class="small medvto">الزيارات (' + vs.length + ') وقياساتها وملاحظاتها في «المتابعة ← الحضور». <button class="link" data-a="tab" data-v="ci">افتح الزيارات</button></p>'      /* 1.99 */
-    + '<div class="hxtop"><h3>🧪 التحاليل</h3>' + (S.medLab ? '' : '<button data-a="medLabForm">+ تحاليل جديدة</button>') + '</div>' + labForm
-    + (labsRows ? '<div class="tw"><table class="st medt"><tr><th class="th-o">التحليل</th><th class="th-n">آخر قيمة</th><th class="th-y">التقييم</th><th class="th-g">التغيّر</th><th class="th-o">التاريخ</th></tr>' + labsRows + '</table></div>' + (m.labs.length > 1 ? '<p class="small">' + m.labs.length + ' مجموعات تحاليل محفوظة. <button class="link" data-a="medLabsAll">عرض الكل</button></p>' : '') : '<p class="small">لا تحاليل بعد.</p>')
-    + (S.medLabsAll ? medLabsAll(c) : '') + '<p class="small">النطاقات المرجعية إرشادية للبالغين وتختلف قليلاً بين المختبرات؛ القرار الطبي للطبيب المعالج.</p></div>';
+    + alerts + sum + (charts ? '<div class="medcharts">' + charts + '</div>' : '')
+    + mfSections(c).replace('%%LABS%%', function () { return labs; })
+    + '<p class="small medvto">الزيارات (' + nv + ') وملاحظاتها في «المتابعة ← الحضور». <button class="link" data-a="tab" data-v="ci">افتح الزيارات</button></p></div>';
 }
 function medLabsAll(c) { return '<div class="tw"><table class="st medt"><tr><th class="th-o">التاريخ</th><th class="th-n">القيم</th><th class="th-o"></th></tr>' + medOf(c).labs.slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }).map(function (p) { return '<tr><td class="g">' + esc(p.d) + '</td><td class="v medn">' + Object.keys(p.v).map(function (k) { var f = medLabFlag(c, k, p.v[k]); return esc(LABK[k] ? LABK[k][1] : k) + ': <b class="lf l' + (f ? f[0] : 0) + '">' + p.v[k] + '</b>'; }).join(' • ') + '</td><td><button class="r sm" data-a="medLabDel" data-v="' + p.id + '">×</button></td></tr>'; }).join('') + '</table></div>'; }
 // ---------- تقرير التقدّم (HTML مطبوع للعميل)
@@ -156,4 +210,31 @@ Object.assign(A, {
   medAddCond: function (v) { var c = cur(); c.conditions = c.conditions || []; if (c.conditions.indexOf(v) < 0) c.conditions.push(v); persist(c); main(); toast('أُضيفت «' + v + '» إلى حالاته — أعد توليد الخطة لتطبيقها'); },
   medReport: function () { var c = cur(), note = prompt('كلمة منك للعميل في التقرير (اختياري):', '') || ''; dlFile(new Blob([medReportHtml(c, note)], { type: 'text/html' }), 'تقرير_التقدم_' + fileBase(c) + '.html'); toast('نُزّل تقرير التقدّم — افتحه للطباعة أو أرسله للعميل'); },
   medToHx: function () { var c = cur(); if (!c.hx) return; var t = medSummaryText(c), ts = Date.now(); hxSend(c, { t: 'msg', text: t, ts: ts }).then(function () { c.hx.msgs = (c.hx.msgs || []).concat([{ from: 'd', t: t, ts: ts }]); persist(c); toast('✓ أُرسل ملخص التقدّم إلى «زنها»'); }).catch(hxErr); }
+});
+// ---------- 2.01 إضافة من أقسام الملف الطبي
+Object.assign(A, {
+  mfAdd: function (v) { S.mfAdd = S.mfAdd === v ? '' : v; main(); var f = document.querySelector('.mfsec[data-mf="' + v + '"] .mfform input:not([type=date]), .mfsec[data-mf="' + v + '"] .mfform select'); if (f) f.focus(); },
+  mfSave: function (sec) {
+    var c = cur(); if (!c) return; var m = medOf(c), d = ($('#mf_d') || {}).value || medToday(), g = function (k) { var e = $('#mf_' + k); return e ? medNum(e.value) : null; };
+    if (sec === 'l') {
+      var k = ($('#mf_lab') || {}).value, val = g('lv');
+      if (!k) { toast('اختر الفحص من القائمة'); return; }
+      if (val == null) { toast('اكتب نتيجة الفحص'); return; }
+      if (k === '__new') {
+        var n = (($('#mf_ln') || {}).value || '').trim(); if (n.length < 2) { toast('اكتب اسم الفحص'); return; }
+        var same = LAB.filter(function (x) { return x[1] === n; })[0]; k = same ? same[0] : 'x_' + Date.now().toString(36);
+        if (!same) { c.mxDefs = c.mxDefs || {}; c.mxDefs[k] = { n: n, u: (($('#mf_lu') || {}).value || '').trim(), lo: null, hi: null, loF: null, hiF: null, why: '', src: 'manual', at: Date.now() }; if (typeof mxRegDefs === 'function') mxRegDefs(); }
+      }
+      var p = { id: 'l' + Date.now().toString(36), d: d, v: {} }; p.v[k] = val; m.labs.push(p);
+      S.mfAdd = ''; persist(c); main(); var na = medAlerts(c).length; toast('✓ حُفظ الفحص' + (na ? ' — ' + na + ' تنبيه' : '')); return;
+    }
+    var F = sec === 'w' ? [['w', 'الوزن', 'كجم', 20, 400]] : sec === 'b' ? MF_B.map(function (q) { return q.concat([15, 300]); }) : MF_I, v = { id: 'v' + Date.now().toString(36), d: d, mf: 1 }, any = false, bad = '';
+    F.forEach(function (q) { var x = g(q[0]); if (x == null) return; if (x < q[3] || x > q[4]) bad = bad || q[1]; v[q[0]] = x; any = true; });
+    if (!any) { toast(sec === 'w' ? 'اكتب الوزن' : 'اكتب قيمة واحدة على الأقل'); return; }
+    if (bad) { toast(bad + ': القيمة غير منطقية'); return; }
+    if (sec === 'i') v.ib = 1;
+    var newest = !m.visits.some(function (x) { return x.w != null && x.d > d; });
+    m.visits.push(v); if (v.w != null && newest && ($('#mf_upd') || {}).checked) c.weight = v.w;
+    S.mfAdd = ''; persist(c); main(); toast('✓ حُفظ');
+  }
 });

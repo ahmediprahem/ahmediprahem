@@ -4,8 +4,8 @@
 //  1) «البيانات»: بعد أول قياس (زيارة أو «زنها») يصبح حقل الوزن «آخر وزن» للقراءة بمصدره وتاريخه مع «سجّل قياساً»؛ قبل ذلك يبقى حقل وزن البداية كما هو.
 //  2) الوزن المستهدف وتاريخ الوصول في «الهدف والسعرات» (c.targetW، c.targetBy) — بيانات فقط، لا يغيّر أي حساب بعد (القاعدة السريرية تُعتمد لاحقاً).
 //  3) تبويب «الملف الطبي» = «القياسات والتحاليل»، ونسبة الخصر إلى الطول تُحسب من آخر محيط خصر.
-CF_L.med = 'القياسات والتحاليل';
-CF_G.forEach(function (g) { if (g[0] === 'medical') g[1] = 'القياسات والتحاليل'; });
+CF_L.med = 'الملف الطبي';                 // 2.01: الاسم «الملف الطبي» (البند 3)
+CF_G.forEach(function (g) { if (g[0] === 'medical') g[1] = 'الملف الطبي'; });
 function m168Today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function m168Last(c) {      // آخر وزن من الزيارات أو «زنها» (الأحدث يغلب)
   var a = typeof ciWeights === 'function' ? ciWeights(c) : []; if (!a.length) return null; var x = a[a.length - 1];

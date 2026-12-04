@@ -54,7 +54,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   // ٧ الإرسال والتصدير في مكان واحد
   await p.click('.geneqv [data-a="genStep"][data-v="5"]'); await p.waitForSelector('.gensend'); assert.strictEqual(await p.locator('.gensend .genout [data-a="genExp"]').count(), 3); assert.strictEqual(await p.locator('.gensend [data-a="hxSendOrInvite"]').count(), 1);
   await p.click('[data-a="genExit"]'); await p.waitForSelector('main .cfhead'); assert.strictEqual(await p.evaluate(() => DPApp.S.tab), 'plan');
-  assert.deepStrictEqual(await p.evaluate(() => [...document.querySelectorAll('.cfseg button')].map((x) => x.textContent.replace(/\s*\(\d+\)/, '').trim())), ['الخطة', 'الإصدارات']);
+  assert.deepStrictEqual(await p.evaluate(() => [...document.querySelectorAll('.cfseg button')].map((x) => x.textContent.replace(/\s*\(\d+\)/, '').trim())), ['الخطة', 'خطة التمرين', 'الإصدارات']);
   assert.strictEqual(await p.locator('main .cfhead [data-a="hxSendPlan"], main .pbar [data-a="hxSendOrInvite"], main .pbar [data-a="docx"], main .pbar [data-a="wkPick"], main .pbar [data-a="gen"]').count(), 0);
   assert.strictEqual(await p.locator('main .pbar [data-a="genOpen"]').count(), 2); await p.click('main .pbar [data-a="genOpen"][data-v="4"]'); await p.waitForSelector('.genqual'); assert.strictEqual(await p.evaluate(() => DPApp.S.tab), 'gen');
   ok('الإرسال والتصدير في «الإرسال» وحدها؛ ملف العميل «الخطة | الإصدارات» وشريطه «عدّل في مسار الإنشاء» و«الإرسال والتصدير» فقط');

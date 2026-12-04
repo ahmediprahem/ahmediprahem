@@ -1,0 +1,41 @@
+// 2.01 «الملف الطبي» (البند 3): الاسم الجديد، وأقسام «زنها» الأربعة (الوزن، قياسات الجسم، InBody، الفحوصات) لكل منها ＋،
+// ودمج ما سجّله العميل في «زنها» معلَّماً «من زنها»، والفحوصات من قائمة منسدلة مع فحص جديد يدوي، والإضافات ليست «زيارات»
+const { fileUrl } = require('./_tmp.js');
+const { chromium } = require('playwright'); const assert = require('assert'), path = require('path'), login = require('./auth_helper');
+let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
+(async () => {
+  const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('dialog', (d) => d.accept());
+  await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
+  await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', 'سارة'); await p.press('[data-f="name"]', 'Tab');
+  await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur), t = Date.parse('2026-11-01T12:00');
+    Object.assign(c, { sex: 'أنثى', age: 30, weight: 80, height: 165, activity: 'متوسط', goal: 'نزول وزن' });
+    c.hx = { id: 'x', logs: {}, weights: [[t, 80]], meas: [{ waist: 90, chest: 100, hips: 105, arm: 30, thigh: 55, ts: t }], inb: [{ w: 80, fat: 30, mus: 28, water: 50, visc: 9, bmr: 1500, ts: t }], labs: [{ n: 'فيتامين د', v: 18, u: 'ng/mL', ts: t }] }; DPApp.A.tab('med'); });
+  await p.waitForTimeout(250);
+  const C = () => p.evaluate(() => DPApp.S.clients.find((x) => x.code === DPApp.S.cur)), sec = (k) => p.locator('main .mfsec[data-mf="' + k + '"]');
+  assert(/الملف الطبي/.test(await p.textContent('main .cftabs')) && !/القياسات والتحاليل/.test(await p.textContent('main .cftabs')));
+  assert.deepStrictEqual(await p.$$eval('main .mfsec', (x) => x.map((e) => e.dataset.mf)), ['w', 'b', 'i', 'l']); for (const k of ['w', 'b', 'i', 'l']) assert(await sec(k).locator('.mfplus').count() === 1);
+  ok('التبويب اسمه «الملف الطبي»، وفيه الأقسام الأربعة (الوزن، قياسات الجسم، InBody، الفحوصات) لكل منها ＋');
+  const bt = await sec('b').textContent(), it = await sec('i').textContent(), lt = await sec('l').textContent();
+  assert(/الأرداف\s*105/.test(bt) && /الفخذ\s*55/.test(bt) && /من زنها/.test(bt), bt); assert(/نسبة الدهون\s*30/.test(it) && /BMR\s*1500/.test(it) && /من زنها/.test(it), it); assert(/فيتامين د.*من زنها/.test(lt) && /18/.test(lt), lt);
+  ok('ما سجّله العميل في «زنها» (قياسات الجسم، InBody، الفحوصات) يظهر في أقسامه معلَّماً «من زنها»');
+  await sec('w').locator('.mfplus').click(); await p.fill('#mf_w', '900'); await p.click('[data-a="mfSave"][data-v="w"]'); await p.waitForSelector('.toast:has-text("غير منطقية")');
+  await p.fill('#mf_w', '78'); await p.click('[data-a="mfSave"][data-v="w"]'); await p.waitForTimeout(200);
+  let c = await C(); assert.strictEqual(+c.weight, 78); assert(c.med.visits.some((v) => v.w === 78 && v.mf)); assert(/78/.test(await sec('w').locator('.mfws').textContent())); assert(!(await p.$('main #mf_w')));
+  ok('＋ الوزن: يرفض القيمة غير المنطقية، ويحفظ ويحدّث وزن العميل ويظهر أولاً في القائمة');
+  await sec('b').locator('.mfplus').click(); await p.fill('#mf_chest', '98'); await p.fill('#mf_waist', '88'); await p.click('[data-a="mfSave"][data-v="b"]'); await p.waitForTimeout(200);
+  const b2 = await sec('b').textContent(); assert(/الصدر\s*98/.test(b2) && /↓ 2/.test(b2), b2);
+  await sec('i').locator('.mfplus').click(); await p.fill('#mf_bf', '28'); await p.fill('#mf_mm', '29'); await p.click('[data-a="mfSave"][data-v="i"]'); await p.waitForTimeout(200);
+  c = await C(); assert(c.med.visits.some((v) => v.bf === 28 && v.ib && v.mf)); assert(/نسبة الدهون\s*28/.test(await sec('i').textContent()));
+  ok('＋ قياسات الجسم و＋ InBody: تُحفظ وتظهر بالتغيّر عن القراءة السابقة');
+  await sec('l').locator('.mfplus').click(); assert(await p.$$eval('#mf_lab optgroup', (x) => x.length) > 3); assert(await p.locator('.mfnew').isHidden());
+  await p.selectOption('#mf_lab', 'vitd'); await p.fill('#mf_lv', '15'); await p.click('[data-a="mfSave"][data-v="l"]'); await p.waitForTimeout(200);
+  c = await C(); assert(c.med.labs.some((l) => l.v.vitd === 15)); assert(/15/.test(await sec('l').locator('table').textContent()));
+  await sec('l').locator('.mfplus').click(); await p.selectOption('#mf_lab', '__new'); assert(await p.locator('.mfnew').isVisible());
+  await p.fill('#mf_ln', 'الأميليز'); await p.fill('#mf_lu', 'وحدة/ل'); await p.fill('#mf_lv', '70'); await p.click('[data-a="mfSave"][data-v="l"]'); await p.waitForTimeout(200);
+  c = await C(); const k = Object.keys(c.mxDefs || {}).find((x) => c.mxDefs[x].n === 'الأميليز'); assert(k && c.med.labs.some((l) => l.v[k] === 70)); assert(/الأميليز/.test(await sec('l').textContent()));
+  ok('الفحوصات: تُختار من قائمة منسدلة مجمّعة، و«فحص غير موجود» يُكتب اسمه ونتيجته ووحدته ويُحفظ');
+  await p.evaluate(() => DPApp.A.tab('ci')); await p.waitForTimeout(250); const ci = await p.textContent('main .cfbody');
+  assert.strictEqual(await p.locator('main .civs .civ').count(), 0); assert(!/من «حصتي»/.test(ci)); ok('إضافات «الملف الطبي» ليست زيارات، وقياسات «زنها» لم تعد مكررة في «الحضور»');
+  assert.deepStrictEqual(errs, [], errs.join(' | ')); ok('لا أخطاء في وحدة التحكم');
+  console.log('\nنجح', n, 'اختبارات «الملف الطبي» 2.01'); await b.close();
+})().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1200)); process.exit(1); });

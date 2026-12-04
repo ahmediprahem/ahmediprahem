@@ -4,7 +4,7 @@
 // شريط المحطات في رأس الملف: ① الاستقبال ② القياسات ③ الخطة ④ المتابعة، لكل محطة حالتها (✓ / التالي) وسطر ملخص، والضغط يفتح مكانها الوحيد.
 (function () {
   var by = {}; CF_G.forEach(function (g) { by[g[0]] = g; });
-  var med = by.medical || ['medical', 'القياسات والتحاليل', 'ruler', ['med']];
+  var med = by.medical || ['medical', 'الملف الطبي', 'ruler', ['med']];
   var T = [['file', 'نظرة عامة', 'grid', ['ov']], ['data', 'البيانات', 'user', ['client']], med, by.plan, by.follow, ['admin', 'الإدارة', 'settings', ['appt', 'sub', 'link']]].filter(Boolean);
   CF_G.length = 0; T.forEach(function (g) { CF_G.push(g); });
   CF_L.appt = CF_L.appt || 'المواعيد'; CF_L.sub = CF_L.sub || 'الاشتراك'; CF_L.link = CF_L.link || 'ربط زنها';

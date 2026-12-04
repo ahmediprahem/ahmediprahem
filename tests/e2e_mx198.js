@@ -23,7 +23,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.fill('#mxn_lo', '200'); await p.fill('#mxn_hi', '900'); await p.click('[data-a="mxNewOk"]'); await p.waitForTimeout(150);
   let c = await C(), k = Object.keys(c.mxDefs || {})[0]; assert(/^x_/.test(k)); assert.deepStrictEqual([c.mxDefs[k].n, c.mxDefs[k].lo, c.mxDefs[k].hi, c.mxDefs[k].src], ['الأميليز', 200, 900, 'manual']); assert.strictEqual((await cards())[0], k);
   await rec(k, 150); assert(/أقل من الطبيعي/.test(await p.textContent('main .mxgrid .mxc[data-v="' + k + '"]'))); ok('«قياس جديد»: اسم ووحدة ومدى يعتمده الأخصائي (المقلوب يُرفض)، يظهر في الأعلى ويُقيَّم (150 ← أقل من الطبيعي)');
-  await p.evaluate(() => DPApp.A.tab('med')); await p.waitForTimeout(150); assert(/الأميليز/.test(await p.textContent('main')), 'القياس المضاف في «القياسات والتحاليل»');
+  await p.evaluate(() => DPApp.A.tab('med')); await p.waitForTimeout(150); assert(/الأميليز/.test(await p.textContent('main')), 'القياس المضاف في «الملف الطبي»');
   await p.evaluate(() => DPApp.A.tab('ov')); await p.click('main .mxpm[data-v="add"]'); await p.click('.mxmenu .mxnewb'); await p.fill('#mxn_q', 'فيتامين B12'); await p.click('[data-a="mxNewOk"]'); await p.waitForTimeout(150);
   c = await C(); assert.strictEqual(Object.keys(c.mxDefs).length, 1, 'لا تكرار لتحليل موجود'); assert.strictEqual((await cards())[0], 'b12'); ok('اسم موجود في القائمة («فيتامين B12») لا يُكرَّر: تُضاف بطاقته الأصلية');
   await mk('هند'); assert.deepStrictEqual(await cards(), ['w', 'bmi', 'bf', 'mm'], 'كل عميل بقائمته'); await p.click('main .mxpm[data-v="add"]'); assert.strictEqual(await p.locator('.mxmenu [data-g="custom"] [data-v="' + k + '"]').count(), 1);

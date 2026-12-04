@@ -550,3 +550,14 @@ header .hdast{display:none!important}
 .day199{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:12px;margin-bottom:12px}.day199>*{margin:0}
 .d199v{display:flex;flex-direction:column;gap:2px;margin:6px 0 0}.d199v b{font-size:32px;line-height:1.1}
 @media (max-width:760px){.day199{grid-template-columns:minmax(0,1fr)}}
+/* 2.01 الملف الطبي: أقسام الوزن وقياسات الجسم وInBody والفحوصات بزر ＋ */
+.mf200{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:12px 0}
+.mf200 .mfsec{margin:0}.mfsec .mfh{display:flex;align-items:center;justify-content:space-between;gap:8px}.mfsec .mfh h3{margin:0}
+.mfsec .mfplus{min-width:44px;min-height:44px;border-radius:50%;padding:0;font-size:20px;line-height:1}
+.mfsec .mfform{border:1px dashed var(--line);border-radius:10px;padding:10px;margin:10px 0}.mfsec .mfform .chk{display:block;margin:6px 0}
+.mfcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px}
+.mfc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.mfc>b{font-size:18px}
+.mfd{font-size:12px;font-weight:700}.mfz{display:inline-block;font-size:11px;border-radius:999px;padding:0 6px;background:var(--soft,rgba(46,158,94,.12));color:inherit}
+.mfws{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mfw{border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.mfsec[data-mf="l"] .mflab{flex:2 1 260px}.mfsec[data-mf="l"] select{width:100%}
+.mfsec .mfnew[hidden]{display:none}
