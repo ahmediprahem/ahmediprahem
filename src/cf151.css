@@ -5,11 +5,11 @@ html[data-dw="dark"] .cf151,html[data-theme="glass"]:not([data-tone="light"]) .c
 .cf151 .cfmain{display:grid;gap:14px;min-width:0}
 .cf151 .cfaside{display:grid;gap:14px;position:sticky;top:84px;min-width:0}
 /* القسم */
-html:not(#mxz) .cf151 .cfsec{background:var(--cs-card)!important;border:1px solid var(--cs-line)!important;border-radius:16px!important;margin:0!important;padding:0!important;overflow:hidden;box-shadow:0 1px 2px rgba(16,45,59,.04)}
-.cf151 .cfsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--cs-hd);user-select:none}
+html:not(#mxz) .cf151 .cfsec{background:var(--cs-card)!important;border:1px solid var(--cs-line)!important;border-radius:16px!important;margin:0!important;padding:0!important;overflow:visible;box-shadow:0 1px 2px rgba(16,45,59,.04)}
+.cf151 .cfsec>summary{list-style:none;cursor:pointer;border-radius:15px;display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--cs-hd);user-select:none}
 .cf151 .cfsec>summary::-webkit-details-marker{display:none}
 .cf151 .cfsec>summary:focus-visible{outline:2.5px solid var(--cs-ac);outline-offset:-3px;border-radius:16px}
-.cf151 .cfsec[open]>summary{border-bottom:1px solid var(--cs-line)}
+.cf151 .cfsec[open]>summary{border-bottom:1px solid var(--cs-line);border-radius:15px 15px 0 0}
 .cf151 .cfsic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--cs-tint);color:var(--cs-ac)}
 .cf151 .cfsic svg{width:20px;height:20px}
 .cf151 .cfst{display:grid;flex:1;min-width:0}
@@ -57,3 +57,11 @@ html:not(#mxz) .cf151 .cfside.go>h3{color:#fff!important}
 .cf151 .cfside.go .cfgo .rdgen{display:contents}
 html:not(#mxz):not(#mxy) .cf151 .cfside.go .cfgo button{width:100%;justify-content:center}
 .cf151 .cfside.go .cfgo{color:rgba(255,255,255,.9);font-size:13px}
+
+/* 1.99 أعطال المرحلة 0: (1) القوائم المنسدلة داخل الأقسام كانت تُقَصّ (overflow:hidden) فلا تظهر — صار القسم overflow:visible وزوايا رأسه مدوّرة بنفسها.
+   (2) أيام التمرين: نمط الأزرار العام كان يلوّن كل الأيام بلون واحد فلا يظهر المختار — المختار ملوّن وبعلامة ✓، وغير المختار شفاف.
+   (3) «⚙ إعدادات التوليد»: لوحة قائمة «التفصيل على المقاس» كانت تغطي قائمة «خيارات الأصناف» تحتها — اللوحات هنا داخل التدفق لا فوقه. */
+html:not(#mxz):not(#mxy) .wdays .wdc{background:transparent!important;color:inherit!important;border:1.5px solid var(--cs-line,rgba(127,140,170,.5))!important;box-shadow:none!important;font-weight:500}
+html:not(#mxz):not(#mxy) .wdays .wdc.on{background:var(--cs-ac,#0f766e)!important;color:#fff!important;border-color:var(--cs-ac,#0f766e)!important;font-weight:700}
+html:not(#mxz):not(#mxy) .wdays .wdc.on::before{content:'✓ '}
+.genopts2 .rddd>.rdddb{position:static;max-height:none;box-shadow:none;margin-top:4px}
