@@ -35,7 +35,16 @@
     var card = g.querySelector('#gcard'); card.style.maxWidth = (wide ? 580 : 410) + 'px'; card.innerHTML = inner;
     var bk = typeof back === 'function' ? back : window.__gBackDefault; if (bk && !card.querySelector('#sem')) { card.insertAdjacentHTML('afterbegin', '<button type="button" class="gback" id="gback" aria-label="رجوع للخطوة السابقة">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' + '<span>رجوع</span></button>'); card.querySelector('#gback').onclick = bk; }   /* 1.94 زر رجوع أعلى كل خطوة */ $('#app').style.display = 'none'; $('#hd').innerHTML = ''; if (window.G161) window.G161(g, cfg);      // 1.62 تصميم شاشة الدخول
   }
-  function openGate() { $('#gate').style.display = 'none'; document.body.classList.remove('gating'); $('#app').style.display = ''; }
+  // 1.98 كل خطوة دخول لها رابط (#/login/signin|account|forgot): زرّا الرجوع والتقدّم في المتصفح يتنقلان بين الخطوات، ورابط الصفحة المطلوب يُستعاد بعد الدخول
+  var GSTEP = { fn: {}, cur: '' }; if (!/^#\/login\//.test(location.hash)) window.__afterLogin = location.hash;
+  function gstep(k, fn) { GSTEP.fn[k] = fn; GSTEP.cur = k; var h = '#/login/' + k; if (location.hash === h) return; try { history[/^#\/login\//.test(location.hash) ? 'pushState' : 'replaceState'](null, '', h); } catch (e) { } }
+  window.addEventListener('popstate', function () {
+    if (!document.body.classList.contains('gating')) return; var m = /^#\/login\/(\w+)/.exec(location.hash); if (!m || m[1] === GSTEP.cur) return;
+    if (m[1] === 'signin' && window.__gBackDefault) { GSTEP.fn = { signin: GSTEP.fn.signin }; return void window.__gBackDefault(); }      /* الرجوع للبداية = نفس زر «رجوع»: يخرج من الجلسة */
+    var f = GSTEP.fn[m[1]]; if (f) f(); else try { history.replaceState(null, '', '#/login/' + GSTEP.cur); } catch (e) { }
+  });
+  function openGate() { $('#gate').style.display = 'none'; document.body.classList.remove('gating'); $('#app').style.display = '';
+    if (/^#\/login\//.test(location.hash)) { try { history.replaceState(null, '', window.__afterLogin || location.pathname + location.search); } catch (e) { } } GSTEP.fn = {}; GSTEP.cur = ''; }
   function copy(txt, ok) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { ok && ok(); }, function () { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok && ok(); } catch (e) { } ta.remove(); }); }
   // ---------- تخزين صغير (مفتاح/قيمة) منفصل عن بيانات التطبيق
   function openKV(name, users) { return new Promise(function (res, rej) { var r = indexedDB.open(name, 1); r.onupgradeneeded = function () { var d = r.result; d.createObjectStore('kv', { keyPath: 'key' }); if (users) d.createObjectStore('users', { keyPath: 'username' }); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; r.onblocked = function () { rej(new Error('التخزين المحلي محجوب')); }; }); }
@@ -118,6 +127,7 @@
     }
     function emNo(j) { gate('<h2>لم يُفعَّل حسابك بعد</h2><div class="gerr">' + esc(j.error || 'هذا البريد غير مسجّل') + '</div><p class="small">دخلت بالبريد <b dir="ltr">' + esc(j.email || '') + '</b>. اطلب من إدارة «زنها» إضافة بريدك أو تفعيله، ثم أعد تحميل الصفحة.</p><p><button class="sec" id="emOld">الدخول بالطريقة القديمة (اسم المستخدم وكلمة السر)</button></p>' + (window.GOOGLE_CID ? '<p><button class="link" id="emOut" type="button">تسجيل الخروج والدخول بحساب آخر</button></p>' : '')); $('#emOld').onclick = function () { oldFlow(); }; if ($('#emOut')) $('#emOut').onclick = async function () { await apost('/api/auth/logout', {}); location.reload(); }; }
     async function emailFlow(x) {
+      gstep('account', function () { emailFlow(x); });
       var p; try { p = await H.verify(window.ADMIN_PUB, x.lic); } catch (e) { try { p = window.TRIAL_PUB ? await H.verify(window.TRIAL_PUB, x.lic) : null; if (!p || p.trial !== 1 || !p.exp || p.exp - (p.iat || 0) > 15 * 86400) p = null; } catch (e2) { p = null; } if (!p) return emNo({ error: 'رخصة حسابك غير صالحة. تواصل مع الإدارة.', email: x.email }); }      // 1.65 رخصة التجربة المجانية: مفتاح التجارب فقط، trial:1 ومدتها ≤ 15 يوماً
       var em = String(x.email || '').toLowerCase(); if (p.t !== 'em' || String(p.em || '').toLowerCase() !== em) return emNo({ error: 'الرخصة لا تخص هذا البريد.', email: em });
       if (p.exp && p.exp * 1000 < Date.now()) return emNo({ error: 'انتهى اشتراكك في «زنها Pro». تواصل مع الإدارة للتجديد.', email: em });
@@ -154,7 +164,7 @@
         $('#ep').onkeydown = function (e) { if (e.key === 'Enter' && !$('#ep2')) go(); }; if ($('#ep2')) $('#ep2').onkeydown = function (e) { if (e.key === 'Enter') go(); };
       };
       var fgt = $('#eforgot'); if (fgt) fgt.onclick = function () {      // 1.64 «نسيت كلمة السر؟»: لا يمكن فك تشفير بيانات هذا الجهاز بدونها؛ نبدأ دخولاً جديداً ونسترجع العملاء من النسخة الاحتياطية بكود الاسترداد
-        gate('<h2>نسيت كلمة السر؟</h2><p class="small">كلمة سر الجهاز هي مفتاح تشفير بيانات عملائك عليه، ولا يملك أحد نسخة منها، حتى «زنها».</p><div class="gok"><b>إن كنت فعّلت «حماية البيانات»</b> فبياناتك محفوظة مشفّرة على المحطة: ابدأ دخولاً جديداً على هذا الجهاز، ثم اختر «استرجاع عملائي» واكتب <b>كود الاسترداد</b> الذي حفظته.</div><p class="small">بيانات هذا الجهاز القديمة لا تُحذف، وتبقى مقفلة إن تذكّرت كلمة السر لاحقاً (تواصل مع الإدارة لفتحها).</p><p><button id="fgNew">ابدأ من جديد واسترجع عملائي</button></p><p><button class="sec" id="fgBack">تذكّرتها — رجوع</button></p>');
+        gstep('forgot', function () { fgt.onclick(); }); gate('<h2>نسيت كلمة السر؟</h2><p class="small">كلمة سر الجهاز هي مفتاح تشفير بيانات عملائك عليه، ولا يملك أحد نسخة منها، حتى «زنها».</p><div class="gok"><b>إن كنت فعّلت «حماية البيانات»</b> فبياناتك محفوظة مشفّرة على المحطة: ابدأ دخولاً جديداً على هذا الجهاز، ثم اختر «استرجاع عملائي» واكتب <b>كود الاسترداد</b> الذي حفظته.</div><p class="small">بيانات هذا الجهاز القديمة لا تُحذف، وتبقى مقفلة إن تذكّرت كلمة السر لاحقاً (تواصل مع الإدارة لفتحها).</p><p><button id="fgNew">ابدأ من جديد واسترجع عملائي</button></p><p><button class="sec" id="fgBack">تذكّرتها — رجوع</button></p>');
         $('#fgBack').onclick = function () { emailFlow(x); }; if ($('#gback')) $('#gback').onclick = function () { emailFlow(x); };
         $('#fgNew').onclick = async function () { x.needPw = !!window.GOOGLE_CID; if (!confirm('سيُنشأ دخول جديد على هذا الجهاز بكلمة سر جديدة، وتبقى بياناتك القديمة مقفلة كما هي. متابعة؟')) return; var t = Date.now(); await kvPut(db, 'kv', Object.assign({}, acct, { key: 'emacct_old:' + em + ':' + t })); await kvPut(db, 'kv', { key: 'emreset:' + em, u: 'em_' + em + '_r' + t, at: t }); await kvDel(db, 'kv', 'emacct:' + em); await REM.clear(acct.u); emailFlow(x); };
       };
@@ -184,6 +194,7 @@
     async function acctHash(em, pw) { var k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('zenha-acct-v1:' + String(em).trim().toLowerCase()), iterations: 310000 }, k, 256)); return H.b64u(b); }      // كلمة السر لا تغادر الجهاز؛ يصل الخادمَ ناتج الاشتقاق فقط
     window.__gBackDefault = async function () { try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch (e) { } signin(); };      // 1.94 الرجوع العام: شاشة الدخول الأولى
     function signin(msg) {
+      gstep('signin', function () { signin(); });
       gate('<h2>أهلاً بك في «زنها Pro»</h2><p class="small">ادخل بحساب Google، أو ببريدك وكلمة سرك.</p><div id="gbtn" class="gbtn" aria-live="polite"></div><div class="gor"><span>أو</span></div>'
         + '<label for="sem">البريد الإلكتروني</label><input id="sem" type="email" dir="ltr" autocomplete="username"><label for="spw">كلمة السر</label><input id="spw" type="password" autocomplete="current-password"><div id="serr">' + (msg ? '<div class="gerr">' + esc(msg) + '</div>' : '') + '</div>'
         + '<p><button id="sgo">دخول</button></p><p class="small"><button class="link" id="sforgot" type="button">نسيت كلمة السر؟</button></p><p class="small">أول مرة؟ <b>الدخول بحساب Google</b> يبدأ تجربتك المجانية <b>14 يوماً</b> فوراً.</p><p class="small"><button class="link" id="sold" type="button">الدخول القديم (اسم المستخدم وكود التفعيل)</button></p>', false);

@@ -47,6 +47,14 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   await A.click('#gback'); await A.waitForSelector('#sem'); assert.strictEqual(await A.locator('#gback').count(), 0, 'لا رجوع في الشاشة الأولى');
   await A.fill('#sem', 'mona@x.com'); await A.fill('#spw', 'Mona#New2027'); await A.click('#sgo'); await A.waitForSelector('#ep'); await A.fill('#ep', 'Mona#Pass2026'); await A.click('#ebtn'); await A.waitForSelector('aside .sidebtn', { state: 'attached', timeout: 30000 });      // كلمة سر الجهاز القديمة (الحل الثاني لم يُنفَّذ بعد)
   ok('1.94 زر «رجوع» أعلى كل خطوة: من «نسيت كلمة السر؟» يرجع للخطوة السابقة، ومن شاشة الجهاز يرجع لشاشة الدخول الأولى (ولا يظهر فيها)، ثم الدخول يعمل');
+  // 1.98 كل خطوة دخول لها رابط، وزرّا الرجوع والتقدّم في المتصفح يتنقلان بينها، ورابط الصفحة المطلوب يُفتح بعد الدخول
+  await A.evaluate(() => fetch('/api/auth/logout', { method: 'POST' })); await A.goto(URL0 + '#/chat'); await A.waitForSelector('#sem'); const HH = () => A.evaluate(() => location.hash);
+  assert.strictEqual(await HH(), '#/login/signin'); await A.fill('#sem', 'mona@x.com'); await A.fill('#spw', 'Mona#New2027'); await A.click('#sgo'); await A.waitForSelector('#ep'); assert.strictEqual(await HH(), '#/login/account');
+  await A.click('#eforgot'); await A.waitForSelector('#fgNew'); assert.strictEqual(await HH(), '#/login/forgot');
+  await A.goBack(); await A.waitForSelector('#ep'); assert.strictEqual(await A.locator('#fgNew').count(), 0); assert.strictEqual(await HH(), '#/login/account');
+  await A.goForward(); await A.waitForSelector('#fgNew'); await A.goBack(); await A.waitForSelector('#ep');
+  await A.fill('#ep', 'Mona#Pass2026'); await A.click('#ebtn'); await A.waitForSelector('aside .sidebtn', { state: 'attached', timeout: 30000 }); await A.waitForFunction(() => location.hash === '#/chat', null, { timeout: 15000 });
+  ok('1.98 روابط خطوات الدخول: #/login/signin ← account ← forgot، وزر الرجوع في المتصفح يعود خطوة والتقدّم يتقدّم، وبعد الدخول يُفتح الرابط المطلوب (#/chat)');
   // 5) انتهاء التجربة: تتوقف النسخة برسالة واضحة، والخروج متاح
   await db.prepare("UPDATE specialists SET exp = ? WHERE email = 'mona@x.com'").bind(Math.floor(Date.now() / 1000) - 5).run(); await A.reload(); await A.waitForSelector('#emOut'); assert(/انتهت تجربتك المجانية/.test(await A.textContent('#gcard')));
   await A.click('#emOut'); await A.waitForSelector('#gbtn'); ok('بعد 14 يوماً: «انتهت تجربتك المجانية… بياناتك محفوظة» ولا دخول، و«تسجيل الخروج» يعيد شاشة الدخول');

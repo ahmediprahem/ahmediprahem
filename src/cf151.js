@@ -9,14 +9,14 @@ function cfsHas(v) { return v !== undefined && v !== null && String(v).trim() !=
 function cfsLine(c, id) {
   var j = function (a) { return a.filter(cfsHas).join(' • '); }, L = function (a) { return Array.isArray(a) ? a : []; };
   if (id === 'base') return j([c.sex, c.age ? c.age + ' سنة' : '', c.weight ? c.weight + ' كجم' : '', c.height ? c.height + ' سم' : '']);
-  if (id === 'goal') { var t = c.plan && c.plan.target ? Math.round(c.plan.target.kcal || 0) : 0; return j([c.goal, c.meals ? c.meals + ' وجبات' : '', c.kcalManual ? c.kcalManual + ' سعرة (يدوي)' : '']); }
+  if (id === 'goal') return j([c.goal, c.activity]);
   if (id === 'health') { var cd = L(c.conditions).length, al = L(c.allergens).length; return (cd ? cd + ' حالة صحية' : 'بلا حالات صحية') + ' • ' + (al ? al + ' حساسية/استبعاد' : 'بلا حساسية'); }
   if (id === 'pref') return j([L(c.love).length ? L(c.love).length + ' مفضّل' : '', L(c.avoid).length ? L(c.avoid).length + ' يتجنبه' : '', L(c.favMeals).length ? L(c.favMeals).length + ' وجبة مفضّلة' : '', L(c.excludedMeals).length ? L(c.excludedMeals).length + ' مستبعدة' : '']) || 'لم تُحدد تفضيلات بعد';
   if (id === 'life') { var w = L(c.wdays).length, cu = { eg: 'مصري', sa: 'سعودي' }[c.cuisine] || 'مطبخ مختلط', lf = { home: 'طبخ في البيت', quick: 'وقت ضيق', travel: 'سفر' }[c.life] || ''; return j([w ? w + ' أيام تمرين' : 'بلا أيام تمرين', cu, lf]); }
   return '';
 }
 function cfsDone(c, id) {
-  var f = id === 'base' ? ['name', 'phone', 'sex', 'age', 'weight', 'height'] : id === 'goal' ? ['activity', 'goal', 'meals'] : null;
+  var f = id === 'base' ? ['name', 'phone', 'sex', 'age', 'weight', 'height'] : id === 'goal' ? ['activity', 'goal'] : null;
   if (!f) return ''; var n = f.filter(function (k) { return cfsHas(c[k]); }).length;
   return '<span class="cfsdone' + (n === f.length ? ' full' : '') + '" title="الحقول المكتملة">' + (n === f.length ? IC('checkCircle') : '') + n + '/' + f.length + '</span>';
 }
@@ -36,20 +36,17 @@ function cf151(c, html) {
   var r1 = up(nm), tg = q('#tg'), mx = q('details.fold[data-fold="mxOpen"]'), hl = up(q('#mcond')), pf = up(q('#f-love')), wd = q('.wdbox'), st = q('#mstyle');
   var nl = q('label[for="f-notes"]'), nt = q('#f-notes'), gb = nt && nt.nextElementSibling && nt.nextElementSibling.tagName === 'P' ? nt.nextElementSibling : null;
   var dx = q('.dxbox'), tc = q('.tcard'), pan = q('.panbox'), gback = q('.genback'), dl = [].slice.call(t.querySelectorAll('datalist'));
-  if (!r1 || !tg || !hl || !pf || !st || !nt) return html;      // شكل غير متوقع: اعرض الصفحة كما هي
+  if (!r1 || !hl || !pf || !st || !nt) return html;      /* 1.98: لا #tg في «البيانات» */      // شكل غير متوقع: اعرض الصفحة كما هي
   // الصف الأول: الأساسية (6 حقول) | الهدف (النشاط، الهدف، السعرات اليدوية، الوجبات)
   var kids = [].slice.call(r1.children), r1b = r1.cloneNode(false); r1b.className = 'row'; kids.forEach(function (k) { var f = k.querySelector('[data-f]'); if (f && /^(activity|goal|kcalManual|meals)$/.test(f.dataset.f)) r1b.appendChild(k); });
   r1.classList.add('cfsg'); r1b.classList.add('cfsg');
   var main = document.createElement('div'); main.className = 'cfmain';
   main.appendChild(cfsSec(c, 'base', 'user', 'teal', 'البيانات الأساسية', [r1]));
-  main.appendChild(cfsSec(c, 'goal', 'activity', 'blue', 'الهدف والسعرات', [r1b, tg, mx]));
+  main.appendChild(cfsSec(c, 'goal', 'activity', 'blue', 'الهدف والنشاط', [r1b]));
   main.appendChild(cfsSec(c, 'health', 'heart', 'rose', 'الحالة الصحية والحساسية', [hl]));
   main.appendChild(cfsSec(c, 'pref', 'apple', 'green', 'التفضيلات الغذائية', [pf]));
   main.appendChild(cfsSec(c, 'life', 'utensils', 'amber', 'نمط الحياة والمطبخ', [wd, st]));
   var side = document.createElement('div'); side.className = 'cfaside'; side.setAttribute('role', 'complementary'); side.setAttribute('aria-label', 'إجراءات وملاحظات العميل');
-  if (gb) { gb.className = 'cfgo'; side.appendChild(cfsSide('sparkles', 'الخطة', [gb], 'go')); }
-  if (dx) side.appendChild(cfsSide('layers', 'النظام الغذائي', [dx]));
-  if (tc) side.appendChild(cfsSide('sliders', 'محرك التوليد', [tc]));
   if (nl) nl.className = 'sr'; nt.rows = 4; nt.setAttribute('placeholder', 'اكتب ملاحظة عن العميل…'); side.appendChild(cfsSide('file', 'ملاحظات', [nl, nt]));
   if (pan) side.appendChild(cfsSide('package', 'المتوفر عند العميل', [pan]));
   var grid = document.createElement('div'); grid.className = 'cfgrid'; grid.appendChild(main); grid.appendChild(side);

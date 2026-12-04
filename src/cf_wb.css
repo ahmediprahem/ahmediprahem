@@ -325,3 +325,7 @@ html:not(#mxz):not(#mxy) .dxsq .dxsks{display:flex;gap:4px;margin:4px 0}
 html:not(#mxz):not(#mxy) .dxsw{margin:0;font-size:12.5px;color:var(--c-warning)}
 html:not(#mxz):not(#mxy) .dxsn{margin:0;color:var(--c-text-2)}
 html:not(#mxz):not(#mxy) .dxsp{min-width:130px}
+/* 1.98 (الدفعة ج): بلا عمود «قائمة العملاء» داخل الملف — عمودان فقط، وسطر ملخص للبيانات */
+html:not(#mxz):not(#mxy) .cfwb{grid-template-columns:264px minmax(0,1fr)!important}
+html:not(#mxz):not(#mxy) .cfwb>.cflist{display:none!important}
+html:not(#mxz):not(#mxy) .cfside .mxline{margin:4px 0 10px;font-size:14px;line-height:1.7;color:var(--c-text-muted)}

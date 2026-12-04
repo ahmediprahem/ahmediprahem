@@ -183,9 +183,9 @@ function mxSide(c) {
   var info = [['الجنس', c.sex], ['العمر', +c.age ? c.age + ' سنة' : ''], ['الطول', +c.height ? c.height + ' سم' : ''], ['الوزن الحالي', +c.weight ? c.weight + ' كجم' : ''], ['الجوال', c.phone], ['النشاط', c.activity], ['الهدف', c.goal], ['النظام', c.kind === 'athlete' ? 'نظام الجرامات' : 'نظام الحصص']].filter(function (r) { return r[1]; });
   var acc = function (id, title, n, body, open) { return '<details class="mxacc" data-k="' + id + '"' + (open ? ' open' : '') + '><summary><span>' + title + (n != null ? ' <em>(' + n + ')</em>' : '') + '</span>' + IC('chevron') + '</summary><div class="mxaccb">' + body + '</div></details>'; };
   var kv = function (r) { return '<div class="mxkv"><small>' + esc(r[0]) + '</small><b>' + esc(String(r[1])) + '</b></div>'; };
-  var cond = (c.conditions || []), alg = (c.allergens || []);
+  var cond = (c.conditions || []), alg = (c.allergens || []), line = [+c.age ? c.age + ' سنة' : '', +c.height ? c.height + ' سم' : '', +c.weight ? c.weight + ' كجم' : '', c.goal].filter(Boolean).join(' • ') || 'أكمل البيانات من تبويب «البيانات»';
   return '<aside class="cfside" aria-label="معلومات العميل">' + cfHead(c) + mxStatus(c) + '<button class="link mxedit" data-a="tab" data-v="client">' + IC('edit') + ' تعديل البيانات</button>'
-    + acc('info', 'البيانات الأساسية', info.length, info.map(kv).join(''), true)
+    + '<p class="mxline" aria-label="ملخص العميل">' + esc(line) + '</p>'      /* 1.98: سطر واحد؛ التفاصيل والتعديل في تبويب «البيانات» */
     + acc('appt', 'المواعيد', aps.length, (nx ? kv(['القادم', nx.d + (nx.t ? ' • ' + nx.t : '')]) : '') + (lst ? kv(['السابق', lst.d + (lst.st === 'done' ? ' • حضر' : '')]) : '') + (aps.length ? '' : '<p class="mxmut">لا مواعيد</p>') + '<button class="link" data-a="tab" data-v="appt">كل المواعيد</button>', !!nx)
     + acc('cond', 'الحالات الصحية', cond.length, cond.length ? '<div class="mxtags">' + cond.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '<p class="mxmut">لا حالات مسجّلة</p>', cond.length > 0)
     + acc('alg', 'الحساسية', alg.length, alg.length ? '<div class="mxtags al">' + alg.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '<p class="mxmut">لا حساسية مسجّلة</p>', alg.length > 0)
@@ -219,7 +219,7 @@ cfPage = (function (f) {
     if (MX_FULL.indexOf(S.tab) >= 0 || !mxWide()) return f(c);      // البيانات والخطة بعرض كامل (نماذج وجداول عريضة)
     var h = f(c), i = h.indexOf('<div class="cfhead">'), j = h.indexOf('<div class="tabs ctabs cftabs');      // نفس المحتوى، والرأس ينتقل إلى عمود المعلومات
     var mid = i >= 0 && j > i ? h.slice(0, i) + h.slice(j) : h;
-    return '<div class="cfwb">' + mxSide(c) + '<div class="cfmain">' + mid + '</div>' + mxList(c) + '</div>';      // يميناً: المعلومات، يساراً: قائمة العملاء (كما في Wellbeing)
+    return '<div class="cfwb">' + mxSide(c) + '<div class="cfmain">' + mid + '</div></div>';      // 1.98 (الدفعة ج): يميناً المعلومات، والتنقّل بين العملاء من البحث العلوي والقائمة الجانبية فقط (mxList لم يعد يُعرض)
   };
 })(cfPage);
 Object.assign(A, {

@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#0E1440"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="زن برو"><title>زنها Pro</title><style>:root{--o:#CA562F;--g:#3A7F53;--y:#E9CD46;--n:#253464;--bg:#F4F4F4;--line:#d9dbe3}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#0E1440"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="زنها Pro"><title>زنها Pro</title><style>:root{--o:#CA562F;--g:#3A7F53;--y:#E9CD46;--n:#253464;--bg:#F4F4F4;--line:#d9dbe3}
 *{box-sizing:border-box}body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:#222;direction:rtl}
 header{background:#1D2C5F;color:#fff;padding:6px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}.hlogo{height:46px}.hinfo{font-size:13px;opacity:.9;margin-right:auto}
 #app{display:grid;grid-template-columns:290px 1fr;gap:14px;padding:14px;max-width:1500px;margin:auto}
@@ -2480,6 +2480,10 @@ html:not(#mxz):not(#mxy) .dxsq .dxsks{display:flex;gap:4px;margin:4px 0}
 html:not(#mxz):not(#mxy) .dxsw{margin:0;font-size:12.5px;color:var(--c-warning)}
 html:not(#mxz):not(#mxy) .dxsn{margin:0;color:var(--c-text-2)}
 html:not(#mxz):not(#mxy) .dxsp{min-width:130px}
+/* 1.98 (الدفعة ج): بلا عمود «قائمة العملاء» داخل الملف — عمودان فقط، وسطر ملخص للبيانات */
+html:not(#mxz):not(#mxy) .cfwb{grid-template-columns:264px minmax(0,1fr)!important}
+html:not(#mxz):not(#mxy) .cfwb>.cflist{display:none!important}
+html:not(#mxz):not(#mxy) .cfside .mxline{margin:4px 0 10px;font-size:14px;line-height:1.7;color:var(--c-text-muted)}
 /* ================= 1.48 الاشتراكات، آخر النشاطات، اختصارات الترويسة، صفحة «ملفي» */
 /* ---- بطاقة الاشتراكات */
 .ghome .zscard .zsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -3273,7 +3277,7 @@ html[data-theme="glass"]:not([data-tone="light"]) .md186s.ai,html[data-theme="li
 .md186ref{background:#EEF6FF;border-radius:8px;padding:4px 8px;color:#2F63A8}
 html[data-theme="glass"]:not([data-tone="light"]) .md186ref,html[data-theme="linear"] .md186ref{background:#1E2F4A;color:#A9C8F0}
 </style></head>
-<body class="gating"><header id="hd"></header><div id="gate" style="display:flex"><div class="gcard" style="text-align:center"><div style="font-weight:700;color:#253464">حصة — جارٍ التحميل…</div></div></div><div id="app" style="display:none"><aside></aside><main></main></div>
+<body class="gating"><header id="hd"></header><div id="gate" style="display:flex"><div class="gcard" style="text-align:center"><div style="font-weight:700;color:#253464">زنها Pro — جارٍ التحميل…</div></div></div><div id="app" style="display:none"><aside></aside><main></main></div>
 <noscript><div style="position:fixed;inset:0;background:#092061;color:#fff;padding:24px;text-align:center;font:16px Tahoma,Arial">هذا الملف يحتاج تفعيل JavaScript. افتحه مباشرة في Chrome أو Edge أو Safari (وليس من معاينة واتساب أو البريد).</div></noscript>
 <script>setTimeout(function(){var g=document.getElementById("gate");if(g&&!window.__appStarted&&g.textContent.indexOf("جارٍ التحميل")>=0){var c=g.querySelector(".gcard");if(c)c.insertAdjacentHTML("beforeend","<p style=\"color:#a33;font-size:13px\">استغرق التحميل وقتاً طويلاً. افتح الملف مباشرة في Chrome أو Edge أو Safari (وليس من معاينة واتساب أو البريد)، وتأكد من تفعيل JavaScript.</p>")}},8000)</script>
 <script>window.APP_MODE="user";window.ADMIN_PUB=null;window.ADMIN_SEED=null;window.BASE_SETTINGS=null;window.USER_TPL=null;</script><script>// يُولَّد بـ node assets/make_brand.js — لا تعدّله يدوياً
@@ -7560,12 +7564,12 @@ function tailorBox(c){var f=c.freq||{poultry:3,red:2,fish:2},on=!!c.v2,fs=functi
     '<div class="row">'+fs('poultry','مرات الدجاج في الغداء')+fs('red','مرات اللحم الأحمر')+fs('fish','مرات السمك')+'</div>'+
     '<label class="chk"><input type="checkbox" data-cult="fishDairy" '+(!c.cult||c.cult.fishDairy!==false?'checked':'')+(on?'':' disabled')+'>تجنّب السمك مع الألبان في الوجبة (تفضيل ثقافي، لا دليل علمي على ضرره)</label><p><button class="sec" data-a="tab" data-v="pw">🪟 نافذة الأخصائي: تعرّف على العميل واختر النظام</button></p><div id="tw">'+(on?tailorNote(c):'<p class="small">فعّل المفتاح ثم أعد توليد الخطة. بقية العملاء لا يتأثرون.</p>')+'</div></div></details></div></div>'}
 function sel(k,l,opts,get){var c=cur(),need=(k==='activity'||k==='goal'||k==='sex')&&!c[k],id=fid(k);return'<div'+(need?' class="need"':'')+'><label for="'+id+'">'+l+(need?' <b class="needb">مطلوب</b>':'')+'</label><select id="'+id+'" data-f="'+k+'">'+(need?'<option value="" selected>— اختر —</option>':'')+opts.map(function(o){var v=get?get(o)[0]:o,t=get?get(o)[1]:o;return'<option value="'+esc(v)+'" '+(String(c[k])===String(v)?'selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select></div>'}
-function clientTab(c){return (typeof safetyBanner==='function'?safetyBanner(c.safety||(c.age>0&&c.age<18?{minor:true}:null)):'')+dxClientBox(c)+(c.kind==='athlete'?'':'<div class="tcard">'+tailorBox(c)+'</div>')+panBox(c)+clientTab1(c)}function clientTab1(c){if(c.kind==='athlete')return athClientTab(c);var foods=D.foods.map(function(f){return'<option value="'+esc(f.n)+'">'}).join(''),meals=D.bank.map(function(b){return'<option value="'+esc(b.n)+'">'}).join('');
-return'<datalist id="dl_f">'+foods+'</datalist><datalist id="dl_m">'+meals+'</datalist><div class="row">'+fld('name','الاسم')+fld('phone','الجوال')+sel('sex','الجنس',['ذكر','أنثى'])+fld('age','العمر','number','placeholder="مثال: 30"')+fld('weight','الوزن (كجم)','number','step="0.1" placeholder="مثال: 80"')+fld('height','الطول (سم)','number','placeholder="مثال: 170"')+sel('activity','مستوى النشاط',D.settings.activity.map(function(a){return a[0]}))+sel('goal','الهدف',D.settings.goals.map(function(a){return a[0]}))+fld('kcalManual','سعرات يدوية (اختياري)','number')+sel('meals','عدد الوجبات',[3,4,5,6])+'</div>'
-+'<div id="tg">'+targetsBox(c)+'</div><details class="fold"'+(S.mxOpen?' open':'')+' data-fold="mxOpen"><summary>⚙ طريقة الماكروز ونسبها — '+esc(E.MODES[c.macroMode]||'')+'</summary><div class="row">'+sel('macroMode','الطريقة',['auto_pf','auto_pc','manual'],function(o){return[o,E.MODES[o]]})+fld('proGkg','بروتين g/kg','number','step="0.1"')+fld('proGkgOb','بروتين السمنة g/kg معدّل','number','step="0.1" placeholder="1.3"')+fld('fatPct','دهون %','number','step="0.01"')+fld('choPct','كربوهيدرات %','number','step="0.01"')+fld('proPct','بروتين % (يدوي)','number','step="0.01"')+sel('bmrF','صيغة الحرق الأساسي',E.BMRF.map(function(x){return x[0]}),function(o){return[o,E.BMRF.filter(function(x){return x[0]===o})[0][1]+(o==='mifflin'?' (الافتراضية)':' (تحتاج نسبة الدهون)')]})+fld('bf','نسبة الدهون % (اختياري)','number','step="0.1"')+'</div></details>'
+function genOpts(c){return'<details class="fold genopts2"'+(S.goOpen?' open':'')+' data-fold="goOpen"><summary>⚙ إعدادات التوليد — المحرك وخيارات الأصناف</summary><div class="tcard">'+tailorBox(c)+'</div><div class="row">'+ddBox('خيارات الأصناف','<label class="chk"><input type="checkbox" data-bf="exotic" '+(c.exotic?'checked':'')+'>إظهار الأصناف غير الشائعة (مستوردة/معلبة/مصنّعة)</label><label class="chk"><input type="checkbox" data-bf="proActual" '+(c.proRef==='actual'?'checked':'')+'>البروتين على الوزن الفعلي حتى مع السمنة</label><label class="chk"><input type="checkbox" data-nb="B" '+((c.noBank||{}).B?'checked':'')+'>الفطور بأصناف القاعدة فقط (بلا وجبات جاهزة)</label><label class="chk"><input type="checkbox" data-nb="L" '+((c.noBank||{}).L?'checked':'')+'>الغداء بأصناف القاعدة فقط</label><label class="chk"><input type="checkbox" data-nb="D" '+((c.noBank||{}).D?'checked':'')+'>العشاء بأصناف القاعدة فقط</label><label class="chk"><input type="checkbox" data-nb="S" '+((c.noBank||{}).S?'checked':'')+'>السناك بأصناف القاعدة فقط</label>')+'</div></details>'}
+function clientTab(c){return (typeof safetyBanner==='function'?safetyBanner(c.safety||(c.age>0&&c.age<18?{minor:true}:null)):'')+(c.kind==='athlete'?dxClientBox(c):'')/* 1.98: النظام ومحرك التوليد في تبويب الخطة (genSetup) */+panBox(c)+clientTab1(c)}function clientTab1(c){if(c.kind==='athlete')return athClientTab(c);var foods=D.foods.map(function(f){return'<option value="'+esc(f.n)+'">'}).join(''),meals=D.bank.map(function(b){return'<option value="'+esc(b.n)+'">'}).join('');
+return'<datalist id="dl_f">'+foods+'</datalist><datalist id="dl_m">'+meals+'</datalist><div class="row">'+fld('name','الاسم')+fld('phone','الجوال')+sel('sex','الجنس',['ذكر','أنثى'])+fld('age','العمر','number','placeholder="مثال: 30"')+fld('weight','الوزن (كجم)','number','step="0.1" placeholder="مثال: 80"')+fld('height','الطول (سم)','number','placeholder="مثال: 170"')+sel('activity','مستوى النشاط',D.settings.activity.map(function(a){return a[0]}))+sel('goal','الهدف',D.settings.goals.map(function(a){return a[0]}))+'</div>'/* 1.98: السعرات والماكروز وعدد الوجبات في ① الاحتياج و② النظام */
 +'<div class="row">'+'<div id="mcond" style="display:contents">'+condDd(c)+'</div>'+ddChecks('allergens','الحساسية والاستبعاد',D.allergens.map(function(a){return a.label}),c.allergens)+'<div><label for="f-keywords">كلمات استبعاد إضافية</label><input id="f-keywords" data-f="keywords" value="'+esc(c.keywords)+'" placeholder="مثال: باذنجان، سمك"></div></div>'
 +'<div class="row"><div><label for="f-love">أصناف مفضّلة (اكتب واضغط Enter)</label><input id="f-love" list="dl_f" data-add="love">'+chips('love',c.love)+'</div><div><label for="f-avoid">أصناف يتجنبها</label><input id="f-avoid" list="dl_f" data-add="avoid">'+chips('avoid',c.avoid)+'</div><div><label for="f-favMeals">وجبات مفضّلة من بنك الوجبات</label><input id="f-favMeals" list="dl_m" data-add="favMeals">'+chips('favMeals',c.favMeals)+'</div><div><label for="f-excludedMeals">وجبات مستبعدة من بنك الوجبات</label><input id="f-excludedMeals" list="dl_m" data-add="excludedMeals">'+chips('excludedMeals',c.excludedMeals)+'</div></div>'
-+wdaysBox(c)+'<div class="row" id="mstyle">'+sel('cuisine','المطبخ',[['','مختلط'],['eg','مصري'],['sa','سعودي']],function(o){return o})+sel('budget','الميزانية',[['2','متوسطة'],['1','محدودة'],['3','مرتفعة']],function(o){return o})+sel('life','نمط الحياة',[['home','طبخ عائلي في البيت'],['quick','عمل/وقت ضيق (تحضير سريع)'],['travel','سفر (بلا طبخ في الفطور والعشاء والسناك)']],function(o){return o})+ddBox('خيارات الأصناف','<label class="chk"><input type="checkbox" data-bf="exotic" '+(c.exotic?'checked':'')+'>إظهار الأصناف غير الشائعة (مستوردة/معلبة/مصنّعة)</label><label class="chk"><input type="checkbox" data-bf="proActual" '+(c.proRef==='actual'?'checked':'')+'>البروتين على الوزن الفعلي حتى مع السمنة</label><label class="chk"><input type="checkbox" data-nb="B" '+((c.noBank||{}).B?'checked':'')+'>الفطور بأصناف القاعدة فقط (بلا وجبات جاهزة)</label><label class="chk"><input type="checkbox" data-nb="L" '+((c.noBank||{}).L?'checked':'')+'>الغداء بأصناف القاعدة فقط</label><label class="chk"><input type="checkbox" data-nb="D" '+((c.noBank||{}).D?'checked':'')+'>العشاء بأصناف القاعدة فقط</label><label class="chk"><input type="checkbox" data-nb="S" '+((c.noBank||{}).S?'checked':'')+'>السناك بأصناف القاعدة فقط</label>')+'</div>'+'<label for="f-notes">ملاحظات</label><textarea id="f-notes" data-f="notes" rows="1">'+esc(c.notes)+'</textarea><p>'+rdGenBtns(c)+'</p>'}
++wdaysBox(c)+'<div class="row" id="mstyle">'+sel('cuisine','المطبخ',[['','مختلط'],['eg','مصري'],['sa','سعودي']],function(o){return o})+sel('budget','الميزانية',[['2','متوسطة'],['1','محدودة'],['3','مرتفعة']],function(o){return o})+sel('life','نمط الحياة',[['home','طبخ عائلي في البيت'],['quick','عمل/وقت ضيق (تحضير سريع)'],['travel','سفر (بلا طبخ في الفطور والعشاء والسناك)']],function(o){return o})+'</div>'+'<label for="f-notes">ملاحظات</label><textarea id="f-notes" data-f="notes" rows="1">'+esc(c.notes)+'</textarea>'}
 var GR=[['نشويات',null,[0]],['بقوليات',null,[1]],['لحوم',['شديدة الانخفاض بالدهون','قليلة الدهون','متوسطة الدهون','عالية الدهون'],[2,3,4,5]],['ألبان',['خالي الدسم','قليل الدسم','كامل الدسم'],[6,7,8]],['خضروات غير نشوية',null,[9]],['فواكه',null,[10]],['دهون',null,[11]],['أخرى',null,[12]]];
 var COLN=['نشويات','بقوليات','لحم ج.قليلة','لحم قليلة','لحم متوسطة','لحم عالية','ألبان','خضار','فاكهة','أخرى','دهون'];
 function dayName(p,i){return(p.names&&p.names.day&&p.names.day[i])||D.days[i]}
@@ -12026,9 +12030,9 @@ function mxSide(c) {
   var info = [['الجنس', c.sex], ['العمر', +c.age ? c.age + ' سنة' : ''], ['الطول', +c.height ? c.height + ' سم' : ''], ['الوزن الحالي', +c.weight ? c.weight + ' كجم' : ''], ['الجوال', c.phone], ['النشاط', c.activity], ['الهدف', c.goal], ['النظام', c.kind === 'athlete' ? 'نظام الجرامات' : 'نظام الحصص']].filter(function (r) { return r[1]; });
   var acc = function (id, title, n, body, open) { return '<details class="mxacc" data-k="' + id + '"' + (open ? ' open' : '') + '><summary><span>' + title + (n != null ? ' <em>(' + n + ')</em>' : '') + '</span>' + IC('chevron') + '</summary><div class="mxaccb">' + body + '</div></details>'; };
   var kv = function (r) { return '<div class="mxkv"><small>' + esc(r[0]) + '</small><b>' + esc(String(r[1])) + '</b></div>'; };
-  var cond = (c.conditions || []), alg = (c.allergens || []);
+  var cond = (c.conditions || []), alg = (c.allergens || []), line = [+c.age ? c.age + ' سنة' : '', +c.height ? c.height + ' سم' : '', +c.weight ? c.weight + ' كجم' : '', c.goal].filter(Boolean).join(' • ') || 'أكمل البيانات من تبويب «البيانات»';
   return '<aside class="cfside" aria-label="معلومات العميل">' + cfHead(c) + mxStatus(c) + '<button class="link mxedit" data-a="tab" data-v="client">' + IC('edit') + ' تعديل البيانات</button>'
-    + acc('info', 'البيانات الأساسية', info.length, info.map(kv).join(''), true)
+    + '<p class="mxline" aria-label="ملخص العميل">' + esc(line) + '</p>'      /* 1.98: سطر واحد؛ التفاصيل والتعديل في تبويب «البيانات» */
     + acc('appt', 'المواعيد', aps.length, (nx ? kv(['القادم', nx.d + (nx.t ? ' • ' + nx.t : '')]) : '') + (lst ? kv(['السابق', lst.d + (lst.st === 'done' ? ' • حضر' : '')]) : '') + (aps.length ? '' : '<p class="mxmut">لا مواعيد</p>') + '<button class="link" data-a="tab" data-v="appt">كل المواعيد</button>', !!nx)
     + acc('cond', 'الحالات الصحية', cond.length, cond.length ? '<div class="mxtags">' + cond.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '<p class="mxmut">لا حالات مسجّلة</p>', cond.length > 0)
     + acc('alg', 'الحساسية', alg.length, alg.length ? '<div class="mxtags al">' + alg.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '<p class="mxmut">لا حساسية مسجّلة</p>', alg.length > 0)
@@ -12062,7 +12066,7 @@ cfPage = (function (f) {
     if (MX_FULL.indexOf(S.tab) >= 0 || !mxWide()) return f(c);      // البيانات والخطة بعرض كامل (نماذج وجداول عريضة)
     var h = f(c), i = h.indexOf('<div class="cfhead">'), j = h.indexOf('<div class="tabs ctabs cftabs');      // نفس المحتوى، والرأس ينتقل إلى عمود المعلومات
     var mid = i >= 0 && j > i ? h.slice(0, i) + h.slice(j) : h;
-    return '<div class="cfwb">' + mxSide(c) + '<div class="cfmain">' + mid + '</div>' + mxList(c) + '</div>';      // يميناً: المعلومات، يساراً: قائمة العملاء (كما في Wellbeing)
+    return '<div class="cfwb">' + mxSide(c) + '<div class="cfmain">' + mid + '</div></div>';      // 1.98 (الدفعة ج): يميناً المعلومات، والتنقّل بين العملاء من البحث العلوي والقائمة الجانبية فقط (mxList لم يعد يُعرض)
   };
 })(cfPage);
 Object.assign(A, {
@@ -12352,14 +12356,14 @@ function cfsHas(v) { return v !== undefined && v !== null && String(v).trim() !=
 function cfsLine(c, id) {
   var j = function (a) { return a.filter(cfsHas).join(' • '); }, L = function (a) { return Array.isArray(a) ? a : []; };
   if (id === 'base') return j([c.sex, c.age ? c.age + ' سنة' : '', c.weight ? c.weight + ' كجم' : '', c.height ? c.height + ' سم' : '']);
-  if (id === 'goal') { var t = c.plan && c.plan.target ? Math.round(c.plan.target.kcal || 0) : 0; return j([c.goal, c.meals ? c.meals + ' وجبات' : '', c.kcalManual ? c.kcalManual + ' سعرة (يدوي)' : '']); }
+  if (id === 'goal') return j([c.goal, c.activity]);
   if (id === 'health') { var cd = L(c.conditions).length, al = L(c.allergens).length; return (cd ? cd + ' حالة صحية' : 'بلا حالات صحية') + ' • ' + (al ? al + ' حساسية/استبعاد' : 'بلا حساسية'); }
   if (id === 'pref') return j([L(c.love).length ? L(c.love).length + ' مفضّل' : '', L(c.avoid).length ? L(c.avoid).length + ' يتجنبه' : '', L(c.favMeals).length ? L(c.favMeals).length + ' وجبة مفضّلة' : '', L(c.excludedMeals).length ? L(c.excludedMeals).length + ' مستبعدة' : '']) || 'لم تُحدد تفضيلات بعد';
   if (id === 'life') { var w = L(c.wdays).length, cu = { eg: 'مصري', sa: 'سعودي' }[c.cuisine] || 'مطبخ مختلط', lf = { home: 'طبخ في البيت', quick: 'وقت ضيق', travel: 'سفر' }[c.life] || ''; return j([w ? w + ' أيام تمرين' : 'بلا أيام تمرين', cu, lf]); }
   return '';
 }
 function cfsDone(c, id) {
-  var f = id === 'base' ? ['name', 'phone', 'sex', 'age', 'weight', 'height'] : id === 'goal' ? ['activity', 'goal', 'meals'] : null;
+  var f = id === 'base' ? ['name', 'phone', 'sex', 'age', 'weight', 'height'] : id === 'goal' ? ['activity', 'goal'] : null;
   if (!f) return ''; var n = f.filter(function (k) { return cfsHas(c[k]); }).length;
   return '<span class="cfsdone' + (n === f.length ? ' full' : '') + '" title="الحقول المكتملة">' + (n === f.length ? IC('checkCircle') : '') + n + '/' + f.length + '</span>';
 }
@@ -12379,20 +12383,17 @@ function cf151(c, html) {
   var r1 = up(nm), tg = q('#tg'), mx = q('details.fold[data-fold="mxOpen"]'), hl = up(q('#mcond')), pf = up(q('#f-love')), wd = q('.wdbox'), st = q('#mstyle');
   var nl = q('label[for="f-notes"]'), nt = q('#f-notes'), gb = nt && nt.nextElementSibling && nt.nextElementSibling.tagName === 'P' ? nt.nextElementSibling : null;
   var dx = q('.dxbox'), tc = q('.tcard'), pan = q('.panbox'), gback = q('.genback'), dl = [].slice.call(t.querySelectorAll('datalist'));
-  if (!r1 || !tg || !hl || !pf || !st || !nt) return html;      // شكل غير متوقع: اعرض الصفحة كما هي
+  if (!r1 || !hl || !pf || !st || !nt) return html;      /* 1.98: لا #tg في «البيانات» */      // شكل غير متوقع: اعرض الصفحة كما هي
   // الصف الأول: الأساسية (6 حقول) | الهدف (النشاط، الهدف، السعرات اليدوية، الوجبات)
   var kids = [].slice.call(r1.children), r1b = r1.cloneNode(false); r1b.className = 'row'; kids.forEach(function (k) { var f = k.querySelector('[data-f]'); if (f && /^(activity|goal|kcalManual|meals)$/.test(f.dataset.f)) r1b.appendChild(k); });
   r1.classList.add('cfsg'); r1b.classList.add('cfsg');
   var main = document.createElement('div'); main.className = 'cfmain';
   main.appendChild(cfsSec(c, 'base', 'user', 'teal', 'البيانات الأساسية', [r1]));
-  main.appendChild(cfsSec(c, 'goal', 'activity', 'blue', 'الهدف والسعرات', [r1b, tg, mx]));
+  main.appendChild(cfsSec(c, 'goal', 'activity', 'blue', 'الهدف والنشاط', [r1b]));
   main.appendChild(cfsSec(c, 'health', 'heart', 'rose', 'الحالة الصحية والحساسية', [hl]));
   main.appendChild(cfsSec(c, 'pref', 'apple', 'green', 'التفضيلات الغذائية', [pf]));
   main.appendChild(cfsSec(c, 'life', 'utensils', 'amber', 'نمط الحياة والمطبخ', [wd, st]));
   var side = document.createElement('div'); side.className = 'cfaside'; side.setAttribute('role', 'complementary'); side.setAttribute('aria-label', 'إجراءات وملاحظات العميل');
-  if (gb) { gb.className = 'cfgo'; side.appendChild(cfsSide('sparkles', 'الخطة', [gb], 'go')); }
-  if (dx) side.appendChild(cfsSide('layers', 'النظام الغذائي', [dx]));
-  if (tc) side.appendChild(cfsSide('sliders', 'محرك التوليد', [tc]));
   if (nl) nl.className = 'sr'; nt.rows = 4; nt.setAttribute('placeholder', 'اكتب ملاحظة عن العميل…'); side.appendChild(cfsSide('file', 'ملاحظات', [nl, nt]));
   if (pan) side.appendChild(cfsSide('package', 'المتوفر عند العميل', [pan]));
   var grid = document.createElement('div'); grid.className = 'cfgrid'; grid.appendChild(main); grid.appendChild(side);
@@ -14306,7 +14307,7 @@ function genSetup(c, g) {
   var opt = function (k, v, t, d) { return '<label class="genopt' + (g[k] === v ? ' on' : '') + '"><input type="radio" name="gen_' + k + '" data-gnk="' + k + '" value="' + v + '"' + (g[k] === v ? ' checked' : '') + '><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</label>'; };
   var qz = c.hx && c.hx.quiz && window.RL && typeof rdQuizNote === 'function' ? rdQuizNote(c) + (c.hx.quiz.pick ? '<p><button class="sec" data-a="genBank">📗 اعرض اختيار العميل من الخطط الجاهزة</button></p>' : '') : '';      // 1.37: اختيار العميل في «زنها» لخطة جاهزة يبقى ظاهراً هنا (لا يضيع بحذف المدخل القديم)
   return '<div class="ucard gensetup">' + qz + genKindCards(c) + '<h3>نوع النظام الغذائي</h3>' + dxClientBox(c)
-    + (c.kind === 'athlete' ? '' : '<div class="row">' + sel('meals', 'عدد الوجبات', [3, 4, 5, 6]) + '</div>')
+    + (c.kind === 'athlete' ? '' : '<div class="row">' + sel('meals', 'عدد الوجبات', [3, 4, 5, 6]) + '</div>' + genOpts(c))      /* 1.98: إعدادات المحرك والأصناف هنا لا في «البيانات» */
    
     + '<h3>شكل الأسبوع</h3><div class="genopts">' + GEN_WEEK.map(function (w) { return opt('week', w[0], w[1], w[2]); }).join('') + '</div>'
     + (g.week === 'fast' ? '<div class="genfast"><h4>يوم الصيام</h4><div class="genopts">' + GEN_FAST.map(function (f) { return opt('fastPat', f[0], f[1], f[2] ? f[2].map(function (q) { return q[0] + ' ' + Math.round(q[1] * 100) + '%'; }).join(' • ') : 'توزيع تكتبه أنت'); }).join('') + '</div>' + (g.fastPat !== 3 ? '<div class="row genfp">' + E.FASTP[g.fastPat === 2 ? 2 : 1].map(function (x, i) { return '<div><label for="gen_fp' + i + '">' + x[0] + ' %</label><input id="gen_fp' + i + '" type="number" min="0" max="100" step="5" data-gfp="' + i + '" value="' + Math.round(genFastPct(g)[i] * 100) + '"></div>'; }).join('') + '</div>' + (Math.abs(genFastPct(g).reduce(function (a, v) { return a + v; }, 0) - 1) > 0.001 ? '<p class="warn small">⚠ مجموع النسب ' + Math.round(genFastPct(g).reduce(function (a, v) { return a + v; }, 0) * 100) + '% (يُعاد تطبيعه إلى 100%).</p>' : '') : '<p class="small">يبدأ يوم الصيام بتوزيع النمط الأول، ثم توزّعه أنت بشبكة «انقل حصة».</p>') + '<p class="small">بالسعرات نفسها لباقي الأيام. النسب قابلة للتعديل.</p></div>' : '')
@@ -14729,20 +14730,20 @@ Object.assign(A, {
 
 
 // ================= بطاقة «تطبيق الجوال»: روابط التنزيل والتحديث (يحرّرها المدير وتصل المستخدمين مع نسخة المستخدمين) =================
-// ---- 0.86: تثبيت «زن برو» على جوال الأخصائي كتطبيق (أندرويد: زر مباشر، آيفون: خطوات) من موقعه المنشور، بلا متجر
+// ---- 0.86: تثبيت «زنها Pro» على جوال الأخصائي كتطبيق (أندرويد: زر مباشر، آيفون: خطوات) من موقعه المنشور، بلا متجر
 var PINST={ev:null};
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();PINST.ev=e});
-window.addEventListener('appinstalled',function(){PINST.ev=null;try{toast('ثُبّت «زن برو» ✓ افتحه من أيقونته')}catch(_){}});
+window.addEventListener('appinstalled',function(){PINST.ev=null;try{toast('ثُبّت «زنها Pro» ✓ افتحه من أيقونته')}catch(_){}});
 function proStandalone(){return !!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true)}
 function proInstCard(){
   if(S.mode==='admin'||!window.isSecureContext||proStandalone())return'';
   var ua=navigator.userAgent||'',isIos=/iPhone|iPad|iPod/i.test(ua),isAnd=/Android/i.test(ua),inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(ua),b;
   if(inApp)b='<p class="small">أنت داخل متصفح تطبيق آخر. افتح رابط الموقع في Chrome (أندرويد) أو Safari (آيفون) لتتمكن من التثبيت.</p>';
   else if(PINST.ev)b='<p class="small">أيقونة على شاشتك الرئيسية، ويفتح التطبيق كاملاً بلا شريط المتصفح.</p><button data-a="proInst">تثبيت الآن</button>';
-  else if(isIos)b='<ol class="small"><li>اضغط زر المشاركة في Safari</li><li>اختر «إضافة إلى الشاشة الرئيسية»</li><li>افتح «زن برو» من أيقونته</li></ol>';
+  else if(isIos)b='<ol class="small"><li>اضغط زر المشاركة في Safari</li><li>اختر «إضافة إلى الشاشة الرئيسية»</li><li>افتح «زنها Pro» من أيقونته</li></ol>';
   else if(isAnd)b='<ol class="small"><li>اضغط القائمة ⋮ أعلى Chrome</li><li>اختر «تثبيت التطبيق»</li></ol>';
   else return'';
-  return'<div class="appcard" id="proinst"><h3>📲 ثبّت «زن برو» على جوالك</h3>'+b+'</div>';
+  return'<div class="appcard" id="proinst"><h3>📲 ثبّت «زنها Pro» على جوالك</h3>'+b+'</div>';
 }
 function appCfg(){return eff().app||{}}
 function appHas(){var a=appCfg();return !!(a.apk||a.ios||a.play||a.web)}
@@ -14905,7 +14906,16 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
     var card = g.querySelector('#gcard'); card.style.maxWidth = (wide ? 580 : 410) + 'px'; card.innerHTML = inner;
     var bk = typeof back === 'function' ? back : window.__gBackDefault; if (bk && !card.querySelector('#sem')) { card.insertAdjacentHTML('afterbegin', '<button type="button" class="gback" id="gback" aria-label="رجوع للخطوة السابقة">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' + '<span>رجوع</span></button>'); card.querySelector('#gback').onclick = bk; }   /* 1.94 زر رجوع أعلى كل خطوة */ $('#app').style.display = 'none'; $('#hd').innerHTML = ''; if (window.G161) window.G161(g, cfg);      // 1.62 تصميم شاشة الدخول
   }
-  function openGate() { $('#gate').style.display = 'none'; document.body.classList.remove('gating'); $('#app').style.display = ''; }
+  // 1.98 كل خطوة دخول لها رابط (#/login/signin|account|forgot): زرّا الرجوع والتقدّم في المتصفح يتنقلان بين الخطوات، ورابط الصفحة المطلوب يُستعاد بعد الدخول
+  var GSTEP = { fn: {}, cur: '' }; if (!/^#\/login\//.test(location.hash)) window.__afterLogin = location.hash;
+  function gstep(k, fn) { GSTEP.fn[k] = fn; GSTEP.cur = k; var h = '#/login/' + k; if (location.hash === h) return; try { history[/^#\/login\//.test(location.hash) ? 'pushState' : 'replaceState'](null, '', h); } catch (e) { } }
+  window.addEventListener('popstate', function () {
+    if (!document.body.classList.contains('gating')) return; var m = /^#\/login\/(\w+)/.exec(location.hash); if (!m || m[1] === GSTEP.cur) return;
+    if (m[1] === 'signin' && window.__gBackDefault) { GSTEP.fn = { signin: GSTEP.fn.signin }; return void window.__gBackDefault(); }      /* الرجوع للبداية = نفس زر «رجوع»: يخرج من الجلسة */
+    var f = GSTEP.fn[m[1]]; if (f) f(); else try { history.replaceState(null, '', '#/login/' + GSTEP.cur); } catch (e) { }
+  });
+  function openGate() { $('#gate').style.display = 'none'; document.body.classList.remove('gating'); $('#app').style.display = '';
+    if (/^#\/login\//.test(location.hash)) { try { history.replaceState(null, '', window.__afterLogin || location.pathname + location.search); } catch (e) { } } GSTEP.fn = {}; GSTEP.cur = ''; }
   function copy(txt, ok) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { ok && ok(); }, function () { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok && ok(); } catch (e) { } ta.remove(); }); }
   // ---------- تخزين صغير (مفتاح/قيمة) منفصل عن بيانات التطبيق
   function openKV(name, users) { return new Promise(function (res, rej) { var r = indexedDB.open(name, 1); r.onupgradeneeded = function () { var d = r.result; d.createObjectStore('kv', { keyPath: 'key' }); if (users) d.createObjectStore('users', { keyPath: 'username' }); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; r.onblocked = function () { rej(new Error('التخزين المحلي محجوب')); }; }); }
@@ -14988,6 +14998,7 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
     }
     function emNo(j) { gate('<h2>لم يُفعَّل حسابك بعد</h2><div class="gerr">' + esc(j.error || 'هذا البريد غير مسجّل') + '</div><p class="small">دخلت بالبريد <b dir="ltr">' + esc(j.email || '') + '</b>. اطلب من إدارة «زنها» إضافة بريدك أو تفعيله، ثم أعد تحميل الصفحة.</p><p><button class="sec" id="emOld">الدخول بالطريقة القديمة (اسم المستخدم وكلمة السر)</button></p>' + (window.GOOGLE_CID ? '<p><button class="link" id="emOut" type="button">تسجيل الخروج والدخول بحساب آخر</button></p>' : '')); $('#emOld').onclick = function () { oldFlow(); }; if ($('#emOut')) $('#emOut').onclick = async function () { await apost('/api/auth/logout', {}); location.reload(); }; }
     async function emailFlow(x) {
+      gstep('account', function () { emailFlow(x); });
       var p; try { p = await H.verify(window.ADMIN_PUB, x.lic); } catch (e) { try { p = window.TRIAL_PUB ? await H.verify(window.TRIAL_PUB, x.lic) : null; if (!p || p.trial !== 1 || !p.exp || p.exp - (p.iat || 0) > 15 * 86400) p = null; } catch (e2) { p = null; } if (!p) return emNo({ error: 'رخصة حسابك غير صالحة. تواصل مع الإدارة.', email: x.email }); }      // 1.65 رخصة التجربة المجانية: مفتاح التجارب فقط، trial:1 ومدتها ≤ 15 يوماً
       var em = String(x.email || '').toLowerCase(); if (p.t !== 'em' || String(p.em || '').toLowerCase() !== em) return emNo({ error: 'الرخصة لا تخص هذا البريد.', email: em });
       if (p.exp && p.exp * 1000 < Date.now()) return emNo({ error: 'انتهى اشتراكك في «زنها Pro». تواصل مع الإدارة للتجديد.', email: em });
@@ -15024,7 +15035,7 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
         $('#ep').onkeydown = function (e) { if (e.key === 'Enter' && !$('#ep2')) go(); }; if ($('#ep2')) $('#ep2').onkeydown = function (e) { if (e.key === 'Enter') go(); };
       };
       var fgt = $('#eforgot'); if (fgt) fgt.onclick = function () {      // 1.64 «نسيت كلمة السر؟»: لا يمكن فك تشفير بيانات هذا الجهاز بدونها؛ نبدأ دخولاً جديداً ونسترجع العملاء من النسخة الاحتياطية بكود الاسترداد
-        gate('<h2>نسيت كلمة السر؟</h2><p class="small">كلمة سر الجهاز هي مفتاح تشفير بيانات عملائك عليه، ولا يملك أحد نسخة منها، حتى «زنها».</p><div class="gok"><b>إن كنت فعّلت «حماية البيانات»</b> فبياناتك محفوظة مشفّرة على المحطة: ابدأ دخولاً جديداً على هذا الجهاز، ثم اختر «استرجاع عملائي» واكتب <b>كود الاسترداد</b> الذي حفظته.</div><p class="small">بيانات هذا الجهاز القديمة لا تُحذف، وتبقى مقفلة إن تذكّرت كلمة السر لاحقاً (تواصل مع الإدارة لفتحها).</p><p><button id="fgNew">ابدأ من جديد واسترجع عملائي</button></p><p><button class="sec" id="fgBack">تذكّرتها — رجوع</button></p>');
+        gstep('forgot', function () { fgt.onclick(); }); gate('<h2>نسيت كلمة السر؟</h2><p class="small">كلمة سر الجهاز هي مفتاح تشفير بيانات عملائك عليه، ولا يملك أحد نسخة منها، حتى «زنها».</p><div class="gok"><b>إن كنت فعّلت «حماية البيانات»</b> فبياناتك محفوظة مشفّرة على المحطة: ابدأ دخولاً جديداً على هذا الجهاز، ثم اختر «استرجاع عملائي» واكتب <b>كود الاسترداد</b> الذي حفظته.</div><p class="small">بيانات هذا الجهاز القديمة لا تُحذف، وتبقى مقفلة إن تذكّرت كلمة السر لاحقاً (تواصل مع الإدارة لفتحها).</p><p><button id="fgNew">ابدأ من جديد واسترجع عملائي</button></p><p><button class="sec" id="fgBack">تذكّرتها — رجوع</button></p>');
         $('#fgBack').onclick = function () { emailFlow(x); }; if ($('#gback')) $('#gback').onclick = function () { emailFlow(x); };
         $('#fgNew').onclick = async function () { x.needPw = !!window.GOOGLE_CID; if (!confirm('سيُنشأ دخول جديد على هذا الجهاز بكلمة سر جديدة، وتبقى بياناتك القديمة مقفلة كما هي. متابعة؟')) return; var t = Date.now(); await kvPut(db, 'kv', Object.assign({}, acct, { key: 'emacct_old:' + em + ':' + t })); await kvPut(db, 'kv', { key: 'emreset:' + em, u: 'em_' + em + '_r' + t, at: t }); await kvDel(db, 'kv', 'emacct:' + em); await REM.clear(acct.u); emailFlow(x); };
       };
@@ -15054,6 +15065,7 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
     async function acctHash(em, pw) { var k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('zenha-acct-v1:' + String(em).trim().toLowerCase()), iterations: 310000 }, k, 256)); return H.b64u(b); }      // كلمة السر لا تغادر الجهاز؛ يصل الخادمَ ناتج الاشتقاق فقط
     window.__gBackDefault = async function () { try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch (e) { } signin(); };      // 1.94 الرجوع العام: شاشة الدخول الأولى
     function signin(msg) {
+      gstep('signin', function () { signin(); });
       gate('<h2>أهلاً بك في «زنها Pro»</h2><p class="small">ادخل بحساب Google، أو ببريدك وكلمة سرك.</p><div id="gbtn" class="gbtn" aria-live="polite"></div><div class="gor"><span>أو</span></div>'
         + '<label for="sem">البريد الإلكتروني</label><input id="sem" type="email" dir="ltr" autocomplete="username"><label for="spw">كلمة السر</label><input id="spw" type="password" autocomplete="current-password"><div id="serr">' + (msg ? '<div class="gerr">' + esc(msg) + '</div>' : '') + '</div>'
         + '<p><button id="sgo">دخول</button></p><p class="small"><button class="link" id="sforgot" type="button">نسيت كلمة السر؟</button></p><p class="small">أول مرة؟ <b>الدخول بحساب Google</b> يبدأ تجربتك المجانية <b>14 يوماً</b> فوراً.</p><p class="small"><button class="link" id="sold" type="button">الدخول القديم (اسم المستخدم وكود التفعيل)</button></p>', false);

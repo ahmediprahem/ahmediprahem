@@ -7,7 +7,7 @@ self.addEventListener('push', (e) => {
     const cl = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     cl.forEach((c) => c.postMessage({ t: 'hxpush' }));                    // «زنها Pro» المفتوحة تتحقق فوراً
     if (cl.some((c) => c.visibilityState === 'visible')) return;
-    await self.registration.showNotification('حصة', { body: 'جديد من عملاء «زنها»: طلب أو رسالة', icon: 'icon.png', badge: 'icon.png', tag: 'hissa', renotify: true, lang: 'ar', dir: 'rtl' });
+    await self.registration.showNotification('زنها Pro', { body: 'جديد من عملاء «زنها»: طلب أو رسالة', icon: 'icon.png', badge: 'icon.png', tag: 'hissa', renotify: true, lang: 'ar', dir: 'rtl' });
   })());
 });
 self.addEventListener('notificationclick', (e) => {
