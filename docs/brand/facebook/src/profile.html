@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Zenha FB Profile</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#0E1440}
+.p{position:relative;width:720px;height:720px;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(81,222,162,.12),transparent 62%),#0E1440}
+.p img{position:absolute;width:820px;height:820px;left:-50px;top:-50px}
+.ring{display:none;position:absolute;inset:14px;border-radius:50%;padding:18px;background:conic-gradient(from 210deg,#85F6AE,#19CBA6,#51DEA2,#85F6AE);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.r .ring{display:block}
+</style>
+</head>
+<body>
+<div class="p" id="p"><img src="../zenha-logo-512.png" alt="زنها"><div class="ring"></div></div>
+<script>if (new URLSearchParams(location.search).get('ring')) document.getElementById('p').classList.add('r');</script>
+</body>
+</html>
