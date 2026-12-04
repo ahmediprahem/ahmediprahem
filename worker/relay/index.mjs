@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.47';
+const VER = '1.48';
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function licOk(tok, env) {      // رخصة «زنها Pro»: موقّعة بمفتاح المدير، أو (1.89) رخصة تجربة مجانية موقّعة بمفتاح التجارب (trial:1، مدتها ≤ 16 يوماً)
@@ -132,7 +132,7 @@ async function pushTo(db, id, origin, kind) {
 
 // ---------- 1.28 مساعد الطعام بالذكاء الاصطناعي (Gemini) — المفتاح سرّ على الخادم فقط (env.GEMINI_API_KEY) ولا يصل للمتصفح أبداً
 const AI = { model: 'gemini-2.5-flash-lite', fallback: 'gemini-3.5-flash-lite',      // طلب المالك 2.5؛ وغوغل لا تتيحه للحسابات الجديدة (404) فيُستعمل البديل الذي توصي به تلقائياً
-  perDay: 40, mealPerDay: 60, recipePerDay: 30, planPerDay: 160, tplanPerDay: 60, medsPerDay: 40, medInfoPerDay: 150, labRefPerDay: 60, imgPerDay: 20, imgAll: 150, lookPerDay: 80, demoPerDay: 150, demoIpPerDay: 40, img: 1200000, text: 600, timeout: 28000, budget: 45000, cacheDays: 30, cool: {} };
+  perDay: 40, mealPerDay: 60, recipePerDay: 30, planPerDay: 160, tplanPerDay: 60, labPerDay: 40, medsPerDay: 40, medInfoPerDay: 150, labRefPerDay: 60, imgPerDay: 20, imgAll: 150, lookPerDay: 80, demoPerDay: 150, demoIpPerDay: 40, img: 1200000, text: 600, timeout: 28000, budget: 45000, cacheDays: 30, cool: {} };
 const AI_BASE = 'أنت مساعد تغذية داخل تطبيق «زنها» العربي. اكتب بالعربية الفصحى البسيطة القصيرة التي يفهمها أي شخص، وكل نقطة في القوائم جملة قصيرة واحدة (نحو 15 كلمة أو أقل). القيم الغذائية تقديرية دائماً؛ لا تدّعِ الدقة. لا تشخّص أمراضاً ولا تصف علاجاً. أعد JSON فقط بالمفاتيح المطلوبة.';
 // 1.56 تقييم المكملات — الجدول المرجعي (اعتمده المالك 2026-11-27؛ يعمل حيث env.AI_SUPP='1': hissati وhissati-preview).
 // [المكمّل، المدى المعتاد للبالغين، الحد الأعلى الآمن، درجة الدليل وفق AIS (أ قوي/ب ناشئ/ج ضعيف/د خطِر)، الفوائد المثبتة، تحذيرات، المصدر، التوقيت والتعارض مع الطعام]
@@ -184,6 +184,18 @@ export const HERB_REF = [
   ['الكمون', 'Cuminum cyminum', 'كتوابل في الطعام', 'ج', 'دليل محدود على تخفيف الانتفاخ والقولون العصبي', 'آمن بكميات الطعام؛ قد يخفض السكر مع الأدوية بجرعات كبيرة', '—', 'مراجعات منهجية']
 ];
 const HERB_TXT = HERB_REF.map((r) => '- ' + r[0] + ' (' + r[1] + '): الاستعمال ' + r[2] + '؛ الدليل ' + r[3] + '؛ الفائدة المحتملة ' + r[4] + '؛ تحذيرات وتداخلات ' + r[5] + '؛ تجنّبه إذا ' + r[6] + ' (' + r[7] + ')').join('\n');
+// 2.07 (المحطة 1.48) مفاتيح تحاليل الملف الطبي في «زنها Pro» (LAB في src/med_ui.js) — المساعد يطابق إليها فقط، والتقييم والنصائح من جدول الملف الطبي نفسه لا من المساعد
+export const LAB_KEYS = { fbg: 'fasting blood glucose/sugar (FBS)', hba1c: 'HbA1c glycated hemoglobin', ins: 'fasting insulin', tc: 'total cholesterol', ldl: 'LDL cholesterol', hdl: 'HDL cholesterol', tg: 'triglycerides', alt: 'ALT/SGPT', ast: 'AST/SGOT', ggt: 'GGT', tsh: 'TSH', ft4: 'free T4', ft3: 'free T3', testo: 'total testosterone', ftesto: 'free testosterone', cort: 'morning cortisol', hscrp: 'hs-CRP', crp: 'CRP (standard)', hb: 'hemoglobin (Hb/HGB)', mcv: 'MCV', ferritin: 'ferritin', tsat: 'transferrin saturation', tibc: 'TIBC', vitd: 'vitamin D 25-OH', b12: 'vitamin B12', holotc: 'active B12 (holoTC)', mma: 'methylmalonic acid', fol: 'serum folate', rbcfol: 'RBC folate', b1: 'vitamin B1 thiamine', vita: 'vitamin A retinol', inr: 'INR', zn: 'zinc', cu: 'copper', ca: 'calcium (corrected)', mg: 'magnesium', k: 'potassium', phos: 'phosphorus', hco3: 'bicarbonate', pth: 'intact PTH', uic: 'urinary iodine', creat: 'creatinine', egfr: 'eGFR', uacr: 'urine albumin/creatinine ratio', ua: 'uric acid', alb: 'albumin', preal: 'prealbumin', ck: 'creatine kinase CK' };
+const LAB_KEYS_P = Object.entries(LAB_KEYS).map(([k, v]) => k + '=' + v).join('، ');
+const LAB_UNIT = /(mg|g|ng|pg|µg|ug|mcg|mmol|umol|µmol|nmol|pmol|meq|iu|miu|uiu|µiu|mu|u|ml|cells?)\s*\/\s*(dl|l|ml|ul|µl|mm3|day|min|24\s*h|hr?)\b|%|\bfl\b|\bpg\b|10\s*[\^x*]\s*\d|\bx\s*10\b|\bmm\s*\/?\s*h(r|our)?\b|ml\/min/i, LAB_TEST = /glucose|sugar|\bhb\s*a|a\s*[1l]\s*c\b|insulin|cholest|triglycer|\bldl\b|\bhdl\b|\bvldl\b|\balt\b|\bast\b|sgpt|sgot|\bggt\b|gamma|\btsh\b|\bf?t[34]\b|thyro|testost|cortisol|\bh?s?-?crp\b|reactive|ha?emoglobin|\bhb\b|\bhgb\b|\bmcv\b|\bmch|ferritin|transferrin|\btibc\b|\biron\b|vitamin|\bvit\b|\bb\s*12\b|cobalamin|folate|folic|thiamin|retinol|zinc|copper|calcium|magnes|potass|phosph|bicarb|\bpth\b|parathyroid|iodine|creatin|\begfr\b|albumin|uric|prealb|\bck\b|\bcpk\b|sodium|chlorid|platelet|\bplt\b|\bwbc\b|\brbc\b|\bhct\b|hematocrit|neutro|lymph|monocyt|eosin|basoph|bilirubin|alkaline|\balp\b|\burea\b|\bbun\b|lipase|amylase|\bpsa\b|\besr\b|\binr\b|prothrombin|\bmma\b|methylmalon|holotc|سكر|جلوكوز|كوليسترول|دهون|هيموجلوبين|فيتامين|حديد|فيريتين|كرياتينين|كالسيوم|بوتاسيوم|ماغنسيوم|زنك|إنزيم|انزيم|غدة|حمض/i, LAB_DATE = /\b(\d{1,2}[\/.-]\d{1,2}[\/.-](19|20)\d{2}|(19|20)\d{2}[\/.-]\d{1,2}[\/.-]\d{1,2})\b/, LAB_DKEY = /date|collect|report|sample|تاريخ/i;
+const LAB_PII = /\b(patient|name|pt\.?\s*name|mr\.?|mrs\.?|ms\.?|national\s*id|id\s*no|passport|mobile|phone|tel|address|e-?mail|ref(erred)?\.?\s*by|doctor|dr|signed|signature|consultant|physician|pathologist|director|birth|dob|age\s*\/|visit\s*no|file\s*no|barcode|account)\b|الاسم|اسم المريض|الرقم القومي|رقم الهوية|العنوان|الهاتف|الموبايل|المحمول|الطبيب|تاريخ الميلاد|الدكتور|د\./i;
+export function labScrub(t) {      // دفاع ثانٍ (الأول عند الأخصائي): قائمة سماح — سطر فيه رقم مع وحدة أو اسم تحليل فقط؛ لا بريد ولا هاتف ولا أرقام طويلة ولا أسطر بيانات شخصية
+  return String(t || '').split(/\r?\n/).map((l) => {
+    const dm = LAB_DKEY.test(l) && l.match(LAB_DATE); if (LAB_PII.test(l)) return dm ? 'Date: ' + dm[0] : '';
+    l = l.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, ' ').replace(/\+?\d[\d\s-]{8,}\d/g, ' ').replace(/\b\d{7,}\b/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    if (!/\d/.test(l)) return ''; return LAB_UNIT.test(l) || LAB_TEST.test(l) ? l : dm ? 'Date: ' + dm[0] : '';
+  }).filter((l) => l.length > 1).join('\n').slice(0, 6000);
+}
 const AI_P = {
   meal: 'أنت المُحلِّل في مساعد أخصائي التغذية. يصلك وصف الأخصائي لوجبات العميل بالعربية (لكل وجبة مفتاح key). حوّل كل وصف إلى استراتيجية منظمة دون أن تخترع: '
     + 'rotation = الأصناف التي تتناوب على أيام الأسبوع بترتيبها كما كُتبت (كلمة الصنف كما هي بالعربية: جبن، بيض، زبادي، حليب، لبن…)، '
@@ -213,6 +225,7 @@ const AI_P = {
     + 'لكل وجبة اختر صنفاً واحداً من كل مجموعة فيها حصص (والبروتين مصدر رئيسي واحد)، بتنوع وذوق ومنطق وجبة عربية حقيقية (الفطور فطور، والغداء غداء)، وفضّل ما يحبه العميل، ولا تكرر ما في avoid_repeat. '
     + 'why = جملة عربية قصيرة (12 كلمة أو أقل) تشرح سبب الاختيار للأخصائي. لا تكتب كميات ولا سعرات. '
     + 'أعد: {"ok":true,"meals":[{"key":"","foods":[""],"why":""}]}',
+  lab: 'أنت قارئ تقارير تحاليل طبية لأخصائي تغذية. يصلك نص مستخرج آلياً (OCR) من تقرير معمل، وقد يحوي أخطاء قراءة وأسطراً لا علاقة لها. استخرج نتائج التحاليل فقط كما هي في التقرير، بلا تفسير ولا تشخيص ولا نصيحة. لكل نتيجة: name = اسم التحليل كما في التقرير، value = الرقم فقط (صحّح أخطاء القراءة الواضحة مثل O بدل 0 أو l بدل 1)، unit = الوحدة كما في التقرير، ref = المعدل المرجعي كما في التقرير أو ""، key = أحد هذه المفاتيح إن طابق التحليل يقيناً وإلا "": ' + LAB_KEYS_P + '. لا تخترع تحليلاً أو رقماً غير موجود في النص، وتجاهل الأسماء والأرقام الشخصية والتواريخ غير تاريخ الفحص. date = تاريخ سحب العينة أو التقرير بصيغة YYYY-MM-DD إن وُجد وإلا "". أعد: {"ok":true,"date":"","items":[{"key":"","name":"","value":"","unit":"","ref":""}]}',
   tplan: 'أنت مساعد تدريب لأخصائي. يصلك برنامج تمرين مُجهّل: profile = الهدف والمستوى والمكان والمعدات المتاحة، وdays = أيام التمرين، لكل يوم d وخانات slots؛ لكل خانة مفتاح key ومجموعة عضلية g، '
     + 'وopts = تمارين مرشّحة لها بمعرفاتها id وأسمائها n ومستواها l. لكل خانة اختر معرفاً واحداً من opts الخاصة بها فقط وبحروفه تماماً (لا تخترع معرفاً ولا تنقل معرفاً من خانة إلى أخرى)، '
     + 'ونوّع بين الأيام (لا تكرر التمرين نفسه في يومين إن وُجد غيره)، وناسب المستوى والهدف والمكان، وقدّم الحركات المركّبة الكبيرة على حركات العزل. '
@@ -262,6 +275,12 @@ function aiClean(mode, o, J) {                                        // لا ي
     const M = {}; (Array.isArray(J.meals) ? J.meals : []).forEach((m) => { const set = new Set(); Object.values(m.opts || {}).forEach((a) => (Array.isArray(a) ? a : []).forEach((x) => set.add(String(x)))); M[String(m.key)] = set; });
     const meals = (Array.isArray(o.meals) ? o.meals : []).filter((m) => m && M[String(m.key)]).map((m) => ({ key: String(m.key), foods: [...new Set((Array.isArray(m.foods) ? m.foods : []).map((x) => String(x || '').trim()).filter((x) => M[String(m.key)].has(x)))].slice(0, 6), why: aiStr(m.why, 140) }));
     return { ok: true, meals };
+  }
+  if (mode === 'lab') {      // 2.07: أرقام وأسماء قصيرة فقط؛ المفتاح من القائمة المعروفة وإلا فارغ
+    const num = (v) => { const m = String(v == null ? '' : v).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',', '.').replace(/(\d|\.)[lI|]|[lI|](?=[\d.])/g, (m) => m.replace(/[lI|]/, '1')).replace(/(\d|\.)[oO]|[oO](?=[\d.])/g, (m) => m.replace(/[oO]/, '0')).match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; }, seen = new Set();
+    const items = (Array.isArray(o.items) ? o.items : []).slice(0, 80).map((x) => ({ key: x && typeof x.key === 'string' && Object.hasOwn(LAB_KEYS, x.key) ? x.key : '', name: aiStr(x && x.name, 60), value: num(x && x.value), unit: aiStr(x && x.unit, 20), ref: aiStr(x && x.ref, 40) }))
+      .filter((x) => x.name && x.value != null && Math.abs(x.value) < 1e6).map((x) => { if (x.key && seen.has(x.key)) x.key = ''; if (x.key) seen.add(x.key); return x; }).slice(0, 60);
+    const d = String(o.date || ''); return { ok: true, date: /^20\d\d-[01]\d-[0-3]\d$/.test(d) ? d : '', items };
   }
   if (mode === 'tplan') {      // 2.06: معرفات من مرشّحي الخانة نفسها فقط، ومفاتيح الطلب فقط (لا تمرين مخترع)
     const D = {}; (Array.isArray(J.days) ? J.days : []).forEach((d) => { const S = {}; (d.slots || []).forEach((x) => { S[x.key] = new Set((x.opts || []).map((y) => y.id)); }); D[d.d] = S; });
@@ -368,6 +387,7 @@ async function aiFood(req, env, db, path, body, J) {
     const a = await authed(req, db, path, body); if (a.e) return a.e;
     if (mode === 'meds') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.md.' + a.id + '.' + day, AI.medsPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي لتحليل صور الأدوية (' + AI.medsPerDay + '). حاول غداً.'); }
     else if (mode === 'plan') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.pl.' + a.id + '.' + day, AI.planPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للمخطِّط الذكي. حاول غداً.'); }
+    else if (mode === 'lab') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.lab.' + a.id + '.' + day, AI.labPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي لقراءة الفحوص (' + AI.labPerDay + '). حاول غداً.'); }
     else if (mode === 'tplan') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.tp.' + a.id + '.' + day, AI.tplanPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي لمخطِّط التمرين. حاول غداً.'); }
     else if (mode === 'recipe') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.r.' + a.id + '.' + day, AI.recipePerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للوصفات (' + AI.recipePerDay + '). حاول غداً.'); }
     else if (mode === 'meal') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.m.' + a.id + '.' + day, AI.mealPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للمساعد الذكي (' + AI.mealPerDay + ' طلباً). حاول غداً.'); }      // 1.78 (ر3)
@@ -380,6 +400,8 @@ async function aiFood(req, env, db, path, body, J) {
       opts: Object.fromEntries(Object.entries((m && m.opts) || {}).slice(0, 13).map(([k, v]) => [aiStr(k, 30), aiArr(v, 14, 50)])), avoid_repeat: aiArr(m && m.avoid_repeat, 8, 50) })).filter((m) => m.key);
     if (!ms.length) return err(400, 'empty', 'لا وجبات للتخطيط'); J.meals = ms;
     ut = 'اليوم: ' + JSON.stringify({ meals: ms, likes: aiArr(J.likes, 15, 50), feedback: aiArr(J.feedback, 8, 160) });
+  } else if (mode === 'lab') {       // 2.07: نص نتائج الفحص فقط بعد تجهيله عند الأخصائي، ويُنقّى هنا مرة ثانية؛ لا صورة ولا اسم
+    const t = labScrub(J.text); if (t.replace(/\D/g, '').length < 2) return err(400, 'empty', 'لم يُقرأ في الفحص أي رقم'); ut = 'نص التقرير:\n' + t;
   } else if (mode === 'tplan') {     // 2.06: مُجهّل تماماً — الهدف والمستوى والمكان والمعدات ومرشّحو المكتبة فقط؛ لا اسم ولا عمر ولا حالة صحية
     const P = J.prof || {}, pick1 = (v, L) => (L.includes(v) ? v : ''), LV = ['beg', 'int', 'adv'], seenD = new Set(); let budget = 300;      // سقف عام للمرشّحين (توكنات)
     const prof = { goal: pick1(P.goal, ['loss', 'gain', 'str', 'fit', 'end', 'keep', 'mob']), lvl: pick1(P.lvl, LV), place: pick1(P.place, ['home', 'gym', 'outdoor']), eqp: (Array.isArray(P.eqp) ? P.eqp : []).filter((x) => ['noeq', 'bands', 'dumbbells', 'machines'].includes(x)).slice(0, 4) };
@@ -406,7 +428,7 @@ async function aiFood(req, env, db, path, body, J) {
   if (bench && AI_PV[J.prov]) order = [J.prov];
   order = order.filter((p) => (!img || !AI_PV[p].txt) && (AI_PV[p].k === 'cf' ? !!(env.AI && env.AI.run) : !!env[AI_PV[p].key]));
   if (!order.length) return err(503, 'noai', 'المساعد الذكي غير مفعّل بعد');
-  const ck = route && !(bench && J.nocache) ? 'aic.' + b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(mode + '|' + ut.replace(/\s+/g, ' ').trim().toLowerCase() + '|' + note + '|' + img)))).slice(0, 32) : '';
+  const ck = route && mode !== 'lab' && !(bench && J.nocache) ? 'aic.' + b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(mode + '|' + ut.replace(/\s+/g, ' ').trim().toLowerCase() + '|' + note + '|' + img)))).slice(0, 32) : '';
   if (ck) {                                                       // طبقة 0: نتيجة طلب مطابق (نفس النص بعد التطبيع أو نفس الصورة) خلال 30 يوماً — بلا أي بيانات عن العميل
     const h = await one(db, 'SELECT v FROM kv WHERE k = ?', ck), i = h ? h.v.indexOf('|') : -1;
     if (i > 0 && +h.v.slice(0, i) > Date.now() - AI.cacheDays * 864e5) { try { const o = JSON.parse(h.v.slice(i + 1)); await aiTick(db, 'cache', day); return json(Object.assign(o, { cached: 1 })); } catch { /* تالفة: تُعاد */ } }
@@ -417,6 +439,7 @@ async function aiFood(req, env, db, path, body, J) {
     const left = AI.budget - (Date.now() - t0); if (left < 5000) break;
     let r; try { r = await aiCall(p, env, mode, ut, img, mime, note, Math.min(left, AI.timeout)); } catch { r = { st: 0 }; net = 1; }
     if (r.st === 429) { busy = 1; AI.cool[p] = Date.now() + 60000; if (!route) break; continue; }
+    if (r.st === 404 && p !== 'gl') { AI.cool[p] = Date.now() + 6 * 3600000; continue; }      // 1.48: نموذج غير موجود لدى المزوّد ← يُتجاوز 6 ساعات (الطبقات تضبط نفسها)
     if (r.st === 400 || r.st === 401 || r.st === 403) cfg = 1;
     if (!r.o) continue;
     await aiTick(db, p, day);
@@ -591,11 +614,15 @@ const AI_PV = {
   zai: { k: 'oai', key: 'ZAI_API_KEY', m: 'glm-4.6v-flash', u: 'https://api.z.ai/api/paas/v4/chat/completions' },
   nv: { k: 'oai', key: 'NVIDIA_API_KEY', m: 'nvidia/nemotron-3-ultra-550b-a55b', u: 'https://integrate.api.nvidia.com/v1/chat/completions', txt: 1 },      // 1.47 NVIDIA (واجهة تجريبية مجانية): نص فقط وبنفس قيود OpenRouter؛ قاس ~3 ث وعربي سليم
   or: { k: 'oai', key: 'OPENROUTER_API_KEY', m: 'nvidia/nemotron-3-ultra-550b-a55b:free', alt: ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free'], u: 'https://openrouter.ai/api/v1/chat/completions', txt: 1 },      // 1.46 OpenRouter المجاني: آخر احتياط للنص فقط (مزوّدوه المجانيون قد يدرّبون على المدخلات: لا صور ولا بيانات صحية)
+  gq20: { k: 'oai', key: 'GROQ_API_KEY', m: 'openai/gpt-oss-20b', u: 'https://api.groq.com/openai/v1/chat/completions' },        // 1.48 طبقات Groq: حد يومي مستقل لكل نموذج
+  gql3: { k: 'oai', key: 'GROQ_API_KEY', m: 'llama-3.3-70b-versatile', u: 'https://api.groq.com/openai/v1/chat/completions' },
+  cfl3: { k: 'cf', m: '@cf/meta/llama-3.3-70b-instruct-fp8-fast' },                       // 1.48 طبقات Workers AI داخل الحساب
+  cfq3: { k: 'cf', m: '@cf/qwen/qwen3-30b-a3b-fp8' },
   cf: { k: 'cf', m: '@cf/meta/llama-4-scout-17b-16e-instruct' }                           // Workers AI داخل الحساب بلا مفتاح: آخر احتياط
 };
 // الترتيب لكل نوع من قياس الدقة على 22 حالة عربية (2026-11-27): Gemini أولاً دائماً (الأدق)، ثم الأفضل في كل نوع؛ Groq ثانياً (قارب Gemini)، ثم Cloudflare (Llama 4) ممتاز في الملصقات وصور الوجبات
 // ويفشل في المكملات والأعشاب فلا يُستعمل فيها؛ وGemini Flash بطيء (~28 ث) فلا يُستعمل. يُغيَّر بلا كود: AI_ORDER_TEXT / _PHOTO / _LABEL / _STORE / _SUPP / _HERB
-const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai', 'nv', 'or'], photo: ['gl', 'groq', 'cf', 'zai'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai', 'nv', 'or'], herb: ['gl', 'groq', 'zai', 'nv', 'or'], meal: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], recipe: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], meds: ['gl', 'groq', 'zai', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
+const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai', 'nv', 'or'], photo: ['gl', 'groq', 'cf', 'zai'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai', 'nv', 'or'], herb: ['gl', 'groq', 'zai', 'nv', 'or'], meal: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], recipe: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], lab: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], meds: ['gl', 'groq', 'zai', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
 export { AI_PV, AI_ORD };
 async function aiTick(db, p, day) { const k = 'ai.p.' + day + '.' + p, r = await one(db, 'SELECT v FROM kv WHERE k = ?', k); await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String((r ? +r.v || 0 : 0) + 1)); }
 export function aiJson(t) {                                          // رد نصي ← كائن: يحذف التفكير والأسوار، ويأخذ أول { إلى آخر }، ويصلح الفواصل الزائدة
@@ -611,6 +638,7 @@ export function aiGuard(mode, c) {                                   // حارس
   if (mode === 'meds') return '';
   if (mode === 'medinfo') return AR.test(c.how + c.take + c.class) ? '' : 'lang';
   if (mode === 'labref') return AR.test(c.ar) ? '' : 'lang';
+  if (mode === 'lab') return c.items.length ? '' : 'empty';
   if (mode === 'tplan') return !c.days.some((d) => d.picks.length) ? 'empty' : c.days.some((d) => d.picks.some((x) => x.why && !AR.test(x.why))) ? 'lang' : '';
   if (mode === 'plan') return !c.meals.length ? 'empty' : c.meals.some((m) => m.why && !AR.test(m.why)) ? 'lang' : '';      // 1.80: الوصفة بالعربية
   const en = (k, p, cb, f) => k > 60 && p + cb + f > 0 && Math.abs(k - (4 * p + 4 * cb + 9 * f)) / k > 0.3;
@@ -636,9 +664,12 @@ async function aiCall(p, env, mode, ut, img, mime, note, ms) {
     if (img && P.txt) return { st: 400 };      // مزوّد نصي فقط: لا تُرسل إليه صورة أبداً
     if (img) content.push({ type: 'image_url', image_url: { url: 'data:' + mime + ';base64,' + img } });
     const messages = [{ role: 'user', content }];
-    if (P.k === 'cf') { const res = await env.AI.run(P.m, { messages, max_tokens: 4096, temperature: 0.2 }); const t = res && res.response; return { st: 200, o: t && typeof t === 'object' ? t : aiJson(t) }; }
+    if (P.k === 'cf') {
+      let res; try { res = await env.AI.run(P.m, { messages, max_tokens: 4096, temperature: 0.2 }); } catch (e) { return { st: /model|not found|5007|8007/i.test(String(e && e.message)) ? 404 : 0 }; }      // 1.48: نموذج غير متاح ← 404 فيُبرَّد
+      const t = res && (res.response != null ? res.response : res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content); return { st: 200, o: t && typeof t === 'object' ? t : aiJson(t) };
+    }
     const go = (rf) => fetch(P.u, { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env[P.key], 'user-agent': 'zenha-relay/' + VER },
-      body: JSON.stringify(Object.assign({ model: P.m, messages, temperature: 0.2, max_tokens: 6000 }, P.alt ? { models: [P.m].concat(P.alt) } : {}, rf ? { response_format: { type: 'json_object' } } : {}, p === 'zai' ? { thinking: { type: 'disabled' } } : {}, p === 'goss' ? { reasoning_effort: 'low' } : {})) });
+      body: JSON.stringify(Object.assign({ model: P.m, messages, temperature: 0.2, max_tokens: 6000 }, P.alt ? { models: [P.m].concat(P.alt) } : {}, rf ? { response_format: { type: 'json_object' } } : {}, p === 'zai' ? { thinking: { type: 'disabled' } } : {}, p === 'goss' || p === 'gq20' ? { reasoning_effort: 'low' } : {})) });
     let r = await go(1); if (r.status === 400) r = await go(0);      // مزوّد لا يقبل وضع JSON: بدونه
     if (!r.ok) return { st: r.status };
     const g = await r.json().catch(() => null), m0 = g && g.choices && g.choices[0] && g.choices[0].message;

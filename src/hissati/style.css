@@ -1172,3 +1172,5 @@ html:has(.scr.qz),body:has(.scr.qz){background:#fff!important}body:has(.scr.qz):
 /*AIFOODCSS*/
 /* 1.74 جودة النوم */
 .hw-sleep .slq{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+/* 2.07 بطاقة «🔬 فحص طبي» في الشات */
+.hxd{display:inline-flex;align-items:center;gap:10px;min-width:180px;vertical-align:middle}.hxdi{font-size:26px;line-height:1}.hxdt{display:flex;flex-direction:column;gap:2px}.hxdt small{opacity:.75;font-size:12px}

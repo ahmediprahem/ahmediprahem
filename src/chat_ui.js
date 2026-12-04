@@ -24,7 +24,7 @@ function chThread(c) {
     var cont = prev && prev.from === m.from && m.ts - prev.ts < 120000; prev = m;
     if (m.del) { out += '<div class="chb chdel' + (m.from === 'd' ? ' me' : '') + '"><span class="cht3">🚫 ' + (m.from === 'd' ? 'حذفت هذه الرسالة' : 'حُذفت هذه الرسالة') + '</span><small class="chtm">' + chTime(m.ts) + '</small></div>'; return; }      // 1.09 الحذف للجميع
     var sel = m.from === 'd' && CHT.msel === m.ts;
-    out += '<div class="chb' + (m.from === 'd' ? ' me' : '') + (cont ? ' cont' : '') + (sel ? ' sel' : '') + (m.sk || m.ski ? ' stk' : '') + '"' + (m.from === 'd' ? ' data-a="czMsel" data-v="' + m.ts + '" title="المس للحذف"' : '') + '>' + (sel ? '<button class="chdelb" data-a="czDel" data-v="' + m.ts + '">🗑 حذف للجميع</button>' : '') + (m.ctx ? '<small class="chcx">بخصوص: ' + esc(m.ctx) + '</small>' : '') + '<span class="cht3">' + (m.sk || m.ski ? chSkImg(m) : m.vo && window.HXV ? HXV.html(m.vo) : esc(m.t).replace(/\n/g, '<br>')) + '</span><small class="chtm">' + chTime(m.ts) + (m.from === 'd' ? ' <i class="' + (m.read ? 'rd' : '') + '">' + (m.read ? '✓✓' : '✓') + '</i>' : '') + '</small></div>';
+    out += '<div class="chb' + (m.from === 'd' ? ' me' : '') + (cont ? ' cont' : '') + (sel ? ' sel' : '') + (m.sk || m.ski ? ' stk' : '') + '"' + (m.from === 'd' ? ' data-a="czMsel" data-v="' + m.ts + '" title="المس للحذف"' : '') + '>' + (sel ? '<button class="chdelb" data-a="czDel" data-v="' + m.ts + '">🗑 حذف للجميع</button>' : '') + (m.ctx ? '<small class="chcx">بخصوص: ' + esc(m.ctx) + '</small>' : '') + '<span class="cht3">' + (m.sk || m.ski ? chSkImg(m) : m.vo && window.HXV ? HXV.html(m.vo) : m.doc && window.HXD ? HXD.html(m.doc, typeof lb7Btns === 'function' ? lb7Btns(m) : '') : esc(m.t).replace(/\n/g, '<br>')) + '</span><small class="chtm">' + chTime(m.ts) + (m.from === 'd' ? ' <i class="' + (m.read ? 'rd' : '') + '">' + (m.read ? '✓✓' : '✓') + '</i>' : '') + '</small></div>';
   });
   return out || '<div class="empty chempty"><p class="small">لا رسائل بعد. ما يكتبه العميل من «راسل الأخصائي» يظهر هنا مع إشعار، وتستطيع أن تبدأ أنت.</p></div>';
 }
@@ -88,7 +88,7 @@ Object.assign(A, {
   czDel: function (v) {
     var c = S.clients.filter(function (x) { return x.code === CHT.sel && x.hx; })[0], m = c && chMsgs(c).filter(function (x) { return x.from === 'd' && x.ts === +v && !x.del; })[0]; CHT.msel = 0; if (!m || !confirm('حذف الرسالة لك وللعميل؟')) { chRe(true); return; }
     if (m.vo) hxFetch('POST', '/v1/vm/del', { k: m.vo.k }, true).catch(function () { });
-    hxSend(c, { t: 'msgdel', ts: m.ts }).then(function () { m.del = 1; m.t = ''; delete m.vo; delete m.ctx; persist(c); chRe(true); toast('حُذفت الرسالة'); }).catch(hxErr);
+    hxSend(c, { t: 'msgdel', ts: m.ts }).then(function () { m.del = 1; m.t = ''; delete m.vo; delete m.doc; delete m.ctx; persist(c); chRe(true); toast('حُذفت الرسالة'); }).catch(hxErr);
   },
   czRec: function () { HXV.start(function (t) { var e = $('#chRT'); if (e) e.textContent = t; }, function () { A.czRecSend(); }).then(function () { CHT.rec = 1; chRe(true); }).catch(function (e) { toast(e.message); }); },      // 1.08 رسالة صوتية (حتى 5 دقائق، تُحذف بعد 7 أيام)
   czRecX: function () { HXV.stop(true); CHT.rec = 0; chRe(true); },

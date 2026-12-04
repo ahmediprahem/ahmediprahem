@@ -281,7 +281,7 @@ function handle(p) {
   if (p.t === 'prof') { if (p.dname) S.dname = String(p.dname).slice(0, 60); S.dph = okPh(p.dph); return true; }      // صورة الأخصائي (زنها Pro 1.42)
   if (p.t === 'gate') { setGate(p.on ? { on: 1, hour: p.hour } : null); return true; }
   if (p.t === 'read') { S.msgs.forEach((m) => { if (m.from === 'c' && m.ts <= p.upTo) m.read = true; }); return true; }
-  if (p.t === 'msgdel') { const m = S.msgs.find((x) => x.from === 'd' && x.ts === p.ts); if (m) { m.del = 1; m.t = ''; delete m.vo; } return true; }   // 1.09 حذف الأخصائي لرسالته
+  if (p.t === 'msgdel') { const m = S.msgs.find((x) => x.from === 'd' && x.ts === p.ts); if (m) { m.del = 1; m.t = ''; delete m.vo; delete m.doc; } return true; }   // 1.09 حذف الأخصائي لرسالته
   return false;
 }
 function readReceipt() { S.unreadC = 0; const last = S.msgs.filter((m) => m.from === 'd').slice(-1)[0]; if (last && !last.rr) { last.rr = 1; send({ t: 'read', upTo: last.ts }); } }
@@ -1780,6 +1780,7 @@ function tabFile() {
   return '<div class="row" style="justify-content:space-between"><h2>ملفي الصحي</h2></div>'
     + '<section class="card stack"><div class="stats3">' + tile(lw != null ? hfN(lw) : null, 'الوزن (كجم)') + tile(bmi, 'مؤشر الكتلة') + tile(mi.waist != null ? hfN(mi.waist) : ((S.checks || []).slice(-1)[0] || {}).waist, 'الخصر (سم)') + '</div><div class="stats3">' + tile(I1.fat != null ? hfN(I1.fat) + '%' : null, 'دهون InBody') + tile(I1.mus != null ? hfN(I1.mus) : null, 'عضل (كجم)') + tile(Lb.length || null, 'فحوصات') + '</div>'
     + '<label class="whrow"><span>أرسل قياساتي ونتائجي الجديدة لأخصائيي تلقائياً</span><input type="checkbox" data-act="hfTog"' + (S.hfSend === 0 ? '' : ' checked') + '></label>'
+    + '<label class="whrow"><span>اسمح للمساعد الذكي بقراءة أرقام فحوصي لأخصائيي (بدون اسمي)</span><input type="checkbox" data-act="labTog"' + (S.labAI ? ' checked' : '') + '></label>'
     + (unsent ? '<button class="btn sm sec" data-act="hfSendAll">أرسل ' + unsent + ' محفوظة على جوالي فقط</button>' : '') + '<p class="dim">بيانات صحية حساسة: تُشفَّر على جوالك ولا يقرؤها إلا أخصائيك. لا تفسير طبي هنا، وأخصائيك هو من يقرأ نتائجك.</p></section>'
     + sec('⚖', 'الوزن', (wl || '<p class="dim">قياسك الأسبوعي يظهر هنا.</p>') + '<p class="dim">المنحنى الكامل في «تقدّمي».</p>', 'wkGo', 'قياس الأسبوع')
     + sec('📏', 'قياسات الجسم', mrows || '<p class="dim">الخصر والصدر والأرداف والذراع والفخذ، كل أسبوعين مثلاً.</p>', 'hfNew" data-v="meas', 'قياس جديد')
@@ -1877,6 +1878,20 @@ function shrink(file, dims) {
     im.onload = () => { const out = dims.map(([mx, q]) => { const k = Math.min(1, mx / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height); return cv.toDataURL('image/jpeg', q); }); res(out); };
     im.onerror = () => rej(new Error('تعذّر فتح الصورة')); fr.onload = () => { im.src = fr.result; }; fr.onerror = () => rej(new Error('تعذّر قراءة الصورة')); fr.readAsDataURL(file);
   });
+}
+// 2.07 «🔬 فحص طبي»: صورة أو PDF تُشفَّر على الجوال (HXD) وتصل لأخصائيك وحده؛ القراءة الذكية تتم عنده فقط وبموافقتك (S.labAI)
+function labPick() { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf'; inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { labSend(inp.files && inp.files[0]); inp.remove(); }; inp.click(); }
+async function labSend(file) {
+  if (!file || !window.HXD) return;
+  const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''); if (!pdf && !/^image\//.test(file.type)) { toast('أرسل صورة أو ملف PDF فقط'); return; }
+  if (pdf && file.size > HXD.MAX) { toast('الملف أكبر من 4 ميجابايت'); return; }
+  toast('جارٍ تشفير الفحص وإرساله…');
+  try {
+    let blob = pdf ? new Blob([await file.arrayBuffer()], { type: 'application/pdf' }) : null;
+    if (!pdf) { const [a] = await shrink(file, [[2200, 0.85]]), bin = atob(a.split(',')[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); blob = new Blob([u8], { type: 'image/jpeg' }); }
+    const doc = await HXD.upload(blob, pdf ? (file.name || 'فحص.pdf') : 'فحص.jpg', (p, o) => api('POST', p, o)), ts = now(), m = { from: 'c', t: '🔬 فحص طبي', ts, doc };
+    S.msgs.push(m); S.msgs = S.msgs.slice(-300); save(); await send({ t: 'msg', text: m.t, doc, lab: 1, ai: S.labAI ? 1 : 0, ts }); toast('✓ وصل الفحص لأخصائيك'); render();
+  } catch (e) { toast(e.message || 'تعذّر إرسال الفحص'); }
 }
 // 1.86 «💊 صوّر أدويتك»: صورة واحدة لكل العلب تُشفَّر لأخصائيك وحده (يحلّلها هو في «زنها Pro»)؛ لا يظهر هنا أي تحليل
 async function medTake(file) {
@@ -2334,6 +2349,10 @@ function sheetHtml() {
     h = V.post && V.post.k === 'b' ? 'تأجيل الصورة الشهرية' : 'تأجيل قياس الأسبوع'; b = postSheet();
   } else if (sheet.t === 'achs') {
     h = 'إنجازاتي'; b = achSheet();
+  } else if (sheet.t === 'labok') {                                // 2.07 موافقة مرة واحدة على القراءة الذكية للفحوص
+    h = 'إرسال فحص طبي لأخصائيك'; b = '<div class="stack"><p>صوّر الفحص أو اختر ملف PDF. يُشفَّر على جوالك ويصل لأخصائيك وحده.</p>'
+      + '<div class="banner info">' + I('lock') + '<span>هل تسمح أن يقرأ المساعد الذكي <b>أرقام</b> الفحص لأخصائيك ليوفّر وقته؟ القراءة تتم عند أخصائيك، ولا يُرسل للمساعد اسمك ولا رقمك ولا صورة الفحص، بل نص النتائج فقط. أخصائيك يراجع كل رقم قبل حفظه.</span></div>'
+      + '<button class="btn" data-act="labOk" data-v="1">أوافق، وأختار الفحص</button><button class="btn sec" data-act="labOk" data-v="0">أرسله بدون قراءة ذكية</button><p class="dim small">تقدر تغيّر اختيارك في أي وقت من «ملفي الصحي».</p></div>';
   } else if (sheet.t === 'cert') {
     h = 'شهادة التقدير'; b = certSheet();
   } else if (sheet.t === 'habits') {
@@ -2365,7 +2384,7 @@ function bubbles() {
     const mine = m.from === 'c', d = new Date(m.ts).toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'short' }), sep = d !== last ? '<span class="daysep">' + d + '</span>' : '', cont = !sep && prev && prev.from === m.from && m.ts - prev.ts < 120000; last = d; prev = m;
     if (m.del) return sep + '<div class="bub mdel' + (mine ? ' me' : '') + '">🚫 ' + (mine ? 'حذفت هذه الرسالة' : 'حُذفت هذه الرسالة') + '<div class="mt"><span>' + hm(m.ts) + '</span></div></div>';      // 1.09 الحذف للجميع
     const sel = mine && V.msel === m.ts;
-    return sep + '<div class="bub' + (mine ? ' me' : '') + (cont ? ' cont' : '') + (sel ? ' sel' : '') + (m.sk || m.ski ? ' stk' : '') + '"' + (mine ? ' data-act="msel" data-v="' + m.ts + '" title="المس للحذف"' : '') + '>' + (m.ctx ? '<span class="cx">بخصوص: ' + esc(m.ctx) + '</span><br>' : '') + (m.sk || m.ski ? skImg(m, mine) : m.vo && window.HXV ? HXV.html(m.vo) : esc(m.t)) + (sel ? '<button class="mdelb" data-act="mdel" data-v="' + m.ts + '">🗑 حذف للجميع</button>' : '')
+    return sep + '<div class="bub' + (mine ? ' me' : '') + (cont ? ' cont' : '') + (sel ? ' sel' : '') + (m.sk || m.ski ? ' stk' : '') + '"' + (mine ? ' data-act="msel" data-v="' + m.ts + '" title="المس للحذف"' : '') + '>' + (m.ctx ? '<span class="cx">بخصوص: ' + esc(m.ctx) + '</span><br>' : '') + (m.sk || m.ski ? skImg(m, mine) : m.vo && window.HXV ? HXV.html(m.vo) : m.doc && window.HXD ? HXD.html(m.doc) : esc(m.t)) + (sel ? '<button class="mdelb" data-act="mdel" data-v="' + m.ts + '">🗑 حذف للجميع</button>' : '')
       + '<div class="mt"><span>' + hm(m.ts) + '</span>' + (mine ? '<span class="' + (m.read ? 'rd' : '') + '">' + (m.read ? '✓✓ قُرئت' : S.outbox.some((q) => q.t === 'msg' && q.ts === m.ts) ? '◷ بانتظار الإنترنت' : '✓ أُرسلت') + '</span>' : '') + '</div></div>';
   }).join('');
 }
@@ -2388,7 +2407,7 @@ function scrChat() {
     + (S.ctx ? '<div class="ctxbar">' + I('utensils') + '<span>بخصوص: ' + esc(S.ctx) + '</span><button class="link" data-act="ctxClear" aria-label="إزالة">' + I('x') + '</button></div>' : '')
     + (V.vrec ? '<div class="composer vrec"><button class="vx" data-act="vcancel" aria-label="إلغاء التسجيل">' + I('x') + '</button><span class="vdot" aria-hidden="true"></span><b id="vrT">0:00</b><span class="dim">' + (V.vrec === 2 ? 'جارٍ الإرسال…' : 'يسجّل… حتى 5 دقائق') + '</span><button class="snd" data-act="vsend" aria-label="إرسال الرسالة الصوتية"' + (V.vrec === 2 ? ' disabled' : '') + '>' + I('send') + '</button></div>'
       : (V.skp ? skPanel() : '')
-      + '<div class="composer">' + (window.HXSK ? '<button class="mic' + (V.skp ? ' on' : '') + '" data-act="skp" aria-label="الملصقات" aria-expanded="' + !!V.skp + '">😊</button>' : '') + '<button class="mic" data-act="medph" aria-label="صوّر أدويتك لأخصائيك" title="صوّر أدويتك لأخصائيك">💊</button>' + '<textarea id="chatIn" rows="1" maxlength="2000" placeholder="اكتب رسالتك…" aria-label="رسالتك"></textarea>' + (window.HXV && HXV.ok() ? '<button class="mic" data-act="vrec" aria-label="تسجيل رسالة صوتية">🎤</button>' : '') + '<button class="snd" data-act="sendc" aria-label="إرسال">' + I('send') + '</button></div>') + '</div></div>';
+      + '<div class="composer">' + (window.HXSK ? '<button class="mic' + (V.skp ? ' on' : '') + '" data-act="skp" aria-label="الملصقات" aria-expanded="' + !!V.skp + '">😊</button>' : '') + '<button class="mic" data-act="medph" aria-label="صوّر أدويتك لأخصائيك" title="صوّر أدويتك لأخصائيك">💊</button>' + (window.HXD ? '<button class="mic" data-act="labAtt" aria-label="أرسل فحصاً طبياً لأخصائيك" title="أرسل فحصاً طبياً (صورة أو PDF)">🔬</button>' : '') + '' + '<textarea id="chatIn" rows="1" maxlength="2000" placeholder="اكتب رسالتك…" aria-label="رسالتك"></textarea>' + (window.HXV && HXV.ok() ? '<button class="mic" data-act="vrec" aria-label="تسجيل رسالة صوتية">🎤</button>' : '') + '<button class="snd" data-act="sendc" aria-label="إرسال">' + I('send') + '</button></div>') + '</div></div>';
 }
 function sendMsg(text) {
   text = String(text || '').trim().slice(0, 2000); if (!text || S.removed) return false;
@@ -2671,8 +2690,8 @@ document.addEventListener('click', (e) => {
     case 'sk': { const S0 = window.HXST && HXST[v]; if (!S0 || S.removed) break; V.skp = 0; const m = { from: 'c', t: 'ملصق: ' + S0[1], ts: now(), sk: v }; S.msgs.push(m); S.msgs = S.msgs.slice(-300); send({ t: 'msg', text: m.t, sk: v, ts: m.ts }).then(render); break; }
     case 'msel': V.msel = V.msel === +v ? 0 : +v; break;
     case 'mdel': { const m = S.msgs.find((x) => x.from === 'c' && x.ts === +v && !x.del); V.msel = 0; if (!m || !confirm('حذف الرسالة لك ولأخصائيك؟')) break;
-      const q = S.outbox.findIndex((x) => x.t === 'msg' && x.ts === m.ts); if (m.vo) api('POST', '/v1/vm/del', { k: m.vo.k }).catch(() => { });
-      m.del = 1; m.t = ''; delete m.vo; delete m.ctx; if (q >= 0) { S.outbox.splice(q, 1); save(); } else send({ t: 'msgdel', ts: m.ts }); toast('حُذفت الرسالة'); break; }
+      const q = S.outbox.findIndex((x) => x.t === 'msg' && x.ts === m.ts); if (m.vo) api('POST', '/v1/vm/del', { k: m.vo.k }).catch(() => { }); if (m.doc) api('POST', '/v1/vm/del', { k: m.doc.k }).catch(() => { });
+      m.del = 1; m.t = ''; delete m.vo; delete m.doc; delete m.ctx; if (q >= 0) { S.outbox.splice(q, 1); save(); } else send({ t: 'msgdel', ts: m.ts }); toast('حُذفت الرسالة'); break; }
     case 'vcancel': HXV.stop(true); V.vrec = 0; break;
     case 'vsend': { if (V.vrec !== 1) return; V.vrec = 2; render(); HXV.stop().then((r) => r ? HXV.upload(r, (p, o) => api('POST', p, o)) : null).then((vo) => { V.vrec = 0; if (!vo) { render(); return; } const m = { from: 'c', t: HXV.label(vo.d), ts: now(), vo }; S.msgs.push(m); S.msgs = S.msgs.slice(-300); return send({ t: 'msg', text: m.t, vo, ts: m.ts }).then(render); }).catch((e) => { V.vrec = 0; render(); toast('تعذّر إرسال الرسالة الصوتية: ' + e.message); }); return; }
     case 'sendc': { const t = $('#chatIn'); if (!sendMsg(t && t.value)) return; focusChat = true; break; }
@@ -2713,6 +2732,9 @@ document.addEventListener('click', (e) => {
       }).then(() => { V.busy = false; render(); return pushSetup(true); }).then(render).catch(() => { });
       return;
     }
+    case 'labTog': { S.labAI = el.checked ? 1 : 0; save(); toast(S.labAI ? 'سيقرأ المساعد أرقام فحوصك الجديدة لأخصائيك' : 'لن تُقرأ فحوصك الجديدة بالمساعد الذكي'); break; }
+    case 'labAtt': { if (S.labAI == null) { sheet = { t: 'labok' }; render(); break; } labPick(); break; }
+    case 'labOk': { S.labAI = v === '1' ? 1 : 0; save(); sheet = null; render(); labPick(); break; }
     case 'medph': { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment'); inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { medTake(inp.files && inp.files[0]); inp.remove(); }; inp.click(); break; }
     case 'photo': { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment'); inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { phTake(inp.files && inp.files[0], +v); inp.remove(); }; inp.click(); return; }
     case 'rcp': sheet = { t: 'rcp', k: v }; break;
