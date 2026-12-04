@@ -561,3 +561,8 @@ header .hdast{display:none!important}
 .mfws{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mfw{border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 .mfsec[data-mf="l"] .mflab{flex:2 1 260px}.mfsec[data-mf="l"] select{width:100%}
 .mfsec .mfnew[hidden]{display:none}
+/* 2.02 الوسائط: أربعة تبويبات للصور */
+.mdseg{margin:0 0 12px}.mdseg button small{opacity:.7;margin-inline-start:4px}
+.mdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
+.mdgrid figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.mdgrid img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;cursor:zoom-in}
+.mdgrid figcaption{font-size:12px;padding:6px 8px}.mdcard h4{margin:14px 0 0}

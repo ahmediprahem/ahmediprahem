@@ -27,8 +27,9 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await cPoll(); await d.evaluate(() => DPApp.A.tab('hx')); await hxCheck(); let c = await C();
   assert.strictEqual(c.weight, 84.5); assert.strictEqual(c.hx.checks[0].waist, 93); assert.strictEqual(c.hx.wkimgs[0].kind, 'inb'); assert(c.hx.bodies[0].pub); assert(c.med.visits.some((v) => v.w === 84.5 && v.waist === 93));
   await d.click('.rail [data-a="home"]'); const td = await d.textContent('.wktodo'); assert(/قياس أسبوعي جديد/.test(td) && /صورة تقدم جديدة/.test(td), td);
-  await d.click('.wktodo .wkgo:has-text("قياس أسبوعي جديد")'); await d.waitForSelector('.ci .ciimgs img'); const ci = await d.textContent('.ci'); assert(/قياسات «زنها» الأسبوعية/.test(ci) && /إنبودي/.test(ci) && /قبل وبعد/.test(ci) && /يوافق على نشر/.test(ci), ci);
-  await d.click('.ci .ciimgs img'); await d.waitForSelector('.cizoom img'); await d.click('.cizoom');
-  ok('«حصة»: القياس يحدّث الوزن ويُضاف زيارة في الملف الطبي، والصور تظهر في «الحضور» (إنبودي، قبل وبعد، حالة الموافقة) مع تكبير، والفرز ينبّه للجديد');
+  await d.click('.wktodo .wkgo:has-text("قياس أسبوعي جديد")'); await d.waitForSelector('.ci'); const ci = await d.textContent('.ci'); assert(/قياسات «زنها» الأسبوعية/.test(ci) && /في «الوسائط»/.test(ci), ci);      // 2.02: الصور في «الوسائط»
+  await d.click('.rail [data-a="home"]'); await d.click('.wktodo .wkgo:has-text("صورة تقدم جديدة")'); await d.waitForSelector('main .mdba img'); assert(/يوافق على نشر/.test(await d.textContent('main .mdcard')));
+  await d.click('main .mdseg [data-v="inb"]'); await d.click('main .mdgrid img'); await d.waitForSelector('.cizoom img'); await d.click('.cizoom');
+  ok('«حصة»: القياس يحدّث الوزن ويُضاف زيارة في الملف الطبي، والصور تظهر في «الوسائط» (قبل وبعد وحالة الموافقة، InBody) مع تكبير، والفرز ينبّه للجديد');
   assert.deepStrictEqual(errs, []); await close(); console.log('\nنجح ' + n + ' اختبارات القياس الأسبوعي');
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1500)); console.log('أخطاء:', JSON.stringify(errs).slice(0, 600)); process.exit(1); });

@@ -36,6 +36,29 @@ function phCard(c) {
       + (p.cm ? '<p class="phcm">✓ ' + esc(p.cm) + '</p>' : '<p class="phq">' + PH_QUICK.map(function (q) { return '<button class="sec sm" data-a="phCm" data-v="' + p.id + '" data-t="' + esc(q) + '">' + q + '</button>'; }).join('') + '<button class="sec sm" data-a="phCm" data-v="' + p.id + '" data-t="">✎ تعليق</button></p>') + '</figcaption></figure>';
   }).join('') + '</div></div>';
 }
+// ---------- 2.02 «الوسائط» (البند 6 في docs/todo_199_AR.md): «صور الوجبات» صار أربعة تبويبات — قبل وبعد، الوجبات، InBody، التحاليل.
+// كلها صور يرسلها العميل من «زنها» أصلاً (c.hx.bodies، c.hx.photos، c.hx.wkimgs بنوعيها) — لا تغيير في الرسائل ولا المحطة؛ صور التقدم وصور القياس الأسبوعي خرجت من «الحضور».
+var MD_T = [['body', 'قبل وبعد'], ['meal', 'الوجبات'], ['inb', 'InBody'], ['lab', 'التحاليل']];
+function mdImgs(c, k) { var x = c.hx || {}; return k === 'body' ? (x.bodies || []) : k === 'meal' ? (x.photos || []) : (x.wkimgs || []).filter(function (q) { return q.kind === k; }); }
+function mdDate(t) { return new Date(t).toLocaleDateString('ar', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function mdGrid(L, cap) { return '<div class="mdgrid">' + L.slice().reverse().map(function (q) { return '<figure><img alt="' + esc(cap) + ' ' + mdDate(q.ts) + '" src="' + q.img + '" data-a="ciZoom" loading="lazy"><figcaption>' + esc(cap) + ' • ' + mdDate(q.ts) + '</figcaption></figure>'; }).join('') + '</div>'; }
+function mdBody(c) {
+  var bd = mdImgs(c, 'body'); if (!bd.length) return '<p class="small dim mdempty">لا صور تقدّم بعد. يرسلها العميل من «زنها» (الصورة الشهرية).</p>';
+  var a = bd[0], b = bd[bd.length - 1];
+  return '<div class="cibd mdba"><figure><img alt="البداية" src="' + a.img + '" data-a="ciZoom"><figcaption>البداية • ' + mdDate(a.ts) + '</figcaption></figure>' + (bd.length > 1 ? '<figure><img alt="الآن" src="' + b.img + '" data-a="ciZoom"><figcaption>الآن • ' + mdDate(b.ts) + '</figcaption></figure>' : '') + '</div>'
+    + '<p class="small">' + bd.length + ' صور • ' + (b.pub ? '✓ يوافق على نشر الأخيرة بعد إخفاء الوجه وأي بيانات' : 'لا يوافق على النشر — للمتابعة فقط') + '</p>' + (bd.length > 2 ? '<h4>كل الصور</h4>' + mdGrid(bd, 'صورة التقدّم') : '');
+}
+function mdTab(c) {
+  var x = c.hx || {}, n = {}; MD_T.forEach(function (t) { n[t[0]] = mdImgs(c, t[0]).length; });
+  var k = x.bdNew ? 'body' : (S.mdTc === c.code && S.mdT) || (x.phNew  ? 'meal' : n.meal ? 'meal' : (MD_T.filter(function (t) { return n[t[0]]; })[0] || MD_T[1])[0]);
+  if (k === 'body' && x.bdNew) { x.bdNew = 0; persist(c); }
+  var seg = '<div class="cfseg mdseg" role="tablist" aria-label="أنواع الوسائط">' + MD_T.map(function (t) { return '<button role="tab" data-a="mdT" data-v="' + t[0] + '" aria-selected="' + (t[0] === k) + '"' + (t[0] === k ? ' class="on"' : '') + '>' + t[1] + ' <small>' + n[t[0]] + '</small></button>'; }).join('') + '</div>';
+  var body = k === 'meal' ? phCard(c) : '<div class="ucard mdcard"><h3>' + (k === 'body' ? '📸 قبل وبعد' : k === 'inb' ? '🧬 صور InBody' : '🔬 صور التحاليل') + '</h3>'
+    + (k === 'body' ? mdBody(c) : n[k] ? mdGrid(mdImgs(c, k), k === 'inb' ? 'InBody' : 'تحاليل') : '<p class="small dim mdempty">لا صور ' + (k === 'inb' ? 'InBody' : 'تحاليل') + ' بعد. يرفقها العميل مع القياس الأسبوعي في «زنها».</p>') + '</div>';
+  return seg + body;
+}
+A.mdT = function (v) { var c = cur(); S.mdT = v; S.mdTc = c && c.code; main(); };
+A.mdOpen = function (v) { var c = cur(); S.mdT = v; S.mdTc = c && c.code; S.tab = 'ph'; main(); };
 // ---------- الإجراءات والربط
 Object.assign(A, {
   rcEdit: function (v) { if (!v || RC.edit === v) { RC.edit = null; main(); return; } var r = rcAll()[v] || {}, b = bkEff(v); RC.edit = v; if (b) BK_CATS.forEach(function (c, i) { if (b.m[i]) BK.open[c[0]] = true; });     // القسم المطوي يُفتح ليظهر المحرر

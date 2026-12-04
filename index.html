@@ -561,6 +561,11 @@ header .hdast{display:none!important}
 .mfws{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mfw{border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 .mfsec[data-mf="l"] .mflab{flex:2 1 260px}.mfsec[data-mf="l"] select{width:100%}
 .mfsec .mfnew[hidden]{display:none}
+/* 2.02 الوسائط: أربعة تبويبات للصور */
+.mdseg{margin:0 0 12px}.mdseg button small{opacity:.7;margin-inline-start:4px}
+.mdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
+.mdgrid figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.mdgrid img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;cursor:zoom-in}
+.mdgrid figcaption{font-size:12px;padding:6px 8px}.mdcard h4{margin:14px 0 0}
 </style><style id="thm">/* ===== ثيم «Linear داكن» (وهو أيضاً أساس الثيم «الزجاجي» الذي يضيف فوقه theme_glass.css) — طبقة إضافية فقط، لا تُحذف قواعد القالب الكلاسيكي ولا تُعطَّل. يعمل عند html:is([data-theme="linear"],[data-theme="glass"]) وعلى الشاشة فقط (الطباعة والتصدير كما هما). ===== */
 @media screen{
 html:is([data-theme="linear"],[data-theme="glass"]){color-scheme:dark;--lbg:#0b1329;--lpanel:rgba(255,255,255,.045);--lpanel2:rgba(255,255,255,.08);--lline:rgba(255,255,255,.10);--lline2:rgba(255,255,255,.2);--ltext:#f4f6fc;--lmut:#a3b2d6;--lacc:#22c55e;--lacc-d:#052e16;--lglow:rgba(34,197,94,.22);--lerr:#fca5a5;--lwarn:#fde68a}
@@ -10738,6 +10743,29 @@ function phCard(c) {
       + (p.cm ? '<p class="phcm">✓ ' + esc(p.cm) + '</p>' : '<p class="phq">' + PH_QUICK.map(function (q) { return '<button class="sec sm" data-a="phCm" data-v="' + p.id + '" data-t="' + esc(q) + '">' + q + '</button>'; }).join('') + '<button class="sec sm" data-a="phCm" data-v="' + p.id + '" data-t="">✎ تعليق</button></p>') + '</figcaption></figure>';
   }).join('') + '</div></div>';
 }
+// ---------- 2.02 «الوسائط» (البند 6 في docs/todo_199_AR.md): «صور الوجبات» صار أربعة تبويبات — قبل وبعد، الوجبات، InBody، التحاليل.
+// كلها صور يرسلها العميل من «زنها» أصلاً (c.hx.bodies، c.hx.photos، c.hx.wkimgs بنوعيها) — لا تغيير في الرسائل ولا المحطة؛ صور التقدم وصور القياس الأسبوعي خرجت من «الحضور».
+var MD_T = [['body', 'قبل وبعد'], ['meal', 'الوجبات'], ['inb', 'InBody'], ['lab', 'التحاليل']];
+function mdImgs(c, k) { var x = c.hx || {}; return k === 'body' ? (x.bodies || []) : k === 'meal' ? (x.photos || []) : (x.wkimgs || []).filter(function (q) { return q.kind === k; }); }
+function mdDate(t) { return new Date(t).toLocaleDateString('ar', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function mdGrid(L, cap) { return '<div class="mdgrid">' + L.slice().reverse().map(function (q) { return '<figure><img alt="' + esc(cap) + ' ' + mdDate(q.ts) + '" src="' + q.img + '" data-a="ciZoom" loading="lazy"><figcaption>' + esc(cap) + ' • ' + mdDate(q.ts) + '</figcaption></figure>'; }).join('') + '</div>'; }
+function mdBody(c) {
+  var bd = mdImgs(c, 'body'); if (!bd.length) return '<p class="small dim mdempty">لا صور تقدّم بعد. يرسلها العميل من «زنها» (الصورة الشهرية).</p>';
+  var a = bd[0], b = bd[bd.length - 1];
+  return '<div class="cibd mdba"><figure><img alt="البداية" src="' + a.img + '" data-a="ciZoom"><figcaption>البداية • ' + mdDate(a.ts) + '</figcaption></figure>' + (bd.length > 1 ? '<figure><img alt="الآن" src="' + b.img + '" data-a="ciZoom"><figcaption>الآن • ' + mdDate(b.ts) + '</figcaption></figure>' : '') + '</div>'
+    + '<p class="small">' + bd.length + ' صور • ' + (b.pub ? '✓ يوافق على نشر الأخيرة بعد إخفاء الوجه وأي بيانات' : 'لا يوافق على النشر — للمتابعة فقط') + '</p>' + (bd.length > 2 ? '<h4>كل الصور</h4>' + mdGrid(bd, 'صورة التقدّم') : '');
+}
+function mdTab(c) {
+  var x = c.hx || {}, n = {}; MD_T.forEach(function (t) { n[t[0]] = mdImgs(c, t[0]).length; });
+  var k = x.bdNew ? 'body' : (S.mdTc === c.code && S.mdT) || (x.phNew  ? 'meal' : n.meal ? 'meal' : (MD_T.filter(function (t) { return n[t[0]]; })[0] || MD_T[1])[0]);
+  if (k === 'body' && x.bdNew) { x.bdNew = 0; persist(c); }
+  var seg = '<div class="cfseg mdseg" role="tablist" aria-label="أنواع الوسائط">' + MD_T.map(function (t) { return '<button role="tab" data-a="mdT" data-v="' + t[0] + '" aria-selected="' + (t[0] === k) + '"' + (t[0] === k ? ' class="on"' : '') + '>' + t[1] + ' <small>' + n[t[0]] + '</small></button>'; }).join('') + '</div>';
+  var body = k === 'meal' ? phCard(c) : '<div class="ucard mdcard"><h3>' + (k === 'body' ? '📸 قبل وبعد' : k === 'inb' ? '🧬 صور InBody' : '🔬 صور التحاليل') + '</h3>'
+    + (k === 'body' ? mdBody(c) : n[k] ? mdGrid(mdImgs(c, k), k === 'inb' ? 'InBody' : 'تحاليل') : '<p class="small dim mdempty">لا صور ' + (k === 'inb' ? 'InBody' : 'تحاليل') + ' بعد. يرفقها العميل مع القياس الأسبوعي في «زنها».</p>') + '</div>';
+  return seg + body;
+}
+A.mdT = function (v) { var c = cur(); S.mdT = v; S.mdTc = c && c.code; main(); };
+A.mdOpen = function (v) { var c = cur(); S.mdT = v; S.mdTc = c && c.code; S.tab = 'ph'; main(); };
 // ---------- الإجراءات والربط
 Object.assign(A, {
   rcEdit: function (v) { if (!v || RC.edit === v) { RC.edit = null; main(); return; } var r = rcAll()[v] || {}, b = bkEff(v); RC.edit = v; if (b) BK_CATS.forEach(function (c, i) { if (b.m[i]) BK.open[c[0]] = true; });     // القسم المطوي يُفتح ليظهر المحرر
@@ -11657,14 +11685,14 @@ function ciProgress(c) {
   var x = c.hx || {}, ch = (x.checks || []).slice(-6), im = (x.wkimgs || []).slice(-6).reverse(), bd = x.bodies || [], h = '';
   var ps = (c.hx && c.hx.posts) || []; if (ps.length) h += '<section class="ucard"><h3>⏸ تأجيلات القياس</h3><div class="ciws">' + ps.slice(-4).reverse().map(function (q) { return '<span class="ciw">' + (q.k === 'b' ? '📸 الصورة الشهرية' : '⚖ القياس الأسبوعي') + ' <b>' + esc(q.why || '—') + '</b>' + (q.note ? ' <small>«' + esc(q.note) + '»</small>' : '') + ' <small>' + new Date(q.ts).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + ' ← ' + new Date(q.until).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + '</small></span>'; }).join('') + '</div></section>';
   if (ch.length) h += '<section class="ucard"><h3>⚖ قياسات «زنها» الأسبوعية</h3><div class="ciws">' + ch.map(function (q, i) { var dd = i ? q.w - ch[i - 1].w : 0; return '<span class="ciw">' + new Date(q.ts).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + ' <b>' + num(q.w) + '</b>' + (i ? ' ' + ciArrow(dd) : '') + (q.waist ? ' • خصر ' + num(q.waist) : '') + '</span>'; }).join('') + '</div>'
-    + (im.length ? '<div class="ciimgs">' + im.map(function (q) { return '<figure><img alt="" src="' + q.img + '" data-a="ciZoom"><figcaption>' + (q.kind === 'inb' ? 'إنبودي' : 'تحاليل') + ' • ' + new Date(q.ts).toLocaleDateString('ar') + '</figcaption></figure>'; }).join('') + '</div>' : '') + '</section>';
+    + (im.length ? '<p class="small">📎 ' + im.length + ' صور مرفقة (InBody والتحاليل) في «الوسائط». <button class="link" data-a="tab" data-v="ph">افتح الوسائط</button></p>' : '') + '</section>';      /* 2.02 */
   /* 2.01: قياسات الجسم وInBody والفحوصات من «زنها» انتقلت إلى «الملف الطبي» (mfSections) */
   var wl = x.wlogs || {}, wn = Object.keys(wl); if (wn.length) { h += '<section class="ucard"><h3>🏋 أوزان التمرين من «حصتي»</h3><div class="ciws">' + wn.slice(-12).map(function (n) { var a = wl[n].slice().sort(function (p, q) { return p.ts - q.ts; }), l = a[a.length - 1], pv = a[a.length - 2], top = function (o) { return o.sets.reduce(function (m, s) { return !m || s.w > m.w || (s.w === m.w && s.r > m.r) ? s : m; }, null); }, tl = top(l), tp = pv && top(pv); return '<span class="ciw">' + esc(n) + ' <b>' + (tl.w ? num(tl.w) + '×' : '') + num(tl.r) + '</b>' + (tp && tp.w !== tl.w ? ' <small>' + (tl.w > tp.w ? '↑' : '↓') + num(Math.abs(tl.w - tp.w)) + ' كجم</small>' : '') + ' <small>' + new Date(l.ts).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + '</small></span>'; }).join('') + '</div></section>'; }
-  if (bd.length) { var a = bd[0], b = bd[bd.length - 1]; h += '<section class="ucard"><h3>📸 قبل وبعد</h3><div class="cibd"><figure><img alt="" src="' + a.img + '" data-a="ciZoom"><figcaption>البداية • ' + new Date(a.ts).toLocaleDateString('ar') + '</figcaption></figure>' + (bd.length > 1 ? '<figure><img alt="" src="' + b.img + '" data-a="ciZoom"><figcaption>الآن • ' + new Date(b.ts).toLocaleDateString('ar') + '</figcaption></figure>' : '') + '</div><p class="small">' + bd.length + ' صور • ' + (b.pub ? '✓ يوافق على نشر الأخيرة بعد إخفاء الوجه وأي بيانات' : 'لا يوافق على النشر — للمتابعة فقط') + '</p></section>'; }
+  if (bd.length) h += '<p class="small cimd">📸 صور «قبل وبعد» (' + bd.length + ') في «الوسائط». <button class="link" data-a="mdOpen" data-v="body">افتح</button></p>';      /* 2.02 */
   return h;
 }
-(function (f) { ciTab = function (c) { var h = f.apply(this, arguments); if (c.hx) { c.hx.wkNew = 0; c.hx.bdNew = 0; } return h.replace("<section class=\"ucard\"><h3>⚖ الوزن</h3>", ciProgress(c) + "<section class=\"ucard\"><h3>⚖ الوزن</h3>"); }; })(ciTab);
-(function (f) { wkItems = function () { var out = f.apply(this, arguments), hid = wkHidden(); S.clients.forEach(function (c) { var x = c.hx; if (!x) return; if (x.wkNew && !hid[c.code + ':wk']) out.push({ c: c, pri: 1, ic: '⚖', txt: 'قياس أسبوعي جديد من «زنها»', tab: 'ci', key: c.code + ':wk' }); if (x.bdNew && !hid[c.code + ':bd']) out.push({ c: c, pri: 2, ic: '📸', txt: 'صورة تقدم جديدة', tab: 'ci', key: c.code + ':bd' }); }); return out.sort(function (a, b) { return a.pri - b.pri; }); }; })(wkItems);
+(function (f) { ciTab = function (c) { var h = f.apply(this, arguments); if (c.hx) { c.hx.wkNew = 0; } return h.replace("<section class=\"ucard\"><h3>⚖ الوزن</h3>", ciProgress(c) + "<section class=\"ucard\"><h3>⚖ الوزن</h3>"); }; })(ciTab);
+(function (f) { wkItems = function () { var out = f.apply(this, arguments), hid = wkHidden(); S.clients.forEach(function (c) { var x = c.hx; if (!x) return; if (x.wkNew && !hid[c.code + ':wk']) out.push({ c: c, pri: 1, ic: '⚖', txt: 'قياس أسبوعي جديد من «زنها»', tab: 'ci', key: c.code + ':wk' }); if (x.bdNew && !hid[c.code + ':bd']) out.push({ c: c, pri: 2, ic: '📸', txt: 'صورة تقدم جديدة', tab: 'ph', key: c.code + ':bd' }); }); return out.sort(function (a, b) { return a.pri - b.pri; }); }; })(wkItems);
 Object.assign(A, { ciZoom: function (v, el) { var o = document.createElement('div'); o.className = 'cizoom'; o.innerHTML = '<img alt="" src="' + el.getAttribute('src') + '">'; o.onclick = function () { o.remove(); }; document.body.appendChild(o); } });
 
 // ---- 0.54: متابعة أسبوعية ثابتة (تُنشئ مواعيد 4 أسابيع)، ووقت الرد اليومي، وتأكيد العميل قبل الموعد بيوم — كلها تصل «زنها»
@@ -11967,7 +11995,7 @@ var CF_G = [
   ['appt', 'المواعيد', 'calendar', ['appt']],
   ['sub', 'الاشتراك', 'card', ['sub']]
 ];
-var CF_L = { client: 'البيانات', med: 'الملف الطبي', link: 'ربط زنها', plan: 'الخطة', wk: 'خطة التمرين', gen: 'توليد الخطة', pw: 'نافذة الأخصائي', ver: 'الإصدارات', ci: 'الحضور', day: 'المتابعة اليومية', ph: 'صور الوجبات', chal: 'التحديات' };
+var CF_L = { client: 'البيانات', med: 'الملف الطبي', link: 'ربط زنها', plan: 'الخطة', wk: 'خطة التمرين', gen: 'توليد الخطة', pw: 'نافذة الأخصائي', ver: 'الإصدارات', ci: 'الحضور', day: 'المتابعة اليومية', ph: 'الوسائط', chal: 'التحديات' };
 function cfGroup(t) { for (var i = 0; i < CF_G.length; i++) if (CF_G[i][3].indexOf(t) >= 0) return CF_G[i]; return CF_G[0]; }
 function cfNorm(v, c) {                                            // توافق خلفي: أسماء التبويبات القديمة وأسماء المجموعات تقود إلى القسم الصحيح
   if (v === 'hx' || v === 'zenha') return c && c.hx ? 'day' : 'link';
@@ -12031,7 +12059,7 @@ function cfBody(c) {
   if (t === 'wk') return wkTab(c);      /* 1.99 */
   if (t === 'ci') return ciTab(c);
   if (t === 'day') return x ? '<div class="hxtab cfday">' + hxLastLine() + hxDayCards(c) + '</div>' : cfNeed('المتابعة اليومية', 'ما يسجّله العميل كل يوم (الوجبات والماء والعادات والوزن).');
-  if (t === 'ph') return x ? '<div class="hxtab cfph">' + hxLastLine() + phCard(c) + '</div>' : cfNeed('صور الوجبات', 'صور الوجبات التي يرسلها العميل لتعلّق عليها.');
+  if (t === 'ph') return x ? '<div class="hxtab cfph">' + hxLastLine() + mdTab(c) + '</div>' : cfNeed('الوسائط', 'صور العميل من «زنها»: قبل وبعد، الوجبات، InBody، التحاليل.');      // 2.02
   if (t === 'chal') return x ? '<div class="hxtab cfchal">' + chCard(c) + '</div>' : cfNeed('التحديات', 'برامج التحديات الأسبوعية وشهادات التقدير.');
   if (t === 'appt') return wkApptTab(c);
   return subTab(c);

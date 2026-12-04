@@ -10,7 +10,7 @@ var CF_G = [
   ['appt', 'المواعيد', 'calendar', ['appt']],
   ['sub', 'الاشتراك', 'card', ['sub']]
 ];
-var CF_L = { client: 'البيانات', med: 'الملف الطبي', link: 'ربط زنها', plan: 'الخطة', wk: 'خطة التمرين', gen: 'توليد الخطة', pw: 'نافذة الأخصائي', ver: 'الإصدارات', ci: 'الحضور', day: 'المتابعة اليومية', ph: 'صور الوجبات', chal: 'التحديات' };
+var CF_L = { client: 'البيانات', med: 'الملف الطبي', link: 'ربط زنها', plan: 'الخطة', wk: 'خطة التمرين', gen: 'توليد الخطة', pw: 'نافذة الأخصائي', ver: 'الإصدارات', ci: 'الحضور', day: 'المتابعة اليومية', ph: 'الوسائط', chal: 'التحديات' };
 function cfGroup(t) { for (var i = 0; i < CF_G.length; i++) if (CF_G[i][3].indexOf(t) >= 0) return CF_G[i]; return CF_G[0]; }
 function cfNorm(v, c) {                                            // توافق خلفي: أسماء التبويبات القديمة وأسماء المجموعات تقود إلى القسم الصحيح
   if (v === 'hx' || v === 'zenha') return c && c.hx ? 'day' : 'link';
@@ -74,7 +74,7 @@ function cfBody(c) {
   if (t === 'wk') return wkTab(c);      /* 1.99 */
   if (t === 'ci') return ciTab(c);
   if (t === 'day') return x ? '<div class="hxtab cfday">' + hxLastLine() + hxDayCards(c) + '</div>' : cfNeed('المتابعة اليومية', 'ما يسجّله العميل كل يوم (الوجبات والماء والعادات والوزن).');
-  if (t === 'ph') return x ? '<div class="hxtab cfph">' + hxLastLine() + phCard(c) + '</div>' : cfNeed('صور الوجبات', 'صور الوجبات التي يرسلها العميل لتعلّق عليها.');
+  if (t === 'ph') return x ? '<div class="hxtab cfph">' + hxLastLine() + mdTab(c) + '</div>' : cfNeed('الوسائط', 'صور العميل من «زنها»: قبل وبعد، الوجبات، InBody، التحاليل.');      // 2.02
   if (t === 'chal') return x ? '<div class="hxtab cfchal">' + chCard(c) + '</div>' : cfNeed('التحديات', 'برامج التحديات الأسبوعية وشهادات التقدير.');
   if (t === 'appt') return wkApptTab(c);
   return subTab(c);
