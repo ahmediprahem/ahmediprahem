@@ -201,7 +201,7 @@ function mxList(c) {
     + L.slice(0, 60).map(function (x) { var on = x.code === c.code; return '<button class="sec cflr' + (on ? ' on' : '') + '" data-a="pick" data-v="' + esc(x.code) + '"' + (on ? ' aria-current="true"' : '') + '><span class="cav">' + esc(initial(x.name)) + '</span><span class="cfln"><b>' + esc(x.name || 'عميل بلا اسم') + '</b><small>' + esc(x.code) + (+x.weight ? ' • ' + x.weight + ' كجم' : '') + '</small></span>' + IC('chevron') + '</button>'; }).join('')
     + (L.length ? '' : '<p class="mxmut">لا نتائج</p>') + '</div></aside>';
 }
-function mxShort(c) {                                               // اختصارات (مثل أزرار Osmolax): إجراءات موجودة فقط
+function mxShort(c) {                                               // 1.95: لم يعد يُعرض (طلب المالك: كل اختصار موجود في مكانه بنفس الوظيفة — بطاقات القياسات، التبويبات، رأس العميل)
   var po = planOf(c), x = c.hx, t = wkDay(), ap = (c.appts || []).filter(function (a) { return a.d === t && !a.st; })[0];
   var L = [['mxOpen', 'w', 'scale', 'أضف وزناً', 1], ['mxPick', '', 'tube', 'أضف تحليلاً'], [ap ? 'tab' : 'tab', ap ? 'ci' : 'appt', 'calendar', ap ? 'سجّل الحضور' : 'موعد جديد'],
     po.has ? ['tab', 'plan', 'utensils', 'الخطة'] : ['genOpen', '1', 'sparkles', 'أنشئ الخطة'], x ? ['cfChat', '', 'message', 'المحادثة'] : ['tab', 'link', 'phone', 'اربط بـ«زنها»'], ['tab', 'med', 'steth', 'الملف الطبي']];
@@ -210,7 +210,7 @@ function mxShort(c) {                                               // اختص�
 function mxOv(c) {
   if (S.mxPick) return mxPicker(c);
   if (S.mx) return mxPage(c, S.mx);
-  return '<div class="mxov"><nav class="mxcrumb"><span>العملاء</span> ‹ <span>' + esc(c.name || 'عميل بلا اسم') + '</span></nav>' + mxShort(c) + mxGrid(c) + '<div class="mxduo">' + mxTodo(c) + mxBars(c) + '</div>' + (mxWide() ? '' : mxStatus(c)) + '</div>';
+  return '<div class="mxov"><nav class="mxcrumb"><span>العملاء</span> ‹ <span>' + esc(c.name || 'عميل بلا اسم') + '</span></nav>' + mxGrid(c) + '<div class="mxduo">' + mxTodo(c) + mxBars(c) + '</div>' + (mxWide() ? '' : mxStatus(c)) + '</div>';
 }
 // ---------- الربط بملف العميل
 cfBody = (function (f) { return function (c) { return S.tab === 'ov' ? mxOv(c) : f(c); }; })(cfBody);
