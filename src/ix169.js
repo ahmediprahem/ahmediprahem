@@ -66,7 +66,7 @@ function adHtml(c) {
     + AD169.map(function (f) { return n[f[0]] ? '<dt>' + f[1] + '</dt><dd>' + esc(n[f[0]]) + '</dd>' : ''; }).join('') + '</dl></article>'; }).join('');
   return '<section class="ad169"><div class="hxtop"><h3>📝 ملاحظات الزيارات (' + L.length + ')</h3></div>' + form + (list || '<p class="small">لا ملاحظات بعد. سجّل ملاحظة لكل زيارة لتوثيق التقييم والخطة والمتابعة.</p>') + '</section>';
 }
-if (typeof medTab === 'function') medTab = (function (f) { return function (c) { var h = f.apply(this, arguments); try { return h + adHtml(c); } catch (e) { return h; } }; })(medTab);
+/* 1.99: الملاحظة المنظمة صارت داخل «زيارة اليوم» و«الزيارات» في «الحضور» (checkin_ui.js)، لا في «الملف الطبي» */
 A.adSave = function () {
   var c = cur(); if (!c) return; var n = { id: 'n' + Date.now().toString(36), d: ($('#ad_d') || {}).value || medToday(), nx: ($('#ad_nx') || {}).value || '' }, any = false;
   AD169.forEach(function (f) { var v = (($('#ad_' + f[0]) || {}).value || '').trim().slice(0, 2000); if (v) { n[f[0]] = v; any = true; } });

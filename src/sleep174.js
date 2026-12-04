@@ -23,10 +23,10 @@ function sl174Card(c) {
     + '<p class="small">' + (n ? 'آخر 7 أيام: ' + n + ' ليالٍ مسجّلة' + (short ? '، منها ' + short + ' أقل من ' + SL174.MIN + ' ساعات' : '') + (last ? ' • آخر ليلة ' + num(last.h) + ' ساعات' + (last.q ? ' (' + SL174.Q[last.q] + ')' : '') : '') : 'لم يسجّل العميل نومه بعد في «زنها».') + (ix ? ' • في الاستبيان: ' + num(ix) + ' ساعات' : '') + '</p>'
     + '<ol class="slbars" aria-label="مدة النوم يومياً">' + bars + '</ol></section>';
 }
-if (typeof mxGrid === 'function') mxGrid = (function (f) { return function (c) { var h = f.apply(this, arguments); try { return h + sl174Card(c); } catch (e) { return h; } }; })(mxGrid);
+/* 1.99: بطاقة النوم في «المتابعة اليومية» (hxDayCards) لا في «نظرة عامة» */
 if (typeof wkItems === 'function') wkItems = (function (f) { return function () {
   var out = f.apply(this, arguments), hid = typeof wkHidden === 'function' ? wkHidden() : {};
-  (S.clients || []).forEach(function (c) { if (!c.hx) return; var v = sl174Low(c), key = c.code + ':sleep'; if (v && !hid[key]) out.push({ c: c, pri: 1, ic: '😴', txt: 'نوم قليل: متوسط ' + num(v) + ' ساعات في آخر 3 أيام', tab: 'ov', key: key }); });
+  (S.clients || []).forEach(function (c) { if (!c.hx) return; var v = sl174Low(c), key = c.code + ':sleep'; if (v && !hid[key]) out.push({ c: c, pri: 1, ic: '😴', txt: 'نوم قليل: متوسط ' + num(v) + ' ساعات في آخر 3 أيام', tab: 'day', key: key }); });
   return out.sort(function (a, b) { return a.pri - b.pri || String(a.c ? a.c.name : '').localeCompare(String(b.c ? b.c.name : ''), 'ar'); });
 }; })(wkItems);
 if (typeof WK_KIND !== 'undefined') WK_KIND.push([/^sleep$/, 'moon', 'النوم']);

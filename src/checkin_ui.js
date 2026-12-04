@@ -29,13 +29,11 @@ function ciTab(c) {
   var wt = W.slice(-6).map(function (x, j, a) { return '<span class="ciw">' + new Date(x.t).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + ' <b>' + num(x.w) + '</b>' + (j ? ' ' + ciArrow(x.w - a[j - 1].w) : '') + '</span>'; }).join('');
   var al = typeof medAlerts === 'function' ? medAlerts(c).filter(function (a) { return a.lvl > 1; }) : [];
   return '<div class="ci"><section class="ucard cihead"><div><h2>' + esc(c.name || c.code) + '</h2><p class="small">' + esc([c.code, c.sex, c.age ? c.age + ' سنة' : '', c.height ? c.height + ' سم' : '', c.goal, c.activity].filter(Boolean).join(' • ')) + '</p></div>'
-    + '<div class="cikpi"><div><b>' + (wl ? num(wl) : '—') + '</b><small>الوزن الآن (كجم)</small></div><div><b>' + (W.length > 1 ? ciArrow(wl - w0) : '—') + '</b><small>منذ البداية</small></div><div><b>' + (n ? Math.round(s / n * 100) + '%' : '—') + '</b><small>الالتزام آخر 7 أيام</small></div></div></section>'
-    + '<section class="ucard ciact"><h3>✅ الحضور</h3>' + (seen ? '<p class="ok">سُجّل حضور اليوم ✓</p>' : '<p class="small">' + (ap ? 'موعد اليوم ' + esc(ap.t || '') + ' — ' + esc(ap.type || 'متابعة') : 'لا موعد مسجّل اليوم') + '</p><div class="row"><div><label>وزن الزيارة (اختياري)</label><input id="ci_w" type="number" step="0.1" placeholder="كجم"></div><div><label>الخصر (اختياري)</label><input id="ci_ws" type="number" step="0.5" placeholder="سم"></div></div><p><button data-a="ciIn">✅ سجّل الحضور</button></p>')
-    + '<p><button class="o" data-a="ciNew">＋ نظام غذائي جديد</button></p></section>'
+    + '<div class="cikpi"><div><b>' + (wl ? num(wl) : '—') + '</b><small>الوزن الآن (كجم)</small></div><div><b>' + (W.length > 1 ? ciArrow(wl - w0) : '—') + '</b><small>منذ البداية</small></div></div></section>'
+    + ciVisitBox(c, ap, seen) + ciVisits(c)      /* 1.99: «زيارة اليوم» واحدة (الحضور + القياسات + الملاحظة) وكل الزيارات هنا */
     + profHtml(c) + '<section class="ucard"><h3>🩺 الحالة الصحية</h3>' + (health.length ? '<p class="cihl">' + esc(health.join(' • ')) + '</p>' : '<p class="small">لا حالات ولا حساسية مسجّلة.</p>') + (c.notes ? '<p class="small">ملاحظات: ' + esc(c.notes) + '</p>' : '') + (al.length ? '<p class="warn">🧪 ' + al.map(function (a) { return esc(a.msg || a.t || ''); }).join(' • ') + '</p>' : '') + '</section>'
     + '<section class="ucard"><h3>📋 آخر خطة</h3><p>' + plan + ((c.hx || {}).planV ? ' • أُرسلت إلى «زنها» (v' + c.hx.planV + ')' : '') + '</p></section>'
     + '<section class="ucard"><h3>⚖ الوزن</h3>' + (wt ? '<div class="ciws">' + wt + '</div>' : '<p class="small">لا أوزان مسجّلة بعد.</p>') + '</section>'
-    + '<section class="ucard"><h3>📅 الالتزام يوماً بيوم (آخر 7 أيام)</h3>' + (c.hx ? rows : '<p class="small">العميل غير مرتبط بـ«زنها» — الالتزام اليومي يظهر هنا بعد ربطه.</p>') + '</section>'
     + '</div>';
 }
 Object.assign(A, {
@@ -274,3 +272,39 @@ Object.assign(A, {
   suppRm: function (v) { var c = cur(); if (!c) return; c.supps.splice(+v, 1); persist(c).then(main); },
   suppSend: function () { var c = cur(); if (!c || !c.hx) return; hxSend(c, { t: 'supp', list: (c.supps || []).map(function (x) { return { n: x.n, k: x.k, dose: x.dose, note: x.note, warn: x.warn }; }) }).then(function () { toast('📲 وصلت المكملات المرشّحة إلى «زنها»'); }).catch(hxErr); }
 });
+// ---- 1.99 (طلب المالك): «زيارة اليوم» واحدة في «الحضور» تجمع ما كان في مكانين («سجّل الحضور» هنا و«زيارة جديدة» في «الملف الطبي»)
+// مع الملاحظة المنظمة (ADIME)، و«الزيارات»: كل زيارة بتاريخها وزر «تفاصيل» يعرض قياساتها وملاحظاتها. البيانات نفسها (c.med.visits و c.med.adime و c.att).
+function ciVisitBox(c, ap, seen) {
+  var st = seen ? '<p class="ok">سُجّل حضور اليوم ✓ — يمكنك إضافة زيارة أخرى بتاريخ آخر.</p>' : '<p class="small">' + (ap ? 'موعد اليوم ' + esc(ap.t || '') + ' — ' + esc(ap.type || 'متابعة') : 'لا موعد مسجّل اليوم') + '</p>';
+  var ad = typeof AD169 !== 'undefined' ? '<details class="fold ad169f"' + (S.ad169 ? ' open' : '') + ' data-fold="ad169"><summary>📝 ملاحظة منظمة (ADIME) — اختياري</summary><div class="row"><div><label for="ad_nx">موعد المتابعة</label><input type="date" id="ad_nx"></div></div>'
+    + AD169.map(function (f) { return '<label for="ad_' + f[0] + '">' + f[1] + '</label><textarea id="ad_' + f[0] + '" rows="2" placeholder="' + esc(f[2]) + '"></textarea>'; }).join('') + '</details>' : '';
+  return '<section class="ucard ciact civisit"><h3>✅ زيارة اليوم</h3>' + st
+    + '<div class="row"><div><label for="mv_d">التاريخ</label><input type="date" id="mv_d" value="' + ciDay(0) + '"></div>' + MQ.map(function (q) { return '<div><label for="mv_' + q[0] + '">' + q[1] + ' (' + q[2] + ')</label><input id="mv_' + q[0] + '" inputmode="decimal" autocomplete="off"' + (q[0] === 'w' && c.weight ? ' placeholder="' + esc(c.weight) + '"' : '') + '></div>'; }).join('') + '</div>'
+    + '<label for="mv_note">ملاحظات الزيارة</label><textarea id="mv_note" rows="2" placeholder="ما لاحظته واتفقتما عليه"></textarea>' + ad
+    + '<p class="two"><label class="chk"><input type="checkbox" id="mv_upd" checked> تحديث وزن العميل في بياناته (لإعادة حساب السعرات)</label><button data-a="ciVisit">✅ سجّل الزيارة</button></p></section>';
+}
+function ciVisits(c) {
+  var m = medOf(c), by = {}, add = function (d) { return by[d] = by[d] || { d: d, v: [], n: [] }; };
+  (m.visits || []).forEach(function (v) { add(v.d).v.push(v); }); ((m.adime) || []).forEach(function (n) { add(n.d).n.push(n); });
+  var L = Object.keys(by).sort().reverse().map(function (k) { return by[k]; });
+  var one = function (g) {
+    var v = g.v[g.v.length - 1] || {}, key = MQ.filter(function (q) { return g.v.some(function (x) { return x[q[0]] != null; }); }).slice(0, 3).map(function (q) { return q[1] + ' ' + num(v[q[0]] != null ? v[q[0]] : g.v.filter(function (x) { return x[q[0]] != null; })[0][q[0]]) + ' ' + q[2]; });
+    var body = g.v.map(function (x) { var cells = MQ.filter(function (q) { return x[q[0]] != null; }).map(function (q) { return '<div><small>' + q[1] + '</small><b>' + num(x[q[0]]) + ' ' + q[2] + '</b></div>'; }).join('');
+        return '<div class="civm">' + (cells ? '<div class="t medsum">' + cells + '</div>' : '') + (x.note ? '<p>' + esc(x.note) + '</p>' : '') + '<button class="r sm" data-a="medVisitDel" data-v="' + esc(x.id) + '">حذف القياسات</button></div>'; }).join('')
+      + g.n.map(function (n) { return '<article class="ad169n"><header><b>📝 ملاحظة منظمة</b>' + (n.nx ? '<small>المتابعة: ' + esc(n.nx) + '</small>' : '') + '<button class="r sm" data-a="adDel" data-v="' + esc(n.id) + '" aria-label="حذف ملاحظة ' + esc(n.d) + '">×</button></header><dl>' + AD169.map(function (f) { return n[f[0]] ? '<dt>' + f[1] + '</dt><dd>' + esc(n[f[0]]) + '</dd>' : ''; }).join('') + '</dl></article>'; }).join('');
+    return '<details class="civ" data-d="' + esc(g.d) + '"><summary><b>' + esc(g.d) + '</b><span class="small">' + esc(key.join(' • ') || (g.n.length ? 'ملاحظة منظمة' : '')) + (g.v.some(function (x) { return x.note; }) || g.n.length ? ' • 📝' : '') + '</span><span class="link civt">تفاصيل</span></summary><div class="civb">' + body + '</div></details>';
+  };
+  return '<section class="ucard civs"><h3>📋 الزيارات (' + L.length + ')</h3>' + (L.length ? L.map(one).join('') : '<p class="small">لا زيارات بعد. سجّل أول زيارة من «زيارة اليوم»؛ وأوزان «زنها» تُضاف لمنحنى الوزن تلقائياً.</p>') + '</section>';
+}
+A.ciVisit = function () {
+  var c = cur(); if (!c) return; var m = medOf(c), d = ($('#mv_d') || {}).value || ciDay(0), v = { id: 'v' + Date.now().toString(36), d: d, note: (($('#mv_note') || {}).value || '').trim().slice(0, 2000) }, meas = false;
+  MQ.forEach(function (q) { var x = medNum(($('#mv_' + q[0]) || {}).value); if (x != null) { v[q[0]] = x; meas = true; } });
+  if (v.w != null && (v.w < 20 || v.w > 400)) { toast('الوزن غير منطقي'); return; }
+  var n = { id: 'n' + Date.now().toString(36), d: d, nx: ($('#ad_nx') || {}).value || '' }, adAny = false;
+  if (typeof AD169 !== 'undefined') AD169.forEach(function (f) { var t = (($('#ad_' + f[0]) || {}).value || '').trim().slice(0, 2000); if (t) { n[f[0]] = t; adAny = true; } });
+  var today = d === ciDay(0); if (!meas && !v.note && !adAny && !today) { toast('اكتب قياساً أو ملاحظة لهذه الزيارة'); return; }
+  if (today) { c.att = (c.att || []).concat([d]).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(-200); (c.appts || []).forEach(function (a) { if (a.d === d && !a.st) a.st = 'done'; }); }
+  if (meas || v.note) { if (!v.note) delete v.note; m.visits.push(v); if (($('#mv_upd') || {}).checked && v.w != null && d >= m.visits.map(function (x) { return x.d; }).sort().pop()) c.weight = v.w; if (v.bf != null && c.kind === 'athlete' && ($('#mv_upd') || {}).checked) c.bf = v.bf; }
+  if (adAny) { m.adime = m.adime || []; m.adime.push(n); S.ad169 = false; }
+  persist(c).then(function () { toast('✓ سُجّلت زيارة ' + (c.name || '') + (today ? ' وحضور اليوم' : '')); main(); if (typeof wkRail === 'function') wkRail(); });
+};

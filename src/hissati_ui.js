@@ -441,6 +441,15 @@ function hxLinkCard(c) {
 }
 function hxGateCard(c) { var x = c.hx; return '<div class="ucard hxgate"><label class="chk"><input type="checkbox" data-hxgate ' + (x.gate ? 'checked' : '') + '> يوم واحد في كل مرة</label><p class="small">يرى العميل جدول يومه فقط. جدول الغد يُفتح بعد أن يرسل «تسجيل اليوم»، أو تلقائياً الساعة <select data-hxgateh>' + [9, 10, 12, 14, 16].map(function (h) { return '<option value="' + h + '"' + ((x.gateH || 12) === h ? ' selected' : '') + '>' + h + ':00</option>'; }).join('') + '</select> إن نسي (فلا يبقى بلا جدول). عدّل الخطة وأعد إرسالها متى شئت: يرى الجديد في يومه التالي.</p></div>'; }
 function hxHealthWarn(c) { var x = c && c.hx; if (!x) return ''; return x.health ? '<div class="warn">🩺 يطلب العميل تعديل حالته الصحية إلى: <b>' + (esc(x.health.cond.concat(x.health.allg).join('، ')) || 'لا حالات') + '</b>' + (x.health.note ? ' — ' + esc(x.health.note) : '') + '<p class="two"><button class="sm" data-a="hxHealthOk">اعتماد وتحديث ملفه</button><button class="sec sm" data-a="hxHealthNo">رفض</button></p></div>' : ''; }
+function hxAdh7(c) {      // 1.99: الالتزام آخر 7 أيام (ما سجّله العميل فقط) — [النسبة، عدد الأيام المسجّلة]
+  var L = (c.hx && c.hx.logs) || {}, s = 0, n = 0, t = new Date(); t.setHours(12, 0, 0, 0);
+  for (var i = 0; i < 7; i++) { var d = new Date(t.getTime() - i * 864e5), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), l = L[k]; if (l && l.n) { s += l.done / l.n; n++; } }
+  return [n ? Math.round(s / n * 100) : null, n];
+}
+function hxDay199(c) {      // 1.99: أعلى «المتابعة اليومية»: الالتزام آخر 7 أيام ومتوسط النوم (كان النوم في «نظرة عامة» والالتزام في «الحضور»)
+  var a = hxAdh7(c), sl = typeof sl174Card === 'function' ? sl174Card(c) : '';
+  return '<div class="day199"><section class="ucard d199adh" aria-labelledby="d199h"><h3 id="d199h">📈 الالتزام آخر 7 أيام</h3><p class="d199v"><b>' + (a[0] == null ? '—' : a[0] + '%') + '</b><small>' + (a[1] ? 'من ' + a[1] + ' أيام سجّلها العميل' : 'لم يسجّل العميل أياماً هذا الأسبوع') + '</small></p></section>' + sl + '</div>';
+}
 function hxDayCards(c) {                                           // المتابعة اليومية + الوزن + التفضيلات (كانت في تبويب «زنها»)
   var x = c.hx, logs = x.logs || {}, days = Object.keys(logs).sort().reverse().slice(0, 7), w = (x.weights || []).slice(-8);
   var adh = days.map(function (k) {
@@ -451,9 +460,8 @@ function hxDayCards(c) {                                           // المتا
     var wk = hxWalk(l.h); if (wk) extra.unshift(wk); var of = Object.keys(l.off || {}).map(function (q) { return HX_OFF[q] || q; }); if (of.length || l.offT) extra.push('⚠ خارج النظام: ' + of.join('، ') + (l.offT ? ' — ' + l.offT : ''));
     return '<div class="hxday"><b>' + esc((D.days[l.dow] || '') + ' ' + k.slice(5)) + '</b><span class="hxbar"><i style="width:' + pct + '%"></i></span><span>' + pct + '%' + (l.sub ? ' <em title="أرسل تسجيل اليوم">✓</em>' : '') + '</span><small>💧 ' + (l.water * 0.25).toFixed(2).replace(/\.?0+$/, '') + ' ل</small>' + (extra.length ? '<small class="hxex">' + esc(extra.join(' • ')) + '</small>' : '') + '</div>' + hxDayDetail(c, k, l);
   }).join('');
-  return '<div class="hxgrid"><div class="ucard hxdaily"><h3>المتابعة اليومية</h3>' + (adh || '<p class="small">لم يسجّل العميل متابعة بعد. يعلّم في «زنها» ما أكله بلمسة، ويكتب ما أضاف أو حذف.</p>') + '</div>'
-    + '<div class="ucard"><h3>الوزن</h3>' + (w.length ? '<div class="hxw">' + w.map(function (q) { return '<span><b>' + q[1] + '</b><small>' + new Date(q[0]).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + '</small></span>'; }).join('') + '</div>' : '<p class="small">—</p>') + '</div>'
-    + '<div class="ucard"><h3>التفضيلات</h3>' + ((x.prefLog || []).length ? '<ul class="hxpl">' + x.prefLog.slice(-10).reverse().map(function (q) { return '<li>' + (q.t === 'no' ? '🚫 لا يحب' : '❤ يحب') + ' «' + esc(q.f) + '»' + (q.n ? ' — استُبدل في ' + q.n + ' موضعاً' : '') + ' <small>' + hxAgo(q.ts) + '</small></li>'; }).join('') + '</ul>' : '<p class="small">ما يغيّره العميل يُضاف تلقائياً إلى «أصناف يتجنبها / مفضّلة» في بياناته.</p>') + '</div></div>';
+  return hxDay199(c) + '<div class="hxgrid"><div class="ucard hxdaily"><h3>المتابعة اليومية</h3>' + (adh || '<p class="small">لم يسجّل العميل متابعة بعد. يعلّم في «زنها» ما أكله بلمسة، ويكتب ما أضاف أو حذف.</p>') + '</div>'
+    + '</div>';      /* 1.99: الوزن (بطاقة الوزن في «نظرة عامة») والتفضيلات (في «البيانات») خرجا من هنا */
 }
 // إعادة الرسم مع الإبقاء على ما يكتبه الأخصائي في صناديق الرد (الاستقبال الدوري لا يمسح رسالة قيد الكتابة)
 function hxRe() { var keep = [].map.call(document.querySelectorAll('#hxMsg,[data-hxr]'), function (t) { return [t.id ? '#' + t.id : '[data-hxr="' + t.dataset.hxr + '"]', t.value, document.activeElement === t]; }); main(); keep.forEach(function (k) { var n = $(k[0]); if (n) { n.value = k[1]; if (k[2]) n.focus(); } }); }

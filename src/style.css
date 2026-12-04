@@ -541,3 +541,12 @@ header .hdast{display:none!important}
 .fmprev h4{margin:14px 0 6px}.fmpq{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
 .fmpo{display:flex;flex-wrap:wrap;gap:6px}.fmpo span{padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px}
 .fmpl{height:30px;border:1px solid var(--line);border-radius:8px;max-width:420px}
+/* 1.99 المتابعة: «زيارة اليوم» والزيارات بتفاصيلها، وأعلى «المتابعة اليومية» */
+.civs .civ{border:1px solid var(--line);border-radius:10px;margin:6px 0;overflow:hidden}
+.civs .civ>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:44px}
+.civs .civ>summary::-webkit-details-marker{display:none}.civs .civ>summary .civt{margin-inline-start:auto;white-space:nowrap}
+.civs .civ[open]>summary{border-bottom:1px solid var(--line)}.civs .civ[open]>summary .civt::after{content:' ▴'}
+.civs .civb{padding:10px 12px;display:flex;flex-direction:column;gap:10px}.civs .civm p{margin:6px 0}
+.day199{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:12px;margin-bottom:12px}.day199>*{margin:0}
+.d199v{display:flex;flex-direction:column;gap:2px;margin:6px 0 0}.d199v b{font-size:32px;line-height:1.1}
+@media (max-width:760px){.day199{grid-template-columns:minmax(0,1fr)}}

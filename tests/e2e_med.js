@@ -6,14 +6,15 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true }), p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'أحسنتِ، استمري على نفس الطريقة' : undefined));
   await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
   const C = () => p.evaluate(() => JSON.parse(JSON.stringify(DPApp.S.clients.find((x) => x.code === DPApp.S.cur))));
-  const visit = async (d, vals, note) => { await p.fill('#mv_d', d); for (const k of ['w', 'waist', 'hip', 'bf', 'mm', 'bps', 'bpd']) await p.fill('#mv_' + k, vals[k] == null ? '' : String(vals[k])); await p.fill('#mv_note', note || ''); await p.click('[data-a="medVisit"]'); await p.waitForTimeout(200); };
+  const visit = async (d, vals, note) => { await p.fill('#mv_d', d); for (const k of ['w', 'waist', 'hip', 'bf', 'mm', 'bps', 'bpd']) await p.fill('#mv_' + k, vals[k] == null ? '' : String(vals[k])); await p.fill('#mv_note', note || ''); await p.click('[data-a="ciVisit"]'); await p.waitForTimeout(200); };      /* 1.99: الزيارات في «الحضور» */
+  const toMed = () => p.evaluate(() => DPApp.A.tab('med')).then(() => p.waitForSelector('.medtab')), toCi = () => p.evaluate(() => DPApp.A.tab('ci')).then(() => p.waitForSelector('.civisit'));
   await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', 'سارة'); await p.selectOption('[data-f="sex"]', 'ذكر').catch(() => { }); await p.fill('[data-f="age"]', '30'); await p.fill('[data-f="height"]', '175'); await p.press('[data-f="height"]', 'Tab'); await p.selectOption('[data-f="sex"]', 'أنثى'); await p.fill('[data-f="weight"]', '80'); await p.press('[data-f="weight"]', 'Tab');
-  await p.evaluate(() => DPApp.A.tab('med')); await p.waitForSelector('.medtab'); assert.strictEqual(await p.inputValue('#mv_w'), '80');
-  await p.fill('#mv_w', ''); await p.click('[data-a="medVisit"]'); await p.waitForSelector('.toast:has-text("قياساً واحداً")');
+  await toCi(); assert.strictEqual(await p.getAttribute('#mv_w', 'placeholder'), '80');
+  await p.fill('#mv_d', '2026-07-01'); await p.click('[data-a="ciVisit"]'); await p.waitForSelector('.toast:has-text("قياساً أو ملاحظة")');
   // ---- 1) الزيارات
   await visit('2026-08-01', { w: 80, waist: 95, hip: 110, bf: 38, bps: 135, bpd: 85 }, 'بداية البرنامج');
-  let t = await p.textContent('.medtab'); assert(t.includes('بداية البرنامج') && t.includes('محيط الخصر 95') && t.includes('135/85'));
-  await visit('2026-10-01', { w: '٧٦٫٥', waist: '٩٠', bf: 35, mm: 24 }, 'التزام ممتاز'); let c = await C();
+  assert((await p.textContent('.civs')).includes('بداية البرنامج')); await toMed(); let t = await p.textContent('.medtab'); assert(t.includes('محيط الخصر 95') && t.includes('135/85'));
+  await toCi(); await visit('2026-10-01', { w: '٧٦٫٥', waist: '٩٠', bf: 35, mm: 24 }, 'التزام ممتاز'); await toMed(); let c = await C();
   assert.strictEqual(c.weight, 76.5); assert.strictEqual(c.med.visits.length, 2); assert.deepStrictEqual([c.med.visits[1].w, c.med.visits[1].waist], [76.5, 90]);
   t = await p.textContent('.medsum'); assert(t.includes('76.5') && t.includes('(-3.5)') && t.includes('(-5)'), t);
   assert.strictEqual(await p.locator('.medcharts .medch').count(), 3); assert((await p.textContent('.medcharts')).includes('(-3.5)'));
@@ -35,8 +36,8 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   for (const s of ['تقرير التقدّم', 'سارة', 'من 2026-08-01 إلى 2026-10-01', '>80 كجم<', '>76.5 كجم<', '-3.5', '<svg', 'تحاليلك', 'أحسنتِ، استمري']) assert(h.includes(s), 'التقرير بلا: ' + s);
   ok('تقرير التقدّم للعميل: القياسات من البداية إلى الآن بالتغيّر، المنحنيات، التحاليل وتقييمها، وكلمة الأخصائي — صفحة جاهزة للطباعة');
   // ---- 4) الحذف ونظام الجرامات
-  await p.locator('[data-a="medVisitDel"]').last().click(); c = await C(); assert.strictEqual(c.med.visits.length, 1);
-  await p.evaluate(() => DPApp.A.new('ath')); await p.fill('[data-f="name"]', 'كابتن'); await p.selectOption('[data-f="sex"]', 'ذكر').catch(() => { }); await p.press('[data-f="name"]', 'Tab'); await p.evaluate(() => DPApp.A.tab('med')); await p.fill('#mv_w', '90'); await p.fill('#mv_bf', '18'); await p.click('[data-a="medVisit"]');
+  await toCi(); await p.locator('.civs .civ > summary').last().click(); await p.locator('[data-a="medVisitDel"]').last().click(); c = await C(); assert.strictEqual(c.med.visits.length, 1);
+  await p.evaluate(() => DPApp.A.new('ath')); await p.fill('[data-f="name"]', 'كابتن'); await p.selectOption('[data-f="sex"]', 'ذكر').catch(() => { }); await p.press('[data-f="name"]', 'Tab'); await toCi(); await p.fill('#mv_w', '90'); await p.fill('#mv_bf', '18'); await p.click('[data-a="ciVisit"]'); await p.waitForTimeout(200);
   c = await C(); assert.deepStrictEqual([c.kind, c.weight, c.bf], ['athlete', 90, 18]);
   ok('حذف زيارة، والملف الطبي في نظام الجرامات أيضاً (ونسبة الدهون من الزيارة تُحدّث بيانات العميل لمعادلة كانينغهام)');
   assert.deepStrictEqual(errs, [], errs.join(' | ')); ok('لا أخطاء في وحدة التحكم'); console.log('\nنجح', n, 'اختبارات الملف الطبي'); await b.close();
