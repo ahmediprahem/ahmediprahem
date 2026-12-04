@@ -8,7 +8,7 @@ const VEN = path.resolve(__dirname, '../worker/site/static/vendor');
   const { d, m, C, close, b } = await linked('lab207', errs);
   // التقرير الاصطناعي: صورة (لقطة) وPDF رقمي
   const rp = await b.newPage({ viewport: { width: 860, height: 760 } }); await rp.goto('file://' + path.resolve(__dirname, 'fixtures/lab_report.html'));
-  const img = path.join(TMP, 'lab207.jpg'), pdf = path.join(TMP, 'lab207.pdf'); await rp.screenshot({ path: img, type: 'jpeg', quality: 92, fullPage: true }); await rp.pdf({ path: pdf, format: 'A4' }); await rp.close();
+  const img = path.join(TMP, 'lab207.jpg'), pdf = path.join(TMP, 'lab207.pdf'); await rp.screenshot({ path: img, type: 'jpeg', quality: 92, fullPage: true }); if (process.env.LAB_IMG) fs.copyFileSync(process.env.LAB_IMG, img);   // تجربة محلية بصورة حقيقية (لا تُحفظ في المستودع) await rp.pdf({ path: pdf, format: 'A4' }); await rp.close();
   await d.route('**/vendor/**', (rt) => { const f = path.join(VEN, path.basename(new URL(rt.request().url()).pathname)); if (!fs.existsSync(f)) return rt.fulfill({ status: 404, body: '' });
     rt.fulfill({ status: 200, body: fs.readFileSync(f), contentType: f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }); });
   const seen = []; await d.route('**/v1/ai/food', async (rt) => { const q = JSON.parse(rt.request().postData() || '{}'); seen.push(q); if (q.mode !== 'lab' || globalThis.AIDOWN) return rt.fulfill({ status: 400, body: '{}' });
@@ -22,9 +22,9 @@ const VEN = path.resolve(__dirname, '../worker/site/static/vendor');
   await d.evaluate(() => DPApp.A.hxCheck()); await d.waitForFunction(() => ((DPApp.S.clients[0].hx || {}).msgs || []).some((x) => x.doc), null, { timeout: 15000 }); await d.evaluate((c) => { DPApp.A.zchat(); DPApp.A.czOpen(c); }, code);
   await d.waitForSelector('[data-a="lb7Read"]', { timeout: 15000 }); assert(/✨ اقرأ الفحص/.test(await d.textContent('[data-a="lb7Read"]')));
   const t0 = Date.now(); await d.click('[data-a="lb7Read"]'); await d.waitForSelector('#lb7 .lb7t', { timeout: 90000 }); const dt = Date.now() - t0;
-  const q = seen.find((x) => x.mode === 'lab'); assert(q && q.text, 'لم يُستدعَ المساعد'); assert(!q.img, 'أُرسلت صورة');
+  const q = seen.find((x) => x.mode === 'lab'); if (process.env.LAB_IMG) { console.log(q && q.text); if (q.img) fs.writeFileSync(process.env.LAB_IMG + '.crop.jpg', Buffer.from(q.img, 'base64')); process.exit(0); } assert(q && q.text, 'لم يُستدعَ المساعد'); assert(q.img && q.img.length > 1000 && q.mime === 'image/jpeg', 'لا قصاصة'); { const pg = await b.newPage(); const tx = await pg.evaluate(async (u) => { const im = new Image(); im.src = u; await im.decode(); return [im.width, im.height]; }, 'data:image/jpeg;base64,' + q.img); await pg.close(); assert(tx[1] < 700, 'القصاصة أكبر من الجدول: ' + tx); }
   assert(/156/.test(q.text) && /6\.1/.test(q.text), 'النص المقروء ناقص: ' + q.text.slice(0, 300)); assert(!/Mohamed|23051987|01012345678|Hassan/.test(q.text), 'تسرّب: ' + q.text); assert(!q.text.includes(cname));
-  ok('«زنها Pro»: «✨ اقرأ الفحص» يفك التشفير ويقرأ الصورة على الجهاز (OCR، ' + (dt / 1000).toFixed(1) + ' ث) ويرسل للمساعد نص الأرقام فقط — بلا صورة ولا اسم ولا هوية ولا هاتف ولا طبيب');
+  ok('«زنها Pro»: «✨ اقرأ الفحص» يفك التشفير ويقرأ الصورة على الجهاز (OCR، ' + (dt / 1000).toFixed(1) + ' ث) ويرسل للمساعد نص الأرقام وقصاصة جدول النتائج وحده — بلا رأس التقرير ولا اسم ولا هوية ولا هاتف ولا طبيب');
   const L = await d.evaluate(() => LB7API.st().rows.map((r) => [r.key, +r.value, r.u === true, r.on])); assert.deepStrictEqual(L.map((r) => r[0]), ['fbg', 'hba1c', 'ldl', 'vitd', 'tsh']); assert(L.every((r) => r[2] && r[3]));
   if (process.env.SHOTS) { await d.screenshot({ path: 'docs/shots/p207/pro_lab_ai.png' }); await m.screenshot({ path: 'docs/shots/p207/client_chat_lab.png' }); }
   const mt = await d.textContent('#lb7'); assert(/رتّبها المساعد/.test(mt) && /راجع كل قيمة/.test(mt)); assert.strictEqual(await d.inputValue('#lb7date'), '2026-11-12');

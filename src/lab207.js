@@ -21,23 +21,46 @@ function lb7Deid(t) {
   }).filter(function (l) { return l.length > 1; }).join('\n').slice(0, 6000);
 }
 // ---------- تجهيز الصورة للقراءة: تكبير، رمادي بتباين، وإزالة خطوط الجداول الطويلة (تُفسد OCR)
-function lb7Prep(img) {
-  var mx = Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height), k = Math.max(1, Math.min(2, 2400 / mx)), c = document.createElement('canvas'); c.width = Math.round((img.naturalWidth || img.width) * k); c.height = Math.round((img.naturalHeight || img.height) * k);
+// 2.07 (صورة جوال حقيقية): مساران يُقرآن معاً ويُختار أفضلهما — 'bin' للصور النظيفة ذات الجداول، و'gray' (تباين رمادي بلا تحويل للأبيض والأسود) لصور الورق المصوَّر بإضاءة غير متساوية
+function lb7Prep(img, mode) {
+  var mx = Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height), k = mode === 'gray' ? Math.max(1, Math.min(3, 3000 / mx)) : Math.max(1, Math.min(2, 2400 / mx)), c = document.createElement('canvas'); c.width = Math.round((img.naturalWidth || img.width) * k); c.height = Math.round((img.naturalHeight || img.height) * k);
   var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
   var d = g.getImageData(0, 0, c.width, c.height), a = d.data, W = c.width, H = c.height, i, x, y, s, q;
+  if (mode === 'gray') { var G = new Float32Array(a.length / 4); for (i = 0; i < G.length; i++) G[i] = 0.299 * a[i * 4] + 0.587 * a[i * 4 + 1] + 0.114 * a[i * 4 + 2]; var so = Array.prototype.slice.call(G).sort(function (p1, p2) { return p1 - p2; }), lo = so[Math.floor(so.length * 0.02)], hi = so[Math.floor(so.length * 0.9)];
+    for (i = 0; i < G.length; i++) { var gv = Math.max(0, Math.min(255, (G[i] - lo) * 255 / Math.max(1, hi - lo))); a[i * 4] = a[i * 4 + 1] = a[i * 4 + 2] = gv; } g.putImageData(d, 0, 0); return c; }
   for (i = 0; i < a.length; i += 4) { var L = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2], v = L > 160 ? 255 : L < 90 ? 0 : (L - 90) * 255 / 70; a[i] = a[i + 1] = a[i + 2] = v; }
   var dk = function (p) { return a[p * 4] < 128; }, wipe = function (p) { a[p * 4] = a[p * 4 + 1] = a[p * 4 + 2] = 255; }, LH = Math.round(W * 0.08), LV = Math.round(H * 0.03);
   for (y = 0; y < H; y++) { s = -1; for (x = 0; x <= W; x++) { var on = x < W && dk(y * W + x); if (on && s < 0) s = x; if (!on && s >= 0) { if (x - s > LH) for (q = s; q < x; q++) wipe(y * W + q); s = -1; } } }
   for (x = 0; x < W; x++) { s = -1; for (y = 0; y <= H; y++) { var on2 = y < H && dk(y * W + x); if (on2 && s < 0) s = y; if (!on2 && s >= 0) { if (y - s > LV) for (q = s; q < y; q++) wipe(q * W + x); s = -1; } } }
   g.putImageData(d, 0, 0); return c;
 }
-function lb7Ocr(canvases) {
+function lb7Date(t) {                                // تاريخ الفحص من النص نفسه: يوم-شهر-سنة (معامل مصر) أو سنة-شهر-يوم؛ وإلا فارغ
+  var m = /\b(\d{1,2})[\/.-](\d{1,2})[\/.-]((?:19|20)\d\d)\b/.exec(t || ''), z = function (n) { return ('0' + n).slice(-2); }, d = m ? m[3] + '-' + z(m[2]) + '-' + z(m[1]) : '';
+  if (!m) { m = /\b((?:19|20)\d\d)[\/.-](\d{1,2})[\/.-](\d{1,2})\b/.exec(t || ''); d = m ? m[1] + '-' + z(m[2]) + '-' + z(m[3]) : ''; }
+  return /^(19|20)\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d) && d <= medToday() ? d : '';
+}
+function lb7Lines(d) { var L = []; (d.blocks || []).forEach(function (b) { (b.paragraphs || []).forEach(function (p) { (p.lines || []).forEach(function (l) { if (l.bbox) L.push({ t: l.text || '', b: l.bbox }); }); }); }); return L; }
+// قصاصة جدول النتائج وحده للمساعد (صور الجوال): من صف عناوين الجدول أو أول سطر نتيجة إلى آخر سطر نتيجة — رأس التقرير (الاسم والهوية) خارجها،
+// وأي سطر بيانات شخصية داخلها يُغطّى بالأبيض. لا صف نتائج مقروءاً ← لا قصاصة (النص وحده).
+function lb7Crop(o) {
+  var L = o.lines || [], cv = o.cv, ok = function (l) { var c = lb7Deid(l.t); return c && !/^Date:/.test(c); }, hd = -1, a = -1, z = -1, i;
+  for (i = 0; i < L.length; i++) { if (hd < 0 && a < 0 && (L[i].t.match(/\b(test|result|unit|ref(erence)?|range|value)\b|التحليل|النتيجة|الوحدة/gi) || []).length >= 2) hd = i; if (ok(L[i])) { if (a < 0) a = i; z = i; } }
+  if (a < 0 || !cv) return null; var s = hd >= 0 && hd < a ? hd : a, y0 = Math.max(0, L[s].b.y0 - 6), y1 = Math.min(cv.height, L[z].b.y1 + 6);
+  for (i = 0; i < s; i++) if (L[i].b.y1 > y0 + 4) y0 = Math.min(cv.height, L[i].b.y1 + 1);      // لا جزء من سطر فوق الجدول
+  if (y1 - y0 < 20) return null; var k = Math.min(1, 1400 / cv.width), c = document.createElement('canvas'); c.width = Math.round(cv.width * k); c.height = Math.round((y1 - y0) * k);
+  var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(cv, 0, y0, cv.width, y1 - y0, 0, 0, c.width, c.height);
+  for (i = s; i <= z; i++) if (LB7_PII.test(L[i].t)) g.fillRect(0, (L[i].b.y0 - y0 - 2) * k, c.width, (L[i].b.y1 - L[i].b.y0 + 4) * k);
+  for (var q = 0.8; q >= 0.4; q -= 0.1) { var u = c.toDataURL('image/jpeg', q).split(',')[1]; if (u.length < 320000) return { b64: u, url: 'data:image/jpeg;base64,' + u }; }
+  return null;
+}
+function lb7Score(t) { var c = lb7Deid(t); return c ? c.split('\n').length + 2 * lb7Local(c).length : 0; }
+function lb7Ocr(canvases, best) {
   var B = lb7Base(); return lb7Script(B + 'tesseract.min.js', function () { return !!window.Tesseract; }).then(function () {
     return Tesseract.createWorker('eng', 1, { workerPath: B + 'worker.min.js', corePath: B + (lb7Simd() ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js'), langPath: B, gzip: true, workerBlobURL: location.protocol === 'file:' });
   }).then(function (w) {
     var out = []; return w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' }).then(function () {
-      var ch = Promise.resolve(); canvases.forEach(function (cv) { ch = ch.then(function () { return w.recognize(cv).then(function (r) { out.push(r.data.text || ''); }); }); }); return ch;
-    }).then(function () { w.terminate(); return out.join('\n'); }, function (e) { w.terminate(); throw e; });
+      var ch = Promise.resolve(); canvases.forEach(function (cv) { ch = ch.then(function () { return w.recognize(cv, {}, best ? { text: true, blocks: true } : undefined).then(function (r) { out.push(best ? { t: r.data.text || '', cv: cv, lines: lb7Lines(r.data) } : r.data.text || ''); }); }); }); return ch;
+    }).then(function () { w.terminate(); if (best) { var bi = 0; out.forEach(function (o, i) { if (lb7Score(o.t) > lb7Score(out[bi].t)) bi = i; }); return { t: out[bi].t, by: 'ocr', crop: lb7Crop(out[bi]) }; } return out.join('\n'); }, function (e) { w.terminate(); throw e; });
   });
 }
 function lb7ImgEl(blob) { return new Promise(function (res, rej) { var u = URL.createObjectURL(blob), im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { rej(new Error('تعذّر فتح الصورة')); }; im.src = u; LB7.img = u; }); }
@@ -97,12 +120,17 @@ function lb7Btns(m) {
   var gone = HXD.gone(m.doc), saved = m.lb7 && m.lb7.saved;
   return '<span class="lb7b">' + (gone ? '' : '<button class="sec sm" data-a="lb7Open" data-v="' + esc(String(m.ts)) + '">📂 فتح</button>') + (gone ? '<small class="dim">انتهت صلاحية الملف على الخادم</small>' : '<button class="sm' + (saved ? ' sec' : '') + '" data-a="lb7Read" data-v="' + esc(String(m.ts)) + '">' + '✨ اقرأ الفحص' + '</button>') + (saved ? '<small class="ok">✓ حُفظ في الملف الطبي</small>' : '') + '</span>';
 }
+function lb7Age() {                                  // عمر الفحص معلومة فقط (بلا حكم): يساعد الأخصائي ألّا يبني الخطة على فحص قديم دون أن ينتبه
+  if (!LB7.date) return ' <small class="warn">لم أجد تاريخ الفحص في التقرير — اكتبه</small>';
+  var mo = Math.floor((Date.parse(medToday()) - Date.parse(LB7.date)) / (30.44 * 86400000)); return mo >= 1 ? ' <small class="warn">تاريخ الفحص منذ ' + mo + ' شهراً</small>' : '';
+}
 function lb7Close() { var el = document.getElementById('lb7'); if (el) el.remove(); if (LB7.img) { try { URL.revokeObjectURL(LB7.img); } catch (e) { } } LB7 = { m: null, c: null, st: '', err: '', rows: [], txt: '', date: '', by: '', img: '' }; }
 function lb7Draw() {
   var el = document.getElementById('lb7'); if (!el) { el = document.createElement('div'); el.id = 'lb7'; el.className = 'lb7'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'lb7h'); document.body.appendChild(el); }
   var c = LB7.c, m = LB7.m, busy = LB7.st && LB7.st !== 'done', opts = LAB.map(function (d) { return [d[0], d[1]]; });
   var head = '<header class="lb7h"><b id="lb7h">🔬 قراءة الفحص — ' + esc(c.name || c.code) + '</b><button class="r sm" data-a="lb7X" aria-label="إغلاق">✕</button></header>';
-  var prev = LB7.img ? '<img class="lb7img" src="' + LB7.img + '" alt="صورة الفحص">' : m.doc.m === 'application/pdf' ? '<p class="small dim">📄 ملف PDF — <button class="link" data-a="lb7Open" data-v="' + esc(String(m.ts)) + '">افتحه للمقارنة</button></p>' : '';
+  var sent = LB7.crop && (LB7.by === 'aiv' || LB7.by === 'ai') ? '<details class="lb7sent"><summary class="small">ما أُرسل للمساعد (قصاصة الجدول)</summary><img src="' + LB7.crop.url + '" alt="قصاصة جدول النتائج"></details>' : '';
+  var prev = LB7.img ? '<img class="lb7img" src="' + LB7.img + '" alt="صورة الفحص">' + sent : m.doc.m === 'application/pdf' ? '<p class="small dim">📄 ملف PDF — <button class="link" data-a="lb7Open" data-v="' + esc(String(m.ts)) + '">افتحه للمقارنة</button></p>' : '';
   var body = '';
   if (busy) body = '<p class="lb7st" aria-live="polite">⏳ ' + esc(LB7.st) + '</p>';
   else if (LB7.err && !LB7.rows.length) body = '<p class="warn">⚠ ' + esc(LB7.err) + '</p>' + (LB7.txt ? '<details><summary>النص المقروء</summary><pre class="lb7txt">' + esc(LB7.txt) + '</pre></details>' : '') + '<p class="small">تقدر تُدخل القيم يدوياً من «الملف الطبي ← ＋ تحاليل».</p>';
@@ -110,8 +138,8 @@ function lb7Draw() {
     var pts = lb7Points(c);
     body = (LB7.err ? '<p class="small warn">⚠ ' + esc(LB7.err) + '</p>' : '')
       + '<p class="lb7sum">' + esc(lb7Summary(c)) + '</p>'
-      + '<p class="small dim">' + (LB7.by === 'ai' ? '✨ رتّبها المساعد الذكي من نص الفحص المُجهّل' : '📄 قراءة محلية على جهازك بلا مساعد') + ' — <b>راجع كل قيمة مع الصورة قبل الحفظ</b>.</p>'
-      + '<label class="lb7d">تاريخ الفحص <input type="date" id="lb7date" value="' + esc(LB7.date || medToday()) + '"></label>'
+      + '<p class="small dim">' + (LB7.by === 'aiv' ? '✨ قرأها المساعد الذكي من قصاصة جدول النتائج وحده (بلا رأس التقرير والاسم)' : LB7.by === 'ai' ? '✨ رتّبها المساعد الذكي من نص الفحص المُجهّل' : '📄 قراءة محلية على جهازك بلا مساعد') + ' — <b>راجع كل قيمة مع الصورة قبل الحفظ</b>.</p>'
+      + '<label class="lb7d">تاريخ الفحص <input type="date" id="lb7date" value="' + esc(LB7.date || medToday()) + '"></label>' + lb7Age()
       + '<div class="tw"><table class="st lb7t"><tr><th>احفظ</th><th>في التقرير</th><th>تحليل الملف الطبي</th><th>القيمة</th><th>الوحدة</th><th>التقييم</th></tr>'
       + LB7.rows.map(function (r) {
         var f = r.key && isFinite(+r.value) ? medLabFlag(c, r.key, +r.value) : null, uw = r.key && r.u !== true ? (r.u === 'empty' ? '<small class="warn">تحقق: الوحدة غير مقروءة (الملف: ' + esc(LABK[r.key][2] || '—') + ')</small>' : '<small class="warn">وحدة مختلفة عن الملف (' + esc(LABK[r.key][2] || '—') + '): اكتب القيمة بوحدة الملف</small>') : '';
@@ -133,13 +161,13 @@ function lb7Run(ts) {
   var pdf = f.m.doc.m === 'application/pdf';
   HXD.blob(f.m.doc, lb7Post).then(function (b) {
     LB7.st = pdf ? 'جارٍ قراءة ملف PDF على جهازك…' : 'جارٍ قراءة الصورة على جهازك (OCR)… قد تأخذ ثوانٍ'; lb7Draw();
-    return pdf ? lb7Pdf(b) : lb7ImgEl(b).then(function (im) { lb7Draw(); return lb7Ocr([lb7Prep(im)]); }).then(function (t) { return t && t.t != null ? t : { t: t, by: 'ocr' }; });
+    return pdf ? lb7Pdf(b) : lb7ImgEl(b).then(function (im) { lb7Draw(); return lb7Ocr([lb7Prep(im), lb7Prep(im, 'gray')], true); }).then(function (t) { return t && t.t != null ? t : { t: t, by: 'ocr' }; });
   }).then(function (r) {
-    LB7.txt = r.t; var clean = lb7Deid(r.t); if (clean.replace(/\D/g, '').length < 2) throw new Error('لم أقرأ أي أرقام في الفحص. اطلب من العميل صورة أوضح (إضاءة جيدة ومن غير ميل).');
+    LB7.txt = r.t; LB7.crop = r.crop || null; var clean = lb7Deid(r.t); if (clean.replace(/\D/g, '').length < 2) throw new Error('لم أقرأ أي أرقام في الفحص. اطلب من العميل صورة أوضح (إضاءة جيدة ومن غير ميل).');
     var linked = typeof HX !== 'undefined' && HX.st && HX.st.ident;
-    if (!linked) { LB7.by = 'local'; LB7.err = 'اربط «زنها Pro» بالمحطة لاستعمال القراءة الذكية؛ هذه قراءة محلية.'; return { items: lb7Local(clean) }; }
+    LB7.date = lb7Date(clean); if (!linked) { LB7.by = 'local'; LB7.err = 'اربط «زنها Pro» بالمحطة لاستعمال القراءة الذكية؛ هذه قراءة محلية.'; return { items: lb7Local(clean) }; }
     LB7.st = 'جارٍ ترتيب النتائج بالمساعد (نص الأرقام فقط، بلا اسم)…'; lb7Draw();
-    return lb7Post('/v1/ai/food', { mode: 'lab', text: clean }).then(function (j) { LB7.by = 'ai'; LB7.date = j.date || ''; return j; }, function (e) { LB7.by = 'local'; LB7.err = 'تعذّر المساعد (' + e.message + ')؛ هذه قراءة محلية.'; return { items: lb7Local(clean) }; });
+    return lb7Post('/v1/ai/food', LB7.crop ? { mode: 'lab', text: clean, img: LB7.crop.b64, mime: 'image/jpeg' } : { mode: 'lab', text: clean }).then(function (j) { LB7.by = j.vis ? 'aiv' : 'ai'; LB7.date = j.date || lb7Date(clean); return j; }, function (e) { LB7.by = 'local'; LB7.err = 'تعذّر المساعد (' + e.message + ')؛ هذه قراءة محلية.'; return { items: lb7Local(clean) }; });
   }).then(function (j) {
     LB7.rows = lb7Rows(j.items); if (!LB7.rows.length && !LB7.err) LB7.err = 'لم أتعرّف على تحاليل في هذا الفحص.'; LB7.st = 'done'; lb7Draw();
   }).catch(function (e) { LB7.st = 'done'; LB7.err = e.message || 'تعذّرت القراءة'; lb7Draw(); });
@@ -156,6 +184,7 @@ document.addEventListener('change', function (e) {
   var t = e.target; if (!t || !t.closest || !t.closest('#lb7')) return; var i;
   if ((i = t.getAttribute('data-lb7on')) != null) { LB7.rows[+i].on = t.checked; lb7Draw(); }
   else if ((i = t.getAttribute('data-lb7k')) != null) { var r = LB7.rows[+i]; r.key = t.value; r.u = r.key ? lb7UnitOk(r.key, r.unit) : false; r.on = !!(r.key && r.u === true); r.uok = 0; lb7Draw(); }
+  else if (t.id === 'lb7date') { LB7.date = t.value; lb7Draw(); }
   else if ((i = t.getAttribute('data-lb7v')) != null) { var r2 = LB7.rows[+i], v = parseFloat(String(t.value).replace(',', '.')); if (isFinite(v)) { r2.value = v; if (r2.u !== true) r2.uok = 1; } lb7Draw(); }
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('lb7')) lb7Close(); });
