@@ -112,7 +112,7 @@ function mxTodo(c) {
   if (hi.length) it.push([false, 'مراجعة ' + hi.length + ' ' + (hi.length > 2 && hi.length < 11 ? 'تحاليل' : 'تحليل') + ' خارج المرجع', 'tab', 'med']);
   var st = sbState(c)[0]; if (st === 'soon' || st === 'last' || st === 'expired') it.push([false, 'تجديد الاشتراك', 'tab', 'sub']);
   it.sort(function (a, b) { return a[0] - b[0]; }); var nd = it.filter(function (i) { return i[0]; }).length, tot = it.length; it = it.slice(0, 4);
-  return '<section class="mxcard mxtodo"><div class="mxhd"><h3>قائمة المهام</h3><small>' + nd + '/' + tot + '</small></div>' + it.map(function (i) {
+  return '<section class="mxcard mxtodo"><div class="mxhd"><h3>قائمة المهام</h3></div>'      /* 1.96: بلا عدّاد ثانٍ؛ مؤشر التقدّم الوحيد «اكتمال الملف» */ + it.map(function (i) {
     return '<button class="sec mxtd' + (i[0] ? ' done' : '') + '" data-a="' + i[2] + '" data-v="' + i[3] + '"><span>' + esc(i[1]) + '</span><i aria-hidden="true">' + IC(i[0] ? 'checkCircle' : 'chevron') + '</i></button>';
   }).join('') + '</section>';
 }

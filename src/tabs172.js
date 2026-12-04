@@ -27,9 +27,17 @@ function st172Html(c) {
     return '<button class="stn ' + cls + '" ' + a + '><span class="stb" aria-hidden="true">' + (s[3] ? '✓' : s[1]) + '</span><span class="stt"><b>' + s[2] + '</b><small>' + esc(s[4]) + '</small></span>' + (i === nx ? '<em>التالي</em>' : '') + '</button>' + (i < 3 ? '<span class="stl" aria-hidden="true"></span>' : '');
   }).join('') + '</nav>';
 }
+// 1.96 (طلب المالك: لا تكرار) شريط المحطات ①–④ لم يعد يُعرض فوق التبويبات: كان طريق تنقّل ثانياً لنفس الأقسام.
+// حالته تنتقل إلى التبويبات نفسها: ✓ على التبويب المكتمل، و«التالي» على الخطوة المقترحة (البيانات ← القياسات ← الخطة ← المتابعة).
+var ST172_G = { data: 0, medical: 1, plan: 2, follow: 3 }, ST172_K = { client: 0, med: 1, plan: 2, day: 3 }      /* علامة واحدة لكل خطوة (لا تتكرر على تبويبات المجموعة نفسها في الجوال) */;
 (function () { if (window.MutationObserver) new MutationObserver(function () {
-  var h = document.querySelector('main .cftabs'), c = typeof cur === 'function' ? cur() : null; if (!h || !c) return;      // 1.73: ونظام الجرامات أيضاً. فوق شريط التبويبات (في عموده) لا داخل رأس «نظرة عامة» الضيق
-  var sig = [c.code, S.tab, !!c.plan, !!c.hx, c.goal, c.weight, (c.planValid || {}).to, ((c.med || {}).visits || []).length].join('|'), ex = document.querySelector('main .st172');
-  if (ex && ex.dataset.sig === sig && ex.nextElementSibling === h) return; var w = document.createElement('div'); w.innerHTML = st172Html(c); var n = w.firstChild; n.dataset.sig = sig;
-  if (ex) ex.remove(); h.parentNode.insertBefore(n, h);
+  var h = document.querySelector('main .cftabs'), c = typeof cur === 'function' ? cur() : null; if (!h || !c) return;
+  var L = st172(c), nx = -1; L.forEach(function (s, i) { if (nx < 0 && !s[3]) nx = i; });
+  var sig = [c.code, S.tab, L.map(function (s) { return s[3] ? 1 : 0; }).join(''), nx].join('|'); if (h.dataset.st === sig) return; h.dataset.st = sig;
+  [].forEach.call(h.querySelectorAll('button'), function (b) {
+    var flat = h.classList.contains('cfflat'), i = flat ? (b.dataset.v in ST172_K ? ST172_K[b.dataset.v] : -1) : (b.dataset.g in ST172_G ? ST172_G[b.dataset.g] : -1), old = b.querySelector('.st96'); if (old) old.remove(); b.classList.remove('st96done', 'st96next');
+    if (i < 0) return; var s = L[i];
+    if (s[3]) { b.classList.add('st96done'); b.insertAdjacentHTML('beforeend', '<span class="st96" aria-label="مكتمل" title="' + esc(s[4]) + '">✓</span>'); }
+    else if (i === nx) { b.classList.add('st96next'); b.insertAdjacentHTML('beforeend', '<span class="st96" title="' + esc(s[4]) + '">التالي</span>'); }
+  });
 }).observe(document.documentElement, { childList: true, subtree: true }); })();

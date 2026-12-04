@@ -1256,6 +1256,11 @@ html[data-theme="glass"] .tabs.cftabs{margin-bottom:12px}
 html[data-theme] .cfchk{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0}.cfchk .ico{width:18px;height:18px}
 html[data-theme] .cfbody :is(button,input,select,textarea,a,summary,label){scroll-margin-top:150px}
 @media (max-width:700px){html[data-theme] .tabs.cftabs>button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:4px 2px;min-height:52px;font-size:12px;line-height:1.2}html[data-theme] .tabs.cftabs>button span{white-space:normal;text-align:center}}
+/* 1.96 حالة الخطوات على التبويبات نفسها (بدل شريط المحطات ①–④) */
+.cftabs button .st96{display:inline-flex;align-items:center;justify-content:center;margin-inline-start:6px;min-width:18px;height:18px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:700;line-height:1}
+.cftabs button.st96done .st96{background:rgba(15,159,115,.14);color:#0c8a63;padding:0;width:18px}
+.cftabs button.st96next .st96{background:#246F80;color:#fff}
+.cftabs button.on.st96done .st96{background:rgba(255,255,255,.25);color:inherit}.cftabs button.on.st96next .st96{background:#fff;color:#0c8a63}
 /* مولَّد بـ tools/theme_zenha_gen.py — لا تعدّله يدوياً. المظهر الفاتح بهوية «زنها» مقابل كل لون مصمَّم للداكن. */
 @media screen{
 html[data-tone="light"]:is([data-theme="linear"],[data-theme="glass"]) ::selection{background:rgba(40,126,145,0.24)}
@@ -11950,7 +11955,7 @@ function mxTodo(c) {
   if (hi.length) it.push([false, 'مراجعة ' + hi.length + ' ' + (hi.length > 2 && hi.length < 11 ? 'تحاليل' : 'تحليل') + ' خارج المرجع', 'tab', 'med']);
   var st = sbState(c)[0]; if (st === 'soon' || st === 'last' || st === 'expired') it.push([false, 'تجديد الاشتراك', 'tab', 'sub']);
   it.sort(function (a, b) { return a[0] - b[0]; }); var nd = it.filter(function (i) { return i[0]; }).length, tot = it.length; it = it.slice(0, 4);
-  return '<section class="mxcard mxtodo"><div class="mxhd"><h3>قائمة المهام</h3><small>' + nd + '/' + tot + '</small></div>' + it.map(function (i) {
+  return '<section class="mxcard mxtodo"><div class="mxhd"><h3>قائمة المهام</h3></div>'      /* 1.96: بلا عدّاد ثانٍ؛ مؤشر التقدّم الوحيد «اكتمال الملف» */ + it.map(function (i) {
     return '<button class="sec mxtd' + (i[0] ? ' done' : '') + '" data-a="' + i[2] + '" data-v="' + i[3] + '"><span>' + esc(i[1]) + '</span><i aria-hidden="true">' + IC(i[0] ? 'checkCircle' : 'chevron') + '</i></button>';
   }).join('') + '</section>';
 }
@@ -13079,11 +13084,19 @@ function st172Html(c) {
     return '<button class="stn ' + cls + '" ' + a + '><span class="stb" aria-hidden="true">' + (s[3] ? '✓' : s[1]) + '</span><span class="stt"><b>' + s[2] + '</b><small>' + esc(s[4]) + '</small></span>' + (i === nx ? '<em>التالي</em>' : '') + '</button>' + (i < 3 ? '<span class="stl" aria-hidden="true"></span>' : '');
   }).join('') + '</nav>';
 }
+// 1.96 (طلب المالك: لا تكرار) شريط المحطات ①–④ لم يعد يُعرض فوق التبويبات: كان طريق تنقّل ثانياً لنفس الأقسام.
+// حالته تنتقل إلى التبويبات نفسها: ✓ على التبويب المكتمل، و«التالي» على الخطوة المقترحة (البيانات ← القياسات ← الخطة ← المتابعة).
+var ST172_G = { data: 0, medical: 1, plan: 2, follow: 3 }, ST172_K = { client: 0, med: 1, plan: 2, day: 3 }      /* علامة واحدة لكل خطوة (لا تتكرر على تبويبات المجموعة نفسها في الجوال) */;
 (function () { if (window.MutationObserver) new MutationObserver(function () {
-  var h = document.querySelector('main .cftabs'), c = typeof cur === 'function' ? cur() : null; if (!h || !c) return;      // 1.73: ونظام الجرامات أيضاً. فوق شريط التبويبات (في عموده) لا داخل رأس «نظرة عامة» الضيق
-  var sig = [c.code, S.tab, !!c.plan, !!c.hx, c.goal, c.weight, (c.planValid || {}).to, ((c.med || {}).visits || []).length].join('|'), ex = document.querySelector('main .st172');
-  if (ex && ex.dataset.sig === sig && ex.nextElementSibling === h) return; var w = document.createElement('div'); w.innerHTML = st172Html(c); var n = w.firstChild; n.dataset.sig = sig;
-  if (ex) ex.remove(); h.parentNode.insertBefore(n, h);
+  var h = document.querySelector('main .cftabs'), c = typeof cur === 'function' ? cur() : null; if (!h || !c) return;
+  var L = st172(c), nx = -1; L.forEach(function (s, i) { if (nx < 0 && !s[3]) nx = i; });
+  var sig = [c.code, S.tab, L.map(function (s) { return s[3] ? 1 : 0; }).join(''), nx].join('|'); if (h.dataset.st === sig) return; h.dataset.st = sig;
+  [].forEach.call(h.querySelectorAll('button'), function (b) {
+    var flat = h.classList.contains('cfflat'), i = flat ? (b.dataset.v in ST172_K ? ST172_K[b.dataset.v] : -1) : (b.dataset.g in ST172_G ? ST172_G[b.dataset.g] : -1), old = b.querySelector('.st96'); if (old) old.remove(); b.classList.remove('st96done', 'st96next');
+    if (i < 0) return; var s = L[i];
+    if (s[3]) { b.classList.add('st96done'); b.insertAdjacentHTML('beforeend', '<span class="st96" aria-label="مكتمل" title="' + esc(s[4]) + '">✓</span>'); }
+    else if (i === nx) { b.classList.add('st96next'); b.insertAdjacentHTML('beforeend', '<span class="st96" title="' + esc(s[4]) + '">التالي</span>'); }
+  });
 }).observe(document.documentElement, { childList: true, subtree: true }); })();
 
 // ================= 1.74 (م6) النوم — قرار المالك 2026-11-28: يُسجَّل في «زنها» لكل العملاء تلقائياً (الساعات والجودة)،

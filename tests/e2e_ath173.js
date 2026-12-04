@@ -6,8 +6,8 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
   await p.evaluate(() => DPApp.A.new('ath')); await p.fill('[data-f="name"]', 'كابتن سامي'); await p.press('[data-f="name"]', 'Tab');
   await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); Object.assign(c, { sex: 'ذكر', age: 26, weight: 82, height: 180, sport: 'كرة قدم', meds: 'ليفوثيروكسين 50' }); DPApp.A.tab('ov'); });
-  await p.waitForSelector('main .st172'); assert.strictEqual(await p.locator('main .st172 .stn').count(), 4); assert(/كرة قدم/.test(await p.textContent('main .st172 .stn >> nth=0')));
-  ok('شريط المحطات لعميل الجرامات (① الاستقبال بالرياضة والمرحلة)');
+  await p.waitForSelector('main .cftabs [data-g="data"].st96done'); assert.strictEqual(await p.locator('main .st172').count(), 0); assert(/كرة قدم/.test(await p.getAttribute('main .cftabs [data-g="data"] .st96', 'title')));      // 1.96
+  ok('1.96: حالة الاستقبال لعميل الجرامات على تبويب «البيانات» (✓ وملخصها الرياضة)');
   await p.evaluate(() => DPApp.A.newPlan()); await p.waitForSelector('.st170'); assert(await p.isDisabled('.st170 [data-v="lib"]') && await p.isDisabled('.st170 [data-v="ready"]') && !(await p.isDisabled('.st170 [data-v="auto"]')));
   await p.click('.st170 [data-v="auto"]'); await p.waitForSelector('.gensteps.g171'); assert.strictEqual(await p.locator('.gensteps.g171 li').count(), 4); ok('«كيف تبدأ؟» للجرامات (المكتبة والجاهزة للحصص فقط) ثم الخطوات الأربع نفسها');
   assert(/ليفوثيروكسين/.test(await p.textContent('.g171drug'))); ok('تنبيهات الأدوية في ① لعميل الجرامات');
