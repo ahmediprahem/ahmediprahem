@@ -1,0 +1,64 @@
+/* 2.05 برنامج التمرين ومكتبة التمارين (wger + تصنيفات زنها) — بنفس بطاقات «زنها Pro» وألوانها */
+.tb205 .tbhd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tb205 .tbhd h3{margin:0}
+.tbb{display:inline-block;font-size:12px;line-height:1.6;border-radius:999px;padding:0 8px;background:#E6F4F1;color:#0E5F55;margin-inline-end:4px}
+.tbb.lt{background:#EEF2F7;color:#33415C}
+.tbb.un{background:#FFF4DB;color:#7A5200}
+.tbb.ok{background:#DDF3E4;color:#1B6B3A}
+.tbset{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.tbset label,.tbdose label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.tbeq{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0}
+.tbck{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.tbhint{background:#F4F7FB;border-radius:10px;padding:6px 10px}
+.tbdays{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tbday{border:1px solid var(--line,#E3E8EF);border-radius:14px;padding:10px 12px;margin:10px 0}
+.tbdh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tbdh input{flex:1;min-width:160px}
+.tbexs{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tbex{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:start;border-top:1px dashed var(--line,#E3E8EF);padding-top:8px}
+.tbexm small{color:var(--muted,#5B6B82)}
+.tbwhy{display:block}
+.tbdose{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:6px}
+.tbdose .wide{grid-column:1/-1}
+.tbexa{display:flex;flex-direction:column;gap:4px}
+.tbth{display:block;width:96px;height:96px;border-radius:12px;background:#F2F5F9 center/40% no-repeat;overflow:hidden;flex:none}
+.tbth.sm{width:64px;height:64px}
+.tbth.big{width:100%;height:auto;max-height:320px;aspect-ratio:auto}
+.tbth img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
+.tbth.nf{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A99AD' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12'/%3E%3C/svg%3E")}
+.tbth.big.nf{height:160px}
+.tbfoot{margin-top:12px}
+.tberr{color:#A1261B;margin:6px 0;padding-inline-start:18px}
+.tbwarn{color:#7A5200}
+.tbvers ul{list-style:none;padding:0;margin:6px 0}
+.tbvers li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0}
+.tblib .stcard{max-width:960px}
+.tbfl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 8px;margin:10px 0;align-items:center}
+.tbfl input[type=search]{grid-column:1/-1}
+.tbfl select{width:100%;min-width:0}
+.tbck{white-space:nowrap;justify-self:start}
+.tbck input{width:auto;flex:none;margin:0}
+.tbcount{margin:4px 0 8px}
+.tbgrid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tbc{display:grid;grid-template-columns:96px 1fr;gap:10px;border:1px solid var(--line,#E3E8EF);border-radius:14px;padding:8px}
+.tbci{min-width:0}
+.tbci b{display:block}
+.tbci small{display:block;color:var(--muted,#5B6B82);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbbs{margin-top:4px}
+.tbca{grid-column:1/-1;display:flex;gap:6px}
+.tbdet h4{margin:10px 0 4px;font-size:18px}
+.tbdet h4 small{font-weight:400;color:var(--muted,#5B6B82)}
+.tbmed{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+.tbmed figure{margin:0}
+.tbmed video{width:100%;border-radius:12px;background:#000;max-height:320px}
+.tbmed figcaption{font-size:12px;color:var(--muted,#5B6B82);margin-top:4px}
+.tbnomed{background:#F2F5F9;border-radius:12px;padding:30px 12px;text-align:center;color:var(--muted,#5B6B82)}
+.tbdl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:10px 0}
+.tbdl dt{font-weight:600}
+.tbdl dd{margin:0}
+.tbalt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.tbdesc p{white-space:normal;line-height:1.7}
+.tbsrc a{color:inherit}
+@media (max-width:640px){.tbfl{grid-template-columns:1fr 1fr}.tbex{grid-template-columns:56px 1fr}.tbexa{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.tbth.sm{width:56px;height:56px}.tbc{grid-template-columns:80px 1fr}.tbth{width:80px;height:80px}}
+.st170.tblib{z-index:2147483000}
+body:has(.tblib) #navfab,body:has(.tblib) .asfab,body:has(.tblib) #asstFab{display:none!important}

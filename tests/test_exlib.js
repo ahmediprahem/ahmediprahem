@@ -77,6 +77,13 @@ const rec = (id, o = {}) => Object.assign({
   let r429 = 0; for (let i = 0; i < 130; i++) { const r1 = await W.default.fetch(new Request('https://relay.example/v1/ex/meta', { headers: { 'cf-connecting-ip': '9.9.9.9' } }), env); if (r1.status === 429) r429++; }
   assert(r429 >= 9 && r429 <= 11, 'حد 120/دقيقة: ' + r429); assert.strictEqual((await W.default.fetch(new Request('https://relay.example/v1/ex/meta', { headers: { 'cf-connecting-ip': '8.8.8.8' } }), env)).status, 200);
   ok('مراجعة الأمان: list وmeta من فهرس مُعدّ مسبقاً (قراءة واحدة مهما كانت المعاملات)، وحد 120 طلباً/دقيقة لكل عنوان، والنص الخارجي بلا < >، والمعاملات الكسرية لا تكسر الطلب');
+  // 4ج) تصنيفات زنها (تُدمج وقت القراءة، وليست من wger)
+  W.exSetZen({ x: { 5: { g: ['quads'], e: ['dumbbells'], p: ['home', 'gym'], t: ['strength'], l: 'beg', f: [], pp: ['general', 'home'], ez: [9], hd: [13, 999], v: 0, ar: 'قرفصاء الكأس' }, 9: { g: ['quads'], e: ['noeq'], p: ['home'], t: ['strength'], l: 'beg', f: [], pp: ['general'], ez: [], hd: [5], v: 1 }, 13: { g: ['quads'], e: [], p: ['gym'], t: ['strength'], l: 'adv', f: ['بار حر'], pp: ['general'], ez: [5], hd: [], v: 0 } } });
+  assert.strictEqual((await get('/v1/ex/list?g=quads&limit=60')).j.total, 3); assert.strictEqual((await get('/v1/ex/list?pl=home')).j.total, 2); assert.strictEqual((await get('/v1/ex/list?l=adv')).j.total, 1); assert.strictEqual((await get('/v1/ex/list?v=1')).j.total, 1); assert.strictEqual((await get('/v1/ex/list?ar=1')).j.items[0].ar, 'قرفصاء الكأس');
+  assert.strictEqual((await get('/v1/ex/list?g=evil')).j.total, 44, 'قيمة غير مسموحة تُتجاهل'); assert.strictEqual((await get('/v1/ex/list?q=' + encodeURIComponent('الكأس'))).j.items[0].xid, 5);
+  const G2 = (await get('/v1/ex/get?id=5')).j.ex; assert.strictEqual(G2.ar, 'قرفصاء الكأس'); assert.deepStrictEqual(G2.alts.ez.map((x) => x.xid), [9]); assert.deepStrictEqual(G2.alts.hd.map((x) => x.xid), [13], 'بديل غير موجود يُسقط'); assert.strictEqual(G2.alts.hd[0].l, 'adv'); assert.strictEqual(G2.z.v, 0);
+  W.exSetZen({});
+  ok('تصنيفات «زنها»: فلاتر المجموعة والمكان والمستوى والمعتمد والاسم العربي، والبدائل الأسهل والأصعب من المكتبة فقط، والقيم غير المسموحة تُتجاهل');
   // 5) CSP: صور wger وفيديوهاته فقط
   const h = (await W.default.fetch(new Request('https://relay.example/'), env)).headers.get('content-security-policy');
   assert(/img-src data: blob: 'self' https:\/\/wger\.de;/.test(h) && /media-src 'self' blob: https:\/\/wger\.de /.test(h) && /connect-src 'self';/.test(h));

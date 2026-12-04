@@ -700,11 +700,15 @@ async function exSyncStep0(env, o = {}) {
   await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, JSON.stringify(st));
   await run(db, 'DELETE FROM ex_sync_log WHERE id <= (SELECT MAX(id) FROM ex_sync_log) - ?', EX.logKeep); return rows.length;
 }
+// تصنيفات زنها الداخلية (worker/relay/exzen.json، تُضمَّن عند البناء): ليست من wger، وv:0 = غير معتمد. تُدمج وقت القراءة فلا يلزم إعادة بناء الفهرس عند تحديثها.
+let EXZEN = /*EXZEN*/{}/*END*/;
+export const exSetZen = (z) => { EXZEN = z || {}; exIdxC.clear(); };
+const exZen = (o) => { const z = o.src === 'wger' && EXZEN.x ? EXZEN.x[o.xid] : null; if (z) o.z = z; else delete o.z; o.ar = (z && z.ar) || o.arw || ''; return o; };
 const exRow = (r, full) => {
   const imgs = JSON.parse(r.imgs || '[]'), vids = JSON.parse(r.vids || '[]'), mi = imgs.find((i) => i.main) || imgs[0];
-  const o = { id: r.src + ':' + r.xid, src: r.src, xid: r.xid, n: r.name_en, ar: r.name_ar || '', cat: r.cat, mu: JSON.parse(r.muscles || '[]'), eq: JSON.parse(r.equip || '[]'), th: mi ? mi.th : '', nimg: r.nimg, nvid: r.nvid, lic: JSON.parse(r.lic || '{}'), st: r.st };
+  const o = { id: r.src + ':' + r.xid, src: r.src, xid: r.xid, n: r.name_en, arw: r.name_ar || '', cat: r.cat, mu: JSON.parse(r.muscles || '[]'), eq: JSON.parse(r.equip || '[]'), th: mi ? mi.th : '', nimg: r.nimg, nvid: r.nvid, lic: JSON.parse(r.lic || '{}'), st: r.st };
   if (full) Object.assign(o, { uuid: r.uuid, mu2: JSON.parse(r.muscles2 || '[]'), descr: r.descr || '', imgs, vids, vgroup: r.vgroup, upd: r.upd, synced: r.synced, site: (EX_SRC[r.src] || {}).site || '', page: r.src === 'wger' ? 'https://wger.de/exercise/' + r.xid + '/view-base' : '' });
-  return o;
+  return exZen(o);
 };
 // فهرس مُعدّ مسبقاً (مراجعة ويليام): يُبنى في نهاية كل خطوة مزامنة حفظت شيئاً ويُحفظ صفاً واحداً في kv؛ list وmeta تقرآنه (قراءة D1 واحدة، ومحفوظ في ذاكرة المعالج دقيقة)
 export async function exIndex(db, src) {
@@ -718,7 +722,7 @@ export async function exIndex(db, src) {
 const exIdxC = new Map(), exRate = new Map();
 async function exIdxGet(db, src) {
   const c = exIdxC.get(src); if (c && Date.now() - c.t < 60000) return c.v;
-  const r = await one(db, 'SELECT v FROM kv WHERE k = ?', 'ex.idx.' + src), v = r ? JSON.parse(r.v) : { at: 0, items: [], meta: { count: 0, withImg: 0, withVid: 0, cats: [], muscles: [], equip: [] } }; exIdxC.set(src, { t: Date.now(), v }); return v;
+  const r = await one(db, 'SELECT v FROM kv WHERE k = ?', 'ex.idx.' + src), v = r ? JSON.parse(r.v) : { at: 0, items: [], meta: { count: 0, withImg: 0, withVid: 0, cats: [], muscles: [], equip: [] } }; v.items.forEach(exZen); exIdxC.set(src, { t: Date.now(), v }); return v;
 }
 function exRateOk(req) {                                          // حد لكل عنوان (لكل معالج، بلا كتابة في D1): 120 طلباً في الدقيقة
   const ip = req.headers.get('cf-connecting-ip') || 'x', m = Math.floor(Date.now() / 60000), k = ip + '.' + m, n = (exRate.get(k) || 0) + 1; exRate.set(k, n);
@@ -729,17 +733,20 @@ export async function exApi(req, env, db, url) {
   const p = url.pathname, q = url.searchParams, src = q.get('src') || 'wger'; if (!EX_SRC[src]) return err(400, 'src', 'مصدر غير معروف');
   if (!exRateOk(req)) return err(429, 'rate', 'طلبات كثيرة، حاول بعد دقيقة');
   const int = (k, d, lo, hi) => { const v = Math.floor(+q.get(k)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
-  const P = { src, id: int('id', 0, 0, 1e9), q: String(q.get('q') || '').trim().slice(0, 60).toLowerCase(), cat: String(q.get('cat') || '').slice(0, 30), eq: int('eq', 0, 0, 1e6), mu: int('mu', 0, 0, 1e6), media: ['img', 'vid'].includes(q.get('media')) ? q.get('media') : '', limit: int('limit', 30, 1, EX.listMax), off: int('off', 0, 0, 5000) };
+  const S1 = (k, ok) => { const v = String(q.get(k) || ''); return ok.includes(v) ? v : ''; }, P = { g: S1('g', ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'calves', 'core']), pl: S1('pl', ['home', 'gym', 'outdoor']), et: S1('et', ['noeq', 'bands', 'dumbbells', 'machines']), t: S1('t', ['strength', 'cardio', 'mobility', 'flex', 'balance', 'func']), l: S1('l', ['beg', 'int', 'adv']), pp: S1('pp', ['general', 'home', 'beginners']), v: S1('v', ['1']), har: S1('ar', ['1']), src, id: int('id', 0, 0, 1e9), q: String(q.get('q') || '').trim().slice(0, 60).toLowerCase(), cat: String(q.get('cat') || '').slice(0, 30), eq: int('eq', 0, 0, 1e6), mu: int('mu', 0, 0, 1e6), media: ['img', 'vid'].includes(q.get('media')) ? q.get('media') : '', limit: int('limit', 30, 1, EX.listMax), off: int('off', 0, 0, 5000) };
   const cache = p !== '/v1/ex/meta' && typeof caches !== 'undefined' && caches.default, ck = new Request(url.origin + p + '?' + Object.keys(P).sort().map((k) => k + '=' + encodeURIComponent(P[k])).join('&'), { method: 'GET' });
   if (cache) { const hit = await cache.match(ck); if (hit) return hit; }
   let out;
   if (p === '/v1/ex/get') {
     if (!P.id) return err(400, 'id', 'معرّف غير صالح');
     const r = await one(db, 'SELECT * FROM ex_lib WHERE src = ? AND xid = ?', src, P.id); if (!r) return err(404, 'noex', 'التمرين غير موجود في المكتبة');
-    out = { ok: true, ex: exRow(r, 1) };
+    const ex = exRow(r, 1), I = await exIdxGet(db, src), by = {}; I.items.forEach((x) => { by[x.xid] = x; }); const sm = (id) => by[id] ? { id: by[id].id, xid: id, n: by[id].n, ar: by[id].ar, th: by[id].th, l: by[id].z && by[id].z.l } : null;
+    if (ex.z) ex.alts = { ez: (ex.z.ez || []).map(sm).filter(Boolean), hd: (ex.z.hd || []).map(sm).filter(Boolean) };
+    out = { ok: true, ex };
   } else if (p === '/v1/ex/list') {
     const I = await exIdxGet(db, src), has = (a, id) => a.some((m) => m.id === id);
-    const L = I.items.filter((x) => (!P.q || x.n.toLowerCase().includes(P.q) || x.ar.includes(P.q)) && (!P.cat || x.cat === P.cat) && (!P.eq || has(x.eq, P.eq)) && (!P.mu || has(x.mu, P.mu) || has(x.mu2, P.mu)) && (P.media !== 'img' || x.nimg > 0) && (P.media !== 'vid' || x.nvid > 0));
+    const zok = (x) => { const z = x.z; if (!(P.g || P.pl || P.et || P.t || P.l || P.pp || P.v || P.har)) return true; if (!z) return false; return (!P.g || z.g.includes(P.g)) && (!P.pl || z.p.includes(P.pl)) && (!P.et || z.e.includes(P.et)) && (!P.t || z.t.includes(P.t)) && (!P.l || z.l === P.l) && (!P.pp || z.pp.includes(P.pp)) && (!P.v || z.v === 1) && (!P.har || !!z.ar); };
+    const L = I.items.filter((x) => (!P.q || x.n.toLowerCase().includes(P.q) || x.ar.includes(P.q)) && (!P.cat || x.cat === P.cat) && (!P.eq || has(x.eq, P.eq)) && (!P.mu || has(x.mu, P.mu) || has(x.mu2, P.mu)) && (P.media !== 'img' || x.nimg > 0) && (P.media !== 'vid' || x.nvid > 0) && zok(x));
     out = { ok: true, total: L.length, off: P.off, limit: P.limit, at: I.at, items: L.slice(P.off, P.off + P.limit).map((x) => { const y = Object.assign({}, x); delete y.mu2; return y; }) };
   } else if (p === '/v1/ex/meta') {
     const I = await exIdxGet(db, src), s0 = await one(db, 'SELECT v FROM kv WHERE k = ?', 'ex.sync.' + src), st = s0 ? JSON.parse(s0.v) : null, le = await one(db, 'SELECT at, kind, info FROM ex_sync_log WHERE src = ? AND ok = 0 ORDER BY id DESC LIMIT 1', src);
