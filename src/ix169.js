@@ -6,11 +6,12 @@ var IX169 = { G: [['xhealth', 'من الصحة', ['x_intol', 'x_supp']]] };
 // 1.99 (طلب المالك): «طبيعة عمل العميل» و«شكل النظام الذي يريده» بجانب «نظام عملك» — للأخصائي فقط (لا تُضاف لاستبيان «زنها» قبل قرار المالك)
 IX169.X = { x_job: { id: 'x_job', type: 'text', label: 'طبيعة عمل العميل' }, x_shape: { id: 'x_shape', type: 'one', label: 'شكل النظام الذي يريده العميل', opts: ['يوم واحد ثابت يتكرر', 'كل يوم مختلف', 'الفطور والعشاء ثابتان والغداء متغير'] } };
 function ixDefs() { var q = (window.HForms && HForms.IXQ) || {}, o = {}; if (!Object.keys(q).length) return q; Object.keys(q).forEach(function (k) { o[k] = q[k]; }); Object.keys(IX169.X).forEach(function (k) { o[k] = IX169.X[k]; }); return o; }
-function ixGroups() { return IX169.G.concat(((window.HForms && HForms.IXS) || []).map(function (s) { var a = s[2].slice(), i = a.indexOf('x_work'); if (i >= 0) a.splice(i + 1, 0, 'x_job', 'x_shape'); return [s[0], s[1], a]; })); }
+function ixGroups() { return IX169.G.concat(((window.HForms && HForms.IXS) || []).map(function (s) { var a = s[2].slice(), i = a.indexOf('x_work'), hasJ = ((window.HForms && HForms.IXS) || []).some(function (g) { return g[2].indexOf('x_job') >= 0; }); if (i >= 0) a.splice.apply(a, [i + 1, 0].concat(hasJ ? ['x_shape'] : ['x_job', 'x_shape'])); return [s[0], s[1], a]; })); }
 function ixVals(c) {      // ما أرسله العميل ثم تعديلات الأخصائي
   var cq = (c.hx && c.hx.intake && c.hx.intake.cq) || {}, d = ixDefs(), o = {};
   Object.keys(d).forEach(function (k) { if (cq[k] != null && cq[k] !== '') o[k] = cq[k]; });
-  if (c.prof && c.prof.job && !o.x_job) o.x_job = String(c.prof.job);      /* 1.99: ما كتبه العميل في «أكمل ملفك» */
+  var P = c.prof || {}, pf = { x_waist: P.waist, x_job: P.job, x_nat: P.nat === 'أخرى' && P.natT ? P.natT : P.nat, x_mar: P.mar, x_vit: P.vit ? [].concat(P.vit, P.vitT ? [P.vitT] : []) : null, x_tr: P.tr, x_trT: P.trT, x_trM: P.trM, x_fol: P.fol, x_ch: P.ch };
+  Object.keys(pf).forEach(function (k) { var v = pf[k]; if (o[k] == null && v != null && v !== '' && !(Array.isArray(v) && !v.length)) o[k] = Array.isArray(v) ? v.slice() : v; });      /* 1.99/2.04: ما أجاب عنه العميل في «أكمل ملفك» القديم يظهر في حقوله */
   var ix = c.ix || {}; Object.keys(ix).forEach(function (k) { if (d[k]) o[k] = ix[k]; });
   return o;
 }

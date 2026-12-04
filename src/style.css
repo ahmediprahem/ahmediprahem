@@ -566,3 +566,9 @@ header .hdast{display:none!important}
 .mdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
 .mdgrid figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.mdgrid img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;cursor:zoom-in}
 .mdgrid figcaption{font-size:12px;padding:6px 8px}.mdcard h4{margin:14px 0 0}
+/* 2.04 الأكلات التي يختار منها العميل */
+.zffood{margin-top:16px}.zffood .zffq{width:100%;margin:6px 0 10px}.zffg{border:1px solid var(--line);border-radius:10px;margin:6px 0;padding:0 10px}
+.zffg>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}.zffc{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px}
+.zff{border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;background:none;color:inherit;font:inherit;cursor:pointer}
+.zff.off{opacity:.55;text-decoration:line-through}.zff[hidden],.zffg[hidden]{display:none}
+.fmsh{display:block;color:var(--cs-ink,inherit);opacity:.8;margin-bottom:4px}

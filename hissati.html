@@ -2831,13 +2831,25 @@ html[data-theme="sun"] .btn:not(.sec){background:#F26A0A linear-gradient(180deg,
     x_skill: X('x_skill', 'one', 'مهارتك في الطبخ', { opts: ['مبتدئ', 'متوسط', 'جيد'] }),
     x_smoke: X('x_smoke', 'one', 'تدخّن؟', { opts: ['نعم', 'لا', 'أقلعت'] }),
     x_ready: X('x_ready', 'scale', 'كم أنت مستعد للتغيير الآن؟', { help: '1 غير مستعد، و5 مستعد تماماً' }),
-    x_barrier: X('x_barrier', 'text', 'ما أكثر شيء قد يعيقك؟')
+    x_barrier: X('x_barrier', 'text', 'ما أكثر شيء قد يعيقك؟'),
+    // 2.04 أسئلة «أكمل ملفك» صارت جزءاً من استبيان الدخول (قرار المالك): يتحكم فيها الأخصائي من «استبيان زنها»؛ sh = تظهر فقط إن كانت إجابة سؤال آخر كذا
+    x_waist: X('x_waist', 'num', 'محيط خصرك', { unit: 'سم', help: 'بشريط القياس عند مستوى السُّرة، واقفاً ومسترخياً، بعد الزفير. اختياري.' }),
+    x_job: X('x_job', 'one', 'طبيعة عملك', { opts: ['عمل مكتبي (جلوس طويل)', 'حركة متوسطة (تدريس، مبيعات…)', 'عمل بدني شاق', 'طالب/ة', 'ربة منزل', 'لا أعمل حالياً', 'ورديات ليلية'] }),
+    x_nat: X('x_nat', 'one', 'جنسيتك', { opts: ['مصري/ة', 'سعودي/ة', 'أخرى'] }),
+    x_mar: X('x_mar', 'one', 'الحالة الاجتماعية', { opts: ['أعزب/عزباء', 'متزوج/ة', 'مطلق/ة', 'أرمل/ة'] }),
+    x_vit: X('x_vit', 'many', 'هل عندك نقص في فيتامين أو أنيميا؟', { opts: ['نقص فيتامين د', 'نقص فيتامين ب12', 'أنيميا / نقص حديد', 'لا أعرف', 'لا يوجد'] }),
+    x_tr: X('x_tr', 'one', 'هل تتمرن؟', { opts: ['نعم', 'لا'] }),
+    x_trT: X('x_trT', 'many', 'نوع تمرينك', { opts: ['مشي سريع', 'جري', 'حديد / جيم', 'سباحة', 'كرة', 'يوجا / بيلاتس', 'دراجة', 'أخرى'], sh: ['x_tr', 'نعم'] }),
+    x_trM: X('x_trM', 'one', 'مدة التمرين', { opts: ['20 دقيقة', '30 دقيقة', '45 دقيقة', '60 دقيقة', '90 دقيقة'], sh: ['x_tr', 'نعم'] }),
+    x_fol: X('x_fol', 'one', 'كيف تحب المتابعة؟', { opts: ['أونلاين', 'في العيادة'] }),
+    x_ch: X('x_ch', 'many', 'المتابعة الأونلاين عن طريق', { opts: ['مكالمة', 'فيديو', 'شات'], sh: ['x_fol', 'أونلاين'] })
   };
   var IXS = [['xhab', 'عاداتك', ['x_water', 'x_out', 'x_f_dairy', 'x_f_veg', 'x_f_fruit', 'x_f_sweet', 'x_f_sdrink', 'x_f_fast', 'x_f_caf', 'x_day', 'x_diets']],
     ['xhist', 'تاريخك الصحي', ['x_wmax', 'x_wmin', 'x_wchg', 'x_surg', 'x_fam', 'x_gi', 'x_cycle', 'x_pcos']],
-    ['xlife', 'نمط حياتك', ['x_sleepH', 'x_sleepQ', 'x_stress', 'x_work', 'x_cook', 'x_skill', 'x_smoke', 'x_ready', 'x_barrier']]];
+    ['xlife', 'نمط حياتك', ['x_sleepH', 'x_sleepQ', 'x_stress', 'x_work', 'x_cook', 'x_skill', 'x_smoke', 'x_ready', 'x_barrier']],
+    ['xprof', 'عنك أكثر', ['x_waist', 'x_job', 'x_nat', 'x_mar', 'x_vit', 'x_tr', 'x_trT', 'x_trM', 'x_fol', 'x_ch']]];
   var IXQ_ = function (id) { return clone(IXQ[id]); };
-  var IXSTEPS = function (skip) { return IXS.map(function (s) { return { id: s[0], t: s[1], q: s[2].filter(function (id) { return !skip || skip.indexOf(id) < 0; }).map(IXQ_) }; }); };
+  var IXSTEPS = function (skip, prof) { return IXS.filter(function (s) { return s[0] !== 'xprof' || prof; }).map(function (s) { return { id: s[0], t: s[1], q: s[2].filter(function (id) { return !skip || skip.indexOf(id) < 0; }).map(IXQ_) }; }); };
   var OLDL = { allg: ['الحساسية وما تتجنبه', 'أكل يتعبك أو لا تأكله أبداً'], meds: ['أدوية أو مكملات تتناولها', 'أدوية أو مكملات تأخذها بانتظام (اختياري)', 'أدوية تتناولها'] };   // نص افتراضي قديم محفوظ ← النص الجديد
   var DEF = {
     ex: function () {
@@ -2847,7 +2859,7 @@ html[data-theme="sun"] .btn:not(.sec){background:#F26A0A linear-gradient(180deg,
         { id: 'meals', t: 'وجباتك المفضلة', q: [B('meals', 'اختر ما تحب أن يتكرر في خطتك وما لا تريده')] },
         { id: 'foods', t: 'أكلاتك', q: [B('foods', 'المس الصنف مرة إن كنت تحبه ومرتين إن كنت لا تحبه')] },
         { id: 'habits', t: 'يومك', q: [B('wake', 'أستيقظ عادة'), B('sleep', 'أنام عادة'), B('nmeals', 'كم وجبة تفضّل في اليوم؟'), B('wdays', 'أيام التمرين')] }
-      ].concat(IXSTEPS(['x_sleepH'])) };
+      ].concat(IXSTEPS(['x_sleepH'], 1)) };
     },
     tailor: function () {                                              // 1.16 الاستبيان المختصر (قرار المالك): 5 أقسام بلغة يوم العميل؛ الوزن المستهدف وشكل الأسبوع والواقع والتكرار والميزان قيم افتراضية تُعدَّل لاحقاً
       return { sys: 'ex', tailor: 1, steps: [
@@ -2856,7 +2868,7 @@ html[data-theme="sun"] .btn:not(.sec){background:#F26A0A linear-gradient(180deg,
         { id: 'health', t: 'صحتك', q: [B('cond', 'هل عندك شيء من هذه؟'), B('safe', 'سؤالان مهمان لسلامتك'), B('allg', 'عندك حساسية من أكل؟ (تسبب طفحاً أو تورماً أو ضيق نفس)'), IXQ_('x_intol'), B('meds', 'أدوية تأخذها بانتظام: الاسم والجرعة إن عرفتها'), IXQ_('x_supp')] },
         { id: 'day', t: 'وجباتك', q: [B('nmeals', 'كم مرة تأكل في يومك عادة؟')] },
         { id: 'mfoods', t: 'أكلاتك', q: [B('mfoods', 'اختر ما تحبه في كل وجبة')] }
-      ].concat(IXSTEPS()) };
+      ].concat(IXSTEPS(null, 1).map(function (st) { if (st.id === 'xprof') { var i = st.q.map(function (q) { return q.id; }).indexOf('x_trT'); st.q.splice(i + 1, 0, B('wdays', 'أيام التمرين', { sh: ['x_tr', 'نعم'] })); } return st; })) };      /* 2.04: «عنك أكثر» = «أكمل ملفك» */
     },
     g: function () {
       return { sys: 'g', steps: [
@@ -2865,14 +2877,18 @@ html[data-theme="sun"] .btn:not(.sec){background:#F26A0A linear-gradient(180deg,
         { id: 'health', t: 'صحتك', q: [B('cond', 'هل لديك أي من هذه الحالات؟'), B('allg', 'عندك حساسية من أكل؟ (تسبب طفحاً أو تورماً أو ضيق نفس)'), IXQ_('x_intol'), B('meds', 'أدوية تأخذها بانتظام: الاسم والجرعة إن عرفتها'), B('supp', 'المكملات الرياضية التي تستعملها'), B('notes', 'أي شيء آخر يحتاج أخصائيك معرفته')] },
         { id: 'foods', t: 'أكلاتك', q: [B('foods', 'المس الصنف مرة إن كنت تحبه ومرتين إن كنت لا تحبه')] },
         { id: 'habits', t: 'يومك', q: [B('wake', 'أستيقظ عادة'), B('sleep', 'أنام عادة'), B('nmeals', 'كم وجبة تفضّل في اليوم؟')] }
-      ].concat(IXSTEPS(['x_sleepH'])) };
+      ].concat(IXSTEPS(['x_sleepH', 'x_tr', 'x_trT', 'x_trM'], 1)) };
     }
   };
   // 1.45 الأسئلة الأساسية ذات الخيارات (يعدّل الأخصائي تسميتها أو يخفيها؛ القيمة الحسابية ثابتة). القوائم الطويلة (الحالات والحساسية) تأتي من البيانات
   var OPT = { act: ['أغلب يومي جالس: مكتب أو بيت أو سيارة', 'أمشي قليلاً، أو رياضة خفيفة من يوم إلى 3 أيام في الأسبوع', 'أتحرك كثيراً في شغلي، أو أتمرن من 3 إلى 5 أيام', 'شغلي فيه مجهود، أو أتمرن من 6 إلى 7 أيام', 'مجهود بدني شاق كل يوم، أو تمرين مرتين في اليوم'],
     goal: ['أنزل وزني بهدوء', 'أنزل وزني بوتيرة أسرع', 'أحافظ على وزني', 'أزيد وزني بهدوء', 'أزيد وزني بوتيرة أسرع'], nmeals: ['3', '4', '5', '6'], cond: 1, allg: 1, safe: [['preg', 'هل أنتِ حامل أو ترضعين؟'], ['dmed', 'هل تأخذ إنسولين أو أدوية لخفض السكر؟']] };
   // يكمّل استبياناً محفوظاً بما أُضيف للافتراضي لاحقاً، ويحذف الأساسي المجهول، ويمنع إخفاء الأساسي جداً
-  function normalize(spec, sys) {
+  function normalize(spec, sys) {      // 2.04: الأصناف المخفية عن العميل في اختيار الأكلات (hideF) تُحفظ مع الاستبيان
+    var o = normalize0(spec, sys), h = spec && Array.isArray(spec.hideF) ? spec.hideF.map(function (x) { return String(x).slice(0, 80); }).filter(Boolean).slice(0, 800) : [];
+    if (h.length) o.hideF = h; return o;
+  }
+  function normalize0(spec, sys) {
     if (spec && spec.tailor) {                                           // 1.04 الاستبيان الموحّد: أسئلة التفصيل ثابتة، وأسئلة الأخصائي المضافة في قسم أخير
       var T = DEF.tailor(), extra = [], seenX = {};
       (spec.steps || []).forEach(function (s) { if (!s || s.hide) return; (s.q || []).forEach(function (q) { if (!q || q.b || q.hide || !q.id || seenX[q.id] || IXQ[q.id]) return; var t = TYPES.some(function (x) { return x[0] === q.type; }) ? q.type : 'text', c = { id: String(q.id).slice(0, 24), type: t, label: String(q.label || '').slice(0, 160) || 'سؤال', req: q.req ? 1 : 0 };
@@ -2922,7 +2938,7 @@ html[data-theme="sun"] .btn:not(.sec){background:#F26A0A linear-gradient(180deg,
   }
   function answered(q, v) { return !(v == null || v === '' || (Array.isArray(v) && !v.length)); }
   // استبيان نظام الحصص بصيغة 1.45 (من أي صيغة محفوظة قديمة: تُنقل أسئلة الأخصائي المضافة فقط)
-  function exSpec(spec) { if (spec && spec.tailor && spec.tv === 2) return normalize(spec, 'ex'); var t = normalize({ tailor: 1, xt: spec && spec.xt, steps: (spec && spec.steps) || [] }, 'ex'); t.tv = 2; return normalize(t, 'ex'); }
+  function exSpec(spec) { if (spec && spec.tailor && spec.tv === 2) return normalize(spec, 'ex'); var t = normalize({ tailor: 1, xt: spec && spec.xt, hideF: spec && spec.hideF, steps: (spec && spec.steps) || [] }, 'ex'); t.tv = 2; return normalize(t, 'ex'); }
   function optList(id, ctx) {                                          // [[القيمة، النص الافتراضي]]
     ctx = ctx || {}; var o = OPT[id]; if (!o) return [];
     if (id === 'cond' || id === 'allg') return ((id === 'cond' ? ctx.conditions : ctx.allergens) || []).map(function (x) { return [String(x), String(x)]; });
@@ -4006,6 +4022,7 @@ function logNow(d) { const k = dateFor(d); clearTimeout(logT[k]); sendLog(k); sa
 const PCATS = [['بروتين', [1, 2, 3, 4, 5, 6, 7, 8]], ['نشويات', [0]], ['خضار', [9]], ['فاكهة', [10]], ['دهون', [11]]];
 const panCats = () => (S.cat && S.cat.fcats ? foodCats() : PCATS);
 const panMeals = () => MEALS.filter((m) => ['B', 'L', 'D', 'S'].includes(m[0]));
+const fHid = () => { const h = S.cat && S.cat.form && S.cat.form.hideF; return new Set(Array.isArray(h) ? h : []); };      // 2.04 أصناف أخفاها الأخصائي من الاختيار (تبقى في الخطة والبدائل)
 function panDue() { const P = S.pantry; return !P || !P.at || now() - P.at > 7 * 864e5; }
 function panCard(waiting) {
   if (!S.cat || !(DATA.foods || []).length || (!waiting && !S.plan) || !panDue()) return '';
@@ -4013,7 +4030,7 @@ function panCard(waiting) {
 }
 function scrPantry() {
   const ms = panMeals(), i = Math.min(V.pan, ms.length - 1), m = ms[i], P = V.panD, sel = P[m[0]] = P[m[0]] || {}, cats = panCats(), ci = Math.min(V.panC || 0, cats.length - 1), q = (V.panQ || '').trim();
-  const list = DATA.foods.filter((f) => (q ? f[0].includes(q) : cats[ci][1].includes(f[1])));
+  const hf = fHid(), list = DATA.foods.filter((f) => !hf.has(f[0]) && (q ? f[0].includes(q) : cats[ci][1].includes(f[1])));
   const snackOff = m[0] === 'S' && P.noS, need = panNeed(m[0]);
   const grid = snackOff ? '<div class="banner info">' + I('check') + '<span>لن تُضاف وجبة سناك إلى جدولك.</span></div>' : '<div class="tabs" role="tablist">' + cats.map((c, j) => '<button class="' + (j === ci && !q ? 'on' : '') + '" data-act="panC" data-v="' + j + '">' + esc(c[0]) + '</button>').join('') + '</div>'
     + '<label class="srch">' + I('sparkle') + '<input id="panQ" data-panq="1" placeholder="ابحث عن صنف…" value="' + esc(V.panQ || '') + '"></label>'
@@ -4845,9 +4862,10 @@ function scrLock() {
 }
 function head(t, act, v, sub) { return '<div class="hd"><button class="back" data-act="' + act + '" data-v="' + v + '" aria-label="رجوع">' + I('back') + '</button><div class="t">' + (sub ? '<div class="stepk">' + sub + '</div>' : '') + '<h2>' + t + '</h2></div></div>'; }
 // ---------- الاستبيان: يُعرض كما أعدّه الأخصائي (يصل مع الدعوة؛ HForms يكمّل ما ينقصه). نظامان: الحصص (ex) والجرامات (g)
-let FS = [], SYS = 'ex';
-function mkForm() { const f0 = S.cat && S.cat.form, sy = f0 && f0.sys || (S.cat && S.cat.sys); const f = HForms.normalize(sy !== 'g' ? Object.assign({}, f0 || {}, { tailor: 1 }) : f0, sy); SYS = f.sys; FS = HForms.visibleSteps(f); }   // 1.05: الاستبيان الموحّد دائماً لنظام الحصص (حتى الدعوات القديمة)
-const vq = (st) => st.q.filter((q) => !q.hide && !(q.fem && S.p.sex !== 'أنثى'));   // 1.69 أسئلة النساء لا تظهر لغيرهن
+let FS = [], SYS = 'ex', FF = null;      // 2.04 FF: الاستبيان كاملاً (بأقسامه المخفية) لشرط الظهور ودمج «أكمل ملفك»
+function mkForm() { const f0 = S.cat && S.cat.form, sy = f0 && f0.sys || (S.cat && S.cat.sys); const f = HForms.normalize(sy !== 'g' ? Object.assign({}, f0 || {}, { tailor: 1 }) : f0, sy); SYS = f.sys; FF = f; FS = HForms.visibleSteps(f); }   // 1.05: الاستبيان الموحّد دائماً لنظام الحصص (حتى الدعوات القديمة)
+const shOk = (q) => { if (!q.sh) return true; const c = FF && [].concat(...FF.steps.filter((s) => !s.hide).map((s) => s.q)).find((x) => x.id === q.sh[0]); if (!c || c.hide) return true; return [].concat((S.p.cq || {})[q.sh[0]] || []).includes(q.sh[1]); };   // 2.04 سؤال يظهر حسب إجابة سؤال آخر (إن أُخفي السؤال المتحكم يظهر دائماً)
+const vq = (st) => st.q.filter((q) => !q.hide && !(q.fem && S.p.sex !== 'أنثى') && shOk(q));   // 1.69 أسئلة النساء لا تظهر لغيرهن
 const lab = (q, forId) => (forId ? '<label for="' + forId + '">' : '<span class="lbl">') + esc(q.label) + (q.req ? ' <span class="req">*</span>' : '') + (forId ? '</label>' : '</span>') + (q.help ? '<div class="dim">' + esc(q.help) + '</div>' : '');
 function inp(k, label, type, extra) { const nm = type === 'number', ph = type === 'tel'; return '<div class="field"><label for="f_' + k + '">' + label + '</label><input class="inp" id="f_' + k + '" data-bind="' + k + '" type="' + (nm ? 'text' : type || 'text') + '"' + (nm ? ' data-numf="1" autocomplete="off"' : ph ? ' data-tel="1"' : '') + ' value="' + esc(S.p[k]) + '" ' + (extra || '') + '></div>'; }
 const oL = (q, v, d) => HForms.optLabel ? HForms.optLabel(q, v, d) : d, oOn = (q, v) => !HForms.optOn || HForms.optOn(q, v);   // 1.45 خيارات الأسئلة الأساسية كما عدّلها الأخصائي (القيمة لا تتغير)
@@ -4861,7 +4879,7 @@ const TL_MIN = { B: { pro: 2, carb: 1, dairy: 1, fruit: 1 }, L: { pro: 3, carb: 
 function tlP() { const p = S.p; if (!p.mfood) p.mfood = { B: {}, L: {}, D: {}, S: {} }; if (!p.freq) p.freq = { poultry: 3, red: 2, fish: 2 }; if (!p.week) p.week = 'mix'; if (!p.cook) p.cook = 'me'; if (!p.out) p.out = 'rare'; if (!p.fast) p.fast = 'no'; if (!p.scale) p.scale = 'mix'; if (p.target == null) p.target = ''; return p; }
 function tlCC() { let cc = ''; try { cc = localStorage.getItem(INTRO_CC) || ''; } catch (e) { } return cc === 'eg' ? 'eg' : ['sa', 'ae', 'kw', 'qa', 'bh', 'om'].includes(cc) ? 'sa' : ''; }
 function tlMeals() { return (+S.p.nmeals || 5) >= 4 ? ['B', 'L', 'D', 'S'] : ['B', 'L', 'D']; }
-function tlFoods(t, role) { const ti = MEALS.findIndex((m) => m[0] === t), cz = tlCC(), R = TL_ROLES.find((r) => r[0] === role)[2]; return DATA.foods.filter((f) => f[2] && f[2][ti] === '1' && R.includes(f[3]) && !f[5] && (f[4] === 'both' || f[4] === 'intl' || !cz || f[4] === cz)).sort((a, b) => (b[4] === cz) - (a[4] === cz)); }
+function tlFoods(t, role) { const ti = MEALS.findIndex((m) => m[0] === t), cz = tlCC(), R = TL_ROLES.find((r) => r[0] === role)[2], hf = fHid(); return DATA.foods.filter((f) => !hf.has(f[0]) && f[2] && f[2][ti] === '1' && R.includes(f[3]) && !f[5] && (f[4] === 'both' || f[4] === 'intl' || !cz || f[4] === cz)).sort((a, b) => (b[4] === cz) - (a[4] === cz)); }
 const tlName = (f) => f[6] || f[0];
 function tlCount(t, role, st) { const m = tlP().mfood[t] || {}; return tlFoods(t, role).filter((f) => m[f[0]] === (st || 'love')).length; }
 function tlMealOk(t) { const mn = TL_MIN[t] || {}; return Object.keys(mn).every((r) => tlCount(t, r) >= Math.min(mn[r], tlFoods(t, r).length)); }
@@ -4997,7 +5015,7 @@ function scrWizard() {
 }
 function foodGrid(catKey, qKey) {
   const cats = foodCats(), cat = Math.min(S[catKey] || 0, cats.length - 1), q = (S[qKey] || '').trim();
-  const list = DATA.foods.filter((f) => (q ? f[0].includes(q) : cats[cat][1].includes(f[1])));
+  const hf = fHid(), list = DATA.foods.filter((f) => !hf.has(f[0]) && (q ? f[0].includes(q) : cats[cat][1].includes(f[1])));
   const tabs = '<div class="tabs" role="tablist">' + cats.map((c, i) => '<button class="' + (i === cat && !q ? 'on' : '') + '" data-act="cat" data-k="' + catKey + '" data-v="' + i + '">' + esc(c[0]) + '</button>').join('') + '</div>';
   const grid = '<div class="fgrid">' + list.slice(0, 80).map((f) => { const st = S.p.food[f[0]]; return '<button class="food ' + (st || '') + '" data-act="food" data-v="' + esc(f[0]) + '" aria-pressed="' + (st ? 'true' : 'false') + '">' + (st === 'love' ? I('up') : st === 'no' ? I('down') : '') + esc(f[0]) + '</button>'; }).join('') + (list.length ? '' : '<p class="dim">لا صنف بهذا الاسم.</p>') + '</div>';
   return '<label class="srch">' + I('sparkle') + '<input id="fq_' + catKey + '" data-q="' + qKey + '" placeholder="ابحث عن صنف…" value="' + esc(S[qKey]) + '"></label>' + tabs + grid;
@@ -6834,7 +6852,7 @@ document.addEventListener('click', (e) => {
     case 'submit': {
       if (V.busy) return; V.busy = true; render();
       HXC.fpOf(S.ident.encPub).then((fp) => {
-        const p = JSON.parse(JSON.stringify(S.p)); ['age', 'weight', 'height', 'bf'].forEach((x) => { p[x] = +numOnly(p[x]) || 0; }); p.phone = latin(p.phone); mkForm(); p.sys = SYS; p.qa = intakeQA(); p.ws = FS.some((st) => vq(st).some((q) => q.id === 'wake')) ? 1 : 0; if (SYS === 'g') p.sched = sched(); if (S.cat && S.cat.form && S.cat.form.tailor) { p.tform = 1; p.path = S.cat.path === 'tailor' ? 'tailor' : 'custom'; p.cc = tlCC(); try { p.ccRaw = localStorage.getItem(INTRO_CC) || ''; } catch (e) { } p.target = +numOnly(p.target) || 0; Object.keys(p.mfood || {}).forEach((t) => Object.keys(p.mfood[t]).forEach((n) => { if (p.mfood[t][n] === 'no') p.food[n] = 'no'; else if (!p.food[n]) p.food[n] = 'love'; })); }
+        const p = JSON.parse(JSON.stringify(S.p)); ['age', 'weight', 'height', 'bf'].forEach((x) => { p[x] = +numOnly(p[x]) || 0; }); p.phone = latin(p.phone); mkForm(); p.sys = SYS; p.qa = intakeQA(); p.ws = FS.some((st) => vq(st).some((q) => q.id === 'wake')) ? 1 : 0; if (FS.some((st) => st.id === 'xprof' && vq(st).length) && !(S.prof && S.prof.at)) S.prof = { at: now(), a: {}, m: 1 };      /* 2.04: «أكمل ملفك» صار في الاستبيان */ if (SYS === 'g') p.sched = sched(); if (S.cat && S.cat.form && S.cat.form.tailor) { p.tform = 1; p.path = S.cat.path === 'tailor' ? 'tailor' : 'custom'; p.cc = tlCC(); try { p.ccRaw = localStorage.getItem(INTRO_CC) || ''; } catch (e) { } p.target = +numOnly(p.target) || 0; Object.keys(p.mfood || {}).forEach((t) => Object.keys(p.mfood[t]).forEach((n) => { if (p.mfood[t][n] === 'no') p.food[n] = 'no'; else if (!p.food[n]) p.food[n] = 'love'; })); }
         if (!S.weights.length && p.weight) S.weights.push([now(), p.weight]);
         S.req = 'sent'; S.reqMsg = ''; S.screen = 'sent';
         return send({ t: 'intake', p, fp });

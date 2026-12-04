@@ -9,7 +9,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); c.prof = { job: 'محاسبة، جلوس طويل' }; DPApp.A.tab('client'); });
   await p.waitForSelector('.ix169');
   const ids = await p.$$eval('.ix169 [data-ix]', (x) => x.map((e) => e.dataset.ix)), i = ids.indexOf('x_work');
-  assert(i >= 0); assert.deepStrictEqual(ids.slice(i, i + 3), ['x_work', 'x_job', 'x_shape']); ok('«طبيعة عمل العميل» و«شكل النظام» بعد «نظام عملك» مباشرة');
+  assert(i >= 0); assert.deepStrictEqual(ids.slice(i, i + 2), ['x_work', 'x_shape']); assert(ids.indexOf('x_job') > i); ok('«شكل النظام» بعد «نظام عملك» مباشرة، و«طبيعة العمل» في «عنك أكثر» (2.04)');
   assert.strictEqual(await p.inputValue('#ix-x_job'), 'محاسبة، جلوس طويل'); ok('طبيعة العمل تمتلئ مما كتبه العميل في «زنها» (أكمل ملفك)');
   await p.fill('#ix-x_job', 'معلمة'); await p.press('#ix-x_job', 'Tab'); await p.selectOption('#ix-x_shape', 'كل يوم مختلف'); await p.waitForTimeout(200);
   const ix = await p.evaluate(() => DPApp.S.clients.find((x) => x.code === DPApp.S.cur).ix); assert.strictEqual(ix.x_job, 'معلمة'); assert.strictEqual(ix.x_shape, 'كل يوم مختلف');

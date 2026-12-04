@@ -566,6 +566,12 @@ header .hdast{display:none!important}
 .mdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
 .mdgrid figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.mdgrid img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;cursor:zoom-in}
 .mdgrid figcaption{font-size:12px;padding:6px 8px}.mdcard h4{margin:14px 0 0}
+/* 2.04 الأكلات التي يختار منها العميل */
+.zffood{margin-top:16px}.zffood .zffq{width:100%;margin:6px 0 10px}.zffg{border:1px solid var(--line);border-radius:10px;margin:6px 0;padding:0 10px}
+.zffg>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}.zffc{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px}
+.zff{border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;background:none;color:inherit;font:inherit;cursor:pointer}
+.zff.off{opacity:.55;text-decoration:line-through}.zff[hidden],.zffg[hidden]{display:none}
+.fmsh{display:block;color:var(--cs-ink,inherit);opacity:.8;margin-bottom:4px}
 </style><style id="thm">/* ===== ثيم «Linear داكن» (وهو أيضاً أساس الثيم «الزجاجي» الذي يضيف فوقه theme_glass.css) — طبقة إضافية فقط، لا تُحذف قواعد القالب الكلاسيكي ولا تُعطَّل. يعمل عند html:is([data-theme="linear"],[data-theme="glass"]) وعلى الشاشة فقط (الطباعة والتصدير كما هما). ===== */
 @media screen{
 html:is([data-theme="linear"],[data-theme="glass"]){color-scheme:dark;--lbg:#0b1329;--lpanel:rgba(255,255,255,.045);--lpanel2:rgba(255,255,255,.08);--lline:rgba(255,255,255,.10);--lline2:rgba(255,255,255,.2);--ltext:#f4f6fc;--lmut:#a3b2d6;--lacc:#22c55e;--lacc-d:#052e16;--lglow:rgba(34,197,94,.22);--lerr:#fca5a5;--lwarn:#fde68a}
@@ -7397,13 +7403,25 @@ E.ctx = function (client, D) {
     x_skill: X('x_skill', 'one', 'مهارتك في الطبخ', { opts: ['مبتدئ', 'متوسط', 'جيد'] }),
     x_smoke: X('x_smoke', 'one', 'تدخّن؟', { opts: ['نعم', 'لا', 'أقلعت'] }),
     x_ready: X('x_ready', 'scale', 'كم أنت مستعد للتغيير الآن؟', { help: '1 غير مستعد، و5 مستعد تماماً' }),
-    x_barrier: X('x_barrier', 'text', 'ما أكثر شيء قد يعيقك؟')
+    x_barrier: X('x_barrier', 'text', 'ما أكثر شيء قد يعيقك؟'),
+    // 2.04 أسئلة «أكمل ملفك» صارت جزءاً من استبيان الدخول (قرار المالك): يتحكم فيها الأخصائي من «استبيان زنها»؛ sh = تظهر فقط إن كانت إجابة سؤال آخر كذا
+    x_waist: X('x_waist', 'num', 'محيط خصرك', { unit: 'سم', help: 'بشريط القياس عند مستوى السُّرة، واقفاً ومسترخياً، بعد الزفير. اختياري.' }),
+    x_job: X('x_job', 'one', 'طبيعة عملك', { opts: ['عمل مكتبي (جلوس طويل)', 'حركة متوسطة (تدريس، مبيعات…)', 'عمل بدني شاق', 'طالب/ة', 'ربة منزل', 'لا أعمل حالياً', 'ورديات ليلية'] }),
+    x_nat: X('x_nat', 'one', 'جنسيتك', { opts: ['مصري/ة', 'سعودي/ة', 'أخرى'] }),
+    x_mar: X('x_mar', 'one', 'الحالة الاجتماعية', { opts: ['أعزب/عزباء', 'متزوج/ة', 'مطلق/ة', 'أرمل/ة'] }),
+    x_vit: X('x_vit', 'many', 'هل عندك نقص في فيتامين أو أنيميا؟', { opts: ['نقص فيتامين د', 'نقص فيتامين ب12', 'أنيميا / نقص حديد', 'لا أعرف', 'لا يوجد'] }),
+    x_tr: X('x_tr', 'one', 'هل تتمرن؟', { opts: ['نعم', 'لا'] }),
+    x_trT: X('x_trT', 'many', 'نوع تمرينك', { opts: ['مشي سريع', 'جري', 'حديد / جيم', 'سباحة', 'كرة', 'يوجا / بيلاتس', 'دراجة', 'أخرى'], sh: ['x_tr', 'نعم'] }),
+    x_trM: X('x_trM', 'one', 'مدة التمرين', { opts: ['20 دقيقة', '30 دقيقة', '45 دقيقة', '60 دقيقة', '90 دقيقة'], sh: ['x_tr', 'نعم'] }),
+    x_fol: X('x_fol', 'one', 'كيف تحب المتابعة؟', { opts: ['أونلاين', 'في العيادة'] }),
+    x_ch: X('x_ch', 'many', 'المتابعة الأونلاين عن طريق', { opts: ['مكالمة', 'فيديو', 'شات'], sh: ['x_fol', 'أونلاين'] })
   };
   var IXS = [['xhab', 'عاداتك', ['x_water', 'x_out', 'x_f_dairy', 'x_f_veg', 'x_f_fruit', 'x_f_sweet', 'x_f_sdrink', 'x_f_fast', 'x_f_caf', 'x_day', 'x_diets']],
     ['xhist', 'تاريخك الصحي', ['x_wmax', 'x_wmin', 'x_wchg', 'x_surg', 'x_fam', 'x_gi', 'x_cycle', 'x_pcos']],
-    ['xlife', 'نمط حياتك', ['x_sleepH', 'x_sleepQ', 'x_stress', 'x_work', 'x_cook', 'x_skill', 'x_smoke', 'x_ready', 'x_barrier']]];
+    ['xlife', 'نمط حياتك', ['x_sleepH', 'x_sleepQ', 'x_stress', 'x_work', 'x_cook', 'x_skill', 'x_smoke', 'x_ready', 'x_barrier']],
+    ['xprof', 'عنك أكثر', ['x_waist', 'x_job', 'x_nat', 'x_mar', 'x_vit', 'x_tr', 'x_trT', 'x_trM', 'x_fol', 'x_ch']]];
   var IXQ_ = function (id) { return clone(IXQ[id]); };
-  var IXSTEPS = function (skip) { return IXS.map(function (s) { return { id: s[0], t: s[1], q: s[2].filter(function (id) { return !skip || skip.indexOf(id) < 0; }).map(IXQ_) }; }); };
+  var IXSTEPS = function (skip, prof) { return IXS.filter(function (s) { return s[0] !== 'xprof' || prof; }).map(function (s) { return { id: s[0], t: s[1], q: s[2].filter(function (id) { return !skip || skip.indexOf(id) < 0; }).map(IXQ_) }; }); };
   var OLDL = { allg: ['الحساسية وما تتجنبه', 'أكل يتعبك أو لا تأكله أبداً'], meds: ['أدوية أو مكملات تتناولها', 'أدوية أو مكملات تأخذها بانتظام (اختياري)', 'أدوية تتناولها'] };   // نص افتراضي قديم محفوظ ← النص الجديد
   var DEF = {
     ex: function () {
@@ -7413,7 +7431,7 @@ E.ctx = function (client, D) {
         { id: 'meals', t: 'وجباتك المفضلة', q: [B('meals', 'اختر ما تحب أن يتكرر في خطتك وما لا تريده')] },
         { id: 'foods', t: 'أكلاتك', q: [B('foods', 'المس الصنف مرة إن كنت تحبه ومرتين إن كنت لا تحبه')] },
         { id: 'habits', t: 'يومك', q: [B('wake', 'أستيقظ عادة'), B('sleep', 'أنام عادة'), B('nmeals', 'كم وجبة تفضّل في اليوم؟'), B('wdays', 'أيام التمرين')] }
-      ].concat(IXSTEPS(['x_sleepH'])) };
+      ].concat(IXSTEPS(['x_sleepH'], 1)) };
     },
     tailor: function () {                                              // 1.16 الاستبيان المختصر (قرار المالك): 5 أقسام بلغة يوم العميل؛ الوزن المستهدف وشكل الأسبوع والواقع والتكرار والميزان قيم افتراضية تُعدَّل لاحقاً
       return { sys: 'ex', tailor: 1, steps: [
@@ -7422,7 +7440,7 @@ E.ctx = function (client, D) {
         { id: 'health', t: 'صحتك', q: [B('cond', 'هل عندك شيء من هذه؟'), B('safe', 'سؤالان مهمان لسلامتك'), B('allg', 'عندك حساسية من أكل؟ (تسبب طفحاً أو تورماً أو ضيق نفس)'), IXQ_('x_intol'), B('meds', 'أدوية تأخذها بانتظام: الاسم والجرعة إن عرفتها'), IXQ_('x_supp')] },
         { id: 'day', t: 'وجباتك', q: [B('nmeals', 'كم مرة تأكل في يومك عادة؟')] },
         { id: 'mfoods', t: 'أكلاتك', q: [B('mfoods', 'اختر ما تحبه في كل وجبة')] }
-      ].concat(IXSTEPS()) };
+      ].concat(IXSTEPS(null, 1).map(function (st) { if (st.id === 'xprof') { var i = st.q.map(function (q) { return q.id; }).indexOf('x_trT'); st.q.splice(i + 1, 0, B('wdays', 'أيام التمرين', { sh: ['x_tr', 'نعم'] })); } return st; })) };      /* 2.04: «عنك أكثر» = «أكمل ملفك» */
     },
     g: function () {
       return { sys: 'g', steps: [
@@ -7431,14 +7449,18 @@ E.ctx = function (client, D) {
         { id: 'health', t: 'صحتك', q: [B('cond', 'هل لديك أي من هذه الحالات؟'), B('allg', 'عندك حساسية من أكل؟ (تسبب طفحاً أو تورماً أو ضيق نفس)'), IXQ_('x_intol'), B('meds', 'أدوية تأخذها بانتظام: الاسم والجرعة إن عرفتها'), B('supp', 'المكملات الرياضية التي تستعملها'), B('notes', 'أي شيء آخر يحتاج أخصائيك معرفته')] },
         { id: 'foods', t: 'أكلاتك', q: [B('foods', 'المس الصنف مرة إن كنت تحبه ومرتين إن كنت لا تحبه')] },
         { id: 'habits', t: 'يومك', q: [B('wake', 'أستيقظ عادة'), B('sleep', 'أنام عادة'), B('nmeals', 'كم وجبة تفضّل في اليوم؟')] }
-      ].concat(IXSTEPS(['x_sleepH'])) };
+      ].concat(IXSTEPS(['x_sleepH', 'x_tr', 'x_trT', 'x_trM'], 1)) };
     }
   };
   // 1.45 الأسئلة الأساسية ذات الخيارات (يعدّل الأخصائي تسميتها أو يخفيها؛ القيمة الحسابية ثابتة). القوائم الطويلة (الحالات والحساسية) تأتي من البيانات
   var OPT = { act: ['أغلب يومي جالس: مكتب أو بيت أو سيارة', 'أمشي قليلاً، أو رياضة خفيفة من يوم إلى 3 أيام في الأسبوع', 'أتحرك كثيراً في شغلي، أو أتمرن من 3 إلى 5 أيام', 'شغلي فيه مجهود، أو أتمرن من 6 إلى 7 أيام', 'مجهود بدني شاق كل يوم، أو تمرين مرتين في اليوم'],
     goal: ['أنزل وزني بهدوء', 'أنزل وزني بوتيرة أسرع', 'أحافظ على وزني', 'أزيد وزني بهدوء', 'أزيد وزني بوتيرة أسرع'], nmeals: ['3', '4', '5', '6'], cond: 1, allg: 1, safe: [['preg', 'هل أنتِ حامل أو ترضعين؟'], ['dmed', 'هل تأخذ إنسولين أو أدوية لخفض السكر؟']] };
   // يكمّل استبياناً محفوظاً بما أُضيف للافتراضي لاحقاً، ويحذف الأساسي المجهول، ويمنع إخفاء الأساسي جداً
-  function normalize(spec, sys) {
+  function normalize(spec, sys) {      // 2.04: الأصناف المخفية عن العميل في اختيار الأكلات (hideF) تُحفظ مع الاستبيان
+    var o = normalize0(spec, sys), h = spec && Array.isArray(spec.hideF) ? spec.hideF.map(function (x) { return String(x).slice(0, 80); }).filter(Boolean).slice(0, 800) : [];
+    if (h.length) o.hideF = h; return o;
+  }
+  function normalize0(spec, sys) {
     if (spec && spec.tailor) {                                           // 1.04 الاستبيان الموحّد: أسئلة التفصيل ثابتة، وأسئلة الأخصائي المضافة في قسم أخير
       var T = DEF.tailor(), extra = [], seenX = {};
       (spec.steps || []).forEach(function (s) { if (!s || s.hide) return; (s.q || []).forEach(function (q) { if (!q || q.b || q.hide || !q.id || seenX[q.id] || IXQ[q.id]) return; var t = TYPES.some(function (x) { return x[0] === q.type; }) ? q.type : 'text', c = { id: String(q.id).slice(0, 24), type: t, label: String(q.label || '').slice(0, 160) || 'سؤال', req: q.req ? 1 : 0 };
@@ -7488,7 +7510,7 @@ E.ctx = function (client, D) {
   }
   function answered(q, v) { return !(v == null || v === '' || (Array.isArray(v) && !v.length)); }
   // استبيان نظام الحصص بصيغة 1.45 (من أي صيغة محفوظة قديمة: تُنقل أسئلة الأخصائي المضافة فقط)
-  function exSpec(spec) { if (spec && spec.tailor && spec.tv === 2) return normalize(spec, 'ex'); var t = normalize({ tailor: 1, xt: spec && spec.xt, steps: (spec && spec.steps) || [] }, 'ex'); t.tv = 2; return normalize(t, 'ex'); }
+  function exSpec(spec) { if (spec && spec.tailor && spec.tv === 2) return normalize(spec, 'ex'); var t = normalize({ tailor: 1, xt: spec && spec.xt, hideF: spec && spec.hideF, steps: (spec && spec.steps) || [] }, 'ex'); t.tv = 2; return normalize(t, 'ex'); }
   function optList(id, ctx) {                                          // [[القيمة، النص الافتراضي]]
     ctx = ctx || {}; var o = OPT[id]; if (!o) return [];
     if (id === 'cond' || id === 'allg') return ((id === 'cond' ? ctx.conditions : ctx.allergens) || []).map(function (x) { return [String(x), String(x)]; });
@@ -8913,7 +8935,7 @@ function hxReq(req, p, enc) {                                     // قبل ال
   if (p.t === 'intake') {
     return HXC0.fpOf(enc).then(function (fp) {
       if (p.fp !== fp || !p.p || !String(p.p.name || '').trim()) return 0;
-      req.intake = p.p; req.st = 'new'; req.at = p.ts || Date.now(); toast('📲 طلب جديد من «زنها»: ' + p.p.name); return 1;
+      if (p.p.cq && p.p.cq.x_waist != null && !(+p.p.cq.x_waist > 30 && +p.p.cq.x_waist < 300)) delete p.p.cq.x_waist; /* 2.04 نطاق الوسط كما في رسالة prof */ req.intake = p.p; req.st = 'new'; req.at = p.ts || Date.now(); toast('📲 طلب جديد من «زنها»: ' + p.p.name); return 1;
     });
   }
   if (p.t === 'msgdel') { hxDelIn(req.msgs, p, req); return 1; }
@@ -9432,6 +9454,40 @@ document.addEventListener('change', function (e) {
   to.q.push(q); fmSave(sp); main(); toast('نُقل «' + q.label + '» إلى «' + to.t + '»');
 }, true);
 main0 = (function (f) { return function () { if (S.view === 'zforms') { $('main').innerHTML = zfPage(); return; } return f.apply(this, arguments); }; })(main0);
+// ---------- 2.04 «الأكلات التي يختار منها العميل»: الأخصائي يخفي أصنافاً أو فئات من اختيار الأكلات في «زنها» (أكلاتك، ما المتوفر عندك)
+// تُحفظ في الاستبيان نفسه (spec.hideF) فتصل مع الدعوة؛ الصنف يبقى في بنك الأطعمة وفي الخطط والبدائل.
+function zffGroups() {
+  if (fmSys() === 'g') { var AD = window.ATHLETE, gs = [], gi = {}; (AD.foods || []).filter(function (f) { return !f.hidden; }).forEach(function (f) { if (gi[f.g] === undefined) { gi[f.g] = gs.length; gs.push([f.g, []]); } gs[gi[f.g]][1].push(f.n); }); return gs; }
+  return D.groups.map(function (g, i) { return [g, D.foods.filter(function (f) { return f.g === i && f.on !== 0 && !f.deleted; }).map(function (f) { return f.n; })]; }).filter(function (g) { return g[1].length; });
+}
+function zffCard() {
+  var sp = fmSpec(), H = {}; (sp.hideF || []).forEach(function (n) { H[n] = 1; }); var G = zffGroups(), tot = 0, hid = 0;
+  var body = G.map(function (g, gi) {
+    var on = g[1].filter(function (n) { return !H[n]; }).length; tot += g[1].length; hid += g[1].length - on;
+    return '<details class="fold zffg"' + (S['zff' + gi] ? ' open' : '') + ' data-fold="zff' + gi + '"><summary><b>' + esc(g[0]) + '</b> <small class="dim">ظاهر ' + on + ' من ' + g[1].length + '</small></summary>'
+      + '<p class="two"><button class="sec sm" data-a="zfFG" data-v="' + gi + '">' + (on ? 'أخفِ الفئة كلها' : 'أظهر الفئة كلها') + '</button></p><div class="zffc">'
+      + g[1].map(function (n) { return '<button class="zff' + (H[n] ? ' off' : '') + '" data-a="zfF" data-v="' + esc(n) + '" aria-pressed="' + !H[n] + '">' + (H[n] ? '⊘ ' : '✓ ') + esc(n) + '</button>'; }).join('') + '</div></details>';
+  }).join('');
+  return '<section class="ucard zffood" aria-labelledby="zffh"><div class="hxtop"><h3 id="zffh">🍽 الأكلات التي يختار منها العميل</h3>' + (hid ? '<button class="sec sm" data-a="zfFAll">أظهر كل الأصناف</button>' : '') + '</div>'
+    + '<p class="small">ظاهر للعميل <b>' + (tot - hid) + '</b> من ' + tot + ' صنفاً. المس الصنف لإخفائه من اختيار الأكلات في «زنها» («أكلاتك» في الاستبيان و«ما المتوفر عندك»). يبقى في بنك الأطعمة وفي الخطط والبدائل.</p>'
+    + '<input id="zffq" class="zffq" placeholder="ابحث عن صنف…" aria-label="ابحث عن صنف" autocomplete="off">' + body + '</section>';
+}
+function zffSet(names, hide) { var sp = fmSpec(), H = {}; (sp.hideF || []).forEach(function (n) { H[n] = 1; }); names.forEach(function (n) { if (hide) H[n] = 1; else delete H[n]; }); sp.hideF = Object.keys(H); fmSave(sp); main(); }
+Object.assign(A, {
+  zfF: function (v) { var sp = fmSpec(); zffSet([v], (sp.hideF || []).indexOf(v) < 0); },
+  zfFG: function (v) { var g = zffGroups()[+v], H = fmSpec().hideF || []; if (!g) return; zffSet(g[1], g[1].some(function (n) { return H.indexOf(n) < 0; })); },
+  zfFAll: function () { var sp = fmSpec(); sp.hideF = []; fmSave(sp); main(); toast('✓ كل الأصناف ظاهرة للعميل'); }
+});
+document.addEventListener('input', function (e) {                    // البحث يصفّي بلا إعادة رسم (لا يضيع المؤشر)
+  var t = e.target; if (!t || t.id !== 'zffq') return; var q = t.value.trim();
+  document.querySelectorAll('.zffood .zffg').forEach(function (d) { var any = 0; d.querySelectorAll('.zff').forEach(function (b) { var m = !q || b.dataset.v.indexOf(q) >= 0; b.hidden = !m; if (m) any = 1; }); d.hidden = !any; if (q && any) d.open = true; });
+});
+zfPage = (function (f) { return function () { return f.apply(this, arguments).replace(/<\/div>$/, zffCard() + '</div>'); }; })(zfPage);
+// 2.04 سؤال مشروط (sh): ملاحظة تحته بالسؤال المتحكم وإجابته
+fmQRow = (function (f) { return function (q, si, qi, n) {
+  var h = f.apply(this, arguments); if (!q.sh) return h; var c = null; fmSpec().steps.forEach(function (s) { s.q.forEach(function (x) { if (x.id === q.sh[0]) c = x; }); });
+  return h.replace('<div class="fmql">', '<div class="fmql"><small class="small fmsh">↳ يظهر فقط إن أجاب «' + esc(c ? c.label : q.sh[0]) + '» بـ«' + esc(q.sh[1]) + '»' + (c && c.hide ? ' (السؤال مخفي، فيظهر دائماً)' : '') + '</small>');
+}; })(fmQRow);
 
 // ================= النسخ الاحتياطي التلقائي المشفّر والمزامنة بين الأجهزة (يُدمج داخل app.js عند /*VAULTUI*/) — الإعدادات ← ☁ النسخ والمزامنة
 // - «خزنة» على محطة «زنها» نفسها: من «معرّف النسخة» و«كلمة سر النسخ» يُشتق (PBKDF2 310 ألف دورة) معرّف الخزنة ومفتاح الوصول ومفتاح التشفير.
@@ -13082,11 +13138,12 @@ var IX169 = { G: [['xhealth', 'من الصحة', ['x_intol', 'x_supp']]] };
 // 1.99 (طلب المالك): «طبيعة عمل العميل» و«شكل النظام الذي يريده» بجانب «نظام عملك» — للأخصائي فقط (لا تُضاف لاستبيان «زنها» قبل قرار المالك)
 IX169.X = { x_job: { id: 'x_job', type: 'text', label: 'طبيعة عمل العميل' }, x_shape: { id: 'x_shape', type: 'one', label: 'شكل النظام الذي يريده العميل', opts: ['يوم واحد ثابت يتكرر', 'كل يوم مختلف', 'الفطور والعشاء ثابتان والغداء متغير'] } };
 function ixDefs() { var q = (window.HForms && HForms.IXQ) || {}, o = {}; if (!Object.keys(q).length) return q; Object.keys(q).forEach(function (k) { o[k] = q[k]; }); Object.keys(IX169.X).forEach(function (k) { o[k] = IX169.X[k]; }); return o; }
-function ixGroups() { return IX169.G.concat(((window.HForms && HForms.IXS) || []).map(function (s) { var a = s[2].slice(), i = a.indexOf('x_work'); if (i >= 0) a.splice(i + 1, 0, 'x_job', 'x_shape'); return [s[0], s[1], a]; })); }
+function ixGroups() { return IX169.G.concat(((window.HForms && HForms.IXS) || []).map(function (s) { var a = s[2].slice(), i = a.indexOf('x_work'), hasJ = ((window.HForms && HForms.IXS) || []).some(function (g) { return g[2].indexOf('x_job') >= 0; }); if (i >= 0) a.splice.apply(a, [i + 1, 0].concat(hasJ ? ['x_shape'] : ['x_job', 'x_shape'])); return [s[0], s[1], a]; })); }
 function ixVals(c) {      // ما أرسله العميل ثم تعديلات الأخصائي
   var cq = (c.hx && c.hx.intake && c.hx.intake.cq) || {}, d = ixDefs(), o = {};
   Object.keys(d).forEach(function (k) { if (cq[k] != null && cq[k] !== '') o[k] = cq[k]; });
-  if (c.prof && c.prof.job && !o.x_job) o.x_job = String(c.prof.job);      /* 1.99: ما كتبه العميل في «أكمل ملفك» */
+  var P = c.prof || {}, pf = { x_waist: P.waist, x_job: P.job, x_nat: P.nat === 'أخرى' && P.natT ? P.natT : P.nat, x_mar: P.mar, x_vit: P.vit ? [].concat(P.vit, P.vitT ? [P.vitT] : []) : null, x_tr: P.tr, x_trT: P.trT, x_trM: P.trM, x_fol: P.fol, x_ch: P.ch };
+  Object.keys(pf).forEach(function (k) { var v = pf[k]; if (o[k] == null && v != null && v !== '' && !(Array.isArray(v) && !v.length)) o[k] = Array.isArray(v) ? v.slice() : v; });      /* 1.99/2.04: ما أجاب عنه العميل في «أكمل ملفك» القديم يظهر في حقوله */
   var ix = c.ix || {}; Object.keys(ix).forEach(function (k) { if (d[k]) o[k] = ix[k]; });
   return o;
 }

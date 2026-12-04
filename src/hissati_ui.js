@@ -148,7 +148,7 @@ function hxReq(req, p, enc) {                                     // قبل ال
   if (p.t === 'intake') {
     return HXC0.fpOf(enc).then(function (fp) {
       if (p.fp !== fp || !p.p || !String(p.p.name || '').trim()) return 0;
-      req.intake = p.p; req.st = 'new'; req.at = p.ts || Date.now(); toast('📲 طلب جديد من «زنها»: ' + p.p.name); return 1;
+      if (p.p.cq && p.p.cq.x_waist != null && !(+p.p.cq.x_waist > 30 && +p.p.cq.x_waist < 300)) delete p.p.cq.x_waist; /* 2.04 نطاق الوسط كما في رسالة prof */ req.intake = p.p; req.st = 'new'; req.at = p.ts || Date.now(); toast('📲 طلب جديد من «زنها»: ' + p.p.name); return 1;
     });
   }
   if (p.t === 'msgdel') { hxDelIn(req.msgs, p, req); return 1; }

@@ -113,3 +113,37 @@ document.addEventListener('change', function (e) {
   to.q.push(q); fmSave(sp); main(); toast('نُقل «' + q.label + '» إلى «' + to.t + '»');
 }, true);
 main0 = (function (f) { return function () { if (S.view === 'zforms') { $('main').innerHTML = zfPage(); return; } return f.apply(this, arguments); }; })(main0);
+// ---------- 2.04 «الأكلات التي يختار منها العميل»: الأخصائي يخفي أصنافاً أو فئات من اختيار الأكلات في «زنها» (أكلاتك، ما المتوفر عندك)
+// تُحفظ في الاستبيان نفسه (spec.hideF) فتصل مع الدعوة؛ الصنف يبقى في بنك الأطعمة وفي الخطط والبدائل.
+function zffGroups() {
+  if (fmSys() === 'g') { var AD = window.ATHLETE, gs = [], gi = {}; (AD.foods || []).filter(function (f) { return !f.hidden; }).forEach(function (f) { if (gi[f.g] === undefined) { gi[f.g] = gs.length; gs.push([f.g, []]); } gs[gi[f.g]][1].push(f.n); }); return gs; }
+  return D.groups.map(function (g, i) { return [g, D.foods.filter(function (f) { return f.g === i && f.on !== 0 && !f.deleted; }).map(function (f) { return f.n; })]; }).filter(function (g) { return g[1].length; });
+}
+function zffCard() {
+  var sp = fmSpec(), H = {}; (sp.hideF || []).forEach(function (n) { H[n] = 1; }); var G = zffGroups(), tot = 0, hid = 0;
+  var body = G.map(function (g, gi) {
+    var on = g[1].filter(function (n) { return !H[n]; }).length; tot += g[1].length; hid += g[1].length - on;
+    return '<details class="fold zffg"' + (S['zff' + gi] ? ' open' : '') + ' data-fold="zff' + gi + '"><summary><b>' + esc(g[0]) + '</b> <small class="dim">ظاهر ' + on + ' من ' + g[1].length + '</small></summary>'
+      + '<p class="two"><button class="sec sm" data-a="zfFG" data-v="' + gi + '">' + (on ? 'أخفِ الفئة كلها' : 'أظهر الفئة كلها') + '</button></p><div class="zffc">'
+      + g[1].map(function (n) { return '<button class="zff' + (H[n] ? ' off' : '') + '" data-a="zfF" data-v="' + esc(n) + '" aria-pressed="' + !H[n] + '">' + (H[n] ? '⊘ ' : '✓ ') + esc(n) + '</button>'; }).join('') + '</div></details>';
+  }).join('');
+  return '<section class="ucard zffood" aria-labelledby="zffh"><div class="hxtop"><h3 id="zffh">🍽 الأكلات التي يختار منها العميل</h3>' + (hid ? '<button class="sec sm" data-a="zfFAll">أظهر كل الأصناف</button>' : '') + '</div>'
+    + '<p class="small">ظاهر للعميل <b>' + (tot - hid) + '</b> من ' + tot + ' صنفاً. المس الصنف لإخفائه من اختيار الأكلات في «زنها» («أكلاتك» في الاستبيان و«ما المتوفر عندك»). يبقى في بنك الأطعمة وفي الخطط والبدائل.</p>'
+    + '<input id="zffq" class="zffq" placeholder="ابحث عن صنف…" aria-label="ابحث عن صنف" autocomplete="off">' + body + '</section>';
+}
+function zffSet(names, hide) { var sp = fmSpec(), H = {}; (sp.hideF || []).forEach(function (n) { H[n] = 1; }); names.forEach(function (n) { if (hide) H[n] = 1; else delete H[n]; }); sp.hideF = Object.keys(H); fmSave(sp); main(); }
+Object.assign(A, {
+  zfF: function (v) { var sp = fmSpec(); zffSet([v], (sp.hideF || []).indexOf(v) < 0); },
+  zfFG: function (v) { var g = zffGroups()[+v], H = fmSpec().hideF || []; if (!g) return; zffSet(g[1], g[1].some(function (n) { return H.indexOf(n) < 0; })); },
+  zfFAll: function () { var sp = fmSpec(); sp.hideF = []; fmSave(sp); main(); toast('✓ كل الأصناف ظاهرة للعميل'); }
+});
+document.addEventListener('input', function (e) {                    // البحث يصفّي بلا إعادة رسم (لا يضيع المؤشر)
+  var t = e.target; if (!t || t.id !== 'zffq') return; var q = t.value.trim();
+  document.querySelectorAll('.zffood .zffg').forEach(function (d) { var any = 0; d.querySelectorAll('.zff').forEach(function (b) { var m = !q || b.dataset.v.indexOf(q) >= 0; b.hidden = !m; if (m) any = 1; }); d.hidden = !any; if (q && any) d.open = true; });
+});
+zfPage = (function (f) { return function () { return f.apply(this, arguments).replace(/<\/div>$/, zffCard() + '</div>'); }; })(zfPage);
+// 2.04 سؤال مشروط (sh): ملاحظة تحته بالسؤال المتحكم وإجابته
+fmQRow = (function (f) { return function (q, si, qi, n) {
+  var h = f.apply(this, arguments); if (!q.sh) return h; var c = null; fmSpec().steps.forEach(function (s) { s.q.forEach(function (x) { if (x.id === q.sh[0]) c = x; }); });
+  return h.replace('<div class="fmql">', '<div class="fmql"><small class="small fmsh">↳ يظهر فقط إن أجاب «' + esc(c ? c.label : q.sh[0]) + '» بـ«' + esc(q.sh[1]) + '»' + (c && c.hide ? ' (السؤال مخفي، فيظهر دائماً)' : '') + '</small>');
+}; })(fmQRow);

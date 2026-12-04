@@ -4,7 +4,7 @@ const F = require('../src/forms.js');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 // ---- وحدة: الاستبيان
 const T = F.defaults('tailor'), ids = (s) => s.steps.map((x) => x.id);
-assert.deepStrictEqual(ids(T).slice(-3), ['xhab', 'xhist', 'xlife']); assert(T.steps[2].q.some((q) => q.id === 'x_intol') && T.steps[2].q.some((q) => q.id === 'x_supp'));
+assert.deepStrictEqual(ids(T).slice(-4), ['xhab', 'xhist', 'xlife', 'xprof']);      /* 2.04: «عنك أكثر» (أكمل ملفك) */ assert(T.steps[2].q.some((q) => q.id === 'x_intol') && T.steps[2].q.some((q) => q.id === 'x_supp'));
 assert(/حساسية/.test(T.steps[2].q.find((q) => q.id === 'allg').label)); assert(!F.defaults('g').steps.some((s) => s.q.some((q) => q.id === 'x_sleepH' || q.id === 'x_supp')));
 ok('الاستبيان: ثلاث خطوات اختيارية جديدة، والحساسية منفصلة عن عدم التحمّل، والمكملات منفصلة عن الأدوية (والجرامات بلا تكرار لأسئلة موجودة)');
 const old = F.exSpec({ tailor: 1, tv: 2, steps: [{ id: 'health', q: [{ id: 'allg', b: 1, label: 'أكل يتعبك أو لا تأكله أبداً' }, { id: 'meds', b: 1, label: 'نصي الخاص' }, { id: 'x_intol', label: 'معدّل', hide: 1, type: 'long', opts: ['x'] }] }] });

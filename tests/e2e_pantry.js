@@ -25,7 +25,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const bNames = Object.keys(c.pantry.B), hit = c.plan.days.filter((dd) => dd.slots.some((s) => s.type === 'B' && s.lines.some((l) => bNames.includes(l.name)))).length;
   assert(hit >= 5, 'أيام فطور من المتوفر: ' + hit); assert(!c.plan.days.some((dd) => dd.slots.some((s) => s.type === 'S')), 'بلا سناك');
   ok('«حصة»: القائمة تصل مشفّرة وتظهر في صفحة العميل («🛒 المتوفر عند العميل»)، «اجعل الوجبات 3» لمن لا يريد سناك، والمحرك يبني الفطور من المتوفر عنده');
-  await m.evaluate(() => { const S = window.HissatiApp.state(); S.planAt = Date.now() - 4 * 864e5; }); await m.click('[data-act="tab"][data-v="plan"]'); await m.click('[data-act="tab"][data-v="today"]');
+  await m.evaluate(() => { const S = window.HissatiApp.state(); S.planAt = Date.now() - 4 * 864e5; delete S.prof; }); await m.click('[data-act="tab"][data-v="plan"]'); await m.click('[data-act="tab"][data-v="today"]');      /* 2.04: «أكمل ملفك» المنفصل باقٍ لعملاء ما قبل الدمج فقط */
   await m.waitForSelector('[data-act="pfGo"]'); await m.click('[data-act="pfGo"]'); await m.waitForSelector('.rq h2'); assert(/محيط خصرك/.test(await m.textContent('.rq h2')));
   await m.fill('#pfNum', '٩٤'); await m.click('.foot .btn:not(.sec)'); await m.click('.rqo:has-text("عمل مكتبي")'); await m.click('.rqo:has-text("مصري")'); await m.click('.foot .btn:not(.sec)');
   await m.click('.rqo:has-text("متزوج")'); await m.click('.rqo:has-text("نقص فيتامين د")'); await m.click('.rqo:has-text("أنيميا")'); await m.click('.foot .btn:not(.sec)');

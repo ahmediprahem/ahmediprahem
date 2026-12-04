@@ -324,6 +324,7 @@ function logNow(d) { const k = dateFor(d); clearTimeout(logT[k]); sendLog(k); sa
 const PCATS = [['بروتين', [1, 2, 3, 4, 5, 6, 7, 8]], ['نشويات', [0]], ['خضار', [9]], ['فاكهة', [10]], ['دهون', [11]]];
 const panCats = () => (S.cat && S.cat.fcats ? foodCats() : PCATS);
 const panMeals = () => MEALS.filter((m) => ['B', 'L', 'D', 'S'].includes(m[0]));
+const fHid = () => { const h = S.cat && S.cat.form && S.cat.form.hideF; return new Set(Array.isArray(h) ? h : []); };      // 2.04 أصناف أخفاها الأخصائي من الاختيار (تبقى في الخطة والبدائل)
 function panDue() { const P = S.pantry; return !P || !P.at || now() - P.at > 7 * 864e5; }
 function panCard(waiting) {
   if (!S.cat || !(DATA.foods || []).length || (!waiting && !S.plan) || !panDue()) return '';
@@ -331,7 +332,7 @@ function panCard(waiting) {
 }
 function scrPantry() {
   const ms = panMeals(), i = Math.min(V.pan, ms.length - 1), m = ms[i], P = V.panD, sel = P[m[0]] = P[m[0]] || {}, cats = panCats(), ci = Math.min(V.panC || 0, cats.length - 1), q = (V.panQ || '').trim();
-  const list = DATA.foods.filter((f) => (q ? f[0].includes(q) : cats[ci][1].includes(f[1])));
+  const hf = fHid(), list = DATA.foods.filter((f) => !hf.has(f[0]) && (q ? f[0].includes(q) : cats[ci][1].includes(f[1])));
   const snackOff = m[0] === 'S' && P.noS, need = panNeed(m[0]);
   const grid = snackOff ? '<div class="banner info">' + I('check') + '<span>لن تُضاف وجبة سناك إلى جدولك.</span></div>' : '<div class="tabs" role="tablist">' + cats.map((c, j) => '<button class="' + (j === ci && !q ? 'on' : '') + '" data-act="panC" data-v="' + j + '">' + esc(c[0]) + '</button>').join('') + '</div>'
     + '<label class="srch">' + I('sparkle') + '<input id="panQ" data-panq="1" placeholder="ابحث عن صنف…" value="' + esc(V.panQ || '') + '"></label>'
@@ -715,9 +716,10 @@ function scrLock() {
 }
 function head(t, act, v, sub) { return '<div class="hd"><button class="back" data-act="' + act + '" data-v="' + v + '" aria-label="رجوع">' + I('back') + '</button><div class="t">' + (sub ? '<div class="stepk">' + sub + '</div>' : '') + '<h2>' + t + '</h2></div></div>'; }
 // ---------- الاستبيان: يُعرض كما أعدّه الأخصائي (يصل مع الدعوة؛ HForms يكمّل ما ينقصه). نظامان: الحصص (ex) والجرامات (g)
-let FS = [], SYS = 'ex';
-function mkForm() { const f0 = S.cat && S.cat.form, sy = f0 && f0.sys || (S.cat && S.cat.sys); const f = HForms.normalize(sy !== 'g' ? Object.assign({}, f0 || {}, { tailor: 1 }) : f0, sy); SYS = f.sys; FS = HForms.visibleSteps(f); }   // 1.05: الاستبيان الموحّد دائماً لنظام الحصص (حتى الدعوات القديمة)
-const vq = (st) => st.q.filter((q) => !q.hide && !(q.fem && S.p.sex !== 'أنثى'));   // 1.69 أسئلة النساء لا تظهر لغيرهن
+let FS = [], SYS = 'ex', FF = null;      // 2.04 FF: الاستبيان كاملاً (بأقسامه المخفية) لشرط الظهور ودمج «أكمل ملفك»
+function mkForm() { const f0 = S.cat && S.cat.form, sy = f0 && f0.sys || (S.cat && S.cat.sys); const f = HForms.normalize(sy !== 'g' ? Object.assign({}, f0 || {}, { tailor: 1 }) : f0, sy); SYS = f.sys; FF = f; FS = HForms.visibleSteps(f); }   // 1.05: الاستبيان الموحّد دائماً لنظام الحصص (حتى الدعوات القديمة)
+const shOk = (q) => { if (!q.sh) return true; const c = FF && [].concat(...FF.steps.filter((s) => !s.hide).map((s) => s.q)).find((x) => x.id === q.sh[0]); if (!c || c.hide) return true; return [].concat((S.p.cq || {})[q.sh[0]] || []).includes(q.sh[1]); };   // 2.04 سؤال يظهر حسب إجابة سؤال آخر (إن أُخفي السؤال المتحكم يظهر دائماً)
+const vq = (st) => st.q.filter((q) => !q.hide && !(q.fem && S.p.sex !== 'أنثى') && shOk(q));   // 1.69 أسئلة النساء لا تظهر لغيرهن
 const lab = (q, forId) => (forId ? '<label for="' + forId + '">' : '<span class="lbl">') + esc(q.label) + (q.req ? ' <span class="req">*</span>' : '') + (forId ? '</label>' : '</span>') + (q.help ? '<div class="dim">' + esc(q.help) + '</div>' : '');
 function inp(k, label, type, extra) { const nm = type === 'number', ph = type === 'tel'; return '<div class="field"><label for="f_' + k + '">' + label + '</label><input class="inp" id="f_' + k + '" data-bind="' + k + '" type="' + (nm ? 'text' : type || 'text') + '"' + (nm ? ' data-numf="1" autocomplete="off"' : ph ? ' data-tel="1"' : '') + ' value="' + esc(S.p[k]) + '" ' + (extra || '') + '></div>'; }
 const oL = (q, v, d) => HForms.optLabel ? HForms.optLabel(q, v, d) : d, oOn = (q, v) => !HForms.optOn || HForms.optOn(q, v);   // 1.45 خيارات الأسئلة الأساسية كما عدّلها الأخصائي (القيمة لا تتغير)
@@ -731,7 +733,7 @@ const TL_MIN = { B: { pro: 2, carb: 1, dairy: 1, fruit: 1 }, L: { pro: 3, carb: 
 function tlP() { const p = S.p; if (!p.mfood) p.mfood = { B: {}, L: {}, D: {}, S: {} }; if (!p.freq) p.freq = { poultry: 3, red: 2, fish: 2 }; if (!p.week) p.week = 'mix'; if (!p.cook) p.cook = 'me'; if (!p.out) p.out = 'rare'; if (!p.fast) p.fast = 'no'; if (!p.scale) p.scale = 'mix'; if (p.target == null) p.target = ''; return p; }
 function tlCC() { let cc = ''; try { cc = localStorage.getItem(INTRO_CC) || ''; } catch (e) { } return cc === 'eg' ? 'eg' : ['sa', 'ae', 'kw', 'qa', 'bh', 'om'].includes(cc) ? 'sa' : ''; }
 function tlMeals() { return (+S.p.nmeals || 5) >= 4 ? ['B', 'L', 'D', 'S'] : ['B', 'L', 'D']; }
-function tlFoods(t, role) { const ti = MEALS.findIndex((m) => m[0] === t), cz = tlCC(), R = TL_ROLES.find((r) => r[0] === role)[2]; return DATA.foods.filter((f) => f[2] && f[2][ti] === '1' && R.includes(f[3]) && !f[5] && (f[4] === 'both' || f[4] === 'intl' || !cz || f[4] === cz)).sort((a, b) => (b[4] === cz) - (a[4] === cz)); }
+function tlFoods(t, role) { const ti = MEALS.findIndex((m) => m[0] === t), cz = tlCC(), R = TL_ROLES.find((r) => r[0] === role)[2], hf = fHid(); return DATA.foods.filter((f) => !hf.has(f[0]) && f[2] && f[2][ti] === '1' && R.includes(f[3]) && !f[5] && (f[4] === 'both' || f[4] === 'intl' || !cz || f[4] === cz)).sort((a, b) => (b[4] === cz) - (a[4] === cz)); }
 const tlName = (f) => f[6] || f[0];
 function tlCount(t, role, st) { const m = tlP().mfood[t] || {}; return tlFoods(t, role).filter((f) => m[f[0]] === (st || 'love')).length; }
 function tlMealOk(t) { const mn = TL_MIN[t] || {}; return Object.keys(mn).every((r) => tlCount(t, r) >= Math.min(mn[r], tlFoods(t, r).length)); }
@@ -867,7 +869,7 @@ function scrWizard() {
 }
 function foodGrid(catKey, qKey) {
   const cats = foodCats(), cat = Math.min(S[catKey] || 0, cats.length - 1), q = (S[qKey] || '').trim();
-  const list = DATA.foods.filter((f) => (q ? f[0].includes(q) : cats[cat][1].includes(f[1])));
+  const hf = fHid(), list = DATA.foods.filter((f) => !hf.has(f[0]) && (q ? f[0].includes(q) : cats[cat][1].includes(f[1])));
   const tabs = '<div class="tabs" role="tablist">' + cats.map((c, i) => '<button class="' + (i === cat && !q ? 'on' : '') + '" data-act="cat" data-k="' + catKey + '" data-v="' + i + '">' + esc(c[0]) + '</button>').join('') + '</div>';
   const grid = '<div class="fgrid">' + list.slice(0, 80).map((f) => { const st = S.p.food[f[0]]; return '<button class="food ' + (st || '') + '" data-act="food" data-v="' + esc(f[0]) + '" aria-pressed="' + (st ? 'true' : 'false') + '">' + (st === 'love' ? I('up') : st === 'no' ? I('down') : '') + esc(f[0]) + '</button>'; }).join('') + (list.length ? '' : '<p class="dim">لا صنف بهذا الاسم.</p>') + '</div>';
   return '<label class="srch">' + I('sparkle') + '<input id="fq_' + catKey + '" data-q="' + qKey + '" placeholder="ابحث عن صنف…" value="' + esc(S[qKey]) + '"></label>' + tabs + grid;
@@ -2704,7 +2706,7 @@ document.addEventListener('click', (e) => {
     case 'submit': {
       if (V.busy) return; V.busy = true; render();
       HXC.fpOf(S.ident.encPub).then((fp) => {
-        const p = JSON.parse(JSON.stringify(S.p)); ['age', 'weight', 'height', 'bf'].forEach((x) => { p[x] = +numOnly(p[x]) || 0; }); p.phone = latin(p.phone); mkForm(); p.sys = SYS; p.qa = intakeQA(); p.ws = FS.some((st) => vq(st).some((q) => q.id === 'wake')) ? 1 : 0; if (SYS === 'g') p.sched = sched(); if (S.cat && S.cat.form && S.cat.form.tailor) { p.tform = 1; p.path = S.cat.path === 'tailor' ? 'tailor' : 'custom'; p.cc = tlCC(); try { p.ccRaw = localStorage.getItem(INTRO_CC) || ''; } catch (e) { } p.target = +numOnly(p.target) || 0; Object.keys(p.mfood || {}).forEach((t) => Object.keys(p.mfood[t]).forEach((n) => { if (p.mfood[t][n] === 'no') p.food[n] = 'no'; else if (!p.food[n]) p.food[n] = 'love'; })); }
+        const p = JSON.parse(JSON.stringify(S.p)); ['age', 'weight', 'height', 'bf'].forEach((x) => { p[x] = +numOnly(p[x]) || 0; }); p.phone = latin(p.phone); mkForm(); p.sys = SYS; p.qa = intakeQA(); p.ws = FS.some((st) => vq(st).some((q) => q.id === 'wake')) ? 1 : 0; if (FS.some((st) => st.id === 'xprof' && vq(st).length) && !(S.prof && S.prof.at)) S.prof = { at: now(), a: {}, m: 1 };      /* 2.04: «أكمل ملفك» صار في الاستبيان */ if (SYS === 'g') p.sched = sched(); if (S.cat && S.cat.form && S.cat.form.tailor) { p.tform = 1; p.path = S.cat.path === 'tailor' ? 'tailor' : 'custom'; p.cc = tlCC(); try { p.ccRaw = localStorage.getItem(INTRO_CC) || ''; } catch (e) { } p.target = +numOnly(p.target) || 0; Object.keys(p.mfood || {}).forEach((t) => Object.keys(p.mfood[t]).forEach((n) => { if (p.mfood[t][n] === 'no') p.food[n] = 'no'; else if (!p.food[n]) p.food[n] = 'love'; })); }
         if (!S.weights.length && p.weight) S.weights.push([now(), p.weight]);
         S.req = 'sent'; S.reqMsg = ''; S.screen = 'sent';
         return send({ t: 'intake', p, fp });

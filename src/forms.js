@@ -39,13 +39,25 @@
     x_skill: X('x_skill', 'one', 'مهارتك في الطبخ', { opts: ['مبتدئ', 'متوسط', 'جيد'] }),
     x_smoke: X('x_smoke', 'one', 'تدخّن؟', { opts: ['نعم', 'لا', 'أقلعت'] }),
     x_ready: X('x_ready', 'scale', 'كم أنت مستعد للتغيير الآن؟', { help: '1 غير مستعد، و5 مستعد تماماً' }),
-    x_barrier: X('x_barrier', 'text', 'ما أكثر شيء قد يعيقك؟')
+    x_barrier: X('x_barrier', 'text', 'ما أكثر شيء قد يعيقك؟'),
+    // 2.04 أسئلة «أكمل ملفك» صارت جزءاً من استبيان الدخول (قرار المالك): يتحكم فيها الأخصائي من «استبيان زنها»؛ sh = تظهر فقط إن كانت إجابة سؤال آخر كذا
+    x_waist: X('x_waist', 'num', 'محيط خصرك', { unit: 'سم', help: 'بشريط القياس عند مستوى السُّرة، واقفاً ومسترخياً، بعد الزفير. اختياري.' }),
+    x_job: X('x_job', 'one', 'طبيعة عملك', { opts: ['عمل مكتبي (جلوس طويل)', 'حركة متوسطة (تدريس، مبيعات…)', 'عمل بدني شاق', 'طالب/ة', 'ربة منزل', 'لا أعمل حالياً', 'ورديات ليلية'] }),
+    x_nat: X('x_nat', 'one', 'جنسيتك', { opts: ['مصري/ة', 'سعودي/ة', 'أخرى'] }),
+    x_mar: X('x_mar', 'one', 'الحالة الاجتماعية', { opts: ['أعزب/عزباء', 'متزوج/ة', 'مطلق/ة', 'أرمل/ة'] }),
+    x_vit: X('x_vit', 'many', 'هل عندك نقص في فيتامين أو أنيميا؟', { opts: ['نقص فيتامين د', 'نقص فيتامين ب12', 'أنيميا / نقص حديد', 'لا أعرف', 'لا يوجد'] }),
+    x_tr: X('x_tr', 'one', 'هل تتمرن؟', { opts: ['نعم', 'لا'] }),
+    x_trT: X('x_trT', 'many', 'نوع تمرينك', { opts: ['مشي سريع', 'جري', 'حديد / جيم', 'سباحة', 'كرة', 'يوجا / بيلاتس', 'دراجة', 'أخرى'], sh: ['x_tr', 'نعم'] }),
+    x_trM: X('x_trM', 'one', 'مدة التمرين', { opts: ['20 دقيقة', '30 دقيقة', '45 دقيقة', '60 دقيقة', '90 دقيقة'], sh: ['x_tr', 'نعم'] }),
+    x_fol: X('x_fol', 'one', 'كيف تحب المتابعة؟', { opts: ['أونلاين', 'في العيادة'] }),
+    x_ch: X('x_ch', 'many', 'المتابعة الأونلاين عن طريق', { opts: ['مكالمة', 'فيديو', 'شات'], sh: ['x_fol', 'أونلاين'] })
   };
   var IXS = [['xhab', 'عاداتك', ['x_water', 'x_out', 'x_f_dairy', 'x_f_veg', 'x_f_fruit', 'x_f_sweet', 'x_f_sdrink', 'x_f_fast', 'x_f_caf', 'x_day', 'x_diets']],
     ['xhist', 'تاريخك الصحي', ['x_wmax', 'x_wmin', 'x_wchg', 'x_surg', 'x_fam', 'x_gi', 'x_cycle', 'x_pcos']],
-    ['xlife', 'نمط حياتك', ['x_sleepH', 'x_sleepQ', 'x_stress', 'x_work', 'x_cook', 'x_skill', 'x_smoke', 'x_ready', 'x_barrier']]];
+    ['xlife', 'نمط حياتك', ['x_sleepH', 'x_sleepQ', 'x_stress', 'x_work', 'x_cook', 'x_skill', 'x_smoke', 'x_ready', 'x_barrier']],
+    ['xprof', 'عنك أكثر', ['x_waist', 'x_job', 'x_nat', 'x_mar', 'x_vit', 'x_tr', 'x_trT', 'x_trM', 'x_fol', 'x_ch']]];
   var IXQ_ = function (id) { return clone(IXQ[id]); };
-  var IXSTEPS = function (skip) { return IXS.map(function (s) { return { id: s[0], t: s[1], q: s[2].filter(function (id) { return !skip || skip.indexOf(id) < 0; }).map(IXQ_) }; }); };
+  var IXSTEPS = function (skip, prof) { return IXS.filter(function (s) { return s[0] !== 'xprof' || prof; }).map(function (s) { return { id: s[0], t: s[1], q: s[2].filter(function (id) { return !skip || skip.indexOf(id) < 0; }).map(IXQ_) }; }); };
   var OLDL = { allg: ['الحساسية وما تتجنبه', 'أكل يتعبك أو لا تأكله أبداً'], meds: ['أدوية أو مكملات تتناولها', 'أدوية أو مكملات تأخذها بانتظام (اختياري)', 'أدوية تتناولها'] };   // نص افتراضي قديم محفوظ ← النص الجديد
   var DEF = {
     ex: function () {
@@ -55,7 +67,7 @@
         { id: 'meals', t: 'وجباتك المفضلة', q: [B('meals', 'اختر ما تحب أن يتكرر في خطتك وما لا تريده')] },
         { id: 'foods', t: 'أكلاتك', q: [B('foods', 'المس الصنف مرة إن كنت تحبه ومرتين إن كنت لا تحبه')] },
         { id: 'habits', t: 'يومك', q: [B('wake', 'أستيقظ عادة'), B('sleep', 'أنام عادة'), B('nmeals', 'كم وجبة تفضّل في اليوم؟'), B('wdays', 'أيام التمرين')] }
-      ].concat(IXSTEPS(['x_sleepH'])) };
+      ].concat(IXSTEPS(['x_sleepH'], 1)) };
     },
     tailor: function () {                                              // 1.16 الاستبيان المختصر (قرار المالك): 5 أقسام بلغة يوم العميل؛ الوزن المستهدف وشكل الأسبوع والواقع والتكرار والميزان قيم افتراضية تُعدَّل لاحقاً
       return { sys: 'ex', tailor: 1, steps: [
@@ -64,7 +76,7 @@
         { id: 'health', t: 'صحتك', q: [B('cond', 'هل عندك شيء من هذه؟'), B('safe', 'سؤالان مهمان لسلامتك'), B('allg', 'عندك حساسية من أكل؟ (تسبب طفحاً أو تورماً أو ضيق نفس)'), IXQ_('x_intol'), B('meds', 'أدوية تأخذها بانتظام: الاسم والجرعة إن عرفتها'), IXQ_('x_supp')] },
         { id: 'day', t: 'وجباتك', q: [B('nmeals', 'كم مرة تأكل في يومك عادة؟')] },
         { id: 'mfoods', t: 'أكلاتك', q: [B('mfoods', 'اختر ما تحبه في كل وجبة')] }
-      ].concat(IXSTEPS()) };
+      ].concat(IXSTEPS(null, 1).map(function (st) { if (st.id === 'xprof') { var i = st.q.map(function (q) { return q.id; }).indexOf('x_trT'); st.q.splice(i + 1, 0, B('wdays', 'أيام التمرين', { sh: ['x_tr', 'نعم'] })); } return st; })) };      /* 2.04: «عنك أكثر» = «أكمل ملفك» */
     },
     g: function () {
       return { sys: 'g', steps: [
@@ -73,14 +85,18 @@
         { id: 'health', t: 'صحتك', q: [B('cond', 'هل لديك أي من هذه الحالات؟'), B('allg', 'عندك حساسية من أكل؟ (تسبب طفحاً أو تورماً أو ضيق نفس)'), IXQ_('x_intol'), B('meds', 'أدوية تأخذها بانتظام: الاسم والجرعة إن عرفتها'), B('supp', 'المكملات الرياضية التي تستعملها'), B('notes', 'أي شيء آخر يحتاج أخصائيك معرفته')] },
         { id: 'foods', t: 'أكلاتك', q: [B('foods', 'المس الصنف مرة إن كنت تحبه ومرتين إن كنت لا تحبه')] },
         { id: 'habits', t: 'يومك', q: [B('wake', 'أستيقظ عادة'), B('sleep', 'أنام عادة'), B('nmeals', 'كم وجبة تفضّل في اليوم؟')] }
-      ].concat(IXSTEPS(['x_sleepH'])) };
+      ].concat(IXSTEPS(['x_sleepH', 'x_tr', 'x_trT', 'x_trM'], 1)) };
     }
   };
   // 1.45 الأسئلة الأساسية ذات الخيارات (يعدّل الأخصائي تسميتها أو يخفيها؛ القيمة الحسابية ثابتة). القوائم الطويلة (الحالات والحساسية) تأتي من البيانات
   var OPT = { act: ['أغلب يومي جالس: مكتب أو بيت أو سيارة', 'أمشي قليلاً، أو رياضة خفيفة من يوم إلى 3 أيام في الأسبوع', 'أتحرك كثيراً في شغلي، أو أتمرن من 3 إلى 5 أيام', 'شغلي فيه مجهود، أو أتمرن من 6 إلى 7 أيام', 'مجهود بدني شاق كل يوم، أو تمرين مرتين في اليوم'],
     goal: ['أنزل وزني بهدوء', 'أنزل وزني بوتيرة أسرع', 'أحافظ على وزني', 'أزيد وزني بهدوء', 'أزيد وزني بوتيرة أسرع'], nmeals: ['3', '4', '5', '6'], cond: 1, allg: 1, safe: [['preg', 'هل أنتِ حامل أو ترضعين؟'], ['dmed', 'هل تأخذ إنسولين أو أدوية لخفض السكر؟']] };
   // يكمّل استبياناً محفوظاً بما أُضيف للافتراضي لاحقاً، ويحذف الأساسي المجهول، ويمنع إخفاء الأساسي جداً
-  function normalize(spec, sys) {
+  function normalize(spec, sys) {      // 2.04: الأصناف المخفية عن العميل في اختيار الأكلات (hideF) تُحفظ مع الاستبيان
+    var o = normalize0(spec, sys), h = spec && Array.isArray(spec.hideF) ? spec.hideF.map(function (x) { return String(x).slice(0, 80); }).filter(Boolean).slice(0, 800) : [];
+    if (h.length) o.hideF = h; return o;
+  }
+  function normalize0(spec, sys) {
     if (spec && spec.tailor) {                                           // 1.04 الاستبيان الموحّد: أسئلة التفصيل ثابتة، وأسئلة الأخصائي المضافة في قسم أخير
       var T = DEF.tailor(), extra = [], seenX = {};
       (spec.steps || []).forEach(function (s) { if (!s || s.hide) return; (s.q || []).forEach(function (q) { if (!q || q.b || q.hide || !q.id || seenX[q.id] || IXQ[q.id]) return; var t = TYPES.some(function (x) { return x[0] === q.type; }) ? q.type : 'text', c = { id: String(q.id).slice(0, 24), type: t, label: String(q.label || '').slice(0, 160) || 'سؤال', req: q.req ? 1 : 0 };
@@ -130,7 +146,7 @@
   }
   function answered(q, v) { return !(v == null || v === '' || (Array.isArray(v) && !v.length)); }
   // استبيان نظام الحصص بصيغة 1.45 (من أي صيغة محفوظة قديمة: تُنقل أسئلة الأخصائي المضافة فقط)
-  function exSpec(spec) { if (spec && spec.tailor && spec.tv === 2) return normalize(spec, 'ex'); var t = normalize({ tailor: 1, xt: spec && spec.xt, steps: (spec && spec.steps) || [] }, 'ex'); t.tv = 2; return normalize(t, 'ex'); }
+  function exSpec(spec) { if (spec && spec.tailor && spec.tv === 2) return normalize(spec, 'ex'); var t = normalize({ tailor: 1, xt: spec && spec.xt, hideF: spec && spec.hideF, steps: (spec && spec.steps) || [] }, 'ex'); t.tv = 2; return normalize(t, 'ex'); }
   function optList(id, ctx) {                                          // [[القيمة، النص الافتراضي]]
     ctx = ctx || {}; var o = OPT[id]; if (!o) return [];
     if (id === 'cond' || id === 'allg') return ((id === 'cond' ? ctx.conditions : ctx.allergens) || []).map(function (x) { return [String(x), String(x)]; });
