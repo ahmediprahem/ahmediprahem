@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.43';
+const VER = '1.44';
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function licOk(tok, env) {      // رخصة «زنها Pro»: موقّعة بمفتاح المدير، أو (1.89) رخصة تجربة مجانية موقّعة بمفتاح التجارب (trial:1، مدتها ≤ 16 يوماً)
@@ -624,6 +624,130 @@ async function aiCall(p, env, mode, ut, img, mime, note, ms) {
 }
 
 // ---------- المسارات
+// ================= 1.44 (2.05) مكتبة التمارين — المرحلة B: خدمة مصدر خارجي (wger) — docs/training_audit_A_AR.md
+// - المحطة وحدها تكلّم المصدر؛ التطبيقان يقرآن من /v1/ex/* فقط. المصدر قابل للتبديل (EX_SRC) دون مساس بنظام الخطط.
+// - تُحفظ النصوص والمعرفات وروابط الوسائط الأصلية فقط: لا تنزيل لصورة أو فيديو أو مصغّرة، ولا يمر ملف وسائط عبر المحطة.
+// - المزامنة: صفحة واحدة (20 تمريناً، نحو 250 ك.ب، لحدود معالج Worker) في كل دورة Cron، دورة كاملة أسبوعياً، UPSERT آمن لإعادة التنفيذ، وما اختفى من المصدر يُعلَّم «gone» ولا يُحذف.
+// - الأخطاء: مهلة 15 ث، إعادة محاولة تدريجية لـ 429/5xx/انقطاع مع احترام Retry-After، وتأجيل الدورة كلها إن طلب المصدر انتظاراً طويلاً، وكل خطأ في ex_sync_log.
+export const EX = { page: 20, every: 7 * 86400, tries: 3, timeout: 15000, maxWait: 30000, logKeep: 300, cacheTtl: 3600, listMax: 60, perMin: 120 };
+const exText = (h, n) => String(h || '').replace(/<li[^>]*>/gi, '\n• ').replace(/<\/(p|li|ol|ul|h\d)>|<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/[<>]/g, '').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim().slice(0, n);
+const exPlain = (x, n) => String(x || '').replace(/[<>]/g, '').trim().slice(0, n);      // نص خارجي: بلا < > (والعرض بـ esc دائماً)
+const exUrl = (u, base) => { u = String(u || ''); return u.startsWith(base) && u.length < 400 && !/["'<>\s]/.test(u) ? u : ''; };
+export const EX_SRC = {
+  wger: {
+    name: 'wger', site: 'https://wger.de', media: 'https://wger.de/media/',
+    lic: { 1: ['CC-BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'], 2: ['CC-BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'], 3: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'], 4: ['CC-BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'], 5: ['ODbL', 'https://opendatacommons.org/licenses/odbl/'] },   // /api/v2/license/ كما فُحص 2026-12-04
+    page: (off, n) => 'https://wger.de/api/v2/exerciseinfo/?limit=' + n + '&offset=' + off + '&ordering=id',
+    map(r) {                                                     // سجل exerciseinfo ← صف ex_lib (الحقول كما فُحصت فعلياً في 2026-12-04)
+      const tr = (r.translations || []), en = tr.find((t) => t.language === 2), ar = tr.find((t) => t.language === 17), M = this.media; if (!r || !Number.isInteger(r.id) || !en || !en.name) return null;
+      const mus = (a) => (a || []).map((m) => ({ id: +m.id, n: exPlain(m.name_en || m.name, 40), la: exPlain(m.name, 60), f: m.is_front ? 1 : 0 }));
+      const lic = (id, au) => { const x = this.lic[+id] || ['', '']; return { l: x[0], u: x[1], a: exPlain(au, 120) }; };
+      return {
+        xid: r.id, uuid: String(r.uuid || '').slice(0, 40), name_en: exPlain(en.name, 120), name_ar: ar && ar.name ? exPlain(ar.name, 120) : '',
+        cat: exPlain(r.category && r.category.name, 30), muscles: mus(r.muscles), muscles2: mus(r.muscles_secondary),
+        equip: (r.equipment || []).map((e) => ({ id: +e.id, n: exPlain(e.name, 40) })), descr: exText(en.description, 4000),
+        imgs: (r.images || []).map((i) => ({ u: exUrl(i.image, M), th: exUrl(i.thumbnails && i.thumbnails.small, M) || exUrl(i.image, M), main: i.is_main ? 1 : 0, lic: lic(i.license, i.license_author) })).filter((i) => i.u).slice(0, 6),
+        vids: (r.videos || []).map((v) => ({ u: exUrl(v.video, M), main: v.is_main ? 1 : 0, dur: Math.round(+v.duration || 0), size: +v.size || 0, w: +v.width || 0, h: +v.height || 0, lic: lic(v.license, v.license_author) })).filter((v) => v.u).slice(0, 3),
+        lic: lic(r.license && r.license.id, r.license_author || en.license_author), vgroup: String(r.variation_group || '').slice(0, 40), upd: String(r.last_update_global || r.last_update || '').slice(0, 40)
+      };
+    }
+  }
+};
+SCHEMA.push(
+  "CREATE TABLE IF NOT EXISTS ex_lib (src TEXT NOT NULL, xid INTEGER NOT NULL, uuid TEXT, name_en TEXT NOT NULL, name_ar TEXT, cat TEXT, muscles TEXT, muscles2 TEXT, equip TEXT, descr TEXT, imgs TEXT, vids TEXT, lic TEXT, vgroup TEXT, upd TEXT, nimg INTEGER DEFAULT 0, nvid INTEGER DEFAULT 0, synced INTEGER, pass INTEGER, st TEXT DEFAULT 'ok', PRIMARY KEY (src, xid))",
+  'CREATE INDEX IF NOT EXISTS ex_lib_cat ON ex_lib (src, st, cat)',
+  'CREATE TABLE IF NOT EXISTS ex_sync_log (id INTEGER PRIMARY KEY AUTOINCREMENT, src TEXT NOT NULL, at INTEGER NOT NULL, kind TEXT NOT NULL, ok INTEGER, n INTEGER, info TEXT)'
+);
+const exSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export function exRetryAfter(h, t0) { if (!h) return 0; const s = +h; if (Number.isFinite(s)) return Math.max(0, s * 1000); const d = Date.parse(h); return Number.isFinite(d) ? Math.max(0, d - (t0 || Date.now())) : 0; }
+// طلب واحد بمهلة وإعادة محاولة: يرجع { j } أو { e: 'رمز', wait: ms } (wait > 0 = المصدر طلب انتظاراً أطول من المسموح الآن)
+export async function exFetch(url, o = {}) {
+  const tries = o.tries || EX.tries, f = o.fetch || fetch, sleep = o.sleep || exSleep; let last = 'net';
+  for (let i = 0; i < tries; i++) {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), o.timeout || EX.timeout); let r;
+    try { r = await f(url, { headers: { accept: 'application/json', 'user-agent': 'ZenhaExerciseSync/1.0' }, signal: ac.signal }); } catch (e) { last = ac.signal.aborted ? 'timeout' : 'net'; r = null; } finally { clearTimeout(to); }
+    if (r && r.ok) { try { return { j: await r.json() }; } catch { return { e: 'json' }; } }
+    if (r && r.status !== 429 && r.status < 500) return { e: 'http' + r.status };
+    if (r) last = 'http' + r.status; const ra = r ? exRetryAfter(r.headers.get('retry-after')) : 0;
+    if (ra > (o.maxWait || EX.maxWait)) return { e: last, wait: ra };
+    if (i < tries - 1) await sleep(Math.max(ra, Math.min(8000, 500 * 2 ** i) + Math.floor(Math.random() * 250)));
+  }
+  return { e: last };
+}
+const exLog = (db, src, kind, ok, n, info) => run(db, 'INSERT INTO ex_sync_log (src, at, kind, ok, n, info) VALUES (?, ?, ?, ?, ?, ?)', src, now(), kind, ok ? 1 : 0, n || 0, String(info || '').slice(0, 300));
+// خطوة مزامنة واحدة (تُستدعى من Cron): تجلب صفحة وتحفظها؛ تبدأ دورة جديدة كل EX.every؛ آمنة لإعادة التنفيذ
+export async function exSyncStep(env, o = {}) {
+  const db = env.DB; if (!db) return 0; await init(db); const key = o.src || 'wger', S = EX_SRC[key], k = 'ex.sync.' + key, t = now();
+  const r0 = await one(db, 'SELECT v FROM kv WHERE k = ?', k); let st = r0 ? JSON.parse(r0.v) : { pass: 0, off: 0, done: 0, until: 0 };
+  if (st.until && t < st.until) return 0;
+  if ((st.dirty || 0) >= 10 || (st.done && st.dirty)) { await exIndex(db, key); st.dirty = 0; await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, JSON.stringify(st)); return 0; }      // بناء الفهرس في دورة مستقلة بلا جلب (حدود المعالج)                                    // المصدر طلب الانتظار (Retry-After) أو أخطاء متتالية
+  if (st.done && t - st.done < EX.every && !o.force) return 0;              // الدورة الأسبوعية مكتملة
+  if (!st.pass || st.done) st = { pass: Math.max(t, (st.pass || 0) + 1), off: 0, done: 0, until: 0, fails: 0, dirty: 0 };      // رقم الدورة متزايد دائماً
+  const res = await exFetch(S.page(st.off, o.page || EX.page), o);
+  if (res.e) {
+    st.fails = (st.fails || 0) + 1; st.until = t + Math.max(Math.ceil((res.wait || 0) / 1000), Math.min(6 * 3600, 900 * 2 ** (st.fails - 1)));
+    await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, JSON.stringify(st)); await exLog(db, key, 'page', 0, 0, res.e + ' @' + st.off + (res.wait ? ' wait ' + Math.round(res.wait / 1000) + 's' : '')); return -1;
+  }
+  const rows = ((res.j && res.j.results) || []).map((x) => { try { return S.map(x); } catch { return null; } }).filter(Boolean);
+  if (rows.length) await db.batch(rows.map((x) => db.prepare('INSERT INTO ex_lib (src, xid, uuid, name_en, name_ar, cat, muscles, muscles2, equip, descr, imgs, vids, lic, vgroup, upd, nimg, nvid, synced, pass, st) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'ok\') ON CONFLICT(src, xid) DO UPDATE SET uuid = excluded.uuid, name_en = excluded.name_en, name_ar = excluded.name_ar, cat = excluded.cat, muscles = excluded.muscles, muscles2 = excluded.muscles2, equip = excluded.equip, descr = excluded.descr, imgs = excluded.imgs, vids = excluded.vids, lic = excluded.lic, vgroup = excluded.vgroup, upd = excluded.upd, nimg = excluded.nimg, nvid = excluded.nvid, synced = excluded.synced, pass = excluded.pass, st = \'ok\'')
+    .bind(key, x.xid, x.uuid, x.name_en, x.name_ar, x.cat, JSON.stringify(x.muscles), JSON.stringify(x.muscles2), JSON.stringify(x.equip), x.descr, JSON.stringify(x.imgs), JSON.stringify(x.vids), JSON.stringify(x.lic), x.vgroup, x.upd, x.imgs.length, x.vids.length, t, st.pass)));
+  const got = ((res.j && res.j.results) || []).length; st.off += got; st.fails = 0; st.until = 0; if (rows.length) st.dirty = (st.dirty || 0) + 1;
+  if (!res.j.next || !got) {                                                // نهاية الدورة: ما لم يظهر فيها يُعلَّم «gone» (لا حذف)
+    const g = await run(db, "UPDATE ex_lib SET st = 'gone' WHERE src = ? AND pass < ? AND st = 'ok'", key, st.pass); st.done = t; st.total = +res.j.count || st.off;
+    await exLog(db, key, 'pass', 1, st.off, 'gone ' + ((g && g.meta && g.meta.changes) || 0));
+  }
+  await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, JSON.stringify(st));
+  await run(db, 'DELETE FROM ex_sync_log WHERE id <= (SELECT MAX(id) FROM ex_sync_log) - ?', EX.logKeep); return rows.length;
+}
+const exRow = (r, full) => {
+  const imgs = JSON.parse(r.imgs || '[]'), vids = JSON.parse(r.vids || '[]'), mi = imgs.find((i) => i.main) || imgs[0];
+  const o = { id: r.src + ':' + r.xid, src: r.src, xid: r.xid, n: r.name_en, ar: r.name_ar || '', cat: r.cat, mu: JSON.parse(r.muscles || '[]'), eq: JSON.parse(r.equip || '[]'), th: mi ? mi.th : '', nimg: r.nimg, nvid: r.nvid, lic: JSON.parse(r.lic || '{}'), st: r.st };
+  if (full) Object.assign(o, { uuid: r.uuid, mu2: JSON.parse(r.muscles2 || '[]'), descr: r.descr || '', imgs, vids, vgroup: r.vgroup, upd: r.upd, synced: r.synced, site: (EX_SRC[r.src] || {}).site || '', page: r.src === 'wger' ? 'https://wger.de/exercise/' + r.xid + '/view-base' : '' });
+  return o;
+};
+// فهرس مُعدّ مسبقاً (مراجعة ويليام): يُبنى في نهاية كل خطوة مزامنة حفظت شيئاً ويُحفظ صفاً واحداً في kv؛ list وmeta تقرآنه (قراءة D1 واحدة، ومحفوظ في ذاكرة المعالج دقيقة)
+export async function exIndex(db, src) {
+  const rows = await all(db, "SELECT src, xid, name_en, name_ar, cat, muscles, muscles2, equip, imgs, nimg, nvid, lic, st FROM ex_lib WHERE src = ? AND st = 'ok'", src), C = {}, M = {}, E = {}; let ni = 0, nv = 0;
+  const items = rows.map((r) => { const x = exRow(r); x.mu2 = JSON.parse(r.muscles2 || '[]'); return x; });
+  items.forEach((r) => { C[r.cat] = (C[r.cat] || 0) + 1; r.mu.concat(r.mu2).forEach((m) => { M[m.id] = M[m.id] || { id: m.id, n: m.n, f: m.f, k: 0 }; M[m.id].k++; }); r.eq.forEach((e) => { E[e.id] = E[e.id] || { id: e.id, n: e.n, k: 0 }; E[e.id].k++; }); if (r.nimg) ni++; if (r.nvid) nv++; });
+  items.sort((a, b) => (b.nvid > 0) - (a.nvid > 0) || (b.nimg > 0) - (a.nimg > 0) || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
+  const v = { at: now(), items, meta: { count: items.length, withImg: ni, withVid: nv, cats: Object.keys(C).map((c) => ({ n: c, k: C[c] })), muscles: Object.values(M), equip: Object.values(E) } };
+  await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', 'ex.idx.' + src, JSON.stringify(v)); exIdxC.delete(src); return v;
+}
+const exIdxC = new Map(), exRate = new Map();
+async function exIdxGet(db, src) {
+  const c = exIdxC.get(src); if (c && Date.now() - c.t < 60000) return c.v;
+  const r = await one(db, 'SELECT v FROM kv WHERE k = ?', 'ex.idx.' + src), v = r ? JSON.parse(r.v) : { at: 0, items: [], meta: { count: 0, withImg: 0, withVid: 0, cats: [], muscles: [], equip: [] } }; exIdxC.set(src, { t: Date.now(), v }); return v;
+}
+function exRateOk(req) {                                          // حد لكل عنوان (لكل معالج، بلا كتابة في D1): 120 طلباً في الدقيقة
+  const ip = req.headers.get('cf-connecting-ip') || 'x', m = Math.floor(Date.now() / 60000), k = ip + '.' + m, n = (exRate.get(k) || 0) + 1; exRate.set(k, n);
+  if (exRate.size > 5000) for (const kk of exRate.keys()) { if (!kk.endsWith('.' + m)) exRate.delete(kk); } return n <= EX.perMin;
+}
+// قراءة فقط، بلا هوية (بيانات عامة). مفتاح الكاش من المعاملات المسموحة فقط وبترتيب ثابت.
+export async function exApi(req, env, db, url) {
+  const p = url.pathname, q = url.searchParams, src = q.get('src') || 'wger'; if (!EX_SRC[src]) return err(400, 'src', 'مصدر غير معروف');
+  if (!exRateOk(req)) return err(429, 'rate', 'طلبات كثيرة، حاول بعد دقيقة');
+  const int = (k, d, lo, hi) => { const v = Math.floor(+q.get(k)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
+  const P = { src, id: int('id', 0, 0, 1e9), q: String(q.get('q') || '').trim().slice(0, 60).toLowerCase(), cat: String(q.get('cat') || '').slice(0, 30), eq: int('eq', 0, 0, 1e6), mu: int('mu', 0, 0, 1e6), media: ['img', 'vid'].includes(q.get('media')) ? q.get('media') : '', limit: int('limit', 30, 1, EX.listMax), off: int('off', 0, 0, 5000) };
+  const cache = typeof caches !== 'undefined' && caches.default, ck = new Request(url.origin + p + '?' + Object.keys(P).sort().map((k) => k + '=' + encodeURIComponent(P[k])).join('&'), { method: 'GET' });
+  if (cache) { const hit = await cache.match(ck); if (hit) return hit; }
+  let out;
+  if (p === '/v1/ex/get') {
+    if (!P.id) return err(400, 'id', 'معرّف غير صالح');
+    const r = await one(db, 'SELECT * FROM ex_lib WHERE src = ? AND xid = ?', src, P.id); if (!r) return err(404, 'noex', 'التمرين غير موجود في المكتبة');
+    out = { ok: true, ex: exRow(r, 1) };
+  } else if (p === '/v1/ex/list') {
+    const I = await exIdxGet(db, src), has = (a, id) => a.some((m) => m.id === id);
+    const L = I.items.filter((x) => (!P.q || x.n.toLowerCase().includes(P.q) || x.ar.includes(P.q)) && (!P.cat || x.cat === P.cat) && (!P.eq || has(x.eq, P.eq)) && (!P.mu || has(x.mu, P.mu) || has(x.mu2, P.mu)) && (P.media !== 'img' || x.nimg > 0) && (P.media !== 'vid' || x.nvid > 0));
+    out = { ok: true, total: L.length, off: P.off, limit: P.limit, at: I.at, items: L.slice(P.off, P.off + P.limit).map((x) => { const y = Object.assign({}, x); delete y.mu2; return y; }) };
+  } else if (p === '/v1/ex/meta') {
+    const I = await exIdxGet(db, src), s0 = await one(db, 'SELECT v FROM kv WHERE k = ?', 'ex.sync.' + src), st = s0 ? JSON.parse(s0.v) : null, le = await one(db, 'SELECT at, kind, info FROM ex_sync_log WHERE src = ? AND ok = 0 ORDER BY id DESC LIMIT 1', src);
+    out = Object.assign({ ok: true, src, site: EX_SRC[src].site, at: I.at }, I.meta, { sync: st ? { pass: st.pass, done: st.done || 0, off: st.off, total: st.total || 0, until: st.until || 0 } : null, lastErr: le || null, note: 'بيانات وروابط من wger.de (تراخيص CC). لا تُخزَّن الوسائط في زنها.' });
+  } else return err(404, 'nope', 'غير موجود');
+  const res = new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + EX.cacheTtl, ...CORS } });
+  if (cache) { try { await cache.put(ck, res.clone()); } catch { } } return res;
+}
+
 async function api(req, env, url, ctx) {
   const bg = (pr) => { pr = pr.catch(() => { }); if (ctx && ctx.waitUntil) ctx.waitUntil(pr); return pr; }, origin = 'https://' + url.host;
   const db = env.DB; if (!db) return err(500, 'nodb', 'لم تُربط قاعدة D1 باسم DB'); await init(db);
@@ -632,6 +756,7 @@ async function api(req, env, url, ctx) {
   const body = method === 'POST' ? await req.text() : ''; if (body.length > LIM.body) return err(413, 'big', 'الطلب أكبر من المسموح');
   let J = {}; if (body) { try { J = JSON.parse(body); } catch { return err(400, 'json', 'صيغة غير صالحة'); } }
   if (p === '/v1/health') return json({ ok: true, ver: VER, reg: !!env.REG_KEY, lic: !!env.ADMIN_PUB });
+  if (p.startsWith('/v1/ex/') && method === 'GET') return exApi(req, env, db, url);      // 1.44 مكتبة التمارين (قراءة فقط)
   if (p === '/v1/admin/stats' && method === 'GET') {      // 1.91 للوحة الإدارة فقط (وصلة داخلية + مفتاح سري ADMIN_STATS_KEY): أرقام مجمّعة، لا محتوى
     const k = req.headers.get('x-admin-key') || ''; if (!env.ADMIN_STATS_KEY || k.length !== env.ADMIN_STATS_KEY.length || k !== env.ADMIN_STATS_KEY) return err(401, 'key', 'غير مصرّح');
     return json(await adminStats(db));
@@ -954,7 +1079,7 @@ function appPage(url) {
   if (url.pathname === '/radio/quran') {
     return fetch('https://n08.radiojar.com/8s5u5tpdtwzuv', { redirect: 'manual' }).then((r) => { const l = r.headers.get('location') || ''; if (/^https?:\/\/[a-z0-9.-]+\.radiojar\.com\//i.test(l)) return new Response(null, { status: 302, headers: { location: l.replace(/^http:/i, 'https:'), 'cache-control': 'no-store' } }); throw 0; }).catch(() => new Response('unavailable', { status: 503, headers: { 'cache-control': 'no-store' } }));
   }
-  if (url.pathname === '/' || url.pathname === '/index.html') return new Response(APP_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: 'self'; media-src 'self' blob: https://everyayah.com https://www.hisnmuslim.com https://*.radiojar.com; frame-src https://www.youtube-nocookie.com; font-src data: 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
+  if (url.pathname === '/' || url.pathname === '/index.html') return new Response(APP_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: 'self' https://wger.de; media-src 'self' blob: https://wger.de https://everyayah.com https://www.hisnmuslim.com https://*.radiojar.com; frame-src https://www.youtube-nocookie.com; font-src data: 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
   if (url.pathname === '/q/v1/quran.txt' && QURAN_TXT) return new Response(QURAN_TXT, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } });
   if (url.pathname === '/q/v1/font.ttf' && QURAN_FONT) return new Response(Uint8Array.from(atob(QURAN_FONT), (c) => c.charCodeAt(0)), { headers: { 'content-type': 'font/ttf', 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } });
   if (url.pathname === '/sw.js' && SW_JS) return new Response(SW_JS, { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' } });
@@ -969,7 +1094,7 @@ export async function remindTick(env, at) {
   for (const r of rows) await pushTo(db, r.id, origin, 'rem'); return rows.length;
 }
 export default {
-  async scheduled(event, env, ctx) { const p = Promise.all([remindTick(env, event && event.scheduledTime).catch(() => 0), gcGroups(env).catch(() => 0), aiGc(env).catch(() => 0)]).then((r) => r[0]); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p; },
+  async scheduled(event, env, ctx) { const p = Promise.all([remindTick(env, event && event.scheduledTime).catch(() => 0), gcGroups(env).catch(() => 0), aiGc(env).catch(() => 0), exSyncStep(env).catch(() => 0)]).then((r) => r[0]); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p; },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });

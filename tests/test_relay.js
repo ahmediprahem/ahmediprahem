@@ -183,7 +183,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   }
   // 12) التذكيرات: العميل يحفظ أوقاته (مقرّبة لربع ساعة)، والمشغّل المجدول يرسل إشعاراً بلا محتوى لمن حان وقته فقط، وعامل الخدمة يعرف أنه تذكير
   {
-    const env7 = { DB: d1() }; W._test.reset(); const sent = [], rf = globalThis.fetch; globalThis.fetch = async (u) => { sent.push(String(u)); return new Response(null, { status: 201 }); };
+    const env7 = { DB: d1() }; W._test.reset(); const sent = [], rf = globalThis.fetch; globalThis.fetch = async (u) => { if (String(u).startsWith('https://wger.de/')) return new Response('{}', { status: 503 }); sent.push(String(u)); return new Response(null, { status: 201 }); };      // 2.05: Cron يزامن مكتبة التمارين أيضاً (خارج هذا الاختبار)
     const c7 = async (ident, method, p, obj) => { const body = obj === undefined ? '' : JSON.stringify(obj), h = { 'content-type': 'application/json' }; if (ident) h.authorization = await HXC.signReq(ident, method, p, body); const r = await W.default.fetch(new Request(base + p, { method, headers: h, body: method === 'POST' ? body : undefined }), env7); return { s: r.status, j: await r.json().catch(() => null) }; };
     const D = await HXC.genIdentity(), C1 = await HXC.genIdentity(), C2 = await HXC.genIdentity(); await c7(D, 'POST', '/v1/register', { sigPub: D.sigPub, encPub: D.encPub, name: 'د' });
     for (const C of [C1, C2]) { const t = HXC.token(); await c7(D, 'POST', '/v1/invites', { h: await HXC.tokenHash(t), label: 'ع' }); await c7(C, 'POST', '/v1/join', { token: t, sigPub: C.sigPub, encPub: C.encPub }); }
