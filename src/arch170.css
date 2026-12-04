@@ -23,7 +23,7 @@
 .st170 .stopt small{color:var(--ink2,#5b647a);line-height:1.6}
 .st170 .stic{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#DDF3EE;color:#13897A}
 .st170 .stic svg{width:20px;height:20px}
-.np170{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto}
+.np170{display:inline-flex;align-items:center;gap:6px}
 .np170 svg{width:16px;height:16px}
 
 html:not(#mxz):not(#mxy) .st170 button.stopt{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;padding:14px 16px;border-radius:16px;border:1.5px solid #DCE3EA!important;background:#fff!important;color:#16233F!important;box-shadow:none!important;cursor:pointer;min-height:110px;font-weight:400}

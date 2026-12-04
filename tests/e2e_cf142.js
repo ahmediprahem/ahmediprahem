@@ -40,7 +40,7 @@ const audit = (p) => p.evaluate(() => {
   assert(s.cards.findIndex((x) => x[0] === 'ldl') >= 3, 'LDL ضمن آخر القياسات');
   ok('1680: قائمة العملاء | المحتوى | عمود المعلومات، و6 اختصارات و9 بطاقات، و«الملف الطبي» تبويب مستقل عن الملف العام (رأس الملف نفسه مرة واحدة)، و«نظرة عامة» تفتح أولاً، والبطاقات: LDL وBMI والخصر بالأحمر، والضغط برتقالي، وHOMA-IR يُحسب من السكر والأنسولين (2.27)');
   const todo = await p.evaluate(() => [...document.querySelectorAll('main .mxtd')].map((b) => [b.querySelector('span').textContent, b.classList.contains('done')]));
-  assert(todo.some((t) => /الوزن الأسبوعي/.test(t[0]) && t[1])); assert(todo.some((t) => /تحليل خارج المرجع/.test(t[0]) && !t[1]));
+  assert(!todo.some((t) => /الوزن|الخطة الغذائية|ربط العميل/.test(t[0])), '1.97: لا مهام مكررة (الوزن حديث، والخطة والربط لهما مكانهما) ' + JSON.stringify(todo)); assert.strictEqual(await p.locator('main .mxov button:has-text("أضف وزناً")').count(), 0, 'لا زر «أضف وزناً» ثانٍ: الإضافة من بطاقة الوزن'); assert(todo.some((t) => /تحليل خارج المرجع/.test(t[0]) && !t[1]));
   await p.click('main .mxtd:has-text("خارج المرجع")'); assert.strictEqual(await p.evaluate(() => DPApp.S.tab), 'med'); await p.click('main .cftabs [data-g="file"]'); assert.strictEqual(await p.evaluate(() => DPApp.S.tab), 'ov');
   ok('«الحالة العامة» و«قائمة المهام» من حالة العميل الفعلية، وكل مهمة تفتح إجراءها؛ وزر «الملف» يعود إلى «نظرة عامة»');
   // ٣ صفحة الوزن: + ثم الحفظ ثم المنحنى والسجل

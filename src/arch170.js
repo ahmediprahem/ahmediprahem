@@ -116,5 +116,5 @@ document.addEventListener('click', function (e) {
   e.preventDefault(); e.stopPropagation(); A.newPlan();
 }, true);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('.st170')) A.st170x(); });
-// زر «خطة جديدة» ظاهر في رأس ملف العميل
-(function () { if (window.MutationObserver) new MutationObserver(function () { var h = document.querySelector('main .cfhead'), c = typeof cur === 'function' ? cur() : null; if (!h || !c || h.querySelector('.np170')) return; var b = document.createElement('button'); b.className = 'np170'; b.setAttribute('data-a', 'newPlan'); b.innerHTML = IC('plus') + ' خطة جديدة'; h.appendChild(b); }).observe(document.documentElement, { childList: true, subtree: true }); })();
+// زر «خطة جديدة» في شريط تبويب «الخطة» حين توجد خطة (1.97: نُقل من رأس الملف ليكون للخطة مكان واحد؛ بلا خطة يفتح «✦ أنشئ الخطة» النافذة نفسها)
+(function () { if (window.MutationObserver) new MutationObserver(function () { var h = document.querySelector('main .pbar'), c = typeof cur === 'function' ? cur() : null; if (!h || !c || h.querySelector('.np170')) return; var b = document.createElement('button'); b.className = 'sec sm np170'; b.setAttribute('data-a', 'newPlan'); b.innerHTML = IC('plus') + ' خطة جديدة'; h.insertBefore(b, h.firstChild); }).observe(document.documentElement, { childList: true, subtree: true }); })();

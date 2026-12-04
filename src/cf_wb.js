@@ -101,24 +101,22 @@ function mxStatus(c) {
 }
 // ---------- «قائمة المهام» (مثل To-do List): من حالة العميل الفعلية، وكل بند يفتح إجراءه الموجود
 function mxTodo(c) {
-  var t = wkDay(), ap = (c.appts || []).filter(function (a) { return a.d === t; })[0], po = planOf(c), x = c.hx, ws = mxSeries(c, 'w').filter(function (p) { return p.src !== 'file'; }), lw = ws[ws.length - 1];
-  var it = [];
+  var t = wkDay(), ap = (c.appts || []).filter(function (a) { return a.d === t; })[0], po = planOf(c), x = c.hx, ws = mxSeries(c, 'w'), lw = ws[ws.length - 1];
+  var it = [];      /* 1.97 (الدفعة ب): إنشاء الخطة مكانه تبويب «الخطة»، والربط شارة «زنها» في الرأس؛ والوزن تذكير فقط حين يتأخر أسبوعاً */
   if (ap) it.push([ap.st === 'done', 'تسجيل حضور موعد اليوم ' + (ap.t || ''), 'tab', 'ci']);
-  it.push([!!(lw && Date.now() - lw.t < 7 * 864e5), 'قياس الوزن الأسبوعي', 'mxOpen', 'w']);
-  it.push([!!po.has, 'إنشاء الخطة الغذائية', po.has ? 'tab' : 'genOpen', po.has ? 'plan' : '1']);
-  it.push([!!x, 'ربط العميل بـ«زنها»', 'tab', 'link']);
+  if (!lw || Date.now() - lw.t >= 7 * 864e5) it.push([false, lw ? 'حان قياس الوزن الأسبوعي' : 'سجّل الوزن الأول', 'mxOpen', 'w']);
   if (x && po.has) it.push([!!x.planV, 'إرسال الخطة إلى «زنها»', 'genOpen', '5']);
   var hi = mxRecorded(c).filter(function (k) { var s = mxSeries(c, k), f = mxFlag(c, k, s[s.length - 1]); return f && f[0] === 2 && !f[2]; });
   if (hi.length) it.push([false, 'مراجعة ' + hi.length + ' ' + (hi.length > 2 && hi.length < 11 ? 'تحاليل' : 'تحليل') + ' خارج المرجع', 'tab', 'med']);
   var st = sbState(c)[0]; if (st === 'soon' || st === 'last' || st === 'expired') it.push([false, 'تجديد الاشتراك', 'tab', 'sub']);
   it.sort(function (a, b) { return a[0] - b[0]; }); var nd = it.filter(function (i) { return i[0]; }).length, tot = it.length; it = it.slice(0, 4);
-  return '<section class="mxcard mxtodo"><div class="mxhd"><h3>قائمة المهام</h3></div>'      /* 1.96: بلا عدّاد ثانٍ؛ مؤشر التقدّم الوحيد «اكتمال الملف» */ + it.map(function (i) {
+  return '<section class="mxcard mxtodo"><div class="mxhd"><h3>قائمة المهام</h3></div>'      /* 1.96: بلا عدّاد ثانٍ؛ مؤشر التقدّم الوحيد «اكتمال الملف» */ + (it.length ? '' : '<p class="mxempty">لا مهام الآن.</p>') + it.map(function (i) {
     return '<button class="sec mxtd' + (i[0] ? ' done' : '') + '" data-a="' + i[2] + '" data-v="' + i[3] + '"><span>' + esc(i[1]) + '</span><i aria-hidden="true">' + IC(i[0] ? 'checkCircle' : 'chevron') + '</i></button>';
   }).join('') + '</section>';
 }
 // ---------- الرسوم (SVG بلا مكتبات)
 function mxBars(c) {                                                  // مثل «Average Sleeping Time»: أعمدة آخر 8 أوزان والأخير مميّز
-  var s = mxSeries(c, 'w').slice(-8); if (s.length < 2) return '<section class="mxcard mxch"><div class="mxhd"><h3>تقدّم الوزن</h3></div><p class="mxempty">سجّل وزنين على الأقل ليظهر التقدّم هنا.</p><button class="sec sm" data-a="mxOpen" data-v="w">' + IC('plus') + ' أضف وزناً</button></section>';
+  var s = mxSeries(c, 'w').slice(-8); if (s.length < 2) return '<section class="mxcard mxch"><div class="mxhd"><h3>تقدّم الوزن</h3></div><p class="mxempty">سجّل وزنين على الأقل ليظهر التقدّم هنا، من بطاقة «الوزن».</p></section>';      /* 1.97: بلا زر «أضف وزناً» ثانٍ */
   var W = 420, H = 170, L = 34, R = 6, T = 14, B = 26, ys = s.map(function (p) { return p.v; }), mn = Math.floor(Math.min.apply(null, ys) - 2), mx = Math.ceil(Math.max.apply(null, ys) + 1), bw = (W - L - R) / s.length;
   var Y = function (v) { return T + (mx - v) / (mx - mn) * (H - T - B); };
   var tk = [mn, Math.round((mn + mx) / 2), mx].map(function (v) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="mxgl"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" class="mxax">' + v + '</text>'; }).join('');

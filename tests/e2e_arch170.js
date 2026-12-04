@@ -7,13 +7,14 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const mk = async (nm) => { await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', nm); await p.press('[data-f="name"]', 'Tab');
     await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); Object.assign(c, { sex: 'أنثى', age: 32, weight: 84, height: 164, goal: DATA.settings.goals[1][0], activity: DATA.settings.activity[1][0], meals: 4 }); }); };
   await mk('هدى');
-  // «كيف تبدأ؟»: زر «خطة جديدة» في الرأس، و«أنشئ الخطة» و«نافذة الأخصائي» يفتحانها
-  await p.evaluate(() => DPApp.A.tab('client')); await p.waitForSelector('main .np170'); await p.click('main .np170'); await p.waitForSelector('.st170');
+  // «كيف تبدأ؟»: (1.97) «أنشئ الخطة» في تبويب الخطة، و«خطة جديدة» فيه بعد وجود خطة، و«أنشئ الخطة» و«نافذة الأخصائي» يفتحانها
+  await p.evaluate(() => DPApp.A.tab('client')); await p.waitForTimeout(150); assert.strictEqual(await p.locator('main .cfhead .np170').count(), 0, '1.97: لا زر خطة في الرأس');
+  await p.evaluate(() => DPApp.A.tab('plan')); await p.click('main [data-a="genOpen"][data-v="1"]'); await p.waitForSelector('.st170');
   assert.strictEqual(await p.locator('.st170 .stopt').count(), 4); assert(await p.isDisabled('.st170 [data-v="copy"]'), 'لا خطة سابقة: «انسخ» معطّل'); await p.keyboard.press('Escape'); assert(!(await p.$('.st170')));
   const entry = await p.$('main [data-a="genOpen"][data-v="1"]'); if (entry) { await entry.click(); await p.waitForSelector('.st170'); await p.click('[data-a="st170x"]'); }
   const pw = await p.$('[data-a="tab"][data-v="pw"]'); if (pw && await pw.isVisible()) { await pw.click(); await p.waitForSelector('.st170'); await p.click('[data-a="st170x"]'); }
   ok('«خطة جديدة» و«أنشئ الخطة» و«نافذة الأخصائي» تفتح شاشة واحدة «كيف تبدأ؟» بأربع طرق (و«انسخ السابقة» معطّل بلا خطة)');
-  await p.click('main .np170'); await p.click('.st170 [data-v="auto"]'); assert.strictEqual(await p.evaluate(() => DPApp.S.tab), 'gen'); ok('«تلقائي» يكمل في معالج الخطة نفسه (الخطوة 1)');
+  await p.evaluate(() => DPApp.A.tab('plan')); await p.click('main [data-a="genOpen"][data-v="1"]'); await p.click('.st170 [data-v="auto"]'); assert.strictEqual(await p.evaluate(() => DPApp.S.tab), 'gen'); ok('«تلقائي» يكمل في معالج الخطة نفسه (الخطوة 1)');
   await p.evaluate(() => DPApp.A.gen()); await p.waitForFunction(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return c.plan && c.plan.days && c.plan.days.length; });
   const k0 = await p.evaluate(() => JSON.stringify(DPApp.S.clients.find((x) => x.code === DPApp.S.cur).plan.target));
   // الأرشيف
@@ -30,7 +31,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.click('.ar170r >> nth=1 >> [data-a="arUse"]'); await p.waitForFunction(() => DPApp.S.tab === 'gen'); await p.waitForTimeout(400);
   assert.strictEqual(await p.evaluate(() => DPApp.S.clients.find((x) => x.code === DPApp.S.cur).plan.note170), undefined); assert.strictEqual(await p.evaluate(() => JSON.stringify(DPApp.S.clients.find((x) => x.code === DPApp.S.cur).plan.target)), k0);
   ok('«ابدأ من هذه الخطة» يعيد الخطة القديمة كما هي (بعد حفظ الحالية) ويفتح خطوة البناء');
-  await p.evaluate(() => DPApp.A.tab('client')); await p.click('main .np170'); assert(!(await p.isDisabled('.st170 [data-v="copy"]'))); await p.click('.st170 [data-v="copy"]'); await p.waitForFunction(() => DPApp.S.tab === 'gen');
+  await p.evaluate(() => DPApp.A.tab('plan')); await p.waitForSelector('main .pbar .np170'); assert.strictEqual(await p.locator('main .np170').count(), 1, 'زر «خطة جديدة» مرة واحدة في تبويب الخطة'); await p.click('main .np170'); assert(!(await p.isDisabled('.st170 [data-v="copy"]'))); await p.click('.st170 [data-v="copy"]'); await p.waitForFunction(() => DPApp.S.tab === 'gen');
   ok('«انسخ الخطة السابقة وعدّلها» يحفظها في السجل ويكمل من خطوة البناء');
   await p.evaluate(() => DPApp.A.tab('ver')); const before = await p.locator('.ar170r').count(); await p.click('.ar170r >> nth=0 >> [data-a="arDel"]'); await p.waitForFunction((b0) => document.querySelectorAll('.ar170r').length === b0 - 1, before);
   ok('حذف خطة من السجل يحذف صفحتها');
