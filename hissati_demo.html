@@ -1328,6 +1328,19 @@ html:has(.scr.qz),body:has(.scr.qz){background:#fff!important}body:has(.scr.qz):
 .attn{display:flex;align-items:center;gap:6px;justify-content:center;margin:18px 0 4px;font-size:calc(12.5px*var(--fs))}.attn svg{width:14px;height:14px}
 @media (prefers-reduced-motion:reduce){.atti .attc{transition:none}}
 .attml{display:grid;gap:8px;margin:10px 0 12px}
+/* 2.21 (طلب المالك): الميكروفون والإرسال بشكل صورته — دائرة نعناعية بتدرّج #66DEA9→#26C2A4 وأيقونة كحلية #0B1A43؛ ميكروفون والحقل فارغ ثم «إرسال» عند الكتابة (بلا :has() في متصفح قديم يظهر الزرّان) */
+.composer .snd{background:linear-gradient(135deg,#66DEA9 0%,#26C2A4 100%);color:#0B1A43;border:0;box-shadow:none}
+.composer .snd:active{transform:scale(.95)}
+.composer .snd:focus-visible{outline:2px solid #66DEA9;outline-offset:2px}
+.composer .czg{width:21px;height:21px}
+.composer .czg-send{fill:currentColor;stroke:currentColor;stroke-width:.9;stroke-linejoin:round}
+.composer .czg-mic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.composer .czg-mic rect{fill:currentColor}
+[dir="ltr"] .composer .czg-send{transform:scaleX(-1)}
+.composer:has(.czmic):has(#chatIn:placeholder-shown) .czsnd{display:none}
+.composer:not(:has(#chatIn:placeholder-shown)) .czmic{display:none}
+@media (prefers-reduced-motion:reduce){.composer .snd:active{transform:none}}
+.composer .czmic{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;padding:0;background:linear-gradient(135deg,#66DEA9 0%,#26C2A4 100%);color:#0B1A43;border:0;box-shadow:none;cursor:pointer}
+.composer .czmic:active{transform:scale(.95)}.composer .czmic:focus-visible{outline:2px solid #66DEA9;outline-offset:2px}
 
 /* ==========================================================================
    «حصتي» — themes.css  •  ثيم «وردة» (data-theme="rose") وثيم «نبض» (data-theme="pulse")
@@ -6801,15 +6814,17 @@ function skPanel() {
   return '<div class="skp" role="listbox" aria-label="الملصقات"><p class="skh">ملصقاتي</p><button class="sknew" data-act="skNew" aria-label="إنشاء ملصق من صورة">＋<small>ملصق من صورة</small></button>' + mine + '<p class="skh">ملصقات زنها</p>' + pack + '</div>';
 }
 function sendSki(img) { V.skp = 0; const m = { from: 'c', t: 'ملصق', ts: now(), ski: img }; S.msgs.push(m); S.msgs = S.msgs.slice(-300); return send({ t: 'msg', text: m.t, ski: img, ts: m.ts }).then(render); }
+// 2.21 (طلب المالك): ميكروفون وإرسال بشكل صورته — دائرة نعناعية واحدة بأيقونة كحلية: ميكروفون والحقل فارغ، ورأس سهم «إرسال» بمجرد الكتابة (كما في «زنها Pro» 2.18)
+const CZG = { mic: '<svg class="czg czg-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.6" y="2.6" width="6.8" height="11.8" rx="3.4"/><path d="M18.6 10.9v.8a6.6 6.6 0 0 1-13.2 0v-.8"/><path d="M12 18.4v3.1"/></svg>', send: '<svg class="czg czg-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 11.7 18.3 4.6a.6.6 0 0 1 .85.78L16.2 12l2.95 6.62a.6.6 0 0 1-.85.78L4.8 12.3a.34.34 0 0 1 0-.6Z"/></svg>' };
 function scrChat() {
   const empty = S.msgs.length ? '' : '<div class="empty" style="padding:20px 6px">' + emptyArt('chat') + '<h3>ابدأ الحديث</h3><p class="mut">اكتب لأخصائيك أي سؤال عن خطتك أو يومك. يصله إشعار.</p></div>';
   return '<div class="scr"><div class="chat"><div class="who"><button class="back" data-act="chatClose" aria-label="رجوع" style="width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line)">' + I('back') + '</button><div class="av sm"' + (S.dph ? ' style="padding:0;overflow:hidden"' : '') + '>' + drAv() + '</div><div style="flex:1;min-width:0"><b>' + esc(S.dname) + '</b><div class="dim">يرد عادة خلال ساعات العمل</div></div></div>'
     + (S.replyAt ? '<div class="replyb">' + I('clock') + ' يرد أخصائيك على الرسائل يومياً الساعة ' + esc(hm12(S.replyAt)) + ' — اكتب متى شئت.</div>' : '') + '<div class="thread" id="thread">' + empty + bubbles() + '</div>'
     + (S.msgs.length ? '' : '<div class="qr">' + CLIENT_Q.map((q) => '<button data-act="qmsg" data-v="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>')
     + (S.ctx ? '<div class="ctxbar">' + I('utensils') + '<span>بخصوص: ' + esc(S.ctx) + '</span><button class="link" data-act="ctxClear" aria-label="إزالة">' + I('x') + '</button></div>' : '')
-    + (V.vrec ? '<div class="composer vrec"><button class="vx" data-act="vcancel" aria-label="إلغاء التسجيل">' + I('x') + '</button><span class="vdot" aria-hidden="true"></span><b id="vrT">0:00</b><span class="dim">' + (V.vrec === 2 ? 'جارٍ الإرسال…' : 'يسجّل… حتى 5 دقائق') + '</span><button class="snd" data-act="vsend" aria-label="إرسال الرسالة الصوتية"' + (V.vrec === 2 ? ' disabled' : '') + '>' + I('send') + '</button></div>'
+    + (V.vrec ? '<div class="composer vrec"><button class="vx" data-act="vcancel" aria-label="إلغاء التسجيل">' + I('x') + '</button><span class="vdot" aria-hidden="true"></span><b id="vrT">0:00</b><span class="dim">' + (V.vrec === 2 ? 'جارٍ الإرسال…' : 'يسجّل… حتى 5 دقائق') + '</span><button class="snd" data-act="vsend" aria-label="إرسال الرسالة الصوتية"' + (V.vrec === 2 ? ' disabled' : '') + '>' + CZG.send + '</button></div>'
       : (V.skp ? skPanel() : '')
-      + '<div class="composer"><button class="mic attb' + (sheet && sheet.t === 'att' ? ' on' : '') + '" data-act="attOpen" aria-label="إرفاق: صورة أو تحليل أو دواء" aria-haspopup="dialog">' + I('plus') + '</button>' + (window.HXSK ? '<button class="mic' + (V.skp ? ' on' : '') + '" data-act="skp" aria-label="الملصقات" aria-expanded="' + !!V.skp + '">😊</button>' : '') + '<textarea id="chatIn" rows="1" maxlength="2000" placeholder="اكتب رسالتك…" aria-label="رسالتك"></textarea>' + (window.HXV && HXV.ok() ? '<button class="mic" data-act="vrec" aria-label="تسجيل رسالة صوتية">🎤</button>' : '') + '<button class="snd" data-act="sendc" aria-label="إرسال">' + I('send') + '</button></div>') + '</div></div>';
+      + '<div class="composer"><button class="mic attb' + (sheet && sheet.t === 'att' ? ' on' : '') + '" data-act="attOpen" aria-label="إرفاق: صورة أو تحليل أو دواء" aria-haspopup="dialog">' + I('plus') + '</button>' + (window.HXSK ? '<button class="mic' + (V.skp ? ' on' : '') + '" data-act="skp" aria-label="الملصقات" aria-expanded="' + !!V.skp + '">😊</button>' : '') + '<textarea id="chatIn" rows="1" maxlength="2000" placeholder="اكتب رسالتك…" aria-label="رسالتك"></textarea>' + (window.HXV && HXV.ok() ? '<button class="czmic" data-act="vrec" aria-label="تسجيل رسالة صوتية">' + CZG.mic + '</button>' : '') + '<button class="snd czsnd" data-act="sendc" aria-label="إرسال">' + CZG.send + '</button></div>') + '</div></div>';
 }
 function sendMsg(text) {
   text = String(text || '').trim().slice(0, 2000); if (!text || S.removed) return false;

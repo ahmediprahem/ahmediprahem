@@ -1187,3 +1187,16 @@ html:has(.scr.qz),body:has(.scr.qz){background:#fff!important}body:has(.scr.qz):
 .attn{display:flex;align-items:center;gap:6px;justify-content:center;margin:18px 0 4px;font-size:calc(12.5px*var(--fs))}.attn svg{width:14px;height:14px}
 @media (prefers-reduced-motion:reduce){.atti .attc{transition:none}}
 .attml{display:grid;gap:8px;margin:10px 0 12px}
+/* 2.21 (طلب المالك): الميكروفون والإرسال بشكل صورته — دائرة نعناعية بتدرّج #66DEA9→#26C2A4 وأيقونة كحلية #0B1A43؛ ميكروفون والحقل فارغ ثم «إرسال» عند الكتابة (بلا :has() في متصفح قديم يظهر الزرّان) */
+.composer .snd{background:linear-gradient(135deg,#66DEA9 0%,#26C2A4 100%);color:#0B1A43;border:0;box-shadow:none}
+.composer .snd:active{transform:scale(.95)}
+.composer .snd:focus-visible{outline:2px solid #66DEA9;outline-offset:2px}
+.composer .czg{width:21px;height:21px}
+.composer .czg-send{fill:currentColor;stroke:currentColor;stroke-width:.9;stroke-linejoin:round}
+.composer .czg-mic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.composer .czg-mic rect{fill:currentColor}
+[dir="ltr"] .composer .czg-send{transform:scaleX(-1)}
+.composer:has(.czmic):has(#chatIn:placeholder-shown) .czsnd{display:none}
+.composer:not(:has(#chatIn:placeholder-shown)) .czmic{display:none}
+@media (prefers-reduced-motion:reduce){.composer .snd:active{transform:none}}
+.composer .czmic{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;padding:0;background:linear-gradient(135deg,#66DEA9 0%,#26C2A4 100%);color:#0B1A43;border:0;box-shadow:none;cursor:pointer}
+.composer .czmic:active{transform:scale(.95)}.composer .czmic:focus-visible{outline:2px solid #66DEA9;outline-offset:2px}
