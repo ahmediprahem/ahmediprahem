@@ -203,4 +203,4 @@ function tdOfC(code) { return tdAll().filter(function (x) { return !x.done && x.
 (function (f) { main = function () { var r = f.apply(this, arguments); try { tdEnsure(); } catch (e) { } return r; }; })(main);
 setTimeout(function () { try { tdEnsure(); } catch (e) { } }, 1500);
 document.addEventListener('change', function (e) { if (e.target && e.target.dataset && e.target.dataset.f === 'name' && !(e.target.closest && e.target.closest('#tdp'))) setTimeout(function () { try { tdEnsure(); } catch (er) { } }, 50); });   // اسم العميل اتغيّر ← «ملاحظة لـ…» بالاسم الجديد
-window.TDAPI = { all: tdAll, parse: tdParse, tick: tdTick, buckets: tdBuckets, chime: tdChime, ui: tdUi, urgent: function () { return hqUrgent(); } };
+window.TDAPI = { all: tdAll, parse: tdParse, tick: tdTick, buckets: tdBuckets, chime: tdChime, ui: tdUi, urgent: function () { return hqUrgent(); }, ring: function () { if (tdUi().snd) tdChime(); } };

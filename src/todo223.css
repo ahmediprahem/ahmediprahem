@@ -69,3 +69,4 @@ html:not(#mxz):not(#mxy):not(#mxw) .tdclh{display:flex;align-items:center;gap:8p
 html:not(#mxz):not(#mxy):not(#mxw) .tdcl .tdl0,html:not(#mxz):not(#mxy):not(#mxw) .tdhome .tdl0,html:not(#mxz):not(#mxy):not(#mxw) .tdag .tdl0{padding:4px 0 0;max-height:none}
 html:not(#mxz):not(#mxy):not(#mxw) .tdagh{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}.tdagd{margin:10px 0 2px;font-size:13px;opacity:.8}.tdagd.late{color:#D33F3F}
 html:not(#mxz):not(#mxy):not(#mxw) .aprem .aprw{display:flex;gap:8px;align-items:center}html:not(#mxz):not(#mxy):not(#mxw) .aprem .aprw>*{flex:1;min-width:0;margin:0}/* 2.24 ميعاد تذكير العملاء: اليوم والساعة جنباً إلى جنب */
+html:not(#mxz):not(#mxy):not(#mxw) .apconf.no{background:#ffe4e4;color:#9b1c1c}html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .apconf.no{background:rgba(255,110,110,.16);color:#ffb4b4}/* 2.25 اعتذار العميل */

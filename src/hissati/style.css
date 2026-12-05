@@ -1213,3 +1213,11 @@ html body .alm.alm-appt .alm-time{color:#2A1800;font-size:calc(52px*var(--fs))}
 html body .alm.alm-appt h1{color:#2A1800}html body .alm.alm-appt p{color:#5A3600}html body .alm.alm-appt .alm-ok{font-weight:700;color:#14532D}
 html body .alm.alm-appt .btn.full{background:#2A1800!important;color:#FFD66B!important;border:0!important;box-shadow:0 8px 20px rgba(42,24,0,.35)}
 html body .alm.alm-appt .btn.sec{background:rgba(255,255,255,.55)!important;color:#3B2300!important;border:1px solid rgba(59,35,0,.25)!important}
+/* 2.25 ردّ العميل على الموعد: ثلاث أزرار، وورقة التأجيل/الاعتذار */
+.apc .aprow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.apc .aprow .btn:first-child{grid-column:1/-1}
+.apc .apst .link{margin-inline-start:6px;font-size:.9em}
+.apseg{display:flex;gap:6px;padding:4px;border-radius:16px;background:var(--glass2);border:1px solid var(--line)}
+.apseg button{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--mut);font:inherit;font-weight:700;cursor:pointer}
+.apseg button.on{background:var(--glass);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.apwhy .chip.on{background:var(--mint);color:#0B1A43;border-color:var(--mint)}
+.banner.apst.err{background:rgba(255,120,120,.12);border:1px solid rgba(255,120,120,.4);color:var(--text)}

@@ -458,11 +458,30 @@ const pid = () => 'p' + now().toString(36) + Math.random().toString(36).slice(2,
 // ---- 0.54: موعد المتابعة (الأسبوعي الثابت وغيره) مع تأكيد قبله بيوم، ووقت رد الأخصائي اليومي
 function hm12(t) { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m) return t || ''; const h = +m[1]; return (h % 12 || 12) + ':' + m[2] + (h < 12 ? ' ص' : ' م'); }
 function apNext() { const t = dkey(new Date()); return (S.appts || []).filter((a) => a.d >= t).sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t))[0]; }
+// 2.25 ردّ العميل على الموعد: «هحضر» أو «عايز أأجّل» (سبب + يوم/وقت مقترح اختياري) أو «مش هقدر أحضر» (اعتذار بسبب) — يصل الأخصائي فوراً
+const AP_WHY = ['شغل / سفر', 'ظرف صحي', 'ظرف عائلي', 'الميعاد مش مناسب'];
+function apResp(a, c) {
+  const r = (S.apWhy || {})[a.id] || {}, why = [r.why, r.note].filter(Boolean).join(' — '), und = ' <button class="link" data-act="apUndo" data-v="' + esc(a.id) + '">غيّرت رأيي</button>';
+  if (c === 'ok') return '<div class="banner ok apst">' + I('check') + '<span>بلّغت أخصائيك إنك هتحضر ✓' + und + '</span></div>';
+  if (c === 'chg') return '<div class="banner warn apst">' + I('clock') + '<span>طلبت تأجيل الموعد' + (why ? ': ' + esc(why) : '') + (r.pd || r.pt ? ' • اقترحت ' + esc([r.pd ? new Date(r.pd + 'T12:00').toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' }) : '', r.pt ? hm12(r.pt) : ''].filter(Boolean).join(' ')) : '') + '؛ أخصائيك هيحدد معاك ميعاد جديد.' + und + '</span></div>';
+  if (c === 'no') return '<div class="banner err apst">' + I('x') + '<span>اعتذرت عن الموعد' + (why ? ': ' + esc(why) : '') + '.' + und + '</span></div>';
+  return '<div class="aprow"><button class="btn" data-act="apOk" data-v="' + esc(a.id) + '">' + I('check') + ' هحضر</button><button class="btn sec" data-act="apAsk" data-v="' + esc(a.id) + '" data-k="chg">⏳ عايز أأجّل</button><button class="btn sec" data-act="apAsk" data-v="' + esc(a.id) + '" data-k="no">✕ مش هقدر أحضر</button></div>';
+}
+function aprSheet() {
+  const x = sheet, chips = AP_WHY.map((w) => '<button class="chip' + (x.why === w ? ' on' : '') + '" data-act="apWhy" data-v="' + esc(w) + '" aria-pressed="' + (x.why === w) + '">' + esc(w) + '</button>').join('');
+  return '<div class="seg apseg" role="tablist"><button class="' + (x.k === 'chg' ? 'on' : '') + '" data-act="apK" data-v="chg" role="tab" aria-selected="' + (x.k === 'chg') + '">⏳ أأجّل لميعاد تاني</button><button class="' + (x.k === 'no' ? 'on' : '') + '" data-act="apK" data-v="no" role="tab" aria-selected="' + (x.k === 'no') + '">✕ أعتذر عن الموعد</button></div>'
+    + '<span class="lbl">السبب</span><div class="chips apwhy">' + chips + '</div>'
+    + '<label class="lbl" for="aprN">' + (x.why ? 'تفاصيل (اختياري)' : 'أو اكتب السبب') + '</label><textarea id="aprN" class="inp" rows="2" maxlength="200" placeholder="مثلاً: عندي امتحان الأسبوع ده">' + esc(x.note || '') + '</textarea>'
+    + (x.k === 'chg' ? '<span class="lbl">ميعاد يناسبك (اختياري)</span><div class="row"><input id="aprD" class="inp" type="date" value="' + esc(x.pd || '') + '" min="' + dkey(new Date()) + '" aria-label="اليوم المقترح"><input id="aprT" class="inp tm" type="time" step="900" value="' + esc(x.pt || '') + '" aria-label="الوقت المقترح"></div>' : '')
+    + '<button class="btn full" data-act="apSend">ابعت لأخصائيك</button><p class="dim">' + I('lock') + ' بيوصل لأخصائيك وحده، مشفّر.</p>';
+}
+function aprKeep() { if (!sheet || sheet.t !== 'apr') return; const g = (id) => { const e = document.getElementById(id); return e ? e.value : undefined; }; const n = g('aprN'), d = g('aprD'), t = g('aprT'); if (n !== undefined) sheet.note = n; if (d !== undefined) sheet.pd = d; if (t !== undefined) sheet.pt = t; }
+['input', 'change'].forEach((ev) => document.addEventListener(ev, (e) => { const id = e.target && e.target.id; if (sheet && sheet.t === 'apr' && (id === 'aprN' || id === 'aprD' || id === 'aprT')) sheet[id === 'aprN' ? 'note' : id === 'aprD' ? 'pd' : 'pt'] = e.target.value; }, true));      // الحفظ أثناء الكتابة (إعادة الرسم لا تمسح ما كُتب)
 function apCard() {
   const a = apNext(); if (!a) return ''; const tmr = dkey(new Date(now() + 864e5)), tdy = dkey(new Date()), soon = a.d === tmr || a.d === tdy, c = (S.apConf || {})[a.id] || a.conf;
   const when = new Date(a.d + 'T12:00').toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' }) + ' • ' + hm12(a.t) + (a.mode ? ' • ' + a.mode : '');
   return '<section class="card stack apc' + (soon && !c ? ' soon' : '') + '"><div class="row"><span style="font-size:22px">📅</span><div style="flex:1"><h3>' + (a.d === tdy ? 'موعد متابعتك اليوم' : a.d === tmr ? 'غداً موعد متابعتك' : 'موعد متابعتك القادم') + '</h3><div class="dim">' + esc(a.type) + ' • ' + esc(when) + '</div></div></div>'
-    + (soon ? (c === 'ok' ? '<div class="banner ok">' + I('check') + '<span>أكّدت الموعد ✓</span></div>' : c === 'chg' ? '<div class="banner warn">' + I('clock') + '<span>طلبت تغيير الموعد؛ سيتواصل معك أخصائيك.</span></div>' : '<div class="row"><button class="btn" data-act="apOk" data-v="' + esc(a.id) + '">' + I('check') + ' أؤكد الموعد</button><button class="btn sec" data-act="apChg" data-v="' + esc(a.id) + '">أحتاج تغيير</button></div>') : '') + '</section>';
+    + apResp(a, c) + '</section>';
 }
 
 // ---- 0.55: نقاطي ومكافآتي (يحددها أخصائيك)، وكود دعوتي
@@ -2217,7 +2236,7 @@ function almShow(items) {
     const tdy = dkey(new Date()), tmr = dkey(new Date(now() + 864e5)), dd = lead.ad || '', when = dd === tdy ? 'النهارده' : dd === tmr ? 'بكرة' : dd ? new Date(dd + 'T12:00').toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }) : '', cf = (S.apConf || {})[lead.id];
     el.className = 'alm alm-appt';
     el.innerHTML = '<div class="alm-rings" aria-hidden="true"><i></i><i></i><i></i></div><div class="alm-card"><span class="alm-tag">⏰ تذكير موعد</span><div class="alm-ic" aria-hidden="true">' + I('cal') + '</div><div class="alm-when">' + esc(when) + '</div><div class="alm-time">' + esc(hm12(lead.at || '')) + '</div><h1>موعد متابعتك مع أخصائيك' + (S.dname ? ' ' + esc(S.dname) : '') + '</h1><p>' + esc(lead.label && lead.label.indexOf('•') > 0 ? lead.label.split('•')[1].trim() : 'جهّز وزنك وأسئلتك') + '</p>'
-      + '<div class="alm-act">' + (cf === 'ok' ? '<p class="alm-ok">✓ أكّدت حضورك</p><button class="btn full" data-alm="close">تمام</button>' : '<button class="btn full" data-alm="close" data-act="apOk" data-v="' + esc(lead.id || '') + '">أكّد حضوري</button>') + '<div class="alm-two"><button class="btn sec" data-alm="close" data-act="apChg" data-v="' + esc(lead.id || '') + '">محتاج أغيّر</button><button class="btn sec" data-alm="close">لاحقاً</button></div></div></div>';
+      + '<div class="alm-act">' + (cf === 'ok' ? '<p class="alm-ok">✓ أكّدت حضورك</p><button class="btn full" data-alm="close">تمام</button>' : '<button class="btn full" data-alm="close" data-act="apOk" data-v="' + esc(lead.id || '') + '">أكّد حضوري</button>') + '<div class="alm-two"><button class="btn sec" data-alm="close" data-act="apAsk" data-k="chg" data-v="' + esc(lead.id || '') + '">أأجّل / أعتذر</button><button class="btn sec" data-alm="close">لاحقاً</button></div></div></div>';
     document.body.appendChild(el); if (navigator.vibrate) try { navigator.vibrate([150, 80, 150, 80, 150, 400, 600]); } catch (e) { } almChime(1); return;
   }
   el.innerHTML = '<div class="alm-rings" aria-hidden="true"><i></i><i></i><i></i></div><div class="alm-card"><div class="alm-ic" aria-hidden="true">' + almIcon(T[0]) + '</div><div class="alm-time" aria-hidden="true">' + hhmm(m) + '</div><h1>' + T[1] + (lead.label ? ' — ' + esc(lead.label) : '') + '</h1><p>' + T[2] + '</p>' + (more ? '<p class="alm-more">ومعها: ' + esc(more) + '</p>' : '')
@@ -2418,6 +2437,8 @@ function sheetHtml() {
     h = 'إنجازاتي'; b = achSheet();
   } else if (sheet.t === 'att') {
     h = 'إرفاق لأخصائيك'; b = attSheet();
+  } else if (sheet.t === 'apr') {
+    h = sheet.k === 'no' ? 'الاعتذار عن الموعد' : 'تأجيل الموعد'; b = aprSheet();
   } else if (sheet.t === 'cert') {
     h = 'شهادة التقدير'; b = certSheet();
   } else if (sheet.t === 'habits') {
@@ -3014,7 +3035,17 @@ document.addEventListener('click', (e) => {
     case 'bdPic': picFile(async (f) => { try { Object.assign(V.bdD, await picPrep(f)); render(); } catch (e) { toast(e.message); } }); break;
     case 'bdSend': { const x = V.bdD; if (!x.img) break; x.pub = !!($('#bdPub') || {}).checked; const id = pid(); S.bodies = (S.bodies || []).concat([{ id, ts: now(), th: x.th, pub: x.pub }]).slice(-24); send({ t: 'body', id, img: x.img.split(',')[1], pub: x.pub, ts: now() }); V.bd = 0; save(); toast('وصلت صورة التقدم لأخصائيك ✓'); break; }
     case 'avPic': picFile(async (f) => { try { const [th] = await shrink(f, [[200, 0.7]]); S.avatar = th; save(); render(); } catch (e) { toast(e.message); } }); break;
-    case 'apOk': S.apConf = Object.assign({}, S.apConf, { [v]: 'ok' }); send({ t: 'apc', id: v, ok: 1 }); save(); toast('أكّدت الموعد ✓ — نراك فيه'); break;
+    case 'apOk': S.apConf = Object.assign({}, S.apConf, { [v]: 'ok' }); send({ t: 'apc', id: v, ok: 1, st: 'ok' }); save(); toast('أكّدت الموعد ✓ — نراك فيه'); break;
+    case 'apAsk': sheet = { t: 'apr', id: v, k: k === 'no' ? 'no' : 'chg', why: '', note: '' }; render(); break;
+    case 'apK': aprKeep(); sheet.k = v === 'no' ? 'no' : 'chg'; render(); break;
+    case 'apWhy': aprKeep(); sheet.why = sheet.why === v ? '' : v; render(); break;
+    case 'apSend': { aprKeep(); const x = sheet; if (!x || !x.id) break; const note = String(x.note || '').trim().slice(0, 200), why = AP_WHY.includes(x.why) ? x.why : '';
+      if (!why && !note) { toast('اختار سبب أو اكتبه'); break; }
+      const pd = x.k === 'chg' && /^\d{4}-\d{2}-\d{2}$/.test(x.pd || '') ? x.pd : '', pt = x.k === 'chg' && /^\d{2}:\d{2}$/.test(x.pt || '') ? x.pt : '';
+      S.apConf = Object.assign({}, S.apConf, { [x.id]: x.k }); S.apWhy = Object.assign({}, S.apWhy, { [x.id]: { why, note, pd, pt } });
+      send({ t: 'apc', id: x.id, ok: 0, st: x.k, why, note: [why, note, pd || pt ? 'يقترح ' + [pd, pt].filter(Boolean).join(' ') : ''].filter(Boolean).join(' — '), txt: note, pd, pt }); save(); sheet = null;
+      toast(x.k === 'no' ? 'وصل اعتذارك لأخصائيك' : 'وصل طلب التأجيل لأخصائيك'); render(); break; }
+    case 'apUndo': { const o = Object.assign({}, S.apConf); delete o[v]; S.apConf = o; const w = Object.assign({}, S.apWhy); delete w[v]; S.apWhy = w; const a = (S.appts || []).find((q) => q.id === v); if (a) a.conf = ''; save(); render(); break; }
     case 'apChg': { const note = (prompt('ما الوقت الأنسب لك؟ (اختياري)') || '').trim().slice(0, 200); S.apConf = Object.assign({}, S.apConf, { [v]: 'chg' }); send({ t: 'apc', id: v, ok: 0, note }); save(); toast('وصل طلب تغيير الموعد لأخصائيك'); break; }
     case 'refShare': { const t = 'أتابع نظامي الغذائي مع ' + S.dname + ' على «زنها». استعمل كود دعوتي ' + S.pts.ref + ' عند اشتراكك.'; if (navigator.share) navigator.share({ text: t }).catch(() => { }); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('نُسخت رسالة الدعوة')); break; }
     case 'subDay': { const L = dl(TODAY), t = $('#offT'); if (t) L.offT = t.value.trim().slice(0, 500); L.sub = Date.now(); logNow(TODAY); if (sheet && sheet.t === 'daylog') sheet = null; toast('وصل تسجيل اليوم لأخصائيك ✓'); break; }
