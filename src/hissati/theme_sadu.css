@@ -1,0 +1,130 @@
+/* ثيم «سدو» (2.07، طلب المالك 2026-12-05) — داكن أخضر بحري + أخضر ليموني للفعل + ذهبي للمميّز + أزرق للماء والحرق.
+   هوية مستلهمة من ألوان النسيج البدوي (السدو)؛ النقوش وشريط الشرفات مرسومة لزنها (SVG)، لا أصول من أي تطبيق آخر.
+   يرث كل قواعد «فيروز» عند البناء (نضيف sadu بجانب firoz في كل محدِّد)، وهنا تُستبدل المتغيرات وتُضاف النقوش والخط فقط. */
+[data-theme="sadu"]{
+  color-scheme:dark;
+  --hx-bg:#0E3433;
+  --hx-bg2:#123C3B;
+  --hx-surface-1:#184A49;
+  --hx-surface-2:#1D5554;
+  --hx-sunken:#123C3B;
+  --hx-text:#F7FBF9;
+  --hx-text-2:#B5CCC8;
+  --hx-text-3:#B3CBC6;
+  --hx-line:rgba(255,255,255,.08);
+  --hx-line-strong:#6A9692;
+  --hx-accent:#67BC36;
+  --hx-accent-hover:#7BCB47;
+  --hx-accent-ink:#0A2410;
+  --hx-accent-soft:rgba(103,188,54,.12);
+  --hx-accent-text:#9BDB6E;
+  --hx-accent-ring:rgba(103,188,54,.28);
+  --hx-track:#24605E;
+  --hx-focus:#E3B64A;
+  --hx-ok:#7BCB47;
+  --hx-ok-soft:rgba(123,203,71,.14);
+  --hx-ok-text:#BEEB9E;
+  --hx-on-ok:#08200C;
+  --hx-warn:#E3B64A;
+  --hx-warn-soft:rgba(227,182,74,.14);
+  --hx-warn-text:#F0D488;
+  --hx-err:#FF8A73;
+  --hx-err-soft:rgba(255,138,115,.14);
+  --hx-err-text:#FFB8A8;
+  --hx-info:#4FB0F5;
+  --hx-info-soft:rgba(79,176,245,.14);
+  --hx-info-text:#BFE3FF;
+  --hx-gold:#E3B64A;
+  --hx-gold-soft:rgba(227,182,74,.12);
+  --hx-second:#9FC2BE;
+  --hx-second-soft:rgba(159,194,190,.12);
+  --hx-water-1:#BFE6FF;
+  --hx-water-2:#3FA9F5;
+  --hx-water-line:#3FA9F5;
+  --hx-heart-1:#BFE6FF;
+  --hx-heart-2:#2F8FD6;
+  --hx-heart-line:#67BC36;
+  --hx-logo:#F2F7F4;
+  --hx-logo-mark:#67BC36;
+  --hx-scrim:rgba(0,0,0,.62);
+  --hx-toast-bg:#1F5856;
+  --hx-toast-text:#F2F7F4;
+  --hx-r-xs:6px;
+  --hx-r-sm:10px;
+  --hx-r-md:14px;
+  --hx-r-lg:20px;
+  --hx-r-sheet:26px;
+  --hx-r-pill:999px;
+  --hx-e0:none;
+  --hx-e1:inset 0 1px 0 rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.5);
+  --hx-e2:inset 0 1px 0 rgba(255,255,255,.05), 0 8px 22px rgba(0,0,0,.5);
+  --hx-e3:inset 0 1px 0 rgba(255,255,255,.06), 0 20px 52px rgba(0,0,0,.65);
+  --bg:#0E3433;
+  --bg2:#123C3B;
+  --glass:#184A49;
+  --glass2:#1D5554;
+  --glass3:#24605E;
+  --line:rgba(255,255,255,.08);
+  --line2:rgba(255,255,255,.18);
+  --text:#F2F7F4;
+  --mut:#B5CCC8;
+  --dim:#9DB8B3;
+  --mint:#67BC36;
+  --mint2:#58AD2B;
+  --mintInk:#0A2410;
+  --coral:#FF8A73;
+  --coralBg:rgba(255,138,115,.14);
+  --amber:#E3B64A;
+  --sky:#9FC2BE;
+  --r1:18px;
+  --r2:14px;
+  --r3:10px;
+  --hi:inset 0 1px 0 rgba(255,255,255,.05);
+}
+[data-theme="sadu"]{--hx-backdrop:radial-gradient(70% 40% at 100% 0%,rgba(103,188,54,.06),transparent 60%),linear-gradient(180deg,#123D3C,#0A2C2B);
+  --hx-device-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06);--hx-device-glow:radial-gradient(60% 30% at 100% 0%,rgba(103,188,54,.05),transparent 70%);
+  --hx-card-border:rgba(255,255,255,.06);--hx-btn-shadow:0 0 0 1px rgba(103,188,54,.4),0 6px 18px rgba(103,188,54,.16);
+  --hx-btn2-bg:#1D5554;--hx-btn2-border:rgba(255,255,255,.1);--hx-btn2-hover:#24605E;
+  --hx-chip-bg:#184A49;--hx-chip-border:rgba(255,255,255,.12);--hx-stat-bg:#123C3B;
+  --hx-accent-border:rgba(103,188,54,.4);--hx-avatar-bg:#67BC36;--hx-avatar-ink:#0E3433;
+  --hx-ok-border:rgba(123,203,71,.3);--hx-warn-border:rgba(227,182,74,.3);--hx-info-border:rgba(79,176,245,.3);--hx-gold-border:rgba(227,182,74,.25);
+  --hx-tabbar-bg:rgba(20,24,29,.94);--hx-tabbar-border:rgba(255,255,255,.08);
+  --hx-badge-bg:#67BC36;--hx-badge-ink:#0E3433;
+  --hx-bub-me:#67BC36;--hx-bub-me-border:transparent;--hx-bub-me-text:#0E3433;--hx-bub-me-meta:#3A4510;
+  --hx-toast-border:rgba(255,255,255,.1);--hx-toast-icon:#67BC36;
+  --hx-grid:rgba(255,255,255,.07);--hx-data-1:#9FC2BE;--hx-low-a:#3A4255;--hx-low-b:#24605E;--hx-like:#67BC36;
+  --hx-on-hc:#0E3433;--hx-sky:linear-gradient(180deg,#0E1117,#1A2030 75%,#232B3D);--hx-sky-text:#C9D3E0;--hx-moon:#E8EDF2;
+  --hx-battery:#67BC36;--hx-orb:radial-gradient(circle at 35% 30%,#F1FFC2,#67BC36 55%,#7FA312);--hx-orb-ink:#0E3433;--hx-orb-halo:rgba(103,188,54,.1);
+  --hx-overlay:rgba(10,12,15,.97);--hx-adhkar-bg:linear-gradient(180deg,#141A0C,#0E3433 45%);
+  --hx-scrim-strong:rgba(0,0,0,.72);--hx-cel-halo:radial-gradient(circle,rgba(103,188,54,.18),rgba(103,188,54,.04) 70%);--hx-shimmer:rgba(255,255,255,.06);
+  --hx-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A9B2BC' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --hx-sel:#67BC36;--hx-cf1:#67BC36;--hx-cf2:#F2F7F4;--hx-cf3:#6A9692}
+[data-theme="sadu"]{
+  --hx-g-card:rgba(24,74,73,.70);--hx-g-card2:rgba(29,85,84,.76);--hx-g-sheet:rgba(20,64,63,.82);--hx-g-bar:rgba(12,44,43,.74);--hx-g-pop:rgba(31,88,86,.84);--hx-g-key:rgba(20,64,63,.66);
+  --hx-g-edge:rgba(255,255,255,.14);--hx-g-edge2:rgba(255,255,255,.06);--hx-g-blur:22px;--hx-g-sat:150%;
+  --hx-g-glow1:rgba(103,188,54,.12);--hx-g-glow2:rgba(79,176,245,.16);--hx-g-glow3:rgba(227,182,74,.14);
+  --hx-g-sheen:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 38%)}
+[data-theme="sadu"]{--hx-backdrop:radial-gradient(46% 28% at 92% 2%,var(--hx-g-glow1),transparent 70%),radial-gradient(54% 34% at 0% 46%,var(--hx-g-glow2),transparent 72%),radial-gradient(60% 30% at 60% 100%,var(--hx-g-glow3),transparent 70%),linear-gradient(180deg,#123D3C,#0A2C2B)}
+[data-theme="sadu"]{
+  --hx-g-glow1:rgba(103,188,54,.12);--hx-g-glow2:rgba(63,169,245,.08);--hx-g-glow3:rgba(227,182,74,.08);
+  --hx-backdrop:radial-gradient(46% 28% at 92% 2%,var(--hx-g-glow1),transparent 70%),radial-gradient(54% 34% at 0% 46%,var(--hx-g-glow2),transparent 72%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='rgba(141,212,96,.06)' stroke-width='1.4'%3E%3Cpath d='M36 6 66 36 36 66 6 36Z'/%3E%3Cpath d='M36 18 54 36 36 54 18 36Z'/%3E%3Cpath d='M36 29 43 36 36 43 29 36Z' fill='rgba(141,212,96,.05)' stroke='none'/%3E%3Cpath d='M0 0 6 6M72 0 66 6M0 72 6 66M72 72 66 66'/%3E%3Cpath d='M30 0 36 6 42 0M30 72 36 66 42 72M0 30 6 36 0 42M72 30 66 36 72 42'/%3E%3C/svg%3E") 0 0/72px 72px repeat,linear-gradient(180deg,#123D3C,#0A2C2B);
+  --hx-g-sheen:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 38%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='rgba(141,212,96,.10)' stroke-width='1.4'%3E%3Cpath d='M36 6 66 36 36 66 6 36Z'/%3E%3Cpath d='M36 18 54 36 36 54 18 36Z'/%3E%3Cpath d='M36 29 43 36 36 43 29 36Z' fill='rgba(141,212,96,.08)' stroke='none'/%3E%3Cpath d='M0 0 6 6M72 0 66 6M0 72 6 66M72 72 66 66'/%3E%3Cpath d='M30 0 36 6 42 0M30 72 36 66 42 72M0 30 6 36 0 42M72 30 66 36 72 42'/%3E%3C/svg%3E") 0 0/72px 72px repeat;
+  --hx-card-border:rgba(255,255,255,.08);--hx-btn-shadow:0 6px 18px rgba(103,188,54,.22);
+  --hx-tabbar-bg:rgba(10,40,39,.96);--hx-tabbar-border:rgba(255,255,255,.07);
+  --sadu-batt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='16' viewBox='0 0 40 16' fill='none' stroke='%2367BC36' stroke-width='2.2' stroke-linejoin='miter'%3E%3Cpath d='M0 13H5V8H10V3H15V8H20V13H25V8H30V3H35V8H40'/%3E%3C/svg%3E");
+  --sadu-gold1:#F2D27A;--sadu-gold2:#B8892C;
+  --tb1:#e9f7dc;--tb2:#67bc36;--tb3:#24605e;--tbs:rgba(227,182,74,.55);
+}
+/* شريط الشرفات النجدي أعلى المحتوى */
+[data-theme="sadu"] .scr.hasTabs .scroll::before{content:"";display:block;height:16px;margin:0 0 6px;background:var(--sadu-batt) 0 0/40px 16px repeat-x;opacity:.9}
+/* الخط: Alexandria للعناوين والأرقام والأزرار (مضمّن، OFL)، وPlex للنص */
+[data-theme="sadu"] :is(h1,h2,h3,.btn,.big,.num,.stat b,.tabbar button span):not(.scn h2){font-family:'Sadu Head',var(--hx-font)}
+/* المشهد الصباحي: زر «راسل الأخصائي» زجاجي داكن بنص أبيض (مقروء فوق السماء والتلال) */
+[data-theme="sadu"] .scn .chatbtn{background:rgba(10,44,43,.72);border-color:rgba(255,255,255,.28);color:#fff}
+[data-theme="sadu"] .scn .chatbtn svg{color:#8FD460}
+/* زر الفعل: أخضر ليموني ممتلئ، والثانوي زجاجي */
+[data-theme="sadu"] .btn:not(.sec){background:linear-gradient(180deg,#7BCB47,#5DB02D);color:var(--hx-accent-ink);border-color:transparent}
+/* المميّز (الذهبي) */
+[data-theme="sadu"] .chal{box-shadow:inset 0 0 0 1.5px rgba(227,182,74,.55),0 0 24px rgba(227,182,74,.10)}
+html[data-theme="sadu"] .onb-splash{background:linear-gradient(160deg,#184A49,#0A2C2B)}
+html[data-theme="sadu"] .alm{background:radial-gradient(70% 50% at 50% 30%,rgba(103,188,54,.18),transparent 70%),rgba(10,44,43,.94)}

@@ -1,7 +1,7 @@
 'use strict';
 // تباين الزجاج في ثيمي «وردة» و«نبض»: الأسطح شبه الشفافة تُركَّب فوق أسوأ نقاط الخلفية (الأساس + كل توهّج)، ويُقاس تباين النص (WCAG 2.2) عليها.
 const assert = require('assert'), fs = require('fs'), path = require('path');
-const dir = path.join(__dirname, '../src/hissati'), T = fs.readFileSync(path.join(dir, 'themes.css'), 'utf8'), G = fs.readFileSync(path.join(dir, 'themes_glass.css'), 'utf8');
+const dir = path.join(__dirname, '../src/hissati'), SD = fs.readFileSync(path.join(dir, 'theme_sadu.css'), 'utf8'), T = fs.readFileSync(path.join(dir, 'themes.css'), 'utf8') + '\n' + SD, G = fs.readFileSync(path.join(dir, 'themes_glass.css'), 'utf8') + '\n' + SD;      // 2.07: «سدو» متغيراته في ملفه
 let n = 0; const t = (name, fn) => { try { fn(); n++; console.log('✔', name); } catch (e) { console.log('✘', name, '\n   ', e.message.slice(0, 400)); process.exitCode = 1; } };
 const block = (css, theme) => { const m = new RegExp('(?:^|\\n)\\[data-theme="' + theme + '"\\]\\{([^}]*)\\}', 'g'); let out = '', x; while ((x = m.exec(css))) out += x[1] + ';'; return out; };
 const v = (blk, name) => { const m = new RegExp('--' + name + ':\\s*([^;]+?)\\s*(?:;|$)', 'm').exec(blk); if (!m) throw new Error('متغير مفقود: ' + name); return m[1].trim(); };
@@ -9,7 +9,7 @@ const col = (s) => { s = s.trim(); let m = /^#([0-9a-f]{6})$/i.exec(s); if (m) {
 const over = (top, bot) => { const a = top[3]; return [0, 1, 2].map((i) => top[i] * a + bot[i] * (1 - a)).concat([1]); };
 const lum = (c) => { const f = (x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
 const cr = (a, b) => { const A = lum(a), B = lum(b), hi = Math.max(A, B), lo = Math.min(A, B); return (hi + .05) / (lo + .05); };
-const CFG = { rose: { base: ['#FBF7F3', '#F5ECE6'], dark: false }, pulse: { base: ['#0B0E12', '#08090B'], dark: true }, firoz: { base: ['#04252B', '#021A1F'], dark: true } };
+const CFG = { rose: { base: ['#FBF7F3', '#F5ECE6'], dark: false }, pulse: { base: ['#0B0E12', '#08090B'], dark: true }, firoz: { base: ['#04252B', '#021A1F'], dark: true }, sadu: { base: ['#123D3C', '#0A2C2B'], dark: true } };
 for (const th of Object.keys(CFG)) {
   const tb = block(T, th), gb = block(G, th), g = (k) => col(v(gb, 'hx-g-' + k)), c = (k) => col(v(tb, 'hx-' + k));
   // نقاط الخلفية: لونا الأساس + كل توهّج فوق كل أساس، وتوهّجان فوق بعضهما (أسوأ تراكم عند التقاء التوهّجات)

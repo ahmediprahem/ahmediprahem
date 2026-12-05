@@ -9,10 +9,10 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const st = () => p.evaluate(() => { const f = document.querySelector('.tabbar .aifab'), cs = getComputedStyle(f), ac = getComputedStyle(document.documentElement).getPropertyValue('--hx-accent').trim(); return { img: getComputedStyle(f.querySelector('img')).display, svg: getComputedStyle(f.querySelector('.aiic')).display, bg: cs.backgroundImage, color: cs.color, r: cs.borderRadius, ac }; });
   let s = await st(); assert.strictEqual(s.img, 'block'); assert.strictEqual(s.svg, 'none'); ok('«الحالي»: الزر بصورته كما كان');
   const hex = (h) => { h = h.replace('#', ''); return 'rgb(' + [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16)).join(', ') + ')'; };
-  for (const th of ['sun', 'rose', 'pulse', 'firoz']) {
+  for (const th of ['sun', 'rose', 'pulse', 'firoz', 'sadu']) {
     await p.evaluate((t) => window.HxTheme.set(t), th); await p.waitForTimeout(150); s = await st();
     assert.strictEqual(s.img, 'none', th); assert.strictEqual(s.svg, 'block', th); assert(s.bg.includes(hex(s.ac)), th + ' ' + s.bg + ' ' + s.ac); assert.strictEqual(s.r, '50%', th);
   }
-  ok('«إشراق» و«وردة» و«نبض» و«فيروز»: الزر بلون الفعل في كل ثيم (خلفية --hx-accent وأيقونة بلون نصه)، دائري');
+  ok('«إشراق» و«وردة» و«نبض» و«فيروز» و«سدو»: الزر بلون الفعل في كل ثيم (خلفية --hx-accent وأيقونة بلون نصه)، دائري');
   assert.deepStrictEqual(errs, []); ok('لا أخطاء'); await b.close(); srv.close(); console.log('\nنجح', n, 'اختبارات زر الكاميرا بألوان الثيمات');
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1200)); process.exit(1); });
