@@ -209,6 +209,23 @@
   // ---------------------------------------------------------------- تعديلات يدوية
   A.setGrams = function (plan, AD, d, m, i, g) { var it = plan.days[d].meals[m].items[i], f = A.index(AD)[it.id] || A.fromItem(it), role = it.role, fx = it.fixed; plan.days[d].meals[m].items[i] = mk(f, Math.max(0, num(g)), role, true); plan.days[d].meals[m].items[i].lock = true; plan.days[d].meals[m].edited = true; A.dayStats(plan.days[d]); };      // 2.08 (ج1): الجرام المكتوب يدوياً يُثبَّت 🔒 فلا يمسحه «ضبط الجرامات تلقائياً»
   A.toggleLock = function (plan, d, m, i) { var it = plan.days[d].meals[m].items[i]; if (!it) return; if (it.lock) { it.lock = false; it.fixed = it.role === 'v'; } else { it.lock = true; it.fixed = true; } };      // فك القفل يعيد الصنف للضبط التلقائي
+  // ---------------------------------------------------------------- 2.10 (ج3): أدوات توزيع الوجبات — حسابية فقط (نِسَب الوجبات من ماكروز اليوم)
+  var amAct = function (c) { return (c.athMeals || []).map(function (m, i) { return i; }).filter(function (i) { return c.athMeals[i].on; }); };
+  var amR = function (x) { return Math.round(x * 10000) / 10000; };
+  A.amNorm = function (c, col, k, keep) {                     // يجعل مجموع الوجبات الفعّالة 100%؛ keep = وجبة تبقى نسبتها كما هي ويتوزّع الباقي على غيرها بنسبها
+    var L = amAct(c), M = c.athMeals, fix = keep != null && L.indexOf(keep) >= 0 ? Math.min(1, Math.max(0, num(M[keep][col][k]))) : 0, O = L.filter(function (i) { return i !== keep; });
+    var so = O.reduce(function (a, i) { return a + num(M[i][col][k]); }, 0), rest = keep != null && L.indexOf(keep) >= 0 ? 1 - fix : 1;
+    O.forEach(function (i) { M[i][col][k] = amR(so > 0 ? num(M[i][col][k]) / so * rest : rest / O.length); }); if (keep != null && L.indexOf(keep) >= 0) M[keep][col][k] = amR(fix);
+  };
+  A.amNormAll = function (c, cols) { var n = 0; cols.forEach(function (col) { for (var k = 0; k < 3; k++) { var t = amAct(c).reduce(function (a, i) { return a + num(c.athMeals[i][col][k]); }, 0); if (Math.abs(t - 1) > 0.005) { A.amNorm(c, col, k); n++; } } }); return n; };
+  A.amSetG = function (c, col, i, k, g, tot) {                // جرامات وجبة مباشرة: نسبتها = الجرامات ÷ ماكرو اليوم، والباقي يتوزّع على الوجبات الأخرى
+    if (!(tot > 0) || !c.athMeals[i] || !c.athMeals[i].on) return false; c.athMeals[i][col][k] = Math.min(1, Math.max(0, num(g) / tot)); A.amNorm(c, col, k, i); return true;
+  };
+  A.amMove = function (c, col, from, to, k, g, tot) {         // انقل g جراماً من ماكرو وجبة إلى أخرى (بعد توحيد المجموع 100%)؛ يرجع الجرامات المنقولة فعلاً
+    var M = c.athMeals; if (!(tot > 0) || from === to || !M[from] || !M[to] || !M[from].on || !M[to].on) return 0; A.amNorm(c, col, k);
+    var d = Math.min(Math.max(0, num(g)) / tot, num(M[from][col][k])); M[from][col][k] = amR(num(M[from][col][k]) - d); M[to][col][k] = amR(num(M[to][col][k]) + d); return Math.round(d * tot);
+  };
+  A.amEven = function (c, cols) { var L = amAct(c); cols.forEach(function (col) { L.forEach(function (i) { c.athMeals[i][col] = [0, 1, 2].map(function () { return amR(1 / L.length); }); }); }); };      // قالب «متساوٍ»
   A.alts = function (AD, c, item, type) { var role = item.role; return A.candidates(AD, c, type, role).filter(function (f) { return f.id !== item.id; }); };
   A.swapItem = function (plan, AD, d, m, i, newId) {
     var by = A.index(AD), meal = plan.days[d].meals[m], old = meal.items[i], nf = by[newId], key = old.role === 'p' ? 'p' : old.role === 'c' ? 'c' : old.role === 'f' ? 'f' : null, g = old.g;
