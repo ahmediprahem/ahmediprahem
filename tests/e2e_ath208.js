@@ -6,7 +6,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('dialog', (d) => d.accept());
   await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
   await p.evaluate(() => DPApp.A.new('ath')); await p.fill('[data-f="name"]', 'كابتن سامي'); await p.press('[data-f="name"]', 'Tab');
-  await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); Object.assign(c, { sex: 'ذكر', age: 26, weight: 82, height: 180, activity: 'نشاط متوسط (3-5 أيام)', goal: 'ثبات', trainLink: true }); });
+  await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); Object.assign(c, { sex: 'ذكر', age: 26, weight: 82, height: 180, activity: 'نشاط متوسط (3-5 أيام)', goal: 'ثبات', trainLink: true, carbMethod: 'load' }); });
   // ① ملخص العميل في المسار: بلا نشاط ولا هدف
   await p.evaluate(() => DPApp.A.newPlan()); await p.waitForSelector('.st170'); await p.click('.st170 [data-v="auto"]'); await p.waitForSelector('.gensteps.g171');
   await p.evaluate(() => DPApp.A.genOpen(1)); await p.waitForSelector('.gcsum'); const chips = await p.textContent('.gcsum'); assert(!/🏃|🎯|نشاط متوسط|ثبات/.test(chips), chips); ok('① لعميل الجرامات: لا يُعرض «النشاط» و«الهدف» (حقلا نظام الحصص)');

@@ -27,8 +27,9 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.click('[data-a="athKcal"][data-v="phase"]'); await p.click('[data-a="athMacReset"]'); await p.waitForFunction(() => !document.querySelector('[data-a="athMacReset"]')); assert.strictEqual((await C()).macroMode, 'phase'); ok('«↺ رجوع لقيم المرحلة» يعيد الوضع التلقائي');
   // التفعيل
   await p.selectOption('.a208 [data-f="activity"]', 'نشاط متوسط (3-5 أيام)'); await p.click('[data-a="athTrain"]'); await p.waitForSelector('.a208 [data-sch]'); assert.strictEqual((await C()).trainLink, true); assert(!(await p.$('.a208 [data-f="activity"]')));
-  assert.strictEqual(await p.locator('.a208sum').count(), 2); const s2 = await p.textContent('.a208mac'); assert(/يوم تدريب/.test(s2) && /يوم راحة/.test(s2) && /⚠ الماكروز 3223 سعرة \(\+332\)/.test(s2)); assert.strictEqual(await p.locator('.a208 table.sch th[colspan="3"]').count(), 2);
-  ok('تفعيل الربط: جدول التدريب، ويوما تدريب وراحة، والفرق بين السعرات وماكروز «حمل التدريب» ظاهر (+332)، وعمودا راحة/تدريب');
+  assert.strictEqual(await p.locator('.a208sum').count(), 2); const s2 = await p.textContent('.a208mac'); assert(/يوم تدريب/.test(s2) && /يوم راحة/.test(s2) && /الماكروز = السعرات/.test(s2) && !/⚠/.test(s2)); assert.strictEqual(await p.locator('.a208 table.sch th[colspan="3"]').count(), 2); assert.strictEqual((await C()).carbMethod, 'remainder');
+  ok('تفعيل الربط: جدول التدريب، ويوما تدريب وراحة، والكارب «الباقي» افتراضياً فالماكروز = السعرات (2.09)، وعمودا راحة/تدريب');
+  await p.click('[data-a="athCarb"][data-v="load"]'); await p.waitForFunction(() => /⚠ الماكروز 3223 سعرة \(\+332\)/.test(document.querySelector('.a208mac').textContent)); ok('«حسب حمل التدريب» يُظهر الفرق بين السعرات والماكروز (+332)');
   await p.click('[data-a="athCarb"][data-v="remainder"]'); await p.waitForFunction(() => [...document.querySelectorAll('.a208sum')].every((x) => /الماكروز = السعرات/.test(x.textContent))); ok('«اجعله الباقي» يوحّد الرقمين في اليومين');
   await p.click('[data-a="athTrain"]'); await p.waitForFunction(() => !document.querySelector('.a208 [data-sch]')); assert.strictEqual((await C()).trainLink, false); ok('إيقاف الربط يعيد الوضع البسيط');
   // البيانات: المفتاح نفسه، وجدول التدريب يختفي عند الإيقاف
