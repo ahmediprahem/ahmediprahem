@@ -24,9 +24,10 @@
       var dt = on ? A.dayType(AD, s.type) : { n: 'يوم عادي', train: false, kpm: 0, carb: 0 }, min = dt.train ? num(s.min) : 0, tk = min * dt.kpm, tdee = on ? b.v * F.neat + tk : b.v * af, kcal = tdee * (1 + ph.adj), p = ph.p * w, f = ph.f * w;
       if (M) { kcal = M.kcal(tdee, dt.train) || kcal; p = M.p(kcal); f = M.f(kcal); }
       var cho = (!on || c.carbMethod === 'remainder') ? Math.max(0, (kcal - 4 * p - 9 * f) / 4) : dt.carb * w, mk = 4 * p + 4 * cho + 9 * f, warns = M ? M.warns.slice() : [];
+      var ov = A.dayOv(c, i); if (ov) { if (ov.kcal > 0) kcal = ov.kcal; if (ov.p > 0) p = ov.p; if (ov.f > 0) f = ov.f; cho = Math.max(0, (kcal - 4 * p - 9 * f) / 4); mk = 4 * p + 4 * cho + 9 * f; }      // 2.12 (ج5): أرقام يوم بعينه (قرار المالك: أرقام كاملة، والكارب الباقي)
       if (w > 0 && p / w < F.minP - 1e-9) warns.push('البروتين أقل من الحد الأدنى (' + F.minP + ' جم/كجم)'); if (w > 0 && f / w < F.minF - 1e-9) warns.push('الدهون أقل من الحد الأدنى (' + F.minF + ' جم/كجم)'); if (w > 0 && cho / w < F.minC) warns.push('الكارب أقل من ' + F.minC + ' جم/كجم');
       if (b.ffm && (kcal - tk) / b.ffm < F.minEA) warns.push('الطاقة المتاحة أقل من ' + F.minEA + ' سعرة/كجم كتلة خالية');
-      return { i: i, name: AD.days[i], type: on ? s.type : dt.n, train: dt.train, min: min, time: on ? s.time || '' : '', trainKcal: tk, tdee: tdee, kcal: kcal, p: p, c: cho, f: f, macroKcal: mk, diff: mk - kcal, cPerKg: w > 0 ? cho / w : 0, water: (F.water * w + F.waterHr * min / 60) / 1000, warns: warns };
+      return { i: i, name: AD.days[i], type: on ? s.type : dt.n, train: dt.train, min: min, time: on ? s.time || '' : '', trainKcal: tk, tdee: tdee, kcal: kcal, p: p, c: cho, f: f, macroKcal: mk, diff: mk - kcal, ov: !!ov, cPerKg: w > 0 ? cho / w : 0, water: (F.water * w + F.waterHr * min / 60) / 1000, warns: warns };
     });
     return { bmr: b.v, method: b.method, ffm: b.ffm, phase: ph, days: days, weight: w, manual: !!M, info: A.macroInfo(c, ph, b, w), train: on, actF: af };
   };
@@ -52,6 +53,15 @@
   // 2.11 (ج4): وقتا «قبل التدريب» و«بعد التدريب» من وقت تدريب اليوم — قبل البداية بـ90 دقيقة وبعد النهاية (البداية + المدة) بـ30 (قرار المالك 2026-12-05)، ويعدّلهما الأخصائي لكل عميل.
   // يعمل فقط مع الربط بالتدريب وفي يوم تدريب له وقت؛ العملاء الحاليون (بلا tmLink) بلا تغيير حتى يفعّله الأخصائي.
   A.TM_DEF = { pre: 90, post: 30 };
+  // 2.12 (ج5): أهداف يوم بعينه { kcal, p, f } بالسعرة والجرام — ما يُترك فارغاً يبقى من الأهداف العامة، والكارب الباقي من السعرات
+  A.dayOv = function (c, i) { var o = c.dayOv && c.dayOv[i]; if (!o) return null; var r = { kcal: num(o.kcal), p: num(o.p), f: num(o.f) }; return r.kcal > 0 || r.p > 0 || r.f > 0 ? r : null; };
+  A.dayOvCopy = function (c, from, to) { var o = A.dayOv(c, from); c.dayOv = c.dayOv || {}; (to || []).forEach(function (t) { if (+t === +from) return; if (o) c.dayOv[t] = { kcal: o.kcal || '', p: o.p || '', f: o.f || '' }; else delete c.dayOv[t]; }); };
+  A.copyDay = function (c, AD, from, to) {                     // 2.12: نسخ وجبات يوم وأصنافه إلى يوم آخر، والجرامات تُضبط على أهداف اليوم الهدف (المقفل يبقى)
+    var P = c.plan, S = P && P.days[from], D = P && P.days[to]; if (!S || !D || +from === +to) return false; var MT = A.mealTargets(c, AD, D.t);
+    D.meals = S.meals.map(function (m) { var x = JSON.parse(JSON.stringify(m)), mt = MT.filter(function (q) { return q.i === m.si; })[0]; if (mt) { x.target = mt.target; x.time = mt.time || x.time; }
+      x.items = A.refit(AD, x.items.map(function (it) { return it.role === 'x' ? Object.assign({}, it, { fixed: true }) : it; }), x.target); x.edited = true; return x; });
+    A.dayStats(D); return true;
+  };
   A.tmOn = function (c) { return A.trainOn(c) && c.tmLink === true; };
   var hm = function (t) { var m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? (+m[1]) * 60 + (+m[2]) : null; }, fmt = function (x) { x = ((Math.round(x) % 1440) + 1440) % 1440; return ('0' + Math.floor(x / 60)).slice(-2) + ':' + ('0' + x % 60).slice(-2); };
   A.tmTimes = function (c, day) {                              // { pre: 'HH:MM', post: 'HH:MM' } أو null
@@ -252,7 +262,7 @@
   A.amProtEven = function (c, cols) { var L = amAct(c); cols.forEach(function (col) { L.forEach(function (i) { c.athMeals[i][col][0] = amR(1 / L.length); }); }); };
   A.amProtLow = function (c, AD) {                            // وجبات بروتينها أقل من 0.3 جم/كجم في أيام المرجع
     var w = num(c.weight), T, out = []; if (!(w > 0)) return out; try { T = A.targets(c, AD); } catch (e) { return out; }
-    var seen = {}; T.days.forEach(function (d) { var key = d.train ? 't' : 'r'; if (seen[key]) return; seen[key] = 1; A.mealTargets(c, AD, d).forEach(function (m) { if (m.target.p / w < A.AM_TPL.minPkg - 1e-9) out.push({ n: m.name, g: Math.round(m.target.p), train: d.train }); }); });
+    var seen = {}; T.days.forEach(function (d) { var key = d.train ? 't' : 'r'; if (seen[key]) return; seen[key] = 1; A.mealTargets(c, AD, d).forEach(function (m) { if (m.target.p / w < A.AM_TPL.minPkg - 1e-9) out.push({ i: m.i, n: m.name, g: Math.round(m.target.p), train: d.train }); }); });
     return out;
   };
   A.amEven = function (c, cols) { var L = amAct(c); cols.forEach(function (col) { L.forEach(function (i) { c.athMeals[i][col] = [0, 1, 2].map(function () { return amR(1 / L.length); }); }); }); };      // قالب «متساوٍ»

@@ -19,6 +19,6 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   ok('تغيير وقت تدريب الأحد إلى 07:00 يحدّث مواعيده (قبل 06:00)');
   await p.click('[data-a="athTm"]'); await p.waitForFunction(() => !document.querySelector('.a211pv')); assert.strictEqual((await C()).tmLink, false); assert(/متوقف: كل الوجبات بالأوقات المكتوبة/.test(await p.textContent('.a211tm')));
   ok('إيقاف المفتاح يعيد أوقات جدول الوجبات');
-  await p.click('[data-a="athTm"]'); await p.waitForSelector('.a211pv'); await p.evaluate(() => DPApp.A.tab('data')); await p.waitForSelector('#atg'); assert(await p.locator('.a211tm .a211pv').count() === 1); ok('الصندوق نفسه في تبويب «البيانات»');
+  await p.click('[data-a="athTm"]'); await p.waitForSelector('.a211pv'); await p.evaluate(() => DPApp.A.tab('data')); await p.waitForSelector('.a212sum'); assert(/مواعيد قبل\/بعد التدريب من وقته/.test(await p.textContent('.a212sum'))); ok('«البيانات» (ملخص): يذكر أن المواعيد من وقت التدريب');
   assert.deepStrictEqual(errs, []); await b.close(); console.log('\nنجح ' + n + ' اختبارات مواعيد التدريب 2.11 (ج4)');
 })().catch((e) => { console.error('✘', e); console.error('أخطاء:', errs); process.exit(1); });

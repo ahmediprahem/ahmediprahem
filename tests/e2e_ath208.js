@@ -11,7 +11,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.evaluate(() => DPApp.A.newPlan()); await p.waitForSelector('.st170'); await p.click('.st170 [data-v="auto"]'); await p.waitForSelector('.gensteps.g171');
   await p.evaluate(() => DPApp.A.genOpen(1)); await p.waitForSelector('.gcsum'); const chips = await p.textContent('.gcsum'); assert(!/🏃|🎯|نشاط متوسط|ثبات/.test(chips), chips); ok('① لعميل الجرامات: لا يُعرض «النشاط» و«الهدف» (حقلا نظام الحصص)');
   // «توزيع الوجبات»: جرامات تحت كل نسبة ومجموع كل عمود
-  await p.evaluate(() => { DPApp.S.mealsOpen = true; DPApp.A.tab('client'); }); await p.waitForSelector('.amsum');
+  await p.evaluate(() => DPApp.A.genOpen(2)); await p.waitForSelector('.amsum');      // 2.12: الجدول في المحطة ② («البيانات» ملخص)
   const sums = await p.$$eval('.amsum td b', (x) => x.slice(1).map((e) => e.textContent)); assert.deepStrictEqual(sums, ['100%', '100%', '100%', '100%', '100%', '100%'], sums.join());
   const g = { ui: await p.evaluate(() => document.querySelector('[data-am="2,train,1"]').parentNode.querySelector('.amg').textContent), eng: 123 };      // المحرك (Ath.mealTargets): أول يوم تدريب «ثقيل» كارب 6 جم/كجم × 82 = 492، ونصيب الغداء 25% = 123
   assert.strictEqual(g.ui, g.eng + ' جم'); ok('توزيع الوجبات: مجموع كل عمود 100% ✓، وتحت كل نسبة جراماتها مطابقة للمحرك (كارب الغداء يوم التدريب ' + g.ui + ')');

@@ -19,8 +19,11 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   assert.strictEqual(await p.getAttribute('label[for="f-age"]', 'for'), 'f-age'); assert.strictEqual(await p.getAttribute('#f-age', 'data-f'), 'age', 'data-f لا يتغير');
   ok('نظام الحصص: ' + r.total + ' حقلاً ظاهراً كلها بأسماء مقروءة (0 بلا اسم)، و«الاسم» مربوط بـ for="f-name"، والمعرّفات غير مكررة، وdata-f كما هو');
   await p.evaluate(() => DPApp.A.new('ath')); await p.fill('[data-f="name"]', 'كابتن'); await p.selectOption('[data-f="sex"]', 'ذكر').catch(() => { }); await p.press('[data-f="name"]', 'Tab'); await p.waitForTimeout(200);
-  r = await scan(); assert(r.total >= 20, JSON.stringify(r)); assert.deepStrictEqual(r.bad, [], r.bad.join('\n')); assert.deepStrictEqual(r.dup, [], 'معرّفات مكررة: ' + r.dup); assert(r.forOk);
-  ok('نظام الجرامات: ' + r.total + ' حقلاً ظاهراً (منها جدول التدريب والوجبات) كلها بأسماء مقروءة');
+  r = await scan(); assert(r.total >= 8, JSON.stringify(r)); assert.deepStrictEqual(r.bad, [], r.bad.join('\n')); assert.deepStrictEqual(r.dup, [], 'معرّفات مكررة: ' + r.dup); assert(r.forOk);
+  ok('نظام الجرامات — «البيانات» (ملخص منذ 2.12): ' + r.total + ' حقلاً ظاهراً كلها بأسماء مقروءة');
+  await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); Object.assign(c, { age: 26, weight: 82, height: 180, trainLink: true }); DPApp.A.genOpen(2); }); await p.waitForSelector('.a208 .a212');
+  r = await scan(); assert(r.total >= 30, JSON.stringify(r)); assert.deepStrictEqual(r.bad, [], r.bad.join('\n')); assert.deepStrictEqual(r.dup, [], 'معرّفات مكررة: ' + r.dup); assert(r.forOk);
+  ok('نظام الجرامات — المحطة ② (الأيام والتدريب والماكروز والوجبات): ' + r.total + ' حقلاً ظاهراً كلها بأسماء مقروءة');
   // تكرار المفتاح في الصفحة نفسها يأخذ لاحقة
   const suf = await p.evaluate(() => { const st = DPApp.S; return [...document.querySelectorAll('main [id^="f-"]')].map((e) => e.id).filter((x) => /-\d+$/.test(x)).length; });
   assert(suf >= 0); assert.deepStrictEqual(errs, [], errs.join('\n')); await b.close(); console.log('\nنجح', n, 'اختبارات عناوين الحقول');

@@ -210,16 +210,16 @@ function genAthRev(c, g) {
 }
 function genAthSetup(c, g) {      // 2.08 (ج2): المحطة ② «الأهداف والتوزيع» — كل ما يحدد الأرقام هنا بدل «البيانات»، والتدريب اختياري
   var on = Ath.trainOn(c), n = c.athMeals.filter(function (m) { return m.on; }).length;
-  return '<div class="ucard gensetup a208">' + genKindCards(c) + '<h3>الأهداف والتوزيع</h3><div class="row">' + sel('phase', 'المرحلة', AD.phases.map(function (p) { return p.n; })) + (on ? '' : sel('activity', 'معامل النشاط', D.settings.activity.map(function (a) { return a[0]; }))) + '</div>'
+  return '<div class="ucard gensetup a208">' + genKindCards(c) + '<h3>الأهداف والتوزيع</h3>' + athGoalBar(c) + '<div class="row">' + sel('phase', 'المرحلة', AD.phases.map(function (p) { return p.n; })) + (on ? '' : sel('activity', 'معامل النشاط', D.settings.activity.map(function (a) { return a[0]; }))) + '</div>'
     + '<details class="a208adv"><summary>متقدم: نسبة الدهون وصيغة الحرق والرياضة</summary><div class="row">' + fld('bf', 'نسبة الدهون % (اختياري)', 'number', 'step="0.1"') + sel('bmrF', 'صيغة الحرق الأساسي (مع نسبة الدهون)', ['katch', 'cunningham', 'mifflin'], function (o) { return [o, o === 'katch' ? 'Katch-McArdle' : o === 'cunningham' ? 'Cunningham' : 'Mifflin-St Jeor']; }) + fld('sport', 'الرياضة') + '</div></details>'
-    + athTrainSw(c) + (on && !c.diet ? '<div class="schc">' + athSchTbl(c) + '</div>' : '') + (on ? athTmBox(c) : '')
+    + athTrainSw(c) + athDaysStrip(c) + (on ? athTmBox(c) : '')
     + '<h4 class="a208h">الماكروز</h4>' + athMacro2(c)
     + '<h4 class="a208h">توزيع الوجبات</h4><div class="row"><div><label for="g-amc">عدد الوجبات يومياً</label><select id="g-amc" data-amc>' + [2, 3, 4, 5, 6, 7, 8].map(function (k) { return '<option ' + (k === n ? 'selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div></div>' + athMealsTbl(c)
     + '<p class="genfoot"><button data-a="genStep" data-v="3">التالي: الفحص ›</button></p></div>';
 }
 function genAthPlan(c, g) {
   var ck = genAthPlanCk(c), po = planOf(c);
-  return genQual(c) + genAthFrame(c) + '<div class="ucard genplan gen-' + (ck ? 'st-' + ck.st : 'none') + '" data-st="' + (ck ? ck.st : '') + '"><h3>خطة الجرامات</h3>' + (po.has ? '<p>الخطة الحالية: <b>' + esc(po.label) + '</b></p>' : '<p class="small">لا خطة بعد.</p>')
+  return genQual(c) + genAthFrame(c) + '<div class="ucard genplan gen-' + (ck ? 'st-' + ck.st : 'none') + '" data-st="' + (ck ? ck.st : '') + '"><h3>خطة الجرامات</h3>' + athGoalBar(c, true) + (po.has ? '<p>الخطة الحالية: <b>' + esc(po.label) + '</b></p>' : '<p class="small">لا خطة بعد.</p>')
     + (ck ? '<ul class="small">' + c.plan.days.map(function (d, i) { var r = ck.days[i]; return '<li class="st-' + r.st + '">' + esc(d.name) + ' (' + esc(d.type || '') + '): ' + { ok: '✔', warn: '⚠', block: '⛔' }[r.st] + ' ' + E.ST_AR[r.st] + ' — ' + Math.round(d.got.k) + ' سعرة مقابل ' + Math.round(d.t.macroKcal || d.t.kcal) + (r.reasons.length ? ' • ' + esc(r.reasons[0]) : '') + '</li>'; }).join('') + '</ul>' : '')
     + '<p><button data-a="genBuild">' + (po.has ? '↻ أعد التوليد' : '⚙ ولّد الخطة') + '</button> ' + (po.has ? '<button class="sec" data-a="tab" data-v="plan">افتح الخطة للتعديل بالجرامات</button> ' : '') + '<button class="sec" data-a="genStep" data-v="5">التالي: الإرسال ›</button></p></div>';
 }

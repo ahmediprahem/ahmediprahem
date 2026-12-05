@@ -33,7 +33,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.click('[data-a="athCarb"][data-v="remainder"]'); await p.waitForFunction(() => [...document.querySelectorAll('.a208sum')].every((x) => /الماكروز = السعرات/.test(x.textContent))); ok('«اجعله الباقي» يوحّد الرقمين في اليومين');
   await p.click('[data-a="athTrain"]'); await p.waitForFunction(() => !document.querySelector('.a208 [data-sch]')); assert.strictEqual((await C()).trainLink, false); ok('إيقاف الربط يعيد الوضع البسيط');
   // البيانات: المفتاح نفسه، وجدول التدريب يختفي عند الإيقاف
-  await p.evaluate(() => DPApp.A.tab('client')); await p.waitForSelector('.a208sw'); assert(!(await p.$('[data-sch]'))); assert(await p.$('[data-f="activity"]')); ok('«البيانات»: المفتاح نفسه، وجدول التدريب وطريقة الكارب يختفيان عند الإيقاف ويظهر معامل النشاط');
+  await p.evaluate(() => DPApp.A.tab('client')); await p.waitForSelector('.a212sum'); assert(!(await p.$('[data-sch]'))); assert(/النشاط: نشاط متوسط/.test(await p.textContent('.a212sum'))); ok('«البيانات» (ملخص منذ 2.12): بلا جدول تدريب، ويذكر معامل النشاط');
   // التوليد بلا تدريب: كل الأيام بأهداف واحدة
   await p.evaluate(() => DPApp.A.gen()); await p.waitForFunction(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return c.plan && c.plan.days && c.plan.days.length; }, null, { timeout: 15000 });
   c = await C(); const kc = [...new Set(c.plan.days.map((d) => Math.round(d.t.kcal)))]; assert.deepStrictEqual(kc, [2821]); assert(c.plan.days.every((d) => d.type === 'يوم عادي')); ok('التوليد بلا تدريب: الأيام السبعة بهدف واحد (2821) ونوع «يوم عادي»');

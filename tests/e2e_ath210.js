@@ -46,7 +46,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.click('.a210bar [data-a="athAmTpl"][data-v="prot"]'); await p.waitForFunction(() => /قالب «بروتين متساوٍ»/.test(document.body.textContent)); c = await C(); assert(act(c).every((i) => Math.abs(c.athMeals[i].rest[0] - 1 / L.length) < 0.001 && Math.abs(c.athMeals[i].train[0] - 1 / L.length) < 0.001));
   await p.click('[data-a="athTrain"]'); await p.waitForFunction(() => !document.querySelector('.a210mv [data-mv="col"]')); assert(await p.locator('.a210bar [data-a="athAmTpl"][data-v="train"][disabled]').count() === 1);
   ok('قالب «بروتين متساوٍ» على اليومين، و«حول التدريب» معطّل حين يكون الربط متوقفاً');
-  // البيانات: الأدوات نفسها
-  await p.evaluate(() => DPApp.A.tab('data')); await p.waitForSelector('#atg'); assert(await p.locator('.a210bar [data-a="athAmEven"]').count() >= 1); ok('الأدوات نفسها في تبويب «البيانات» (مكون مشترك)');
+  // البيانات: ملخص بلا أدوات (2.12)
+  await p.evaluate(() => DPApp.A.tab('data')); await p.waitForSelector('.a212sum'); assert.strictEqual(await p.locator('.a210bar').count(), 0); ok('«البيانات» ملخص بلا أدوات الجدول (التعديل في المحطة ②)');
   assert.deepStrictEqual(errs, []); await b.close(); console.log('\nنجح ' + n + ' اختبارات أدوات جدول الوجبات 2.10 (ج3)');
 })().catch((e) => { console.error('✘', e); console.error('أخطاء:', errs); process.exit(1); });
