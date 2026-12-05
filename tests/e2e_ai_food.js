@@ -10,6 +10,7 @@ const R = {
   supp: { mode: 'supp', est: true, ok: true, product: 'فيتامين د3 5000 وحدة', kind: 'vitamin', serving: 'كبسولة واحدة', grade: 'A', gradeWhy: 'دليل قوي عند وجود نقص', summary: 'مفيد لمن لديه نقص، والجرعة أعلى من الحد الآمن للاستعمال اليومي بلا إشراف.', items: [{ name: 'فيتامين د3', amount: '5000 وحدة', form: 'كوليكالسيفيرول', usual: '600–800 وحدة', upper: '4000 وحدة', verdict: 'high', note: 'تحتاج إشرافاً طبياً' }], proven: ['صحة العظام عند النقص'], claimed: ['يقي من الاكتئاب'], who: ['من لديه نقص مثبت بالتحليل'], notNeeded: ['مستواك طبيعي'], onset: 'عدة أسابيع حتى يرتفع المستوى', dose: '600–800 وحدة يومياً؛ الجرعات الأعلى بإشراف طبي', timing: ['مع أكبر وجبة فيها دهون'], food: ['يمتص أفضل مع الدهون؛ لا تعارض غذائي مهم'], howTo: ['مع وجبة فيها دهون'], cautions: ['الزيادة ترفع الكالسيوم'], quality: ['لا تظهر شهادة فحص مستقل'], foods: ['السمك الدهني', 'صفار البيض'] },
   herb: { mode: 'herb', est: true, ok: true, name: 'حبة البركة', sci: 'Nigella sativa', confidence: 'medium', fromImg: true, lookalikes: ['بذور البصل'], uses: ['مستعملة تقليدياً للهضم'], proven: [], claimed: ['تعالج كل الأمراض'], grade: 'C', gradeWhy: 'دليل ناشئ', summary: 'دليل ناشئ لتحسن بسيط في الضغط والسكر.', dose: 'نصف إلى ملعقة صغيرة يومياً', timing: ['مع الطعام'], maxDuration: '', food: ['لا تعارض مهم'], drugs: ['قد تزيد خفض السكر مع أدوية السكري'], avoidIf: ['جرعات كبيرة في الحمل'], cautions: [] },
   dine: { mode: 'dine', est: true, ok: true, place: 'مطعم مشويات', confidence: 'medium', picks: [{ name: 'كفتة مشوية مع سلطة', why: 'بروتين مشوي وخضار قريب من غداك', ask: 'الصوص جانباً', eat: 'نصف الأرز', kcal: 450, p: 35, c: 20, f: 25 }, { name: 'شيش طاووق', why: 'فراخ مشوية', ask: 'بدّل البطاطس بسلطة', eat: 'رغيف واحد', kcal: 420, p: 40, c: 25, f: 17 }, { name: 'سمك مشوي', why: 'خفيف', ask: '', eat: '', kcal: 380, p: 38, c: 18, f: 17 }], avoid: [{ name: 'كريب بانيه', why: 'مقلي' }], tips: ['اطلب العيش جانباً'] },
+  fridge: { mode: 'fridge', est: true, ok: true, have: ['بيض', 'خيار', 'جبنة قريش'], meals: [{ key: '0', ready: true, missing: [], how: ['اسلق البيض', 'قطّع الخيار'] }, { key: '2', ready: false, missing: ['فراخ'], how: ['تبّل وحمّر'] }] },
   store: { mode: 'store', est: true, ok: true, food: 'سمك بلطي طازج', category: 'أسماك', place: 'fridge', temp: 'الثلاجة 4°م أو أقل', fridge: 'يوم إلى يومين', freezer: '6–8 أشهر', room: 'لا يزيد عن ساعتين', howTo: ['اغسله وجففه ولفّه بإحكام'], spoilSigns: ['رائحة حامضة أو نشادرية'], unsafeSigns: ['لزوجة أو لون باهت'], handling: ['اطهه حتى 63°م في الداخل'], note: 'لا يمكن التأكد من السلامة من صورة؛ عند الشك تخلّص منه.' }
 };
 (async () => {
@@ -118,6 +119,16 @@ const R = {
   const DL = await p.evaluate(() => { const S = window.HissatiApp.state(); const k = Object.keys(S.log).sort().pop(); return S.log[k]; });
   assert(DL.off && DL.off.out && /من المنيو.*شيش طاووق/.test(DL.offT) && DL.ai.some((x) => x.src === 'dine' && x.kcal === 420), JSON.stringify(DL).slice(0, 400));
   ok('«طلبت ده — سجّله» يضيفه لتسجيل اليوم نفسه كـ«أكل من الخارج» بتقديره، فيوصل الأخصائي مع المتابعة');
+
+  // 2.29 صوّر التلاجة (من شريط «لحظة صعبة؟» في «اليوم»)
+  await p.evaluate(() => { const A = window.HissatiApp, S = A.state(); S.tab = 'today'; A.render(); }); await p.waitForSelector('.z9belt');
+  await p.click('.z9belt [data-act="z9Ai"][data-v="fridge"]'); await p.waitForSelector('.aish [data-act="aiPick"][data-v="lib"]');
+  const [ff] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-act="aiPick"][data-v="lib"]')]); await ff.setFiles(IMG); await p.waitForSelector('.frm');
+  const frc = calls[calls.length - 1]; assert.strictEqual(frc.mode, 'fridge'); assert(frc.meals.length >= 2 && frc.meals.every((x) => x.key && x.name && x.lines.length), JSON.stringify(frc.meals).slice(0, 200));
+  const ft = await p.textContent('.aish'); assert(/جبنة قريش/.test(ft) && /تقدر تعملها دلوقتي/.test(ft) && /ناقص: فراخ/.test(ft) && await p.locator('.frm.ok').count() === 1, ft.slice(0, 300));
+  assert.strictEqual(await p.locator('.aiw').count(), 0); await shot('12fridge');
+  ok('2.29 صوّر التلاجة: من «لحظة صعبة؟»، يبعت الصورة + وجبات النهارده، ويقول أنهي وجبة تقدر تعملها دلوقتي (✅) وأنهي ناقصها حاجة (🟡) وإزاي تحضّرها بنفس كميات خطتك');
+  await p.click('.aish [data-act="aiClose"]');
   // العرض على الحاسوب
   await p.setViewportSize({ width: 1280, height: 860 }); await p.click('.tabbar .aifab'); await p.waitForSelector('.aiw'); assert.strictEqual(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await shot('10desk');
   await p.setViewportSize({ width: 360, height: 740 }); await p.waitForTimeout(150); assert.strictEqual(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); ok('يعمل على الجوال (360) والحاسوب (1280) بلا تمرير جانبي');

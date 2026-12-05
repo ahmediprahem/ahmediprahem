@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.53';      // 2.28 صوّر المنيو (dine)
+const VER = '1.54';      // 2.29 اسأل عن وجبتك (mealqa) وصوّر التلاجة (fridge)
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function licOk(tok, env) {      // رخصة «زنها Pro»: موقّعة بمفتاح المدير، أو (1.89) رخصة تجربة مجانية موقّعة بمفتاح التجارب (trial:1، مدتها ≤ 16 يوماً)
@@ -248,6 +248,13 @@ const AI_P = {
   text: 'حلّل وصف الوجبة التالي. قسّمه إلى أصناف، وقدّر الحصة لكل صنف بوحدة منزلية مألوفة وبالجرام، وسعراته وبروتينه وكربوهيدراته ودهونه بالجرام، ثم المجموع. كل القيم أرقام فقط بلا وحدات. إن لم يكن الوصف طعاماً أو كان غير مفهوم فاجعل ok=false واذكر السبب في reason. أعد: {"ok":bool,"reason":"","title":"اسم قصير للوجبة","items":[{"name":"","portion":"","grams":0,"kcal":0,"p":0,"c":0,"f":0}],"total":{"kcal":0,"p":0,"c":0,"f":0},"confidence":"high|medium|low","note":"ملاحظة قصيرة عن دقة التقدير"}',
   photo: 'في الصورة وجبة. تعرّف على الأطعمة الظاهرة، وقدّر حجم كل حصة بوحدة منزلية وبالجرام، وسعراتها وبروتينها وكربوهيدراتها ودهونها، ثم المجموع. التقدير من الصورة تقريبي: الزيت والصلصات المخفية والحجم الحقيقي قد تختلف، فاجعل confidence منخفضة أو متوسطة واذكر ذلك في note. إن لم تكن في الصورة أطعمة أو كانت غير واضحة فاجعل ok=false واذكر السبب في reason. أعد: {"ok":bool,"reason":"","title":"","items":[{"name":"","portion":"","grams":0,"kcal":0,"p":0,"c":0,"f":0}],"total":{"kcal":0,"p":0,"c":0,"f":0},"confidence":"high|medium|low","note":""}',
   label: 'الصورة لملصق المعلومات الغذائية لمنتج. اقرأ فقط ما هو مكتوب فعلاً على الملصق؛ ما لا يظهر اجعله null ولا تخمّنه. القيم لكل حصة كما على الملصق، أرقاماً فقط بلا وحدات (الجرام للدهون والكربوهيدرات والسكر والبروتين والألياف، والملليجرام للصوديوم والكوليسترول). ثم قيّم المنتج بناءً على الملصق وحده: rating = "healthy" (خيار صحي) أو "moderate" (معتدل) أو "occasional" (للمناسبات فقط)، مع إيجابيات ومخاوف وأسباب مرتبطة بأرقام الملصق ومكوناته (مثل الدهون المتحولة، الصوديوم المرتفع، السكر المضاف، الدهون المشبعة، المواد المضافة)، وبدائل أصح من نفس النوع، ونصائح عملية. لا تذكر ادعاءً صحياً لا يدعمه الملصق. إن لم تكن الصورة ملصقاً غذائياً مقروءاً فاجعل ok=false واذكر السبب. أعد: {"ok":bool,"reason":"","product":"","serving":"","servings":null,"per":{"kcal":null,"fat":null,"satFat":null,"transFat":null,"chol":null,"sodium":null,"carbs":null,"fiber":null,"sugars":null,"addedSugars":null,"protein":null},"ingredients":[""],"assessment":{"rating":"healthy|moderate|occasional","summary":"","positives":[""],"concerns":[""],"reasons":[""],"alternatives":[""],"tips":[""]}}',
+  mealqa: 'المستخدم يسأل عن وجبة في خطته من أخصائي التغذية. يصلك: meal = اسم الوجبة، lines = أصنافها وكمياتها كما في الخطة ولكل صنف alts = بدائل اعتمدها أخصائيه بنفس الحصة، no = أطعمة لا يأكلها، faq = ردود كتبها أخصائيه بنفسه، q = سؤاله. '
+    + 'أجب بالعربية البسيطة في جملتين إلى أربع. القواعد: إن كان في faq رد يجيب السؤال فاعتمد عليه. فضّل البدائل الموجودة في alts لأنها معتمدة من أخصائيه. إن اقترحت بديلاً من خارجها فمن نفس المجموعة الغذائية وبكمية منزلية تعطي سعرات مقاربة. '
+    + 'لا تغيّر حجم الوجبة ولا تضف وجبات، ولا تقترح طعاماً من no. لا تذكر أمراضاً ولا أدوية ولا أرقاماً علاجية. إن كان السؤال عن حالة صحية أو دواء أو أعراض أو خارج الطعام فاجعل ask=true وanswer جملة تقول إن أخصائيه هو الأنسب للرد. '
+    + 'verdict = yes (ينفع) أو no (لا يُنصح) أو swap (اقتراح بديل) أو info (معلومة). swaps = البدائل المقترحة (from = الصنف في الخطة، to = البديل، amount = كميته المنزلية). أعد: {"ok":true,"verdict":"yes|no|swap|info","answer":"","swaps":[{"from":"","to":"","amount":""}],"ask":false}',
+  fridge: 'الصورة لمحتوى ثلاجة أو مطبخ أو مكونات طعام. يصلك أيضاً meals = وجبات خطة المستخدم اليوم (لكل وجبة key وname وlines = أصنافها وكمياتها). تعرّف على المكونات الظاهرة فعلاً فقط (have). '
+    + 'ثم لكل وجبة يمكن تحضيرها كلها أو أغلبها مما ظهر: key كما وصلك، ready = true إن ظهرت كل مكوناتها الأساسية، missing = ما ينقصها، how = خطوتان أو ثلاث بسيطة لتحضيرها بنفس الأصناف والكميات المكتوبة في الخطة (لا تغيّر الكميات ولا تضف أصنافاً جديدة). رتّب الوجبات من الأجهز. '
+    + 'إن لم تظهر مكونات طعام فاجعل ok=false واذكر السبب في reason. أعد: {"ok":bool,"reason":"","have":[""],"meals":[{"key":"","ready":bool,"missing":[""],"how":[""]}]}',
   dine: 'الصورة لقائمة طعام (منيو مطعم مطبوع، أو لافتة، أو لقطة شاشة من تطبيق توصيل). يصلك أيضاً وصف الوجبة المخططة للمستخدم الآن من خطة أخصائيه (meal وlines) وأطعمة يتجنبها (no). '
     + 'اقرأ أسماء الأصناف المكتوبة فعلاً في القائمة فقط (لا تخترع صنفاً غير موجود فيها)، واختر أفضل 3 أصناف تقترب من الوجبة المخططة في نوعها وحجمها: بروتين مشوي أو مسلوق، وخضار، ونشويات بكمية مقاربة لما في الخطة، وأقل قلي وصلصات دسمة وسكر. '
     + 'لكل اختيار: name = اسمه كما في القائمة، why = لماذا يناسب وجبته في جملة، ask = تعديل عملي عند الطلب (مثل: الصوص جانباً، بدّل البطاطس بسلطة، مشوي لا مقلي)، eat = كم يأكل منه ليقترب من وجبته (مثل: نصف الأرز، رغيف واحد)، '
@@ -328,6 +335,16 @@ function aiClean(mode, o, J) {                                        // لا ي
     const t = items.reduce((a, x) => ({ kcal: a.kcal + x.kcal, p: a.p + x.p, c: a.c + x.c, f: a.f + x.f }), { kcal: 0, p: 0, c: 0, f: 0 });
     Object.keys(t).forEach((k) => { t[k] = Math.round(t[k] * 10) / 10; });      // المجموع يُحسب هنا من الأصناف (لا يُؤخذ من النموذج) فيتطابق دائماً
     return { ok: true, title: aiStr(o.title, 80) || items.map((x) => x.name).join(' + ').slice(0, 80), items, total: t, confidence: ['high', 'medium', 'low'].includes(o.confidence) ? (mode === 'photo' && o.confidence === 'high' ? 'medium' : o.confidence) : 'medium', note: aiStr(o.note, 260) };
+  }
+  if (mode === 'mealqa') {    // 2.29 اسأل عن وجبتك: رد قصير وبدائل محدودة
+    const a = aiStr(o.answer, 600); if (!a) return { ok: false, reason: 'تعذّر فهم الرد' };
+    return { ok: true, verdict: ['yes', 'no', 'swap', 'info'].includes(o.verdict) ? o.verdict : 'info', answer: a, ask: o.ask === true, swaps: (Array.isArray(o.swaps) ? o.swaps : []).slice(0, 4).map((x) => ({ from: aiStr(x && x.from, 60), to: aiStr(x && x.to, 60), amount: aiStr(x && x.amount, 60) })).filter((x) => x.to) };
+  }
+  if (mode === 'fridge') {    // 2.29 صوّر التلاجة: مفاتيح الوجبات التي أُرسلت فقط
+    const keys = new Set(((J && J._keys) || []).map(String)), have = aiArr(o.have, 25, 40);
+    const meals = (Array.isArray(o.meals) ? o.meals : []).map((m) => ({ key: String(m && m.key || ''), ready: !!(m && m.ready === true), missing: aiArr(m && m.missing, 8, 50), how: aiArr(m && m.how, 4, 200) })).filter((m) => keys.has(m.key)).slice(0, 6);
+    if (!have.length) return { ok: false, reason: 'لم أتعرّف على مكونات في الصورة. صوّر الرفوف أقرب وبإضاءة أوضح.' };
+    return { ok: true, have, meals };
   }
   if (mode === 'dine') {      // 2.28 صوّر المنيو: 3 اختيارات وتجنّب ونصيحتان؛ القيم بحدود معقولة
     const picks = (Array.isArray(o.picks) ? o.picks : []).slice(0, 3).map((x) => ({ name: aiStr(x && x.name, 80), why: aiStr(x && x.why, 200), ask: aiStr(x && x.ask, 200), eat: aiStr(x && x.eat, 120), kcal: aiNum(x && x.kcal, 3000), p: aiNum(x && x.p, 200), c: aiNum(x && x.c, 400), f: aiNum(x && x.f, 200) })).filter((x) => x.name);
@@ -436,6 +453,15 @@ async function aiFood(req, env, db, path, body, J) {
     const ms = (Array.isArray(J.meals) ? J.meals : []).slice(0, 24).map((m) => ({ key: aiStr(m && m.key, 12), name: aiStr(m && m.name, 40), kind: m && m.kind === 'snack' ? 'snack' : 'main', desc: aiStr(m && m.desc, 400) })).filter((m) => m.key);
     if (!ms.length || !ms.some((m) => m.desc) && !aiStr(J.notes, 400)) return err(400, 'empty', 'اكتب وصفاً لوجبة واحدة على الأقل');
     ut = 'الطلب: ' + JSON.stringify({ meals: ms, notes: aiStr(J.notes, 400) }); J.meals = ms;
+  } else if (mode === 'mealqa') {   // 2.29: الوجبة (أسماء أطعمة وكميات) والسؤال وردود الأخصائي فقط
+    const q = aiStr(J.q, 300); if (q.length < 2) return err(400, 'empty', 'اكتب سؤالك');
+    const X = J.ctx || {}, lines = (Array.isArray(X.lines) ? X.lines : []).slice(0, 12).map((l) => ({ t: aiStr(l && l.t, 80), alts: aiArr(l && l.alts, 8, 60) })).filter((l) => l.t);
+    ut = 'الوجبة: ' + JSON.stringify({ meal: aiStr(X.meal, 30), lines, no: aiArr(X.no, 20, 40), faq: (Array.isArray(X.faq) ? X.faq : []).slice(0, 8).map((f) => ({ q: aiStr(f && f.q, 120), a: aiStr(f && f.a, 300) })), q });
+  } else if (mode === 'fridge') {   // 2.29: صورة + وجبات اليوم (أسماء أطعمة وكميات)
+    img = String(J.img || ''); mime = String(J.mime || 'image/jpeg');
+    if (!/^image\/(jpeg|png|webp)$/.test(mime) || !img || img.length > AI.img || !/^[A-Za-z0-9+/=]+$/.test(img)) return err(400, 'img', 'الصورة غير صالحة أو كبيرة جداً');
+    const ms = (Array.isArray(J.meals) ? J.meals : []).slice(0, 8).map((m) => ({ key: aiStr(m && m.key, 8), name: aiStr(m && m.name, 30), lines: aiArr(m && m.lines, 12, 80) })).filter((m) => m.key && m.lines.length);
+    if (!ms.length) return err(400, 'empty', 'لا وجبات في خطة اليوم'); J._keys = ms.map((m) => m.key); ut = 'وجبات اليوم: ' + JSON.stringify(ms);
   } else if (mode === 'dine') {     // 2.28: صورة المنيو + الوجبة المخططة (أسماء أطعمة وكمياتها فقط) — بلا اسم ولا وزن ولا حالة صحية
     img = String(J.img || ''); mime = String(J.mime || 'image/jpeg');
     if (!/^image\/(jpeg|png|webp)$/.test(mime) || !img || img.length > AI.img || !/^[A-Za-z0-9+/=]+$/.test(img)) return err(400, 'img', 'الصورة غير صالحة أو كبيرة جداً');
@@ -649,7 +675,7 @@ const AI_PV = {
 };
 // الترتيب لكل نوع من قياس الدقة على 22 حالة عربية (2026-11-27): Gemini أولاً دائماً (الأدق)، ثم الأفضل في كل نوع؛ Groq ثانياً (قارب Gemini)، ثم Cloudflare (Llama 4) ممتاز في الملصقات وصور الوجبات
 // ويفشل في المكملات والأعشاب فلا يُستعمل فيها؛ وGemini Flash بطيء (~28 ث) فلا يُستعمل. يُغيَّر بلا كود: AI_ORDER_TEXT / _PHOTO / _LABEL / _STORE / _SUPP / _HERB
-const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai', 'nv', 'or'], photo: ['gl', 'groq', 'cf', 'zai'], dine: ['gl', 'groq', 'cf', 'zai'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai', 'nv', 'or'], herb: ['gl', 'groq', 'zai', 'nv', 'or'], meal: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], recipe: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], lab: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], labv: ['groq', 'cf'], meds: ['gl', 'groq', 'zai', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
+const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai', 'nv', 'or'], photo: ['gl', 'groq', 'cf', 'zai'], dine: ['gl', 'groq', 'cf', 'zai'], fridge: ['gl', 'groq', 'cf', 'zai'], mealqa: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai', 'nv', 'or'], herb: ['gl', 'groq', 'zai', 'nv', 'or'], meal: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], recipe: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], lab: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], labv: ['groq', 'cf'], meds: ['gl', 'groq', 'zai', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
 export { AI_PV, AI_ORD };
 async function aiTick(db, p, day) { const k = 'ai.p.' + day + '.' + p, r = await one(db, 'SELECT v FROM kv WHERE k = ?', k); await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String((r ? +r.v || 0 : 0) + 1)); }
 export function aiJson(t) {                                          // رد نصي ← كائن: يحذف التفكير والأسوار، ويأخذ أول { إلى آخر }، ويصلح الفواصل الزائدة
@@ -669,6 +695,8 @@ export function aiGuard(mode, c) {                                   // حارس
   if (mode === 'tplan') return !c.days.some((d) => d.picks.length) ? 'empty' : c.days.some((d) => d.picks.some((x) => x.why && !AR.test(x.why))) ? 'lang' : '';
   if (mode === 'plan') return !c.meals.length ? 'empty' : c.meals.some((m) => m.why && !AR.test(m.why)) ? 'lang' : '';      // 1.80: الوصفة بالعربية
   const en = (k, p, cb, f) => k > 60 && p + cb + f > 0 && Math.abs(k - (4 * p + 4 * cb + 9 * f)) / k > 0.3;
+  if (mode === 'mealqa') return AR.test(c.answer) ? '' : 'lang';
+  if (mode === 'fridge') return AR.test(c.have.join('') + c.meals.map((m) => m.how.join('')).join('')) ? '' : 'lang';
   if (mode === 'dine') return c.picks.some((x) => x.kcal > 60 && x.p + x.c + x.f > 0 && Math.abs(x.kcal - (4 * x.p + 4 * x.c + 9 * x.f)) / x.kcal > 0.35) ? 'energy' : AR.test(c.picks.map((x) => x.name + x.why).join('')) ? '' : 'lang';
   if (mode === 'text' || mode === 'photo') { const t = c.total; if (en(t.kcal, t.p, t.c, t.f)) return 'energy'; return AR.test(c.title + c.items.map((x) => x.name).join('')) ? '' : 'lang'; }
   if (mode === 'label') { const p = c.per, A = c.assessment; if (p.satFat != null && p.fat != null && p.satFat > p.fat + 0.5) return 'sat'; if (p.sugars != null && p.carbs != null && p.sugars > p.carbs + 0.5) return 'sugar'; if (p.kcal == null && p.protein == null && p.carbs == null && p.fat == null) return 'empty'; if (p.kcal != null && p.protein != null && p.carbs != null && p.fat != null && en(p.kcal, p.protein, p.carbs, p.fat)) return 'energy'; return AR.test(A.summary + A.positives.join('') + A.concerns.join('')) ? '' : 'lang'; }

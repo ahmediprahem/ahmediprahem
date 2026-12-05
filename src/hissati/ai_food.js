@@ -9,13 +9,14 @@ const AI_MODES = [
   ['text', '✍️', 'صف وجبتك', 'اكتب ما أكلت، ونقدّر السعرات والبروتين والكربوهيدرات والدهون'],
   ['photo', '📸', 'صوّر وجبتك', 'التقط صورة طبقك ونتعرّف على الأصناف ونقدّر قيمها'],
   ['dine', '🍽️', 'صوّر المنيو', 'في مطعم أو هتطلب دليفري؟ صوّر المنيو ونختار لك أنسب 3 أطباق لوجبتك، وإزاي تطلبها'],      // 2.28
+  ['fridge', '🧊', 'صوّر التلاجة', 'صوّر التلاجة أو المكونات اللي عندك، ونقولك أنهي وجبة من خطتك تقدر تعملها دلوقتي'],      // 2.29 (من شريط «لحظة صعبة؟»، مش من الطبق)
   ['label', '🏷️', 'امسح الملصق الغذائي', 'صوّر جدول القيم الغذائية لمنتج، ونقرأه ونقيّمه صحياً'],
   ['store', '🧊', 'التخزين والسلامة', 'صوّر طعاماً، ونخبرك كيف تحفظه ومدة صلاحيته وعلامات فساده'],
   ['supp', '💊', 'قيّم مكمّلاً', 'صوّر ملصق المكمّل أو اكتب اسمه: فائدته، ودليله العلمي، وجرعته مقارنة بالحد الآمن'],
   ['herb', '🌿', 'الأعشاب', 'صوّر عشباً أو اكتب اسمه: نتعرّف عليه، وفائدته المحتملة، وكيف يُستعمل بأمان']
 ];
 // 1.56: «قيّم مكمّلاً» اعتمده المالك 2026-11-27 (الجدول المرجعي في المحطة، والتفعيل بـ AI_SUPP=1 على الخادم)
-const aiModes = () => AI_MODES;      // 1.57 الأعشاب: اعتمد المالك جدولها 2026-11-27 (التفعيل بـ AI_HERB=1 على الخادم)
+const aiModes = () => AI_MODES.filter((m) => m[0] !== 'fridge');      // 1.57 الأعشاب: اعتمد المالك جدولها 2026-11-27 (التفعيل بـ AI_HERB=1 على الخادم)
 const AI_OFF = [['extra', '🍽 وجبة زيادة'], ['out', '🍔 أكل من الخارج'], ['sweets', '🍰 حلويات'], ['drinks', '🥤 مشروبات محلّاة']];
 function aiBtn(cls) { return '<button class="aibtn' + (cls ? ' ' + cls : '') + '" data-act="aiOpen" aria-label="مساعد الطعام بالذكاء الاصطناعي" title="مساعد الطعام"><img class="aiimg" src="' + AI_CAM_IMG + '" alt="" width="28" height="28">' + (cls ? '<span>حلّل طعامك</span>' : '') + '</button>'; }
 // 1.55: أيقونة المالك (صورة دائرية من تصميمه) زرّاً بارزاً في منتصف الشريط السفلي بين «خطتي» و«تثقيف» — المدخل الرئيسي الوحيد
@@ -40,9 +41,9 @@ function aiSheet() {
   const v = AIV(), M = AI_MODES.find((m) => m[0] === v.step);
   if (v.step === 'menu') return ['مساعد الطعام', aiPlate(v)];      // 1.59 الطبق التفاعلي (تصميم المالك)
   const title = M[1] + ' ' + M[2];
-  if (v.busy) return [title, (v.thumb ? '<img class="aithumb" src="' + v.thumb + '" alt="">' : '') + '<div class="aiload" role="status"><span class="aispin" aria-hidden="true"></span><b>' + ({ text: 'نحلل وصف وجبتك…', photo: 'نتعرّف على أصناف وجبتك…', label: 'نقرأ الملصق ونقيّمه…', dine: 'نقرأ المنيو ونختار لوجبتك…', store: 'نجهّز إرشادات الحفظ والسلامة…', supp: 'نقرأ المكمّل ونقارنه بالمراجع العلمية…', herb: 'نتعرّف على العشب ونراجع فائدته وأمانه…' })[v.step] + '</b><small>قد يستغرق ذلك حتى 20 ثانية</small></div>'];
+  if (v.busy) return [title, (v.thumb ? '<img class="aithumb" src="' + v.thumb + '" alt="">' : '') + '<div class="aiload" role="status"><span class="aispin" aria-hidden="true"></span><b>' + ({ text: 'نحلل وصف وجبتك…', photo: 'نتعرّف على أصناف وجبتك…', label: 'نقرأ الملصق ونقيّمه…', dine: 'نقرأ المنيو ونختار لوجبتك…', fridge: 'بنشوف عندك إيه ونطابقه مع خطتك…', store: 'نجهّز إرشادات الحفظ والسلامة…', supp: 'نقرأ المكمّل ونقارنه بالمراجع العلمية…', herb: 'نتعرّف على العشب ونراجع فائدته وأمانه…' })[v.step] + '</b><small>قد يستغرق ذلك حتى 20 ثانية</small></div>'];
   if (v.err) return [title, '<div class="aierr" role="alert"><b>' + esc(v.err) + '</b></div><div class="row"><button class="btn" data-act="aiRetry">حاول مرة أخرى</button><button class="btn sec" data-act="aiBack">رجوع</button></div>'];
-  if (v.res) return [title, (v.thumb ? '<img class="aithumb" src="' + v.thumb + '" alt="صورتك">' : '') + (v.res.backup ? '<p class="aiest aibk" role="note">🔄 تقدير احتياطي: المساعد الأساسي مشغول الآن، فحُلّلت صورتك بنموذج بديل. راجع النتيجة، ويمكنك إعادة المحاولة بعد دقائق.</p>' : '') + aiResult(v)];      // 1.58
+  if (v.res) return [title, (v.thumb ? '<img class="aithumb" src="' + v.thumb + '" alt="صورتك">' : '') + /* 2.29 (طلب المالك): لا يظهر للعميل أن نموذجاً بديلاً أجاب — النتيجة النهائية فقط */ aiResult(v)];      // 1.58
   if (v.step === 'text') return [title, '<label class="dim" for="aiTxt">صف وجبتك كما أكلتها (الأصناف والكمية إن عرفتها)</label><textarea class="inp" id="aiTxt" rows="4" maxlength="600" placeholder="مثال: برجر لحم بجبنة شيدر مع بطاطس صغيرة وكولا دايت">' + esc(v.text || '') + '</textarea>'
     + '<button class="btn full" data-act="aiGo">حلّل الوجبة</button>' + aiEst()];
   if (v.step === 'herb') return [title, '<p class="dim">صوّر العشب (أوراقه أو بذوره أو زهوره) قريباً بإضاءة جيدة، أو اكتب اسمه.</p><div class="aipick"><button class="btn" data-act="aiPick" data-v="cam">' + I('camera') + ' صوّر العشب</button><button class="btn sec" data-act="aiPick" data-v="lib">' + I('plusSq') + ' اختر من الصور</button></div>'
@@ -52,6 +53,7 @@ function aiSheet() {
     + '<label class="dim" for="aiTxt">أو اكتب اسمه وجرعته</label><textarea class="inp" id="aiTxt" rows="2" maxlength="300" placeholder="مثال: فيتامين د 5000 وحدة يومياً، أو كرياتين 5 جرام">' + esc(v.text || '') + '</textarea><button class="btn sec full" data-act="aiGoSupp">قيّم المكمّل</button>'
     + '<p class="aiest">⚠️ تقييم عام بالذكاء الاصطناعي وليس وصفة؛ لا تبدأ مكمّلاً أو توقفه إلا بعد استشارة أخصائيك أو طبيبك، خاصة مع الحمل أو الأمراض المزمنة أو الأدوية.</p>'];
   if (v.step === 'dine') return [title, dineForm(v)];
+  if (v.step === 'fridge') return [title, '<p class="dim">افتح التلاجة وصوّر الرفوف (أو حط المكونات قدامك وصوّرها)، ونقولك أنهي وجبة من خطة النهارده تقدر تعملها باللي عندك.</p><div class="aipick"><button class="btn" data-act="aiPick" data-v="cam">' + I('camera') + ' صوّر التلاجة</button><button class="btn sec" data-act="aiPick" data-v="lib">' + I('img') + ' من الصور</button></div>'];
   const hint = { photo: 'صوّر الطبق كاملاً من الأعلى بإضاءة جيدة. كلما كانت الصورة أوضح كان التقدير أقرب.', label: 'صوّر جدول «المعلومات الغذائية» قريباً ومستقيماً حتى تُقرأ الأرقام، ويفضّل أن تظهر المكونات.', store: 'صوّر الطعام الذي تريد حفظه (سمك، دجاج، أرز مطبوخ، خضار…).' }[v.step];
   return [title, '<p class="dim">' + hint + '</p><div class="aipick"><button class="btn" data-act="aiPick" data-v="cam">' + I('camera') + ' التقط صورة</button><button class="btn sec" data-act="aiPick" data-v="lib">' + I('img') + ' اختر من الصور</button></div>'
     + (v.step === 'photo' ? '<label class="dim" for="aiNote">ملاحظة اختيارية (مثل: مقلي بالزيت، نصف الطبق)</label><input class="inp" id="aiNote" maxlength="200" value="' + esc(v.text || '') + '">' : '') + (v.step === 'store' ? '<p class="aiest">⚠️ لا يمكن التأكد من سلامة الطعام من صورة. عند الشك تخلّص منه.</p>' : aiEst())];
@@ -86,6 +88,17 @@ function dineResult(v) {
     + (r.tips.length ? '<div class="ails"><b>💡 وانت بتطلب</b><ul>' + r.tips.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '')
     + aiEst() + '<button class="btn sec full" data-act="aiAgain">صوّر منيو تاني</button>';
 }
+// ===== 2.29 صوّر التلاجة: الصورة + وجبات اليوم (أسماء أطعمة وكميات) ← أنهي وجبة تقدر تعملها دلوقتي وناقصها إيه
+function frMeals() { return dineSlots().map((z) => ({ key: String(z[0]), name: z[1].name, lines: z[1].lines.map(lineT).slice(0, 12) })).slice(0, 8); }
+function frResult(v) {
+  const r = v.res, sl = dineSlots(), nm = (k) => { const z = sl.find((x) => String(x[0]) === k); return z ? z[1] : null; };
+  const ms = r.meals.filter((m) => nm(m.key)).sort((a, b) => b.ready - a.ready || a.missing.length - b.missing.length);
+  return '<div class="aihead"><b>عندك في التلاجة</b></div><div class="chips frhave">' + r.have.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>'
+    + (ms.length ? ms.map((m) => { const s = nm(m.key); return '<div class="frm ' + (m.ready ? 'ok' : 'part') + '"><div class="dnh"><span class="dnm" aria-hidden="true">' + (m.ready ? '✅' : '🟡') + '</span><b>' + esc(s.name) + '</b><small>' + (m.ready ? 'تقدر تعملها دلوقتي' : 'ناقصها حاجة بسيطة') + '</small></div>'
+      + '<small class="dim">' + esc(s.lines.map(lineT).join('، ')) + '</small>' + (m.missing.length ? '<p class="dnk"><b>ناقص:</b> ' + esc(m.missing.join('، ')) + '</p>' : '') + (m.how.length ? '<ol class="frhow">' + m.how.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol>' : '') + '</div>'; }).join('')
+      : '<p class="aierr">ملقيتش وجبة من خطة النهارده تتعمل باللي في الصورة. جرّب صورة أوضح أو صوّر الرف التاني.</p>')
+    + '<p class="aiest">الكميات زي ما هي في خطتك؛ المساعد بيقترح طريقة التحضير بس.</p><button class="btn sec full" data-act="aiAgain">صوّر تاني</button>';
+}
 function aiResult(v) {
   const r = v.res, m = v.step;
   if (m === 'text' || m === 'photo') {
@@ -100,6 +113,7 @@ function aiResult(v) {
       + '<button class="btn sec full" data-act="aiAgain">تحليل جديد</button>';
   }
   if (m === 'dine') return dineResult(v);
+  if (m === 'fridge') return frResult(v);
   if (m === 'label') {
     const P = r.per, A = r.assessment, RT = { healthy: ['خيار صحي', 'ok', '🟢'], moderate: ['خيار معتدل', 'mid', '🟡'], occasional: ['للمناسبات فقط', 'low', '🔴'] }[A.rating];
     const rows = [['السعرات', P.kcal, 'سعرة'], ['الدهون الكلية', P.fat, 'جم'], ['الدهون المشبعة', P.satFat, 'جم'], ['الدهون المتحولة', P.transFat, 'جم'], ['الكوليسترول', P.chol, 'ملجم'], ['الصوديوم', P.sodium, 'ملجم'], ['الكربوهيدرات', P.carbs, 'جم'], ['الألياف', P.fiber, 'جم'], ['السكريات', P.sugars, 'جم'], ['السكر المضاف', P.addedSugars, 'جم'], ['البروتين', P.protein, 'جم']];
@@ -238,7 +252,7 @@ async function aiRun(o) {
   v.busy = 0; if (sheet && sheet.t === 'ai') render();
 }
 async function aiImage(file, step) {
-  const dims = step === 'label' || step === 'dine' || step === 'supp' || step === 'herb' ? [[1600, 0.82], [1280, 0.75], [1024, 0.7], [320, 0.6]] : [[1024, 0.75], [800, 0.7], [640, 0.65], [320, 0.6]];
+  const dims = step === 'label' || step === 'dine' || step === 'fridge' || step === 'supp' || step === 'herb' ? [[1600, 0.82], [1280, 0.75], [1024, 0.7], [320, 0.6]] : [[1024, 0.75], [800, 0.7], [640, 0.65], [320, 0.6]];
   const out = await shrink(file, dims), big = out.slice(0, 3).find((x) => x.length < 900000) || out[2];
   return { img: big.split(',')[1], mime: 'image/jpeg', thumb: out[3] };
 }
@@ -259,7 +273,7 @@ function aiAct(a, v, el) {
     case 'aiRetry': if (s.last) aiRun(s.last); return false;
     case 'aiGo': { const t = ($('#aiTxt') || {}).value || ''; s.text = t; if (t.trim().length < 3) { toast('اكتب وصفاً لوجبتك أولاً'); return false; } s.thumb = ''; aiRun({ mode: 'text', text: t.trim() }); return false; }
     case 'aiPick': { const step = s.step, note = (($('#aiNote') || $('#aiTxt') || {}).value || '').trim(); s.text = note;
-      aiPickFile(v === 'cam', async (f) => { try { const im = await aiImage(f, step); s.thumb = im.thumb; aiRun(Object.assign({ mode: step, img: im.img, mime: im.mime, text: note || undefined }, step === 'dine' ? { ctx: dineCtx(s) } : {})); } catch (e) { s.err = e.message || 'تعذّر فتح الصورة'; render(); } }); return false; }
+      aiPickFile(v === 'cam', async (f) => { try { const im = await aiImage(f, step); s.thumb = im.thumb; aiRun(Object.assign({ mode: step, img: im.img, mime: im.mime, text: note || undefined }, step === 'dine' ? { ctx: dineCtx(s) } : step === 'fridge' ? { meals: frMeals() } : {})); } catch (e) { s.err = e.message || 'تعذّر فتح الصورة'; render(); } }); return false; }
     case 'aiGoSupp': { const t = (($('#aiTxt') || {}).value || '').trim(); s.text = t; if (t.length < 3) { toast('اكتب اسم المكمّل وجرعته أو صوّر الملصق'); return false; } s.thumb = ''; aiRun({ mode: 'supp', text: t }); return false; }
     case 'aiGoHerb': { const t = (($('#aiTxt') || {}).value || '').trim(); s.text = t; if (t.length < 2) { toast('اكتب اسم العشب أو صوّره'); return false; } s.thumb = ''; aiRun({ mode: 'herb', text: t }); return false; }
     case 'aiHerbName': V.ai = { step: 'herb', text: (s.res && s.res.name) || '' }; setTimeout(() => { const t = $('#aiTxt'); if (t) { t.focus(); t.select(); } }, 60); return true;

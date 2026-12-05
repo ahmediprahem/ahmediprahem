@@ -290,7 +290,7 @@ let logT = {}; function queueLog(k) { clearTimeout(logT[k]); logT[k] = setTimeou
 function sendLog(k) {
   const L = S.log[k]; if (!L || !S.plan) return; const dow = new Date(k + 'T12:00:00').getDay(), day = S.plan[dow % S.plan.length]; let n = 0, done = 0;
   day.slots.forEach((s, si) => s.lines.forEach((l, li) => { n++; if (L.ck[si + '_' + li]) done++; }));
-  send({ t: 'log', d: k, dow, pv: S.pv, ck: L.ck, sw: L.sw, note: L.note, skip: L.skip, water: L.water, wp: L.wp || {}, pl: plStat(k), done, n, h: L.h || {}, hs: hList(), off: L.off || {}, offT: L.offT || '', sub: L.sub || 0, ai: (L.ai || []).map((x) => ({ t: x.t, kcal: x.kcal, p: x.p, c: x.c, f: x.f, src: x.src, est: x.est })) });      // 1.28: ما أُضيف بمساعد الطعام (تقديري)
+  send({ t: 'log', d: k, dow, pv: S.pv, ck: L.ck, sw: L.sw, note: L.note, skip: L.skip, water: L.water, wp: L.wp || {}, pl: plStat(k), done, n, h: L.h || {}, hs: hList(), off: L.off || {}, offT: L.offT || '', sub: L.sub || 0, ai: (L.ai || []).map((x) => ({ t: x.t, kcal: x.kcal, p: x.p, c: x.c, f: x.f, src: x.src, est: x.est })), ex: typeof z9Ex === 'function' ? z9Ex(L, dow) : {} });      // 1.28: ما أُضيف بمساعد الطعام (تقديري)
 }
 
 // ---- 0.49: «تسجيل اليوم» في 30 ثانية: زر الالتزام الكامل، الماء، المشي، وما خرج عن النظام، ثم «أرسل تسجيل اليوم»
