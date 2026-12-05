@@ -576,6 +576,23 @@ header .hdast{display:none!important}
 .st.sch .amg{display:block;font-size:11px;line-height:1.3;color:#5B6B7A;font-variant-numeric:tabular-nums;margin-top:2px}
 .st.sch .amsum td{font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}.st.sch .amsum .amok{color:#246F80}.st.sch .amsum .amwarn{color:#b45309;background:#fff7e6;padding:2px 6px;border-radius:6px}
 .at .alk{min-width:32px;min-height:32px;padding:0 6px;margin-inline-start:4px}
+/* 2.08 (ج2) المحطة ② «الأهداف والتوزيع» لنظام الجرامات. (أزرار المقطع والمفتاح بمحدِّد :not(#…) على طريقة الثيمات حتى لا تلوّنها قواعد الأزرار العامة) */
+.a208sw{display:flex;align-items:center;gap:14px;border:1px solid #e3e9e7;border-radius:14px;padding:12px 14px;margin:12px 0}.a208sw small{display:block;color:#5f6e73;font-size:13px;margin-top:2px}.a208sw>div{flex:1}
+html:not(#mxz):not(#mxy):not(#mxw) .a208sw button.a208tg{flex:0 0 52px;width:52px;min-width:52px;height:30px;min-height:30px;border-radius:999px!important;border:0!important;background:#b9c5c1!important;box-shadow:none!important;position:relative;cursor:pointer;padding:0!important}
+.a208sw .a208tg i{position:absolute;top:3px;inset-inline-end:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-end .15s}
+html:not(#mxz):not(#mxy):not(#mxw) .a208sw button.a208tg[aria-checked="true"]{background:#246F80!important}.a208sw .a208tg[aria-checked="true"] i{inset-inline-end:25px}.a208sw .a208tg:disabled{opacity:.6;cursor:not-allowed}
+.a208h{margin:18px 0 6px}.a208adv{margin:6px 0}.a208adv summary{cursor:pointer;font-size:13.5px;color:#5f6e73}
+.a208mac{display:flex;flex-direction:column;gap:2px}.a208m,.a208hd{display:grid;grid-template-columns:110px auto 90px 1fr;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #e3e9e7}.a208hd{border:0;padding:0;font-size:12px;color:#5f6e73}
+.a208n{font-weight:700;white-space:nowrap}.a208n i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:8px;vertical-align:middle}.a208-p .a208n i{background:#2f80ed}.a208-f .a208n i{background:#8a6c00}.a208-c .a208n i{background:#c4661b}
+.a208seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+html:not(#mxz):not(#mxy):not(#mxw) .a208seg button.a208b{min-height:34px;padding:4px 12px!important;border-radius:999px!important;border:1px solid #d3dde5!important;background:#fff!important;color:#172D43!important;box-shadow:none!important;font:inherit;font-size:13px!important;font-weight:400;cursor:pointer}
+html:not(#mxz):not(#mxy):not(#mxw) .a208seg button.a208b.on{background:#172D43!important;color:#fff!important;border-color:#172D43!important;font-weight:700}
+html .a208seg button.a208b:focus-visible{outline:2px solid #246F80;outline-offset:2px}
+.a208m input.n{width:90px;text-align:center;font-weight:700}.a208rs{display:flex;gap:16px;justify-content:flex-end;font-variant-numeric:tabular-nums}.a208r{min-width:92px;text-align:center}.a208r b{font-size:16px}.a208dl{display:none;font-size:11px;color:#5f6e73}.a208r em{font-style:normal;color:#5f6e73;font-size:12px;margin-inline-start:6px}
+.a208rem{background:#fdf0e5;color:#c4661b;border-radius:999px;padding:1px 10px;font-size:12px}.a208cb{grid-column:span 2;font-size:13px}
+.a208k{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px}.a208l{font-size:13px;color:#5f6e73}
+.a208sum{margin-top:8px}.a208bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#F4F7FA}.a208bar .p{background:#2f80ed}.a208bar .f{background:#d4a800}.a208bar .c{background:#c4661b}.a208sum p{margin:4px 0 0}.a208ok{color:#246F80;font-weight:700}.a208bad{color:#b45309;font-weight:700}.a208tip{margin-top:8px}
+@media (max-width:900px){.a208m{grid-template-columns:1fr auto;row-gap:6px}.a208hd{display:none}.a208m .a208seg{grid-column:1/-1}.a208rs{grid-column:1/-1;justify-content:flex-start}.a208cb{grid-column:1/-1}.a208r{min-width:0;text-align:start}.a208dl{display:block!important}}
 </style><style id="thm">/* ===== ثيم «Linear داكن» (وهو أيضاً أساس الثيم «الزجاجي» الذي يضيف فوقه theme_glass.css) — طبقة إضافية فقط، لا تُحذف قواعد القالب الكلاسيكي ولا تُعطَّل. يعمل عند html:is([data-theme="linear"],[data-theme="glass"]) وعلى الشاشة فقط (الطباعة والتصدير كما هما). ===== */
 @media screen{
 html:is([data-theme="linear"],[data-theme="glass"]){color-scheme:dark;--lbg:#0b1329;--lpanel:rgba(255,255,255,.045);--lpanel2:rgba(255,255,255,.08);--lline:rgba(255,255,255,.10);--lline2:rgba(255,255,255,.2);--ltext:#f4f6fc;--lmut:#a3b2d6;--lacc:#22c55e;--lacc-d:#052e16;--lglow:rgba(34,197,94,.22);--lerr:#fca5a5;--lwarn:#fde68a}
@@ -5778,7 +5795,7 @@ E.ctx = function (client, D) {
   var A = {}, r1 = function (x) { return Math.round(x * 10) / 10; }, num = function (v, d) { v = parseFloat(v); return isNaN(v) ? (d || 0) : v; };
   var hash = function (s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
   A.DEFAULT_SCHEDULE = [['تدريب ثقيل', 75, '17:00'], ['تدريب متوسط', 60, '17:00'], ['راحة', 0, ''], ['تدريب ثقيل', 75, '17:00'], ['تدريب متوسط', 60, '17:00'], ['تدريب خفيف', 45, '17:00'], ['راحة', 0, '']].map(function (x) { return { type: x[0], min: x[1], time: x[2] }; });
-  A.newAthlete = function (AD) { return { kind: 'athlete', sex: 'ذكر', age: '', weight: '', height: '', bf: '', sport: 'كمال أجسام', phase: AD.phases[2].n, carbMethod: 'load', schedule: JSON.parse(JSON.stringify(A.DEFAULT_SCHEDULE)), athMeals: JSON.parse(JSON.stringify(AD.meals)) }; };
+  A.newAthlete = function (AD) { return { kind: 'athlete', trainLink: false, sex: 'ذكر', age: '', weight: '', height: '', bf: '', sport: 'كمال أجسام', phase: AD.phases[2].n, carbMethod: 'load', schedule: JSON.parse(JSON.stringify(A.DEFAULT_SCHEDULE)), athMeals: JSON.parse(JSON.stringify(AD.meals)) }; };
   A.phase = function (AD, n) { return AD.phases.filter(function (p) { return p.n === n; })[0] || AD.phases[2]; };
   A.dayType = function (AD, n) { return AD.dayTypes.filter(function (d) { return d.n === n; })[0] || AD.dayTypes[0]; };
   // ---------------------------------------------------------------- الأهداف (مطابقة لمعادلات ملف Pro في الإكسل)
@@ -5789,16 +5806,20 @@ E.ctx = function (client, D) {
     if (F === 'mifflin') return { v: 10 * w + 6.25 * h - 5 * a + (c.sex === 'ذكر' ? 5 : -161), method: 'Mifflin-St Jeor', ffm: ffm };
     return F === 'cunningham' ? { v: 500 + 22 * ffm, method: 'Cunningham', ffm: ffm } : { v: 370 + 21.6 * ffm, method: 'Katch-McArdle', ffm: ffm };
   };
+  // 2.08 (ج2، قرار المالك 2026-12-05): الربط بجدول التدريب ميزة اختيارية. مُفعَّل للعملاء الحاليين (trainLink غير محدد) ومع نظام غذائي مسمّى (يعتمد أنواع الأيام)،
+  // ومتوقف افتراضياً للعميل الجديد: كل الأيام بأهداف واحدة = الحرق الأساسي × معامل النشاط (معاملات نظام الحصص) × المرحلة، والكارب = الباقي من السعرات.
+  A.trainOn = function (c) { return c.trainLink !== false || !!c.diet; };
+  A.actF = function (c, AD) { var L = AD.activity || [], x = L.filter(function (a) { return a[0] === c.activity; })[0] || L[2]; return x ? num(x[1], 1.55) : 1.55; };
   A.targets = function (c, AD) {
-    var w = num(c.weight), ph = A.phase(AD, c.phase), b = A.bmr(c), F = AD.fac, M = A.manual(c, ph, b, w), days = (c.schedule || A.DEFAULT_SCHEDULE).map(function (s, i) {
-      var dt = A.dayType(AD, s.type), min = dt.train ? num(s.min) : 0, tk = min * dt.kpm, tdee = b.v * F.neat + tk, kcal = tdee * (1 + ph.adj), p = ph.p * w, f = ph.f * w;
+    var w = num(c.weight), ph = A.phase(AD, c.phase), b = A.bmr(c), F = AD.fac, M = A.manual(c, ph, b, w), on = A.trainOn(c), af = on ? 0 : A.actF(c, AD), days = (c.schedule || A.DEFAULT_SCHEDULE).map(function (s, i) {
+      var dt = on ? A.dayType(AD, s.type) : { n: 'يوم عادي', train: false, kpm: 0, carb: 0 }, min = dt.train ? num(s.min) : 0, tk = min * dt.kpm, tdee = on ? b.v * F.neat + tk : b.v * af, kcal = tdee * (1 + ph.adj), p = ph.p * w, f = ph.f * w;
       if (M) { kcal = M.kcal(tdee, dt.train) || kcal; p = M.p(kcal); f = M.f(kcal); }
-      var cho = c.carbMethod === 'remainder' ? Math.max(0, (kcal - 4 * p - 9 * f) / 4) : dt.carb * w, mk = 4 * p + 4 * cho + 9 * f, warns = M ? M.warns.slice() : [];
+      var cho = (!on || c.carbMethod === 'remainder') ? Math.max(0, (kcal - 4 * p - 9 * f) / 4) : dt.carb * w, mk = 4 * p + 4 * cho + 9 * f, warns = M ? M.warns.slice() : [];
       if (w > 0 && p / w < F.minP - 1e-9) warns.push('البروتين أقل من الحد الأدنى (' + F.minP + ' جم/كجم)'); if (w > 0 && f / w < F.minF - 1e-9) warns.push('الدهون أقل من الحد الأدنى (' + F.minF + ' جم/كجم)'); if (w > 0 && cho / w < F.minC) warns.push('الكارب أقل من ' + F.minC + ' جم/كجم');
       if (b.ffm && (kcal - tk) / b.ffm < F.minEA) warns.push('الطاقة المتاحة أقل من ' + F.minEA + ' سعرة/كجم كتلة خالية');
-      return { i: i, name: AD.days[i], type: s.type, train: dt.train, min: min, time: s.time || '', trainKcal: tk, tdee: tdee, kcal: kcal, p: p, c: cho, f: f, macroKcal: mk, diff: mk - kcal, cPerKg: w > 0 ? cho / w : 0, water: (F.water * w + F.waterHr * min / 60) / 1000, warns: warns };
+      return { i: i, name: AD.days[i], type: on ? s.type : dt.n, train: dt.train, min: min, time: on ? s.time || '' : '', trainKcal: tk, tdee: tdee, kcal: kcal, p: p, c: cho, f: f, macroKcal: mk, diff: mk - kcal, cPerKg: w > 0 ? cho / w : 0, water: (F.water * w + F.waterHr * min / 60) / 1000, warns: warns };
     });
-    return { bmr: b.v, method: b.method, ffm: b.ffm, phase: ph, days: days, weight: w, manual: !!M, info: A.macroInfo(c, ph, b, w) };
+    return { bmr: b.v, method: b.method, ffm: b.ffm, phase: ph, days: days, weight: w, manual: !!M, info: A.macroInfo(c, ph, b, w), train: on, actF: af };
   };
   // ماكروز يدوية (c.macroMode === 'manual'): السعرات من المرحلة أو بنسبة تعديل أو ثابتة لأيام التدريب/الراحة،
   // والبروتين والدهون بالجرام لكل كجم (البروتين على وزن الجسم أو الكتلة الخالية من الدهون) أو بنسبة % من السعرات، والكارب بالطريقة المختارة.
@@ -5810,14 +5831,14 @@ E.ctx = function (client, D) {
     return {
       warns: warns,
       kcal: function (tdee, train) { var k = c.kcalMode; if (k === 'adj') return tdee * (1 + num(c.kcalAdj) / 100); if (k === 'fixed') return num(train ? c.kcalTrain : (c.kcalRest === '' || c.kcalRest == null ? c.kcalTrain : c.kcalRest)) || 0; return 0; },
-      p: function (kcal) { return pPct ? kcal * pv / 100 / 4 : pv * base; },
-      f: function (kcal) { return fPct ? kcal * fv / 100 / 9 : fv * w; }
+      p: function (kcal) { return c.pMode === 'g' ? pv : pPct ? kcal * pv / 100 / 4 : pv * base; },      // 2.08: 'g' = جرامات ثابتة لليوم
+      f: function (kcal) { return c.fMode === 'g' ? fv : fPct ? kcal * fv / 100 / 9 : fv * w; }
     };
   };
   A.macroInfo = function (c, ph, b, w) {                     // وصف مختصر للطريقة (للملخص والصفحات)
     if (c.macroMode !== 'manual') return 'حسب المرحلة: بروتين ' + ph.p + ' جم/كجم • دهون ' + ph.f + ' جم/كجم • سعرات ' + (ph.adj > 0 ? '+' : '') + Math.round(ph.adj * 100) + '%';
     var ffm = c.pBase === 'ffm' && b.ffm, k = c.kcalMode === 'adj' ? 'سعرات ' + (num(c.kcalAdj) > 0 ? '+' : '') + num(c.kcalAdj) + '%' : c.kcalMode === 'fixed' ? 'سعرات ثابتة ' + num(c.kcalTrain) + (c.kcalRest !== '' && c.kcalRest != null && num(c.kcalRest) !== num(c.kcalTrain) ? ' تدريب / ' + num(c.kcalRest) + ' راحة' : '') : 'سعرات المرحلة ' + (ph.adj > 0 ? '+' : '') + Math.round(ph.adj * 100) + '%';
-    return 'يدوي: بروتين ' + (c.pMode === 'pct' ? num(c.pVal) + '% من السعرات' : num(c.pVal) + ' جم/كجم ' + (ffm ? 'كتلة خالية' : 'وزن')) + ' • دهون ' + (c.fMode === 'pct' ? num(c.fVal) + '% من السعرات' : num(c.fVal) + ' جم/كجم') + ' • ' + k;
+    return 'يدوي: بروتين ' + (c.pMode === 'g' ? num(c.pVal) + ' جم' : c.pMode === 'pct' ? num(c.pVal) + '% من السعرات' : num(c.pVal) + ' جم/كجم ' + (ffm ? 'كتلة خالية' : 'وزن')) + ' • دهون ' + (c.fMode === 'g' ? num(c.fVal) + ' جم' : c.fMode === 'pct' ? num(c.fVal) + '% من السعرات' : num(c.fVal) + ' جم/كجم') + ' • ' + k;
   };
   A.mealTargets = function (c, AD, day) {                    // توزيع ماكروز اليوم على الوجبات الفعّالة (يُطبَّع تلقائياً)
     var col = day.train ? 'train' : 'rest', meals = (c.athMeals || AD.meals).map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return x.m.on; }), sum = [0, 0, 0];
@@ -7975,16 +7996,16 @@ function athMacroBox(c) {                                        // طريقة �
   h += sel('kcalMode', 'السعرات', ['phase', 'adj', 'fixed'], function (o) { return [o, { phase: 'من المرحلة', adj: 'نسبة تعديل يدوية %', fixed: 'سعرات ثابتة' }[o]]; })
     + (km === 'adj' ? fld('kcalAdj', 'تعديل السعرات % (− عجز / + فائض)', 'number', 'step="1"') : '')
     + (km === 'fixed' ? fld('kcalTrain', 'سعرات يوم التدريب', 'number', 'step="10"') + fld('kcalRest', 'سعرات يوم الراحة (فارغ = مثل التدريب)', 'number', 'step="10"') : '') + '</div>'
-    + '<div class="row amacro">' + sel('pMode', 'البروتين', ['gkg', 'pct'], function (o) { return [o, o === 'gkg' ? 'جرام لكل كجم' : 'نسبة % من السعرات']; })
-    + (pPct ? '' : sel('pBase', 'أساس حساب البروتين', hasBf ? ['bw', 'ffm'] : ['bw'], function (o) { return [o, o === 'bw' ? 'وزن الجسم' : 'الكتلة الخالية من الدهون']; }))
-    + fld('pVal', pPct ? 'البروتين % من السعرات' : 'البروتين جم/كجم', 'number', 'step="' + (pPct ? 1 : 0.1) + '"')
-    + sel('fMode', 'الدهون', ['gkg', 'pct'], function (o) { return [o, o === 'gkg' ? 'جرام لكل كجم وزن' : 'نسبة % من السعرات']; })
-    + fld('fVal', fPct ? 'الدهون % من السعرات' : 'الدهون جم/كجم', 'number', 'step="' + (fPct ? 1 : 0.1) + '"') + '</div>'
+    + '<div class="row amacro">' + sel('pMode', 'البروتين', ['gkg', 'pct', 'g'], function (o) { return [o, o === 'gkg' ? 'جرام لكل كجم' : o === 'g' ? 'جرامات ثابتة' : 'نسبة % من السعرات']; })
+    + (pPct || c.pMode === 'g' ? '' : sel('pBase', 'أساس حساب البروتين', hasBf ? ['bw', 'ffm'] : ['bw'], function (o) { return [o, o === 'bw' ? 'وزن الجسم' : 'الكتلة الخالية من الدهون']; }))
+    + fld('pVal', pPct ? 'البروتين % من السعرات' : c.pMode === 'g' ? 'البروتين جم/يوم' : 'البروتين جم/كجم', 'number', 'step="' + (pPct ? 1 : 0.1) + '"')
+    + sel('fMode', 'الدهون', ['gkg', 'pct', 'g'], function (o) { return [o, o === 'gkg' ? 'جرام لكل كجم وزن' : o === 'g' ? 'جرامات ثابتة' : 'نسبة % من السعرات']; })
+    + fld('fVal', fPct ? 'الدهون % من السعرات' : c.fMode === 'g' ? 'الدهون جم/يوم' : 'الدهون جم/كجم', 'number', 'step="' + (fPct ? 1 : 0.1) + '"') + '</div>'
     + '<p class="small">الكارب: ' + (c.carbMethod === 'remainder' ? 'الباقي من السعرات' : 'حسب حمل التدريب (غيّره من «طريقة حساب الكارب»)') + '. ' + (hasBf ? '' : 'لحساب البروتين على الكتلة الخالية من الدهون أدخل نسبة الدهون. ') + 'عند تغيير الوحدة تُحوَّل القيمة تلقائياً لتبقى الجرامات نفسها تقريباً.</p>';
   return h;
 }
-function athMacroSeed(c, k) {                                     // تعبئة/تحويل القيم عند التبديل حتى لا تتغير الجرامات فجأة
-  var nv = c[k], old = { pMode: nv === 'pct' ? 'gkg' : 'pct', fMode: nv === 'pct' ? 'gkg' : 'pct', pBase: nv === 'ffm' ? 'bw' : 'ffm' }[k], T0;
+function athMacroSeed(c, k, prev) {                               // تعبئة/تحويل القيم عند التبديل حتى لا تتغير الجرامات فجأة (2.08: prev = الوحدة السابقة، مع وحدة «جرام»)
+  var nv = c[k], old = prev || { pMode: nv === 'pct' ? 'gkg' : 'pct', fMode: nv === 'pct' ? 'gkg' : 'pct', pBase: nv === 'ffm' ? 'bw' : 'ffm' }[k], T0;
   var r1 = function (x) { return Math.round(x * 10) / 10; }, ph = Ath.phase(AD, c.phase), w = +c.weight || 0;
   if (old !== undefined) c[k] = old; T0 = Ath.targets(ec(c), AD); if (old !== undefined) c[k] = nv;
   var d = T0.days.filter(function (x) { return x.train; })[0] || T0.days[0], rest = T0.days.filter(function (x) { return !x.train; })[0] || d;
@@ -7993,17 +8014,52 @@ function athMacroSeed(c, k) {                                     // تعبئة/
     if (!c.kcalMode) c.kcalMode = 'phase';
   }
   if (k === 'kcalMode') { if (nv === 'adj' && (c.kcalAdj == null || c.kcalAdj === '')) c.kcalAdj = Math.round(ph.adj * 100); if (nv === 'fixed' && !+c.kcalTrain) { c.kcalTrain = Math.round(d.kcal / 10) * 10; c.kcalRest = Math.round(rest.kcal / 10) * 10; } }
-  if (k === 'pMode') c.pVal = nv === 'pct' ? Math.round(d.p * 4 / d.kcal * 100) : r1(d.p / (c.pBase === 'ffm' && T0.ffm ? T0.ffm : w));
-  if (k === 'fMode') c.fVal = nv === 'pct' ? Math.round(d.f * 9 / d.kcal * 100) : r1(d.f / w);
+  if (k === 'pMode') c.pVal = nv === 'g' ? Math.round(d.p) : nv === 'pct' ? Math.round(d.p * 4 / d.kcal * 100) : r1(d.p / (c.pBase === 'ffm' && T0.ffm ? T0.ffm : w));
+  if (k === 'fMode') c.fVal = nv === 'g' ? Math.round(d.f) : nv === 'pct' ? Math.round(d.f * 9 / d.kcal * 100) : r1(d.f / w);
   if (k === 'pBase' && c.pMode !== 'pct' && T0.ffm) c.pVal = r1(d.p / (nv === 'ffm' ? T0.ffm : w));
+}
+// ---- 2.08 (ج2): المحطة ② «الأهداف والتوزيع» — الربط بالتدريب اختياري، ولوحة ماكروز بثلاث وحدات مترابطة، والكارب الباقي. بلا تغيير في معادلات المحرك.
+function athRefDays(T) { var tr = T.days.filter(function (d) { return d.train; })[0], rs = T.days.filter(function (d) { return !d.train; })[0]; if (!T.train) return [['كل الأيام', T.days[0]]]; return tr && rs ? [['يوم تدريب', tr], ['يوم راحة', rs]] : [[tr ? 'يوم تدريب' : 'يوم راحة', tr || rs]]; }
+function athTrainSw(c) {
+  var on = Ath.trainOn(c), dz = !!c.diet;
+  return '<div class="a208sw"><div><b>🏋️ ربط الحساب بجدول التدريب</b><small>' + (dz ? 'مُفعَّل لأن النظام الغذائي المختار يعتمد أنواع الأيام.' : on ? 'مُفعَّل: سعرات وكارب كل يوم حسب نوع التدريب ومدته.' : 'متوقف: كل الأيام بأهداف واحدة = الحرق الأساسي × معامل النشاط × المرحلة.') + '</small></div>'
+    + '<button type="button" class="a208tg" role="switch" data-a="athTrain" aria-checked="' + on + '" aria-label="ربط الحساب بجدول التدريب"' + (dz ? ' disabled' : '') + '><i></i></button></div>';
+}
+function athEnsureMan(c) { if (c.macroMode === 'manual') return; var ph = Ath.phase(AD, c.phase); Object.assign(c, { macroMode: 'manual', pMode: 'gkg', pBase: 'bw', pVal: ph.p, fMode: 'gkg', fVal: ph.f, kcalMode: c.kcalMode || 'phase' }); }
+function athMacro2(c) {
+  var T; try { T = Ath.targets(ec(c), AD); } catch (e) { return ''; } if (!(+c.weight > 0)) return '<p class="small">أكمل الوزن في ① لعرض الماكروز.</p>';
+  var R = athRefDays(T), man = c.macroMode === 'manual', ph = Ath.phase(AD, c.phase), km = man ? (c.kcalMode || 'phase') : 'phase', on = T.train, load = on && c.carbMethod !== 'remainder';
+  var seg = function (a, cur0, opts, lbl, k) { return '<span class="a208seg" role="radiogroup" aria-label="' + lbl + '">' + opts.map(function (o) { var y = o[0] === cur0; return '<button type="button" role="radio" data-a="' + a + '" data-v="' + (k ? k + '|' : '') + o[0] + '" aria-checked="' + y + '" class="a208b' + (y ? ' on' : '') + '">' + o[1] + '</button>'; }).join('') + '</span>'; };
+  var val = function (k) { return man ? c[k + 'Val'] : (k === 'p' ? ph.p : ph.f); }, unit = function (k) { return man ? (c[k + 'Mode'] || 'gkg') : 'gkg'; };
+  var res = function (d, x, f, lb) { return '<span class="a208r">' + (lb ? '<small class="a208dl">' + lb + '</small>' : '') + '<b>' + Math.round(x) + '</b> جم<em>' + (d.kcal > 0 ? Math.round(x * f / d.kcal * 100) : 0) + '%</em></span>'; };
+  var row = function (k, nm, f) { var u = unit(k); return '<div class="a208m a208-' + k + '"><span class="a208n"><i></i>' + nm + '</span>' + seg('athUnit', u, [['gkg', 'جم/كجم'], ['pct', '%'], ['g', 'جرام']], 'وحدة ' + nm, k)
+    + '<input class="n" type="number" min="0" step="' + (u === 'gkg' ? '0.1' : '1') + '" data-f="' + k + 'Val" value="' + esc(val(k)) + '" aria-label="' + nm + ' (' + { gkg: 'جم/كجم', pct: '% من السعرات', g: 'جرام' }[u] + ')">'
+    + '<span class="a208rs">' + R.map(function (r) { return res(r[1], r[1][k], f, R.length > 1 ? r[0] : ''); }).join('') + '</span></div>'; };
+  var h = '<div class="a208mac">' + (R.length > 1 ? '<div class="a208hd"><span></span><span></span><span></span><span class="a208rs">' + R.map(function (r) { return '<span class="a208r">' + r[0] + '</span>'; }).join('') + '</span></div>' : '')
+    + row('p', 'بروتين', 4) + row('f', 'دهون', 9)
+    + '<div class="a208m a208-c"><span class="a208n"><i></i>كارب</span><span class="a208cb">' + (load ? 'حسب حمل التدريب <button type="button" class="link" data-a="athCarb" data-v="remainder">اجعله الباقي</button>' : '<b class="a208rem">الباقي</b>' + (on ? ' <button type="button" class="link" data-a="athCarb" data-v="load">حسب حمل التدريب</button>' : '')) + '</span><span class="a208rs">' + R.map(function (r) { return res(r[1], r[1].c, 4, R.length > 1 ? r[0] : ''); }).join('') + '</span></div>';
+  h += '<div class="a208k"><span class="a208l">السعرات</span>' + seg('athKcal', km, [['phase', 'من المرحلة'], ['adj', 'تعديل %'], ['fixed', 'ثابتة']], 'مصدر السعرات') + '</div>'
+    + (km === 'adj' ? '<div class="row">' + fld('kcalAdj', 'تعديل السعرات % (− عجز / + فائض)', 'number', 'step="1"') + '</div>' : '') + (km === 'fixed' ? '<div class="row">' + fld('kcalTrain', on ? 'سعرات يوم التدريب' : 'السعرات اليومية', 'number', 'step="10"') + (on ? fld('kcalRest', 'سعرات يوم الراحة (فارغ = مثل التدريب)', 'number', 'step="10"') : '') + '</div>' : '');
+  h += R.map(function (r) { var d = r[1], pp = Math.round(d.p * 4 / d.kcal * 100), fp = Math.round(d.f * 9 / d.kcal * 100), cp = Math.max(0, 100 - pp - fp), df = Math.round(d.macroKcal - d.kcal), ok = Math.abs(df) <= Math.max(10, d.kcal * 0.01);
+    return '<div class="a208sum"><div class="a208bar" role="img" aria-label="' + esc(r[0]) + ': بروتين ' + pp + '%، دهون ' + fp + '%، كارب ' + cp + '%"><i class="p" style="width:' + pp + '%"></i><i class="f" style="width:' + fp + '%"></i><i class="c" style="width:' + cp + '%"></i></div>'
+      + '<p class="small"><b>' + esc(r[0]) + ':</b> ' + Math.round(d.kcal) + ' سعرة — ' + (ok ? '<span class="a208ok">✓ الماكروز = السعرات</span>' : '<span class="a208bad">⚠ الماكروز ' + Math.round(d.macroKcal) + ' سعرة (' + (df > 0 ? '+' : '') + df + ')</span>') + '</p></div>'; }).join('');
+  h += '<p class="small a208tip">' + (man ? 'يدوي: ' : 'حسب المرحلة (' + esc(c.phase) + '). اكتب قيمة أو غيّر الوحدة لتعديلها. ') + 'الكارب يأخذ الباقي من السعرات فيبقى المجموع 100%.' + (man ? ' <button type="button" class="link" data-a="athMacReset">↺ رجوع لقيم المرحلة</button>' : '') + '</p></div>';
+  return h;
+}
+function athSchTbl(c) {      // 2.08: جدول التدريب الأسبوعي (مشترك بين «البيانات» والمحطة ②)
+  return '<div class="tw"><table class="st sch"><tr><th class="th-o">اليوم</th><th class="th-n">نوع اليوم</th><th class="th-y">مدة التدريب (د)</th><th class="th-g">وقت التدريب</th></tr>' + c.schedule.map(function (s, i) { return '<tr><td class="g">' + AD.days[i] + '</td><td><select data-sch="' + i + ',type" aria-label="نوع يوم ' + AD.days[i] + '">' + AD.dayTypes.map(function (d) { return '<option ' + (d.n === s.type ? 'selected' : '') + '>' + esc(d.n) + '</option>'; }).join('') + '</select></td><td><input type="number" min="0" step="5" data-sch="' + i + ',min" aria-label="مدة التدريب يوم ' + AD.days[i] + ' (دقيقة)" value="' + (s.min || 0) + '"></td><td><input type="time" data-sch="' + i + ',time" aria-label="وقت التدريب يوم ' + AD.days[i] + '" value="' + esc(s.time || '') + '"></td></tr>'; }).join('') + '</table></div>';
+}
+function athMealsTbl(c) {      // 2.08: جدول توزيع الوجبات (مشترك)؛ عمود واحد «النسبة» حين يكون الربط بالتدريب متوقفاً
+  var pc = function (v) { return v === '' || v == null ? '' : Math.round(+v * 100); }, cols = Ath.trainOn(c) ? ['rest', 'train'] : ['rest'];
+  var AM = athAm(c), amG = AM.g, amSum = function () { return '<tr class="amsum"><td><b>المجموع</b></td><td></td><td></td>' + cols.map(function (arr) { return [0, 1, 2].map(function (k) { return '<td data-ams="' + arr + ',' + k + '">' + athAmTot(AM.tot(arr, k)) + '</td>'; }).join(''); }).join('') + '<td></td></tr>'; };      // 2.08 (ج1): مجموع كل عمود وجرامات كل خانة
+  return '<div class="tw"><table class="st sch"><tr><th class="th-o">الوجبة</th><th class="th-n">الوقت</th><th class="th-g">فعّالة</th>' + cols.map(function (arr) { return '<th class="th-y" colspan="3">' + (cols.length < 2 ? 'النسبة' : arr === 'rest' ? 'راحة' : 'تدريب') + ' % (ب/ك/د)</th>'; }).join('') + '<th class="th-o"></th></tr>' + c.athMeals.map(function (m, i) { var cell = function (arr, k) { var gm = amG(arr, i, k); return '<td><input type="number" min="0" max="100" data-am="' + i + ',' + arr + ',' + k + '" aria-label="' + esc(m.n) + ' — ' + (arr === 'rest' ? 'راحة' : 'تدريب') + ' % ' + ['بروتين', 'كارب', 'دهون'][k] + '" value="' + pc(m[arr][k]) + '">' + '<small class="amg">' + (gm != null ? gm + ' جم' : '') + '</small>' + '</td>'; }; return '<tr><td><input data-am="' + i + ',n" aria-label="اسم الوجبة ' + (i + 1) + '" value="' + esc(m.n) + '"></td><td><input type="time" data-am="' + i + ',t" aria-label="وقت ' + esc(m.n) + '" value="' + esc(m.t) + '"></td><td><input type="checkbox" data-am="' + i + ',on" aria-label="' + esc(m.n) + ' فعّالة" ' + (m.on ? 'checked' : '') + '></td>' + cols.map(function (arr) { return [0, 1, 2].map(function (k) { return cell(arr, k); }).join(''); }).join('') + '<td><button class="r sm" data-a="athMealDel" data-i="' + i + '" title="حذف الوجبة">×</button></td></tr>'; }).join('') + amSum() + '</table></div><p class="small">' + (cols.length < 2 ? 'الجرامات تحت كل نسبة لليوم.' : 'الجرامات تحت كل نسبة لأول يوم تدريب ولأول يوم راحة.') + ' إن لم يكن المجموع 100% تُحسب كل نسبة من مجموعها (مثلاً 25 من 80 = 31%). اسم الوجبة يحدد نوعها: «إفطار/غداء/عشاء/بعد التمرين/ليلي»، وأي اسم آخر سناك.</p><p><button class="sec sm" data-a="athMealAdd">+ إضافة وجبة</button></p>';
 }
 function athClientTab(c) {
   var foods = AD.foods.map(function (f) { return '<option value="' + esc(f.n) + '">'; }).join(''), pc = function (v) { return v === '' || v == null ? '' : Math.round(+v * 100); };
-  var sch = '<div class="tw"><table class="st sch"><tr><th class="th-o">اليوم</th><th class="th-n">نوع اليوم</th><th class="th-y">مدة التدريب (د)</th><th class="th-g">وقت التدريب</th></tr>' + c.schedule.map(function (s, i) { return '<tr><td class="g">' + AD.days[i] + '</td><td><select data-sch="' + i + ',type" aria-label="نوع يوم ' + AD.days[i] + '">' + AD.dayTypes.map(function (d) { return '<option ' + (d.n === s.type ? 'selected' : '') + '>' + esc(d.n) + '</option>'; }).join('') + '</select></td><td><input type="number" min="0" step="5" data-sch="' + i + ',min" aria-label="مدة التدريب يوم ' + AD.days[i] + ' (دقيقة)" value="' + (s.min || 0) + '"></td><td><input type="time" data-sch="' + i + ',time" aria-label="وقت التدريب يوم ' + AD.days[i] + '" value="' + esc(s.time || '') + '"></td></tr>'; }).join('') + '</table></div>';
-  var AM = athAm(c), amG = AM.g, amSum = function () { return '<tr class="amsum"><td><b>المجموع</b></td><td></td><td></td>' + ['rest', 'train'].map(function (arr) { return [0, 1, 2].map(function (k) { return '<td data-ams="' + arr + ',' + k + '">' + athAmTot(AM.tot(arr, k)) + '</td>'; }).join(''); }).join('') + '<td></td></tr>'; };      // 2.08 (ج1): مجموع كل عمود وجرامات كل خانة
-  var ml = '<div class="tw"><table class="st sch"><tr><th class="th-o">الوجبة</th><th class="th-n">الوقت</th><th class="th-g">فعّالة</th><th class="th-y" colspan="3">راحة % (ب/ك/د)</th><th class="th-y" colspan="3">تدريب % (ب/ك/د)</th><th class="th-o"></th></tr>' + c.athMeals.map(function (m, i) { var cell = function (arr, k) { var gm = amG(arr, i, k); return '<td><input type="number" min="0" max="100" data-am="' + i + ',' + arr + ',' + k + '" aria-label="' + esc(m.n) + ' — ' + (arr === 'rest' ? 'راحة' : 'تدريب') + ' % ' + ['بروتين', 'كارب', 'دهون'][k] + '" value="' + pc(m[arr][k]) + '">' + '<small class="amg">' + (gm != null ? gm + ' جم' : '') + '</small>' + '</td>'; }; return '<tr><td><input data-am="' + i + ',n" aria-label="اسم الوجبة ' + (i + 1) + '" value="' + esc(m.n) + '"></td><td><input type="time" data-am="' + i + ',t" aria-label="وقت ' + esc(m.n) + '" value="' + esc(m.t) + '"></td><td><input type="checkbox" data-am="' + i + ',on" aria-label="' + esc(m.n) + ' فعّالة" ' + (m.on ? 'checked' : '') + '></td>' + [0, 1, 2].map(function (k) { return cell('rest', k); }).join('') + [0, 1, 2].map(function (k) { return cell('train', k); }).join('') + '<td><button class="r sm" data-a="athMealDel" data-i="' + i + '" title="حذف الوجبة">×</button></td></tr>'; }).join('') + amSum() + '</table></div><p class="small">الجرامات تحت كل نسبة لأول يوم تدريب ولأول يوم راحة. إن لم يكن المجموع 100% تُحسب كل نسبة من مجموعها (مثلاً 25 من 80 = 31%). اسم الوجبة يحدد نوعها: «إفطار/غداء/عشاء/بعد التمرين/ليلي»، وأي اسم آخر سناك.</p><p><button class="sec sm" data-a="athMealAdd">+ إضافة وجبة</button></p>';
-  return '<datalist id="dl_af">' + foods + '</datalist><div class="row">' + fld('name', 'الاسم') + fld('phone', 'الجوال') + sel('sex', 'الجنس', ['ذكر', 'أنثى']) + fld('age', 'العمر', 'number', 'placeholder="مثال: 28"') + fld('weight', 'الوزن (كجم)', 'number', 'step="0.1" placeholder="مثال: 80"') + fld('height', 'الطول (سم)', 'number', 'placeholder="مثال: 178"') + fld('bf', 'نسبة الدهون % (اختياري)', 'number', 'step="0.1"') + sel('bmrF', 'صيغة الحرق الأساسي (مع نسبة الدهون)', ['katch', 'cunningham', 'mifflin'], function (o) { return [o, o === 'katch' ? 'Katch-McArdle (370 + 21.6×الكتلة الخالية)' : o === 'cunningham' ? 'Cunningham (500 + 22×الكتلة الخالية)' : 'Mifflin-St Jeor']; }) + fld('sport', 'الرياضة') + sel('phase', 'المرحلة', AD.phases.map(function (p) { return p.n; })) + sel('carbMethod', 'طريقة حساب الكارب', ['load', 'remainder'], function (o) { return [o, o === 'load' ? 'حسب حمل التدريب (جم/كجم)' : 'الباقي من السعرات']; }) + '</div>' + athMacroBox(c)
-    + '<div id="atg">' + athTargetsBox(c) + '</div><h3>جدول التدريب الأسبوعي</h3>' + wdPropHtml(c) + '<div class="schc">' + sch + '</div>' + '<div class="row"><div><label for="f-amc">عدد الوجبات الفعّالة يومياً</label><select id="f-amc" data-amc>' + [2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<option ' + (n === c.athMeals.filter(function (m) { return m.on; }).length ? 'selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div></div><details class="addbox" data-md="1" ' + (S.mealsOpen ? 'open' : '') + '><summary><b>توزيع الوجبات</b> (الأسماء والأوقات والتفعيل ونسب الماكروز) — ' + c.athMeals.filter(function (m) { return m.on; }).length + ' فعّالة من ' + c.athMeals.length + '</summary>' + ml + '</details>'
+  var sch = athSchTbl(c);
+  var ml = athMealsTbl(c);
+  return '<datalist id="dl_af">' + foods + '</datalist><div class="row">' + fld('name', 'الاسم') + fld('phone', 'الجوال') + sel('sex', 'الجنس', ['ذكر', 'أنثى']) + fld('age', 'العمر', 'number', 'placeholder="مثال: 28"') + fld('weight', 'الوزن (كجم)', 'number', 'step="0.1" placeholder="مثال: 80"') + fld('height', 'الطول (سم)', 'number', 'placeholder="مثال: 178"') + fld('bf', 'نسبة الدهون % (اختياري)', 'number', 'step="0.1"') + sel('bmrF', 'صيغة الحرق الأساسي (مع نسبة الدهون)', ['katch', 'cunningham', 'mifflin'], function (o) { return [o, o === 'katch' ? 'Katch-McArdle (370 + 21.6×الكتلة الخالية)' : o === 'cunningham' ? 'Cunningham (500 + 22×الكتلة الخالية)' : 'Mifflin-St Jeor']; }) + fld('sport', 'الرياضة') + sel('phase', 'المرحلة', AD.phases.map(function (p) { return p.n; })) + (Ath.trainOn(c) ? sel('carbMethod', 'طريقة حساب الكارب', ['load', 'remainder'], function (o) { return [o, o === 'load' ? 'حسب حمل التدريب (جم/كجم)' : 'الباقي من السعرات']; }) : sel('activity', 'معامل النشاط', D.settings.activity.map(function (a) { return a[0]; }))) + '</div>' + athMacroBox(c)
+    + '<div id="atg">' + athTargetsBox(c) + '</div>' + athTrainSw(c) + (Ath.trainOn(c) ? '<h3>جدول التدريب الأسبوعي</h3>' + wdPropHtml(c) + '<div class="schc">' + sch + '</div>' : '') + '<div class="row"><div><label for="f-amc">عدد الوجبات الفعّالة يومياً</label><select id="f-amc" data-amc>' + [2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<option ' + (n === c.athMeals.filter(function (m) { return m.on; }).length ? 'selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div></div><details class="addbox" data-md="1" ' + (S.mealsOpen ? 'open' : '') + '><summary><b>توزيع الوجبات</b> (الأسماء والأوقات والتفعيل ونسب الماكروز) — ' + c.athMeals.filter(function (m) { return m.on; }).length + ' فعّالة من ' + c.athMeals.length + '</summary>' + ml + '</details>'
     + '<div class="row"><div><label for="f-love">أصناف مفضّلة (اكتب واضغط Enter)</label><input id="f-love" list="dl_af" data-add="love">' + chips('love', c.love) + '</div><div><label for="f-avoid">أصناف يتجنبها</label><input id="f-avoid" list="dl_af" data-add="avoid">' + chips('avoid', c.avoid) + '</div><div><label for="f-keywords">كلمات استبعاد إضافية</label><input id="f-keywords" data-f="keywords" value="' + esc(c.keywords) + '" placeholder="مثال: سمك، لوز"></div></div><label for="f-notes">ملاحظات</label><textarea id="f-notes" data-f="notes" rows="1">' + esc(c.notes) + '</textarea><p>' + rdGenBtns(c) + '</p>';
 }
 function athAm(c) {      // 2.08 (ج1): يطابق Ath.mealTargets — نصيب الوجبة = نسبتها ÷ مجموع نسب الوجبات الفعّالة، لأول يوم تدريب ولأول يوم راحة
@@ -8065,6 +8121,7 @@ function athRenderRes(inp) {
 function athPick(box, opt) { var inp = box.parentNode.querySelector('.fsearch'), f = athFoodById(opt.dataset.id); inp.value = f.n; inp.dataset.id = f.id; box.classList.remove('on'); var g = $('#aaddg_' + inp.dataset.fp.replace(',', '_')); if (g) { g.focus(); g.select(); } }
 function athFoodById(id) { return AD.foods.filter(function (f) { return f.id === id; })[0]; }
 document.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('fsearch')) athRenderRes(e.target); });
+document.addEventListener('focusin', function (e) { var t = e.target; if (t && t.dataset && (t.dataset.f === 'pMode' || t.dataset.f === 'fMode' || t.dataset.f === 'pBase')) t.dataset.prev = t.value; });      // 2.08: الوحدة السابقة لتحويل القيمة بدقة
 document.addEventListener('input', function (e) { var t = e.target; if (t.classList && t.classList.contains('fsearch')) { t.dataset.id = ''; athRenderRes(t); } });
 document.addEventListener('mousedown', function (e) { var o = e.target.closest && e.target.closest('.fopt'); if (o) { e.preventDefault(); athPick(o.parentNode, o); } else if (!(e.target.closest && e.target.closest('.fpick'))) document.querySelectorAll('.fres.on').forEach(function (b) { b.classList.remove('on'); }); });
 document.addEventListener('keydown', function (e) {
@@ -8078,13 +8135,20 @@ Object.assign(A, {
   athDel: function (v, el) { var c = cur(); Ath.delItem(c.plan, AD, +el.dataset.d, +el.dataset.m, +el.dataset.i); save(); main(); },
   athAdd: function (v, el) { var c = cur(), d = +el.dataset.d, m = +el.dataset.m, inp = $('#aadd_' + d + '_' + m), f = inp.dataset.id ? AD.foods.filter(function (x) { return x.id === inp.dataset.id; })[0] : null; if (!f || f.n !== inp.value.trim()) f = athFoodByName(inp.value.trim()) || athFind(inp.value, 1)[0]; var g = +$('#aaddg_' + d + '_' + m).value || 100; if (!f) { toast('اختر صنفاً من القائمة أو اكتب جزءاً من اسمه'); return; } Ath.addItem(c.plan, AD, d, m, f.id, g); save(); main(); toast('أُضيف «' + f.n + '» ' + g + ' جم'); },
   athRefit: function (v, el) { var c = cur(), lk = c.plan.days[+el.dataset.d].meals[+el.dataset.m].items.filter(function (x) { return x.lock; }).length; Ath.refitMeal(c.plan, AD, +el.dataset.d, +el.dataset.m); save(); main(); toast(lk ? 'ضُبطت الجرامات على هدف الوجبة، وبقي ' + lk + ' صنف مثبّت 🔒 كما كتبته' : 'أُعيد ضبط الجرامات على هدف الوجبة'); },
+  athTrain: function () { var c = cur(); if (c.diet) return; c.trainLink = !Ath.trainOn(c); save(); main(); toast(c.trainLink ? 'فُعِّل الربط بجدول التدريب: سعرات وكارب كل يوم حسب التدريب' : 'أُوقف الربط بالتدريب: كل الأيام بأهداف واحدة'); },
+  athUnit: function (v) { var c = cur(), q = v.split('|'), k = q[0], nu = q[1]; athEnsureMan(c); var T = Ath.targets(ec(c), AD), d = athRefDays(T)[0][1], gr = d[k], base = k === 'p' && c.pBase === 'ffm' && T.ffm ? T.ffm : (+c.weight || 1); c[k + 'Mode'] = nu; c[k + 'Val'] = nu === 'g' ? Math.round(gr) : nu === 'pct' ? Math.round(gr * (k === 'p' ? 4 : 9) / d.kcal * 100) : Math.round(gr / base * 10) / 10; save(); main(); },
+  athKcal: function (v) { var c = cur(); athEnsureMan(c); c.kcalMode = v; athMacroSeed(c, 'kcalMode'); if (v === 'fixed' && !Ath.trainOn(c)) c.kcalRest = ''; save(); main(); },
+  athCarb: function (v) { var c = cur(); c.carbMethod = v; save(); main(); },
+  athMacReset: function () { var c = cur(); c.macroMode = 'phase'; save(); main(); toast('عادت الماكروز لقيم المرحلة'); },
   athLock: function (v, el) { var c = cur(); Ath.toggleLock(c.plan, +el.dataset.d, +el.dataset.m, +el.dataset.i); save(); main(); toast('أُلغي التثبيت؛ سيُضبط هذا الصنف تلقائياً'); },
   athRenMeal: function (v, el) { var c = cur(), si = +el.dataset.s, cur0 = mealNm(c.plan, { si: si, name: c.plan.days[0].meals.filter(function (x) { return x.si === si; })[0].name }), r = ask('اسم الوجبة الظاهر للعميل في كل الأيام (اتركه فارغاً للرجوع للأصلي):', cur0); if (r !== null) setName(c, 'meal', si, r); },
   athRenItem: function (v, el) { var c = cur(), it = c.plan.days[+el.dataset.d].meals[+el.dataset.m].items[+el.dataset.i], r = ask('الاسم الظاهر لهذا الصنف (اتركه فارغاً للرجوع للأصلي):', it.label || it.n); if (r !== null) { if (r) it.label = r; else delete it.label; save(); main(); } }
 });
 document.addEventListener('change', function (e) {
   var t = e.target, c = cur(); if (!c || c.kind !== 'athlete') return; var refresh = function () { var b = $('#atg'); if (b) b.innerHTML = athTargetsBox(c); };
-  if (t.dataset.f) { if (['macroMode', 'kcalMode', 'pMode', 'fMode', 'pBase'].indexOf(t.dataset.f) >= 0) { athMacroSeed(c, t.dataset.f); save(); main(); return; } if ((t.dataset.f === 'bf' || t.dataset.f === 'bmrF') && c.macroMode === 'manual') { main(); return; } refresh(); return; }
+  if (t.dataset.f) { if ((t.dataset.f === 'pVal' || t.dataset.f === 'fVal') && c.macroMode !== 'manual') { var v0 = c[t.dataset.f]; athEnsureMan(c); c[t.dataset.f] = v0; save(); main(); return; }      // 2.08: الكتابة في لوحة الماكروز تحوّل إلى يدوي
+    if (document.querySelector('.a208') && ['pVal', 'fVal', 'kcalAdj', 'kcalTrain', 'kcalRest', 'activity', 'phase', 'bf', 'bmrF'].indexOf(t.dataset.f) >= 0) { save(); main(); return; }
+    if (['macroMode', 'kcalMode', 'pMode', 'fMode', 'pBase'].indexOf(t.dataset.f) >= 0) { athMacroSeed(c, t.dataset.f, t.dataset.prev); save(); main(); return; } if ((t.dataset.f === 'bf' || t.dataset.f === 'bmrF') && c.macroMode === 'manual') { main(); return; } refresh(); return; }
   if (t.dataset.sch) { var q = t.dataset.sch.split(','); c.schedule[+q[0]][q[1]] = q[1] === 'min' ? (+t.value || 0) : t.value; save(); refresh(); return; }
   if (t.dataset.am) { var a = t.dataset.am.split(','), m = c.athMeals[+a[0]]; if (a[1] === 'n' || a[1] === 't') m[a[1]] = t.value; else if (a[1] === 'on') m.on = t.checked; else m[a[1]][+a[2]] = Math.max(0, +t.value || 0) / 100; save(); athAmLive(c); return; }
   if (t.dataset.ag) { var g = t.dataset.ag.split(',').map(Number); Ath.setGrams(c.plan, AD, g[0], g[1], g[2], +t.value || 0); save(); main(); return; }
@@ -8093,6 +8157,7 @@ document.addEventListener('change', function (e) {
 document.addEventListener('input', function (e) { var t = e.target, c = cur(); if (c && c.kind === 'athlete' && t.dataset.f && (t.type === 'number' || t.dataset.num)) { var b = $('#atg'); if (b) b.innerHTML = athTargetsBox(c); } });
 
 // ================= إدارة أغذية الرياضيين (استيراد xlsx/csv + اختيار المدير + إخفاء المستخدم) =================
+AD.activity = D.settings.activity;      // 2.08 (ج2، قرار المالك): معاملات النشاط نفسها في نظام الحصص، تُستعمل حين يكون الربط بالتدريب متوقفاً
 Ath.prepare(AD, window.AthImport); var BASEAF = JSON.parse(JSON.stringify(AD.foods)), ROLES = { p: 'بروتين', c: 'كارب', f: 'دهون', v: 'خضار', x: 'أخرى (لا يُخطَّط تلقائياً)' }, MEALN = { B: 'فطور', L: 'غداء', D: 'عشاء', S1: 'سناك1', S2: 'سناك2', N: 'ليلي' }, DEFMEALS = { p: ['L', 'D'], c: ['L', 'D'], f: ['B', 'L', 'D'], v: ['L', 'D'], x: [] };
 function athSet() { S.settings.ath = S.settings.ath || { foods: [], hidden: [] }; S.settings.ath.foods = S.settings.ath.foods || []; S.settings.ath.hidden = S.settings.ath.hidden || []; return S.settings.ath; }
 function impFiltered() {
@@ -10255,7 +10320,7 @@ document.addEventListener('keydown', function (e) { var t = e.target; if (e.key 
 var WK = { pick: false, rem: {}, told: '', all: false, form: null };
 var WK_TYPES = ['متابعة', 'أول زيارة', 'قياس وتحاليل', 'استشارة أونلاين'];
 var WK_RX = { ex: ['kcalManual', 'macroMode', 'proGkg', 'proGkgOb', 'proRef', 'fatPct', 'choPct', 'proPct', 'meals', 'favMeals', 'excludedMeals', 'noBank', 'cuisine', 'budget', 'life', 'exotic', 'baseCounts', 'dayCounts', 'diet'],
-  athlete: ['phase', 'carbMethod', 'schedule', 'athMeals', 'macroMode', 'pBase', 'pMode', 'pVal', 'fMode', 'fVal', 'kcalMode', 'kcalAdj', 'kcalTrain', 'kcalRest', 'diet'] };
+  athlete: ['phase', 'carbMethod', 'trainLink', 'activity', 'schedule', 'athMeals', 'macroMode', 'pBase', 'pMode', 'pVal', 'fMode', 'fVal', 'kcalMode', 'kcalAdj', 'kcalTrain', 'kcalRest', 'diet'] };
 function wkKind(c) { return c.kind === 'athlete' ? 'athlete' : 'ex'; }
 function wkClone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
 function wkKcal(p) { if (!p) return 0; if (p.targets) return Math.round(p.targets.kcal || 0); var d = p.T && p.T.days || []; return d.length ? Math.round(d.reduce(function (a, x) { return a + (x.kcal || 0); }, 0) / d.length) : 0; }
@@ -15620,9 +15685,14 @@ function genAthRev(c, g) {
     + '<div class="ucard genrev"><h3>المستبعد (' + L.length + ')</h3>' + (L.length ? '<ul class="gxl">' + L.map(function (x) { return '<li class="gx gx-' + (x.k === 'kw' ? 'kw' : 'avoid') + '"><b>' + esc(x.n) + '</b> <span class="gxk">' + (x.k === 'kw' ? 'كلمة مستبعدة' : 'لا يحبه') + '</span>' + (x.k === 'avoid' ? ' <button class="link" data-a="genUnex" data-v="' + esc(x.n) + '">إرجاع</button>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="small">لا أصناف مستبعدة.</p>')
     + '<p class="small">الحساسية والكلمات المستبعدة تُعدَّل من «البيانات».</p><p class="genfoot">' + (g.rev ? '<span class="ok">✔ اعتمدتَ الفحص</span> ' : '') + '<button data-a="genRevOk">اعتمد الفحص والتالي ›</button></p></div>';
 }
-function genAthSetup(c, g) {
-  return '<div class="ucard gensetup">' + genKindCards(c) + '<h3>إعداد نظام الجرامات</h3><div class="row">' + fld('bf', 'نسبة الدهون % (اختياري)', 'number', 'step="0.1"') + fld('sport', 'الرياضة') + sel('phase', 'المرحلة', AD.phases.map(function (p) { return p.n; })) + sel('bmrF', 'صيغة الحرق الأساسي (مع نسبة الدهون)', ['katch', 'cunningham', 'mifflin'], function (o) { return [o, o === 'katch' ? 'Katch-McArdle' : o === 'cunningham' ? 'Cunningham' : 'Mifflin-St Jeor']; }) + '</div>'
-    + '<p class="small">جدول التدريب والماكروز التفصيلية في «البيانات». شكل الأسبوع يتبع جدول التدريب (أيام تدريب وراحة).</p><p class="genfoot"><button data-a="genStep" data-v="3">التالي: الفحص ›</button></p></div>';
+function genAthSetup(c, g) {      // 2.08 (ج2): المحطة ② «الأهداف والتوزيع» — كل ما يحدد الأرقام هنا بدل «البيانات»، والتدريب اختياري
+  var on = Ath.trainOn(c), n = c.athMeals.filter(function (m) { return m.on; }).length;
+  return '<div class="ucard gensetup a208">' + genKindCards(c) + '<h3>الأهداف والتوزيع</h3><div class="row">' + sel('phase', 'المرحلة', AD.phases.map(function (p) { return p.n; })) + (on ? '' : sel('activity', 'معامل النشاط', D.settings.activity.map(function (a) { return a[0]; }))) + '</div>'
+    + '<details class="a208adv"><summary>متقدم: نسبة الدهون وصيغة الحرق والرياضة</summary><div class="row">' + fld('bf', 'نسبة الدهون % (اختياري)', 'number', 'step="0.1"') + sel('bmrF', 'صيغة الحرق الأساسي (مع نسبة الدهون)', ['katch', 'cunningham', 'mifflin'], function (o) { return [o, o === 'katch' ? 'Katch-McArdle' : o === 'cunningham' ? 'Cunningham' : 'Mifflin-St Jeor']; }) + fld('sport', 'الرياضة') + '</div></details>'
+    + athTrainSw(c) + (on && !c.diet ? '<div class="schc">' + athSchTbl(c) + '</div>' : '')
+    + '<h4 class="a208h">الماكروز</h4>' + athMacro2(c)
+    + '<h4 class="a208h">توزيع الوجبات</h4><div class="row"><div><label for="g-amc">عدد الوجبات يومياً</label><select id="g-amc" data-amc>' + [2, 3, 4, 5, 6, 7, 8].map(function (k) { return '<option ' + (k === n ? 'selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div></div>' + athMealsTbl(c)
+    + '<p class="genfoot"><button data-a="genStep" data-v="3">التالي: الفحص ›</button></p></div>';
 }
 function genAthPlan(c, g) {
   var ck = genAthPlanCk(c), po = planOf(c);

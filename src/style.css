@@ -576,3 +576,20 @@ header .hdast{display:none!important}
 .st.sch .amg{display:block;font-size:11px;line-height:1.3;color:#69767b;font-variant-numeric:tabular-nums;margin-top:2px}
 .st.sch .amsum td{font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}.st.sch .amsum .amok{color:#0f8a66}.st.sch .amsum .amwarn{color:#b45309;background:#fff7e6;padding:2px 6px;border-radius:6px}
 .at .alk{min-width:32px;min-height:32px;padding:0 6px;margin-inline-start:4px}
+/* 2.08 (ج2) المحطة ② «الأهداف والتوزيع» لنظام الجرامات. (أزرار المقطع والمفتاح بمحدِّد :not(#…) على طريقة الثيمات حتى لا تلوّنها قواعد الأزرار العامة) */
+.a208sw{display:flex;align-items:center;gap:14px;border:1px solid #e3e9e7;border-radius:14px;padding:12px 14px;margin:12px 0}.a208sw small{display:block;color:#5f6e73;font-size:13px;margin-top:2px}.a208sw>div{flex:1}
+html:not(#mxz):not(#mxy):not(#mxw) .a208sw button.a208tg{flex:0 0 52px;width:52px;min-width:52px;height:30px;min-height:30px;border-radius:999px!important;border:0!important;background:#b9c5c1!important;box-shadow:none!important;position:relative;cursor:pointer;padding:0!important}
+.a208sw .a208tg i{position:absolute;top:3px;inset-inline-end:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-end .15s}
+html:not(#mxz):not(#mxy):not(#mxw) .a208sw button.a208tg[aria-checked="true"]{background:#0f8a66!important}.a208sw .a208tg[aria-checked="true"] i{inset-inline-end:25px}.a208sw .a208tg:disabled{opacity:.6;cursor:not-allowed}
+.a208h{margin:18px 0 6px}.a208adv{margin:6px 0}.a208adv summary{cursor:pointer;font-size:13.5px;color:#5f6e73}
+.a208mac{display:flex;flex-direction:column;gap:2px}.a208m,.a208hd{display:grid;grid-template-columns:110px auto 90px 1fr;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #e3e9e7}.a208hd{border:0;padding:0;font-size:12px;color:#5f6e73}
+.a208n{font-weight:700;white-space:nowrap}.a208n i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:8px;vertical-align:middle}.a208-p .a208n i{background:#2f80ed}.a208-f .a208n i{background:#8a6c00}.a208-c .a208n i{background:#c4661b}
+.a208seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+html:not(#mxz):not(#mxy):not(#mxw) .a208seg button.a208b{min-height:34px;padding:4px 12px!important;border-radius:999px!important;border:1px solid #d3dde5!important;background:#fff!important;color:#102d3b!important;box-shadow:none!important;font:inherit;font-size:13px!important;font-weight:400;cursor:pointer}
+html:not(#mxz):not(#mxy):not(#mxw) .a208seg button.a208b.on{background:#102d3b!important;color:#fff!important;border-color:#102d3b!important;font-weight:700}
+html .a208seg button.a208b:focus-visible{outline:2px solid #0f8a66;outline-offset:2px}
+.a208m input.n{width:90px;text-align:center;font-weight:700}.a208rs{display:flex;gap:16px;justify-content:flex-end;font-variant-numeric:tabular-nums}.a208r{min-width:92px;text-align:center}.a208r b{font-size:16px}.a208dl{display:none;font-size:11px;color:#5f6e73}.a208r em{font-style:normal;color:#5f6e73;font-size:12px;margin-inline-start:6px}
+.a208rem{background:#fdf0e5;color:#c4661b;border-radius:999px;padding:1px 10px;font-size:12px}.a208cb{grid-column:span 2;font-size:13px}
+.a208k{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px}.a208l{font-size:13px;color:#5f6e73}
+.a208sum{margin-top:8px}.a208bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#f4f7f6}.a208bar .p{background:#2f80ed}.a208bar .f{background:#d4a800}.a208bar .c{background:#c4661b}.a208sum p{margin:4px 0 0}.a208ok{color:#0f8a66;font-weight:700}.a208bad{color:#b45309;font-weight:700}.a208tip{margin-top:8px}
+@media (max-width:900px){.a208m{grid-template-columns:1fr auto;row-gap:6px}.a208hd{display:none}.a208m .a208seg{grid-column:1/-1}.a208rs{grid-column:1/-1;justify-content:flex-start}.a208cb{grid-column:1/-1}.a208r{min-width:0;text-align:start}.a208dl{display:block!important}}
