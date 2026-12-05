@@ -1202,3 +1202,14 @@ html:has(.scr.qz),body:has(.scr.qz){background:#fff!important}body:has(.scr.qz):
 .composer .czmic:active{transform:scale(.95)}.composer .czmic:focus-visible{outline:2px solid #66DEA9;outline-offset:2px}
 /* 2.22: الضغط المطوّل على الميكروفون لا يفتح قائمة النظام ولا يحدّد نصاً */
 .composer .czmic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* 2.24 منبّه موعد المتابعة: ذهبي دافئ مختلف عن كل التذكيرات (في كل الثيمات) */
+html body .alm.alm-appt{background:radial-gradient(70% 50% at 50% 30%,rgba(255,196,77,.35),transparent 70%),rgba(26,16,4,.9);color:#fff}
+html body .alm.alm-appt .alm-rings i{border-color:#FFC44D}
+html body .alm.alm-appt .alm-card{background:linear-gradient(160deg,#FFE7A3 0%,#FFC44D 45%,#F59E0B 100%);border:1px solid rgba(255,236,179,.9);color:#3B2300;box-shadow:0 0 0 6px rgba(255,196,77,.18),0 24px 70px rgba(245,158,11,.45)}
+html body .alm.alm-appt .alm-tag{align-self:center;padding:4px 12px;border-radius:999px;background:rgba(59,35,0,.12);color:#5A3600;font-size:calc(13px*var(--fs));font-weight:700}
+html body .alm.alm-appt .alm-ic{background:#3B2300;color:#FFD66B;box-shadow:0 8px 24px rgba(59,35,0,.35)}
+html body .alm.alm-appt .alm-when{font-size:calc(20px*var(--fs));font-weight:800;color:#5A3600}
+html body .alm.alm-appt .alm-time{color:#2A1800;font-size:calc(52px*var(--fs))}
+html body .alm.alm-appt h1{color:#2A1800}html body .alm.alm-appt p{color:#5A3600}html body .alm.alm-appt .alm-ok{font-weight:700;color:#14532D}
+html body .alm.alm-appt .btn.full{background:#2A1800!important;color:#FFD66B!important;border:0!important;box-shadow:0 8px 20px rgba(42,24,0,.35)}
+html body .alm.alm-appt .btn.sec{background:rgba(255,255,255,.55)!important;color:#3B2300!important;border:1px solid rgba(59,35,0,.25)!important}

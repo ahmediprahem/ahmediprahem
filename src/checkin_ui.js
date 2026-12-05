@@ -133,18 +133,25 @@ Object.assign(A, { ciZoom: function (v, el) { var o = document.createElement('di
 // ---- 0.54: متابعة أسبوعية ثابتة (تُنشئ مواعيد 4 أسابيع)، ووقت الرد اليومي، وتأكيد العميل قبل الموعد بيوم — كلها تصل «زنها»
 var AP_MODES = ['في العيادة', 'مكالمة', 'فيديو', 'شات'];
 function apUp(c) { var now = Date.now(); return (c.appts || []).filter(function (a) { return !a.st && wkAt(a) >= now - 3600000; }).sort(function (a, b) { return wkAt(a) - wkAt(b); }).slice(0, 8); }
+// 2.24 تذكير العميل بموعد المتابعة: إعداد عام (HX.st.apRem) ويُخصَّص أو يُقفل لعميل بعينه (c.apRem)؛ يصل مع المواعيد فيضبطه تطبيق «زنها» (المحطة تعرف الوقت فقط)
+function apRemG() { var g = (HX.st && HX.st.apRem) || {}; return g.off ? 0 : { d: g.d == null ? 1 : +g.d, t: g.t || '20:00' }; }
+function apRemOf(c) { var r = c && c.apRem; return r && r.m === 'off' ? 0 : r && r.m === 'cus' ? { d: +r.d || 0, t: r.t || '20:00' } : apRemG(); }
+function apRemTxt(r) { if (!r) return 'بدون تذكير'; var m = /^(\d{1,2}):(\d{2})/.exec(r.t) || [0, 20, '00'], h = +m[1]; return (r.d === 2 ? 'قبلها بيومين' : r.d === 1 ? 'قبلها بيوم' : 'يوم الموعد') + ' الساعة ' + ((h % 12) || 12) + ':' + m[2] + (h < 12 ? ' ص' : ' م'); }
+function apRemSel(id, r) { return '<select id="' + id + '_d"><option value="1"' + (r.d === 1 ? ' selected' : '') + '>قبلها بيوم</option><option value="2"' + (r.d === 2 ? ' selected' : '') + '>قبلها بيومين</option><option value="0"' + (r.d === 0 ? ' selected' : '') + '>يوم الموعد نفسه</option></select><input id="' + id + '_t" type="time" step="900" value="' + esc(r.t) + '" aria-label="ساعة التذكير">'; }
 function hxApptSync(c, force) {
   if (!c || !c.hx || typeof hxSend !== 'function') return Promise.resolve();
-  var list = apUp(c).map(function (a) { return { id: a.id, d: a.d, t: a.t, type: a.type || 'متابعة', mode: a.mode || '', conf: a.conf || '' }; }), reply = (HX.st && HX.st.replyAt) || '', sig = JSON.stringify(list) + reply;
+  var list = apUp(c).map(function (a) { return { id: a.id, d: a.d, t: a.t, type: a.type || 'متابعة', mode: a.mode || '', conf: a.conf || '' }; }), reply = (HX.st && HX.st.replyAt) || '', rem = apRemOf(c), sig = JSON.stringify(list) + reply + JSON.stringify(rem);
   if (!force && c.hx.apSig === sig) return Promise.resolve(); c.hx.apSig = sig; persist(c);
-  return hxSend(c, { t: 'appt', list: list, reply: reply }).catch(function () { c.hx.apSig = ''; });
+  return hxSend(c, { t: 'appt', list: list, reply: reply, rem: rem }).catch(function () { c.hx.apSig = ''; });
 }
 function hxApptSyncAll(force) { S.clients.forEach(function (c) { if (c.hx && c.hx.planV) hxApptSync(c, force); }); }
 ['wkAdd', 'wkDel', 'wkSt'].forEach(function (k) { var f = A[k]; if (f) A[k] = function () { var r = f.apply(this, arguments); setTimeout(function () { hxApptSyncAll(); }, 50); return r; }; });
 (function (f) { wkApptTab = function (c) {
   var w = c.weekly || {}, h = f.apply(this, arguments);
   var card = '<div class="ucard wkweekly"><h3>🔁 متابعة أسبوعية ثابتة</h3><p class="small">موعد إلزامي كل أسبوع تتفقان عليه؛ يُنشئ مواعيد الأسابيع الأربعة القادمة، ويصل العميل في «زنها» مع تذكير وتأكيد قبله بيوم.</p><div class="row"><div><label>اليوم</label><select id="ww_d">' + D.days.map(function (n, i) { return '<option value="' + i + '"' + (+w.dow === i ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></div><div><label>الساعة</label><input id="ww_t" type="time" value="' + esc(w.t || '18:00') + '"></div><div><label>الطريقة</label><select id="ww_m">' + AP_MODES.map(function (m) { return '<option' + (w.mode === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div></div><p><button data-a="wkWeekly">' + (c.weekly ? 'تحديث وإنشاء مواعيد 4 أسابيع' : 'حفظ وإنشاء مواعيد 4 أسابيع') + '</button>' + (c.weekly ? ' <span class="small">الحالي: كل ' + esc(D.days[w.dow]) + ' ' + esc(w.t) + ' • ' + esc(w.mode) + '</span>' : '') + '</p></div>';
-  return h.replace('<div class="wktab">', '<div class="wktab">' + card);
+  var r = c.apRem || {}, m = r.m || 'def', rr = m === 'cus' ? { d: +r.d || 0, t: r.t || '20:00' } : apRemG() || { d: 1, t: '20:00' };
+  var rc = '<div class="ucard aprem"><h3>⏰ تذكير ' + esc(c.name || 'العميل') + ' بالموعد</h3><p class="small">يصله في «زنها» منبّه ذهبي بنغمة زنها مع «أكّد حضوري».' + (c.hx ? '' : ' (يعمل بعد ربطه بـ«زنها»)') + '</p><div class="row"><div><label for="apr_m">التذكير</label><select id="apr_m" data-aprc><option value="def"' + (m === 'def' ? ' selected' : '') + '>الافتراضي (' + esc(apRemTxt(apRemG())) + ')</option><option value="cus"' + (m === 'cus' ? ' selected' : '') + '>ميعاد مخصّص له</option><option value="off"' + (m === 'off' ? ' selected' : '') + '>بدون تذكير</option></select></div>' + (m === 'cus' ? '<div><label>الميعاد</label><span class="aprw" data-aprc>' + apRemSel('apr', rr) + '</span></div>' : '') + '</div></div>';
+  return h.replace('<div class="wktab">', '<div class="wktab">' + card + rc);
 }; })(wkApptTab);
 (function (f) { wkRowHtml = function (c, a) { var h = f.apply(this, arguments); if (!a.conf) return h; var b = a.conf === 'ok' ? '<span class="apconf ok">✓ أكّد العميل</span>' : '<span class="apconf chg">✏️ يطلب تغيير' + (a.confNote ? ': ' + esc(a.confNote) : '') + '</span>'; return h.replace('</span><span class="wka">', b + '</span><span class="wka">'); }; })(wkRowHtml);
 (function (f) { hxIn = function (c, p) {
@@ -156,7 +163,8 @@ function hxApptSyncAll(force) { S.clients.forEach(function (c) { if (c.hx && c.h
   return f.apply(this, arguments);
 }; })(hxIn);
 (function (f) { wkItems = function () { var out = f.apply(this, arguments), hid = wkHidden(); S.clients.forEach(function (c) { apUp(c).forEach(function (a) { if (a.conf === 'chg' && !hid[c.code + ':chg' + a.id]) out.push({ c: c, pri: 0, ic: '📅', txt: 'يطلب تغيير موعد ' + wkDate(a.d) + ' ' + a.t + (a.confNote ? ': ' + a.confNote : ''), tab: 'appt', key: c.code + ':chg' + a.id }); }); }); return out.sort(function (a, b) { return a.pri - b.pri; }); }; })(wkItems);
-(function (f) { hxSetPage = function () { var h = f.apply(this, arguments); return h + '<div class="ucard"><h3>⏰ وقت الرد اليومي</h3><p class="small">يرى عملاؤك في «زنها»: «يرد أخصائيك على الرسائل يومياً الساعة …». يرسلون متى شاؤوا، وتردّ أنت مرة واحدة في وقتك.</p><label>أرد على الرسائل يومياً الساعة <input type="time" id="hx_reply" data-hxreply value="' + esc((HX.st && HX.st.replyAt) || '') + '"></label></div>'; }; })(hxSetPage);
+(function (f) { hxSetPage = function () { var h = f.apply(this, arguments); return h + '<div class="ucard"><h3>⏰ وقت الرد اليومي</h3><p class="small">يرى عملاؤك في «زنها»: «يرد أخصائيك على الرسائل يومياً الساعة …». يرسلون متى شاؤوا، وتردّ أنت مرة واحدة في وقتك.</p><label>أرد على الرسائل يومياً الساعة <input type="time" id="hx_reply" data-hxreply value="' + esc((HX.st && HX.st.replyAt) || '') + '"></label></div>'
+  + (function () { var g = apRemG(); return '<div class="ucard aprem"><h3>📅 تذكير العملاء بمواعيد المتابعة</h3><p class="small">تلقائي لكل عملائك في «زنها»: منبّه ذهبي بنغمة زنها وزر «أكّد حضوري» — وإشعار على الجوال لو التطبيق مقفول. تقدر تغيّره أو تقفله لعميل معيّن من تبويب «المواعيد» في ملفه.</p><div class="row"><div><label for="aprg_on">الحالة</label><select id="aprg_on" data-aprg><option value="1"' + (g ? ' selected' : '') + '>مفعّل</option><option value="0"' + (g ? '' : ' selected') + '>مقفول لكل العملاء</option></select></div>' + (g ? '<div><label>الميعاد</label><span class="aprw" data-aprg>' + apRemSel('aprg', g) + '</span></div>' : '') + '</div></div>'; })(); }; })(hxSetPage);
 Object.assign(A, {
   wkWeekly: function () {
     var c = cur(); if (!c) return; var dow = +$('#ww_d').value, t = $('#ww_t').value || '18:00', mode = $('#ww_m').value; c.weekly = { dow: dow, t: t, mode: mode }; c.appts = c.appts || [];
@@ -165,6 +173,13 @@ Object.assign(A, {
       c.appts.push({ id: 'w' + Date.now().toString(36) + i, d: d, t: t, type: 'متابعة أسبوعية', mode: mode, note: mode, at: Date.now() }); }
     persist(c).then(function () { return hxApptSync(c, true); }).then(function () { toast('🔁 مواعيد المتابعة الأسبوعية: كل ' + D.days[dow] + ' ' + t + (c.hx ? ' — وصلت «زنها»' : '')); main(); if (typeof wkRail === 'function') wkRail(); });
   }
+});
+document.addEventListener('change', function (e) {      // 2.24 حفظ ميعاد التذكير (عام أو للعميل) وإرساله مع المواعيد فوراً
+  var t = e.target, w = t.closest && t.closest('[data-aprg],[data-aprc]'); if (!w) return; var val = function (id) { var x = $('#' + id); return x ? x.value : ''; };
+  if (w.hasAttribute('data-aprg')) { if (!HX.st) { toast('فعّل «زنها» أولاً'); return; } var o = HX.st.apRem || {}, od = o.d == null ? 1 : +o.d; HX.st.apRem = val('aprg_on') === '0' ? { off: 1, d: od, t: o.t || '20:00' } : { d: $('#aprg_d') ? +val('aprg_d') : od, t: val('aprg_t') || o.t || '20:00' }; /* القفل يحفظ الميعاد فيرجع كما كان */ hxSave().then(function () { hxApptSyncAll(true); toast('📅 تذكير العملاء: ' + apRemTxt(apRemG())); main(); }); return; }
+  var c = cur(); if (!c) return; var m = val('apr_m'); c.apRem = m === 'off' ? { m: 'off' } : m === 'cus' ? { m: 'cus', d: +(val('apr_d') || 1), t: val('apr_t') || (apRemG() || {}).t || '20:00' } : null; if (!c.apRem) delete c.apRem;
+  if (m === 'cus' && !$('#apr_d')) c.apRem.d = (apRemG() || { d: 1 }).d;
+  persist(c).then(function () { return hxApptSync(c, true); }).then(function () { toast('⏰ تذكير ' + (c.name || 'العميل') + ': ' + apRemTxt(apRemOf(c))); main(); });
 });
 document.addEventListener('change', function (e) { var t = e.target; if (!t.hasAttribute || !t.hasAttribute('data-hxreply') || !HX.st) return; HX.st.replyAt = t.value || ''; hxSave().then(function () { hxApptSyncAll(true); toast(t.value ? '⏰ يرى عملاؤك أنك ترد يومياً الساعة ' + t.value : 'أُلغي وقت الرد اليومي'); }); });
 

@@ -272,7 +272,8 @@ function handle(p) {
   }
   if (p.t === 'chalx') { S.chal = null; return true; }
   if (p.t === 'pcm' && p.id) { const ph = (S.photos || []).find((x) => x.id === p.id); if (ph) { ph.cm = String(p.text || '').slice(0, 300); notify('علّق أخصائيك على صورة وجبتك', ph.cm); return true; } return false; }
-  if (p.t === 'appt' && Array.isArray(p.list)) { S.appts = p.list.slice(0, 8).filter((a) => a && /^\d{4}-\d{2}-\d{2}$/.test(a.d)).map((a) => ({ id: String(a.id).slice(0, 30), d: a.d, t: String(a.t || '').slice(0, 5), type: String(a.type || 'متابعة').slice(0, 40), mode: String(a.mode || '').slice(0, 20), conf: a.conf || '' })); S.replyAt = /^\d{2}:\d{2}$/.test(p.reply || '') ? p.reply : ''; remSync(true); return true; }
+  if (p.t === 'appt' && Array.isArray(p.list)) { S.appts = p.list.slice(0, 8).filter((a) => a && /^\d{4}-\d{2}-\d{2}$/.test(a.d)).map((a) => ({ id: String(a.id).slice(0, 30), d: a.d, t: String(a.t || '').slice(0, 5), type: String(a.type || 'متابعة').slice(0, 40), mode: String(a.mode || '').slice(0, 20), conf: a.conf || '' })); S.replyAt = /^\d{2}:\d{2}$/.test(p.reply || '') ? p.reply : '';
+    S.apRem = p.rem === 0 ? { off: 1 } : p.rem && /^\d{2}:\d{2}$/.test(p.rem.t || '') ? { d: Math.max(0, Math.min(2, +p.rem.d || 0)), t: p.rem.t } : null; remSync(true); return true; }      // 2.24 ميعاد التذكير يحدده الأخصائي (عام أو لهذا العميل)
   if (p.t === 'pts') { S.pts = { on: !!p.on, total: +p.total || 0, per: p.per === 'm' ? 'm' : 'w', r: p.r || {}, cap: +p.cap || 0, rewards: Array.isArray(p.rewards) ? p.rewards.slice(0, 8) : [], ref: String(p.ref || '').slice(0, 12), refs: Array.isArray(p.refs) ? p.refs.slice(0, 50).map(String) : [], refTxt: String(p.refTxt || '').slice(0, 160), refDays: +p.refDays || 90 }; return true; }
   if (p.t === 'rwd' && p.n) { const n = String(p.n).slice(0, 60), cert = /شهادة/.test(n); S.rwds = (S.rwds || []).concat([{ n, p: +p.p || 0, at: now() }]).slice(-20);
     if (cert) { const c = { id: 'r' + now().toString(36), pid: 'pts', w: 98, title: 'جمع ' + (+p.p || 0) + ' نقطة التزام ' + (p.per === 'm' ? 'هذا الشهر' : 'هذا الأسبوع'), lines: [], at: now(), name: String(S.p.name || '').trim(), sex: S.p.sex, dname: S.dname, clinic: '', phrase: PHRASES[now() % PHRASES.length] }; S.ach = (S.ach || []).concat([c]); setTimeout(() => celebrateAch(c), 80); }
@@ -2001,7 +2002,8 @@ function remItems() {                              // أوقات اليوم ال
   if (P) ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach((k) => it.push({ m: q15(P[k]), t: 'pr', label: PRN[k] + ' ' + hm12(m2hm(P[k])) }));
   if (R.sal && isMus()) { const m = hm2m(R.salT || '21:00'); if (m != null) it.push({ m, t: 'sal' }); if (new Date().getDay() === 5) [10 * 60, 13 * 60 + 30, 17 * 60].forEach((x) => it.push({ m: x, t: 'sal', d: dkey(new Date()) })); }
   const eve = 20 * 60, dk = (t) => dkey(new Date(t));                       // 0.54: تذكير قبل الموعد بيوم (والقياس الأسبوعي) بتاريخ محدد
-  (S.appts || []).forEach((a) => { const t = new Date(a.d + 'T12:00').getTime() - 864e5; if (t > now() - 864e5) it.push({ m: eve, t: 'appt', d: dk(t), label: hm12(a.t) + (a.mode ? ' • ' + a.mode : '') }); });
+  const AR = S.apRem || { d: 1, t: '20:00' }, arM = hm2m(AR.t);                 // 2.24 الافتراضي قبلها بيوم 8 مساءً، أو ما حدده الأخصائي، أو لا تذكير
+  if (!AR.off && arM != null) (S.appts || []).forEach((a) => { const t = new Date(a.d + 'T12:00').getTime() - AR.d * 864e5; if (AR.d === 0 && hm2m(a.t) != null && arM >= hm2m(a.t)) return; if (t > now() - 864e5) it.push({ m: arM, t: 'appt', d: dk(t), id: a.id, ad: a.d, at: a.t, label: hm12(a.t) + (a.mode ? ' • ' + a.mode : '') }); });
   if (S.plan && S.planAt && !mqSet()) it.push({ m: eve, t: 'wk', d: dk(wkBase() + WKD - 864e5) });
   if (S.plan && S.planAt && R.mq && mqSet()) {   // 0.82: موعد القياس الأسبوعي على الشاشة بالساعة التي يحددها العميل، ومعه صورة الشهر إن حان
     const z = mqSnz('w'), nx = z ? z.until : mqNext(now()), mm = hm2m(S.mq.t), dd = dk(nx);
@@ -2196,13 +2198,14 @@ const ALM_T = {
 };
 ALM_T.wpre = ['glass', 'كوبان ماء قبل وجبتك', 'وجبتك بعد ربع ساعة: اشرب كوبين الآن لتنظيم شهيتك.', 'تم، شربتهما'];
 ALM_T.mq = ['trend', 'موعد قياسك الأسبوعي', 'الوزن على الريق (والخصر اختياري): دقيقة واحدة.', 'قِس الآن']; ALM_T.bd = ['camera', 'صورة التقدم الشهرية', 'صورة واحدة كل شهر تريك الفرق الذي لا يظهر في الميزان.', 'التقط الصورة'];
+ALM_T.appt = ['cal', 'موعد متابعتك', 'مع أخصائيك', 'أكّد حضوري'];      // 2.24 منبّه ذهبي مختلف عن باقي التذكيرات
 const ALM = { fired: {}, snz: 0, snd: 0, ctx: null };
 const almIcon = (t) => t === 'pill' ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-35 12 12)"><rect x="2" y="7.5" width="20" height="9" rx="4.5"/><path d="M12 7.5v9"/></g></svg>' : I(t);
 const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 function almStop() { clearInterval(ALM.snd); ALM.snd = 0; }
-function almChime() {                                  // رنّة من ثلاث نغمات هادئة (WebAudio بلا ملفات)، تتكرر كل 6 ثوانٍ حتى 5 مرات
+function almChime(zn) {                                  // رنّة من ثلاث نغمات هادئة (WebAudio بلا ملفات)، تتكرر كل 6 ثوانٍ حتى 5 مرات؛ 2.24 «نغمة زنها» الصاعدة لموعد المتابعة
   if (S && S.rem && S.rem.sound === false) return; let n = 0;
-  const once = () => { try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = ALM.ctx || (ALM.ctx = new A()); if (c.state === 'suspended') c.resume(); [659.25, 783.99, 987.77].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * 0.2; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.75); }); } catch (e) { } if (++n >= 5) almStop(); };
+  const once = () => { try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = ALM.ctx || (ALM.ctx = new A()); if (c.state === 'suspended') c.resume(); (zn ? [1046.5, 1318.51, 1567.98, 2093] : [659.25, 783.99, 987.77]).forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * (zn ? 0.14 : 0.2); o.type = zn && i % 2 ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.75); }); } catch (e) { } if (++n >= 5) almStop(); };
   almStop(); once(); ALM.snd = setInterval(once, 6000);
 }
 function almShow(items) {
@@ -2210,6 +2213,13 @@ function almShow(items) {
   const lead = items[0], T = ALM_T[lead.t], m = lead.m != null ? lead.m : new Date().getHours() * 60 + new Date().getMinutes(), more = items.slice(1).map((x) => ALM_T[x.t][1] + (x.label ? ' — ' + x.label : '')).join(' • ');
   const el = document.createElement('div'); el.id = 'alm'; el.className = 'alm alm-' + lead.t; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', T[1]);
   el._items = items;
+  if (lead.t === 'appt') {                              // 2.24 موعد المتابعة: بطاقة ذهبية — اليوم والساعة بخط كبير، «أكّد حضوري» و«محتاج أغيّر»
+    const tdy = dkey(new Date()), tmr = dkey(new Date(now() + 864e5)), dd = lead.ad || '', when = dd === tdy ? 'النهارده' : dd === tmr ? 'بكرة' : dd ? new Date(dd + 'T12:00').toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }) : '', cf = (S.apConf || {})[lead.id];
+    el.className = 'alm alm-appt';
+    el.innerHTML = '<div class="alm-rings" aria-hidden="true"><i></i><i></i><i></i></div><div class="alm-card"><span class="alm-tag">⏰ تذكير موعد</span><div class="alm-ic" aria-hidden="true">' + I('cal') + '</div><div class="alm-when">' + esc(when) + '</div><div class="alm-time">' + esc(hm12(lead.at || '')) + '</div><h1>موعد متابعتك مع أخصائيك' + (S.dname ? ' ' + esc(S.dname) : '') + '</h1><p>' + esc(lead.label && lead.label.indexOf('•') > 0 ? lead.label.split('•')[1].trim() : 'جهّز وزنك وأسئلتك') + '</p>'
+      + '<div class="alm-act">' + (cf === 'ok' ? '<p class="alm-ok">✓ أكّدت حضورك</p><button class="btn full" data-alm="close">تمام</button>' : '<button class="btn full" data-alm="close" data-act="apOk" data-v="' + esc(lead.id || '') + '">أكّد حضوري</button>') + '<div class="alm-two"><button class="btn sec" data-alm="close" data-act="apChg" data-v="' + esc(lead.id || '') + '">محتاج أغيّر</button><button class="btn sec" data-alm="close">لاحقاً</button></div></div></div>';
+    document.body.appendChild(el); if (navigator.vibrate) try { navigator.vibrate([150, 80, 150, 80, 150, 400, 600]); } catch (e) { } almChime(1); return;
+  }
   el.innerHTML = '<div class="alm-rings" aria-hidden="true"><i></i><i></i><i></i></div><div class="alm-card"><div class="alm-ic" aria-hidden="true">' + almIcon(T[0]) + '</div><div class="alm-time" aria-hidden="true">' + hhmm(m) + '</div><h1>' + T[1] + (lead.label ? ' — ' + esc(lead.label) : '') + '</h1><p>' + T[2] + '</p>' + (more ? '<p class="alm-more">ومعها: ' + esc(more) + '</p>' : '')
     + '<div class="alm-act"><button class="btn full" data-alm="done">' + T[3] + '</button><div class="alm-two">' + (lead.t === 'mq' || lead.t === 'bd' ? '<button class="btn sec" data-alm="post">تأجيل…</button>' : '<button class="btn sec" data-alm="snooze">غفوة 10 دقائق</button>') + '<button class="btn sec" data-alm="close">لاحقاً</button></div></div></div>';
   document.body.appendChild(el); if (navigator.vibrate) try { navigator.vibrate([300, 120, 300, 120, 500]); } catch (e) { } almChime();
@@ -2233,7 +2243,7 @@ document.addEventListener('click', (e) => {
 });
 function almFire(items) { const fresh = items.filter((x) => { const k = x.t + '|' + x.m, last = ALM.fired[k]; if (last && now() - last < 20 * 60000) return false; ALM.fired[k] = now(); return true; }); if (fresh.length) almShow(fresh); }
 function almTick() {                                   // التطبيق مفتوح: يتحقق كل 20 ثانية من حلول وقت تذكير (لا يعتمد على وصول الإشعار)
-  if (!S || !S.cid || V.screen !== '' || document.getElementById('alm')) return; const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); const hit = remItems().filter((x) => x.m === m); if (hit.length) almFire(hit.map((x) => Object.assign({ m: x.m }, x)));
+  if (!S || !S.cid || V.screen !== '' || document.getElementById('alm')) return; const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); const dk0 = dkey(d), hit = remItems().filter((x) => x.m === m && (!x.d || x.d === dk0)); if (hit.length) almFire(hit.map((x) => Object.assign({ m: x.m }, x)));
 }
 async function almCheck() {                            // لُمس إشعار تذكير والتطبيق مغلق: عامل الخدمة حفظ البنود هنا، فتظهر بعد فتح الرمز
   try { if (!('caches' in window)) return; const c = await caches.open('hissati-rem'), r = await c.match('/alarm'); if (!r) return; const j = await r.json(); await c.delete('/alarm'); if (j && j.items && now() - (j.at || 0) < 30 * 60000) almShow(j.items.map((x) => Object.assign({}, x))); } catch (e) { }
