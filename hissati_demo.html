@@ -1315,6 +1315,18 @@ html:has(.scr.qz),body:has(.scr.qz){background:#fff!important}body:has(.scr.qz):
 .hw-sleep .slq{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 /* 2.07 بطاقة «🔬 فحص طبي» في الشات */
 .hxd{display:inline-flex;align-items:center;gap:10px;min-width:180px;vertical-align:middle}.hxdi{font-size:26px;line-height:1}.hxdt{display:flex;flex-direction:column;gap:2px}.hxdt small{opacity:.75;font-size:12px}
+/* 2.19 (طلب المالك): لوحة الإرفاق من «＋» — شبكة أربعة أعمدة، دوائر داكنة بأيقونات مصمتة ملوّنة وتحتها الاسم */
+.composer .attb svg{width:24px;height:24px;stroke-width:2}
+.attg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 8px;padding:8px 6px 4px}
+.atti{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;padding:0;color:var(--text);font:inherit;cursor:pointer;min-width:0}
+.atti .attc{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--glass2);transition:transform .15s,background .15s}
+.atti svg{width:32px;height:32px;fill:currentColor;stroke:none}
+.atti svg .k{fill:#2a3463}.atti svg .ks{stroke:#2a3463;stroke-width:1.6;fill:none}
+.atti b{font-weight:500;font-size:calc(14px*var(--fs));text-align:center;line-height:1.3}
+.atti:hover .attc{background:var(--glass3)}.atti:active .attc{transform:scale(.94)}
+.atti:focus-visible{outline:0}.atti:focus-visible .attc{outline:2px solid var(--mint);outline-offset:3px}
+.attn{display:flex;align-items:center;gap:6px;justify-content:center;margin:18px 0 4px;font-size:calc(12.5px*var(--fs))}.attn svg{width:14px;height:14px}
+@media (prefers-reduced-motion:reduce){.atti .attc{transition:none}}
 
 /* ==========================================================================
    «حصتي» — themes.css  •  ثيم «وردة» (data-theme="rose") وثيم «نبض» (data-theme="pulse")
@@ -6236,6 +6248,43 @@ async function medTake(file) {
     send({ t: 'medph', id, img: img.split(',')[1], ts }); toast('✓ وصلت صورة أدويتك لأخصائيك'); render();
   } catch (e) { toast(e.message); }
 }
+// 2.19 (طلب المالك): «＋» في شات أخصائيك يفتح لوحة إرفاق بأيقونات ملوّنة في دوائر. كل عنصر يستعمل نوع رسالة موجوداً أصلاً (لا تغيير في المحطة):
+// الصور/الكاميرا → ملف مشفّر HXD (pic)، التحليل → «🔬 فحص طبي» (labPick)، الدواء → medph، InBody → wkimg(inb). لإضافة خيار لاحقاً: سطر في ATT وحالة في act
+const ATT_I = {
+  gal: '<rect x="7" y="2.5" width="14.5" height="12" rx="2.6" fill-opacity=".55"/><rect x="2.5" y="7" width="15" height="13.5" rx="2.6"/><circle class="k" cx="7.6" cy="11.6" r="1.7"/><path class="k" d="M4.6 18.6 9 14.3l2.4 2.3 2.3-2.2 2.6 2.6v1.6Z"/>',
+  cam: '<path d="M8.6 4.5h6.8l1.6 2.3H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.8a2 2 0 0 1 2-2h3Z"/><circle class="k" cx="12" cy="13.2" r="4.4"/><circle cx="12" cy="13.2" r="2.8"/><circle class="k" cx="18.5" cy="9.7" r="1"/>',
+  lab: '<path d="M9 2.5h6v1.9h-1.1v4.8l5.4 9.2A2.4 2.4 0 0 1 17.2 22H6.8a2.4 2.4 0 0 1-2.1-3.6L10.1 9.2V4.4H9Z"/><path class="k" d="M7.6 15.5h8.8l1.5 2.6a1 1 0 0 1-.9 1.5H7a1 1 0 0 1-.9-1.5Z"/>',
+  pill: '<rect x="2.6" y="8" width="18.8" height="8" rx="4" transform="rotate(-45 12 12)"/><path class="ks" d="m8.8 8.8 6.4 6.4"/>',
+  inb: '<rect x="3" y="3" width="18" height="18" rx="4.6"/><path class="k" d="M7.2 10.2a6.6 6.6 0 0 1 9.6 0l-2.3 2.4a3.4 3.4 0 0 1-5 0Z"/><circle class="k" cx="9" cy="17.2" r="1.1"/><circle class="k" cx="15" cy="17.2" r="1.1"/>'
+};
+const ATT = [
+  { k: 'gal', n: 'الصور', act: 'attGal', c: '#6AA6FF' },
+  { k: 'cam', n: 'الكاميرا', act: 'attCam', c: '#EEF1F7' },
+  { k: 'lab', n: 'صورة تحليل', act: 'labAtt', c: '#FF6B78', ok: () => !!window.HXD },
+  { k: 'pill', n: 'دواء', act: 'medph', c: '#5ED6A0' },
+  { k: 'inb', n: 'InBody', act: 'attInb', c: '#F6C453' }
+];
+function attSheet() {
+  return '<div class="attg" role="menu">' + ATT.filter((x) => !x.ok || x.ok()).map((x) => '<button class="atti" role="menuitem" data-act="' + x.act + '"><span class="attc"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:' + x.c + '">' + ATT_I[x.k] + '</svg></span><b>' + esc(x.n) + '</b></button>').join('') + '</div><p class="dim attn">' + I('lock') + ' كل ما ترسله مشفّر ويصل لأخصائيك وحده.</p>';
+}
+function attFile(cam, cb, accept) { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept || 'image/*'; if (cam) inp.setAttribute('capture', 'environment'); inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { const f = inp.files && inp.files[0]; inp.remove(); if (f) cb(f); }; inp.click(); }
+async function picSend(file) {
+  if (!file || !window.HXD) return; if (!/^image\//.test(file.type)) { toast('اختر صورة فقط'); return; }
+  toast('جارٍ تشفير الصورة وإرسالها…');
+  try {
+    const [a] = await shrink(file, [[2000, 0.82]]), bin = atob(a.split(',')[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const doc = await HXD.upload(new Blob([u8], { type: 'image/jpeg' }), 'صورة.jpg', (p, o) => api('POST', p, o)), ts = now(), m = { from: 'c', t: '📷 صورة', ts, doc, pic: 1 };
+    S.msgs.push(m); S.msgs = S.msgs.slice(-300); save(); await send({ t: 'msg', text: m.t, doc, pic: 1, ts }); toast('وصلت الصورة لأخصائيك'); render();
+  } catch (e) { toast(e.message || 'تعذّر إرسال الصورة'); }
+}
+async function inbSend(file) {
+  if (!file) return; toast('جارٍ تجهيز صورة InBody…');
+  try {
+    const x = await picPrep(file), ts = now(), t = '🧬 أرسلتُ صورة InBody — تجدها في ملفي (الوسائط ← InBody)';
+    send({ t: 'wkimg', id: pid(), kind: 'inb', img: x.img.split(',')[1], ts });
+    S.msgs.push({ from: 'c', t, ts }); S.msgs = S.msgs.slice(-300); save(); send({ t: 'msg', text: t, ts }); toast('وصلت صورة InBody لأخصائيك'); render();
+  } catch (e) { toast(e.message); }
+}
 async function phTake(file, si) {
   if (!file) return; toast('جارٍ تجهيز الصورة…');
   try {
@@ -6682,6 +6731,8 @@ function sheetHtml() {
     h = V.post && V.post.k === 'b' ? 'تأجيل الصورة الشهرية' : 'تأجيل قياس الأسبوع'; b = postSheet();
   } else if (sheet.t === 'achs') {
     h = 'إنجازاتي'; b = achSheet();
+  } else if (sheet.t === 'att') {
+    h = 'إرفاق لأخصائيك'; b = attSheet();
   } else if (sheet.t === 'cert') {
     h = 'شهادة التقدير'; b = certSheet();
   } else if (sheet.t === 'habits') {
@@ -6713,7 +6764,7 @@ function bubbles() {
     const mine = m.from === 'c', d = new Date(m.ts).toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'short' }), sep = d !== last ? '<span class="daysep">' + d + '</span>' : '', cont = !sep && prev && prev.from === m.from && m.ts - prev.ts < 120000; last = d; prev = m;
     if (m.del) return sep + '<div class="bub mdel' + (mine ? ' me' : '') + '">🚫 ' + (mine ? 'حذفت هذه الرسالة' : 'حُذفت هذه الرسالة') + '<div class="mt"><span>' + hm(m.ts) + '</span></div></div>';      // 1.09 الحذف للجميع
     const sel = mine && V.msel === m.ts;
-    return sep + '<div class="bub' + (mine ? ' me' : '') + (cont ? ' cont' : '') + (sel ? ' sel' : '') + (m.sk || m.ski ? ' stk' : '') + '"' + (mine ? ' data-act="msel" data-v="' + m.ts + '" title="المس للحذف"' : '') + '>' + (m.ctx ? '<span class="cx">بخصوص: ' + esc(m.ctx) + '</span><br>' : '') + (m.sk || m.ski ? skImg(m, mine) : m.vo && window.HXV ? HXV.html(m.vo) : m.doc && window.HXD ? HXD.html(m.doc) : esc(m.t)) + (sel ? '<button class="mdelb" data-act="mdel" data-v="' + m.ts + '">🗑 حذف للجميع</button>' : '')
+    return sep + '<div class="bub' + (mine ? ' me' : '') + (cont ? ' cont' : '') + (sel ? ' sel' : '') + (m.sk || m.ski ? ' stk' : '') + '"' + (mine ? ' data-act="msel" data-v="' + m.ts + '" title="المس للحذف"' : '') + '>' + (m.ctx ? '<span class="cx">بخصوص: ' + esc(m.ctx) + '</span><br>' : '') + (m.sk || m.ski ? skImg(m, mine) : m.vo && window.HXV ? HXV.html(m.vo) : m.doc && window.HXD ? (m.pic ? HXD.html(m.doc).replace('<b>🔬 فحص طبي</b>', '<b>📷 صورة</b>') : HXD.html(m.doc)) : esc(m.t)) + (sel ? '<button class="mdelb" data-act="mdel" data-v="' + m.ts + '">🗑 حذف للجميع</button>' : '')
       + '<div class="mt"><span>' + hm(m.ts) + '</span>' + (mine ? '<span class="' + (m.read ? 'rd' : '') + '">' + (m.read ? '✓✓ قُرئت' : S.outbox.some((q) => q.t === 'msg' && q.ts === m.ts) ? '◷ بانتظار الإنترنت' : '✓ أُرسلت') + '</span>' : '') + '</div></div>';
   }).join('');
 }
@@ -6736,7 +6787,7 @@ function scrChat() {
     + (S.ctx ? '<div class="ctxbar">' + I('utensils') + '<span>بخصوص: ' + esc(S.ctx) + '</span><button class="link" data-act="ctxClear" aria-label="إزالة">' + I('x') + '</button></div>' : '')
     + (V.vrec ? '<div class="composer vrec"><button class="vx" data-act="vcancel" aria-label="إلغاء التسجيل">' + I('x') + '</button><span class="vdot" aria-hidden="true"></span><b id="vrT">0:00</b><span class="dim">' + (V.vrec === 2 ? 'جارٍ الإرسال…' : 'يسجّل… حتى 5 دقائق') + '</span><button class="snd" data-act="vsend" aria-label="إرسال الرسالة الصوتية"' + (V.vrec === 2 ? ' disabled' : '') + '>' + I('send') + '</button></div>'
       : (V.skp ? skPanel() : '')
-      + '<div class="composer">' + (window.HXSK ? '<button class="mic' + (V.skp ? ' on' : '') + '" data-act="skp" aria-label="الملصقات" aria-expanded="' + !!V.skp + '">😊</button>' : '') + '<button class="mic" data-act="medph" aria-label="صوّر أدويتك لأخصائيك" title="صوّر أدويتك لأخصائيك">💊</button>' + (window.HXD ? '<button class="mic" data-act="labAtt" aria-label="أرسل فحصاً طبياً لأخصائيك" title="أرسل فحصاً طبياً (صورة أو PDF)">🔬</button>' : '') + '' + '<textarea id="chatIn" rows="1" maxlength="2000" placeholder="اكتب رسالتك…" aria-label="رسالتك"></textarea>' + (window.HXV && HXV.ok() ? '<button class="mic" data-act="vrec" aria-label="تسجيل رسالة صوتية">🎤</button>' : '') + '<button class="snd" data-act="sendc" aria-label="إرسال">' + I('send') + '</button></div>') + '</div></div>';
+      + '<div class="composer"><button class="mic attb' + (sheet && sheet.t === 'att' ? ' on' : '') + '" data-act="attOpen" aria-label="إرفاق: صورة أو تحليل أو دواء" aria-haspopup="dialog">' + I('plus') + '</button>' + (window.HXSK ? '<button class="mic' + (V.skp ? ' on' : '') + '" data-act="skp" aria-label="الملصقات" aria-expanded="' + !!V.skp + '">😊</button>' : '') + '<textarea id="chatIn" rows="1" maxlength="2000" placeholder="اكتب رسالتك…" aria-label="رسالتك"></textarea>' + (window.HXV && HXV.ok() ? '<button class="mic" data-act="vrec" aria-label="تسجيل رسالة صوتية">🎤</button>' : '') + '<button class="snd" data-act="sendc" aria-label="إرسال">' + I('send') + '</button></div>') + '</div></div>';
 }
 function sendMsg(text) {
   text = String(text || '').trim().slice(0, 2000); if (!text || S.removed) return false;
@@ -7061,8 +7112,12 @@ document.addEventListener('click', (e) => {
       }).then(() => { V.busy = false; render(); return pushSetup(true); }).then(render).catch(() => { });
       return;
     }
-    case 'labAtt': labPick(); break;
-    case 'medph': { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment'); inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { medTake(inp.files && inp.files[0]); inp.remove(); }; inp.click(); break; }
+    case 'attOpen': V.skp = 0; sheet = { t: 'att' }; break;      // 2.19 لوحة الإرفاق
+    case 'attGal': sheet = null; attFile(0, picSend); break;
+    case 'attCam': sheet = null; attFile(1, picSend); break;
+    case 'attInb': sheet = null; attFile(0, inbSend); break;
+    case 'labAtt': sheet = null; labPick(); break;
+    case 'medph': { sheet = null; const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment'); inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { medTake(inp.files && inp.files[0]); inp.remove(); }; inp.click(); break; }
     case 'photo': { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment'); inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { phTake(inp.files && inp.files[0], +v); inp.remove(); }; inp.click(); return; }
     case 'rcp': sheet = { t: 'rcp', k: v }; break;
     case 'fdRefresh': FD.at = 0; render(); fdLoad().then(render); return;

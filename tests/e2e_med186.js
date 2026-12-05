@@ -14,8 +14,8 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEklEQVR
       : { ok: true, src: 'ai', link: '', ing: '', class: 'مكمّل', how: 'يدعم', take: 'مع الأكل', food: [], weight: { dir: 'neutral', note: '' }, glucose: '', nutrients: [], plan: [] };
     await rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(R) }); });
   // «زنها»: زر «💊» في الشات ← صورة واحدة
-  await m.click('.chatbtn'); await m.waitForSelector('.composer [data-act="medph"]');
-  const [fc] = await Promise.all([m.waitForEvent('filechooser'), m.click('.composer [data-act="medph"]')]); await fc.setFiles(img); await m.waitForFunction(() => [...document.querySelectorAll('.thread *')].some((x) => /أرسلتُ صورة أدويتي/.test(x.textContent)));
+  await m.click('.chatbtn'); await m.waitForSelector('.composer [data-act="attOpen"]');
+  await m.click('.composer [data-act="attOpen"]'); await m.waitForSelector('.attg'); const [fc] = await Promise.all([m.waitForEvent('filechooser'), m.click('.attg [data-act="medph"]')]); await fc.setFiles(img); await m.waitForFunction(() => [...document.querySelectorAll('.thread *')].some((x) => /أرسلتُ صورة أدويتي/.test(x.textContent)));
   const mt = await m.textContent('.thread'); assert(!/تحليل|ميتفورمين|metformin/.test(mt)); ok('«زنها»: «💊» في الشات يرسل صورة العلب لأخصائيك، والعميل لا يرى أي تحليل');
   await m.evaluate(() => window.HissatiApp.flush());
   // «زنها Pro»: الاستلام والتحليل التلقائي في الشات

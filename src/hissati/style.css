@@ -1174,3 +1174,15 @@ html:has(.scr.qz),body:has(.scr.qz){background:#fff!important}body:has(.scr.qz):
 .hw-sleep .slq{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 /* 2.07 بطاقة «🔬 فحص طبي» في الشات */
 .hxd{display:inline-flex;align-items:center;gap:10px;min-width:180px;vertical-align:middle}.hxdi{font-size:26px;line-height:1}.hxdt{display:flex;flex-direction:column;gap:2px}.hxdt small{opacity:.75;font-size:12px}
+/* 2.19 (طلب المالك): لوحة الإرفاق من «＋» — شبكة أربعة أعمدة، دوائر داكنة بأيقونات مصمتة ملوّنة وتحتها الاسم */
+.composer .attb svg{width:24px;height:24px;stroke-width:2}
+.attg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 8px;padding:8px 6px 4px}
+.atti{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;padding:0;color:var(--text);font:inherit;cursor:pointer;min-width:0}
+.atti .attc{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--glass2);transition:transform .15s,background .15s}
+.atti svg{width:32px;height:32px;fill:currentColor;stroke:none}
+.atti svg .k{fill:#2a3463}.atti svg .ks{stroke:#2a3463;stroke-width:1.6;fill:none}
+.atti b{font-weight:500;font-size:calc(14px*var(--fs));text-align:center;line-height:1.3}
+.atti:hover .attc{background:var(--glass3)}.atti:active .attc{transform:scale(.94)}
+.atti:focus-visible{outline:0}.atti:focus-visible .attc{outline:2px solid var(--mint);outline-offset:3px}
+.attn{display:flex;align-items:center;gap:6px;justify-content:center;margin:18px 0 4px;font-size:calc(12.5px*var(--fs))}.attn svg{width:14px;height:14px}
+@media (prefers-reduced-motion:reduce){.atti .attc{transition:none}}

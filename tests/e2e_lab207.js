@@ -15,7 +15,7 @@ const VEN = path.resolve(__dirname, '../worker/site/static/vendor');
     await rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, prov: 'goss', date: '2026-11-12', items: [{ key: 'fbg', name: 'Fasting Blood Glucose', value: 112, unit: 'mg/dL', ref: '70 - 100' }, { key: 'hba1c', name: 'HbA1c', value: 6.1, unit: '%', ref: '4.0 - 5.6' }, { key: 'ldl', name: 'LDL Cholesterol', value: 156, unit: 'mg/dL', ref: '< 130' }, { key: 'vitd', name: 'Vitamin D (25-OH)', value: 17.5, unit: 'ng/mL', ref: '30 - 100' }, { key: 'tsh', name: 'TSH', value: 2.31, unit: 'uIU/mL', ref: '0.4 - 4.0' }] }) }); });
   const code = await d.evaluate(() => DPApp.S.clients[0].code), cname = (await C()).name;
   // «زنها»: 🔬 في الشات ← موافقة لمرة واحدة ← اختيار الصورة
-  await m.click('.chatbtn'); await m.waitForSelector('.composer [data-act="labAtt"]'); const [fc] = await Promise.all([m.waitForEvent('filechooser'), m.click('.composer [data-act="labAtt"]')]); await fc.setFiles(img);
+  await m.click('.chatbtn'); await m.waitForSelector('.composer [data-act="attOpen"]'); await m.click('.composer [data-act="attOpen"]'); await m.waitForSelector('.attg'); const [fc] = await Promise.all([m.waitForEvent('filechooser'), m.click('.attg [data-act="labAtt"]')]); await fc.setFiles(img);
   await m.waitForFunction(() => document.querySelector('.thread .hxd'), null, { timeout: 15000 }); assert(!/مساعد|ذكي/.test(await m.textContent('.thread')));
   await m.evaluate(() => window.HissatiApp.flush()); ok('«زنها»: 🔬 في الشات ← الصورة مباشرة (بلا أي خيار للقراءة الذكية عند العميل) ← تُشفَّر وتُرسل وتظهر بطاقة «فحص طبي» (يُحذف من الخادم بعد 7 أيام)');
   // «زنها Pro»: الاستلام ← «✨ اقرأ الفحص» ← OCR على الجهاز ← المساعد بنص مُجهّل
@@ -35,7 +35,7 @@ const VEN = path.resolve(__dirname, '../worker/site/static/vendor');
   let c1 = await C(); const lab = c1.med.labs.find((x) => x.src === 'lab207'); assert(lab); assert.deepStrictEqual(lab.v, { fbg: 112, hba1c: 6.1, ldl: 156, vitd: 17.5 }); assert.strictEqual(lab.d, '2026-11-12');
   assert(c1.hx.msgs.find((x) => x.doc).lb7.saved === lab.id); await d.waitForSelector('.lb7b .ok'); ok('الحفظ: القيم المحددة فقط تُحفظ في الملف الطبي ← التحاليل بتاريخ الفحص، والرسالة تُعلَّم «✓ حُفظ»');
   // بلا موافقة: PDF ← قراءة محلية بلا أي اتصال بالمساعد
-  const [fc2] = await Promise.all([m.waitForEvent('filechooser'), m.click('.composer [data-act="labAtt"]')]); await fc2.setFiles(pdf);
+  await m.click('.composer [data-act="attOpen"]'); await m.waitForSelector('.attg'); const [fc2] = await Promise.all([m.waitForEvent('filechooser'), m.click('.attg [data-act="labAtt"]')]); await fc2.setFiles(pdf);
   await m.waitForFunction(() => document.querySelectorAll('.thread .hxd').length >= 2, null, { timeout: 15000 }); await m.evaluate(() => window.HissatiApp.flush());
   await d.evaluate(() => DPApp.A.hxCheck()); await d.waitForFunction(() => DPApp.S.clients[0].hx.msgs.filter((x) => x.doc).length >= 2, null, { timeout: 15000 }); await d.evaluate((c) => { DPApp.A.zchat(); DPApp.A.czOpen(c); }, code);
   await d.waitForFunction(() => document.querySelectorAll('[data-a="lb7Read"]').length >= 2, null, { timeout: 15000 });
