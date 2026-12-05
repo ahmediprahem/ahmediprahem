@@ -130,3 +130,12 @@
 
 /* 2.07: زر الكاميرا بلون كل ثيم — «الحالي» يبقى بصورته، والثيمات الأخرى أيقونة مرسومة بلون الفعل (--hx-accent) */
 .aifab .aiic{display:none}
+
+/* 2.28 صوّر المنيو */
+.dnfor{margin:4px 0 12px}.dnfor>b{display:block;margin-bottom:6px}.dnfor small{display:block;margin-top:6px;line-height:1.6}
+.dnp{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
+.dnp li{padding:12px;border-radius:var(--r3);background:var(--glass);border:1px solid var(--line)}
+.dnp li:first-child{border-color:rgba(244,123,189,.55)}
+.dnh{display:flex;align-items:center;gap:8px}.dnh b{flex:1;line-height:1.5}.dnh small{white-space:nowrap;opacity:.8}.dnm{font-size:1.3em}
+.dnp p{margin:6px 0 0;line-height:1.65}.dnk b{color:var(--mint)}
+.dnp .btn{margin-top:10px}

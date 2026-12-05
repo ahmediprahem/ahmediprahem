@@ -9,6 +9,7 @@ const R = {
   label: { mode: 'label', est: true, ok: true, product: 'تونة قطع بالزيت', serving: '85 جم', servings: 2, per: { kcal: 180, fat: 12, satFat: 2, transFat: 1.5, chol: 30, sodium: 640, carbs: 0, fiber: null, sugars: null, addedSugars: null, protein: 17 }, ingredients: ['تونة', 'زيت نباتي مهدرج جزئياً', 'ملح'], assessment: { rating: 'occasional', summary: 'بروتين جيد لكن فيه دهون متحولة وصوديوم مرتفع.', positives: ['بروتين 17 جم في الحصة'], concerns: ['1.5 جم دهون متحولة', 'صوديوم 640 ملجم (نحو 28% من الحد اليومي)'], reasons: ['الزيت المهدرج جزئياً مصدر الدهون المتحولة'], alternatives: ['تونة بالماء قليلة الملح'], tips: ['صفِّ الزيت قبل الأكل'] } },
   supp: { mode: 'supp', est: true, ok: true, product: 'فيتامين د3 5000 وحدة', kind: 'vitamin', serving: 'كبسولة واحدة', grade: 'A', gradeWhy: 'دليل قوي عند وجود نقص', summary: 'مفيد لمن لديه نقص، والجرعة أعلى من الحد الآمن للاستعمال اليومي بلا إشراف.', items: [{ name: 'فيتامين د3', amount: '5000 وحدة', form: 'كوليكالسيفيرول', usual: '600–800 وحدة', upper: '4000 وحدة', verdict: 'high', note: 'تحتاج إشرافاً طبياً' }], proven: ['صحة العظام عند النقص'], claimed: ['يقي من الاكتئاب'], who: ['من لديه نقص مثبت بالتحليل'], notNeeded: ['مستواك طبيعي'], onset: 'عدة أسابيع حتى يرتفع المستوى', dose: '600–800 وحدة يومياً؛ الجرعات الأعلى بإشراف طبي', timing: ['مع أكبر وجبة فيها دهون'], food: ['يمتص أفضل مع الدهون؛ لا تعارض غذائي مهم'], howTo: ['مع وجبة فيها دهون'], cautions: ['الزيادة ترفع الكالسيوم'], quality: ['لا تظهر شهادة فحص مستقل'], foods: ['السمك الدهني', 'صفار البيض'] },
   herb: { mode: 'herb', est: true, ok: true, name: 'حبة البركة', sci: 'Nigella sativa', confidence: 'medium', fromImg: true, lookalikes: ['بذور البصل'], uses: ['مستعملة تقليدياً للهضم'], proven: [], claimed: ['تعالج كل الأمراض'], grade: 'C', gradeWhy: 'دليل ناشئ', summary: 'دليل ناشئ لتحسن بسيط في الضغط والسكر.', dose: 'نصف إلى ملعقة صغيرة يومياً', timing: ['مع الطعام'], maxDuration: '', food: ['لا تعارض مهم'], drugs: ['قد تزيد خفض السكر مع أدوية السكري'], avoidIf: ['جرعات كبيرة في الحمل'], cautions: [] },
+  dine: { mode: 'dine', est: true, ok: true, place: 'مطعم مشويات', confidence: 'medium', picks: [{ name: 'كفتة مشوية مع سلطة', why: 'بروتين مشوي وخضار قريب من غداك', ask: 'الصوص جانباً', eat: 'نصف الأرز', kcal: 450, p: 35, c: 20, f: 25 }, { name: 'شيش طاووق', why: 'فراخ مشوية', ask: 'بدّل البطاطس بسلطة', eat: 'رغيف واحد', kcal: 420, p: 40, c: 25, f: 17 }, { name: 'سمك مشوي', why: 'خفيف', ask: '', eat: '', kcal: 380, p: 38, c: 18, f: 17 }], avoid: [{ name: 'كريب بانيه', why: 'مقلي' }], tips: ['اطلب العيش جانباً'] },
   store: { mode: 'store', est: true, ok: true, food: 'سمك بلطي طازج', category: 'أسماك', place: 'fridge', temp: 'الثلاجة 4°م أو أقل', fridge: 'يوم إلى يومين', freezer: '6–8 أشهر', room: 'لا يزيد عن ساعتين', howTo: ['اغسله وجففه ولفّه بإحكام'], spoilSigns: ['رائحة حامضة أو نشادرية'], unsafeSigns: ['لزوجة أو لون باهت'], handling: ['اطهه حتى 63°م في الداخل'], note: 'لا يمكن التأكد من السلامة من صورة؛ عند الشك تخلّص منه.' }
 };
 (async () => {
@@ -27,8 +28,8 @@ const R = {
   const pick = async (v) => { await p.click('.aiw[data-v="' + v + '"]'); await p.waitForSelector('.aiw.on[data-v="' + v + '"]'); await p.click('[data-act="aiMode"][data-v="' + v + '"]'); };      // 1.59 الطبق: اختيار القسم ثم «ابدأ»
   const shot = async (nm) => { if (SHOT) await p.screenshot({ path: SHOT + '/ai_' + nm + '.png' }); };
   // م1
-  await p.click('.tabbar .aifab'); await p.waitForSelector('.aiw'); assert.strictEqual(await p.locator('.aiw').count(), 6);
-  const lbl = await p.$$eval('.aiw', (x) => x.map((e) => e.getAttribute('aria-label').split(' — ')[0])); assert.deepStrictEqual(lbl, ['صف وجبتك', 'صوّر وجبتك', 'امسح الملصق الغذائي', 'التخزين والسلامة', 'قيّم مكمّلاً', 'الأعشاب']); await shot('1menu');
+  await p.click('.tabbar .aifab'); await p.waitForSelector('.aiw'); assert.strictEqual(await p.locator('.aiw').count(), 7);
+  const lbl = await p.$$eval('.aiw', (x) => x.map((e) => e.getAttribute('aria-label').split(' — ')[0])); assert.deepStrictEqual(lbl, ['صف وجبتك', 'صوّر وجبتك', 'صوّر المنيو', 'امسح الملصق الغذائي', 'التخزين والسلامة', 'قيّم مكمّلاً', 'الأعشاب']); await shot('1menu');
   { await p.click('.aiw[data-v="label"]'); await p.waitForSelector('.aiw.on[data-v="label"]'); assert(/امسح الملصق الغذائي/.test(await p.textContent('.aicard')));
     const top = await p.evaluate(() => { const r = document.querySelector('.aiw.on .aiws').getBoundingClientRect(), s = document.querySelector('.aiplw svg').getBoundingClientRect(); return Math.abs((r.left + r.width / 2) - (s.left + s.width / 2)) < 12 && r.top < s.top + s.height * 0.3; }); assert(top, 'القسم المختار يصعد إلى أعلى الطبق');
     const up = await p.evaluate(() => [...document.querySelectorAll('.aiwt')].every((t) => { const m = t.getScreenCTM(); return Math.abs(m.b) < 0.02 && m.a > 0; })); assert(up, 'النص قائم (غير مائل) بعد الدوران');
@@ -84,7 +85,7 @@ const R = {
   const L3 = await p.evaluate(() => { const s = window.HissatiApp.state(), k = Object.keys(s.log).sort().pop(); return s.log[k]; }); assert(L3.ai.length >= 2 && L3.ai.some((x) => x.src === 'label') && L3.off.extra === 1);
   ok('السجل اليومي يجمع ما أُضيف من الصورة والملصق في نفس «تسجيل اليوم»');
   // 1.56 المكملات (تظهر في نسخة العرض/المعاينة)
-  await p.click('.tabbar .aifab'); await p.waitForSelector('.aiw'); assert.strictEqual(await p.locator('.aiw').count(), 6); await pick('supp');
+  await p.click('.tabbar .aifab'); await p.waitForSelector('.aiw'); assert.strictEqual(await p.locator('.aiw').count(), 7); await pick('supp');
   await p.fill('#aiTxt', 'فيتامين د 5000 وحدة يومياً'); await p.click('[data-act="aiGoSupp"]'); await p.waitForSelector('.aiben');
   assert.strictEqual(calls[calls.length - 1].mode, 'supp'); assert(/5000/.test(calls[calls.length - 1].text));
   const sp = await p.textContent('.aish'); assert(/فائدة المكمّل/.test(sp) && /فوائد مثبتة علمياً/.test(sp) && /يُروَّج لها بلا دليل/.test(sp) && /من يستفيد منه/.test(sp) && /متى تظهر الفائدة/.test(sp));
@@ -93,7 +94,7 @@ const R = {
   const lm = await p.evaluate(() => { const m = window.HissatiApp.state().msgs; return [m.length, m[m.length - 1].t]; }); assert.strictEqual(lm[0], m0 + 1); assert(/تقييم مكمّل/.test(lm[1]) && /فوق الحد الآمن/.test(lm[1]), lm[1]);
   ok('1.56 المكملات: خيار خامس، الوصف أو الصورة، «كيف تأخذه» (الجرعة المناسبة، التوقيت، التعارض مع الطعام)، «فائدة المكمّل» (مثبتة/مروّجة/من يستفيد/متى/كيف)، درجة الدليل، الجرعة مقارنة بالحد الآمن، تنبيه الاستشارة، و«أرسلها لأخصائيك» يرسلها في الشات');
   // 1.57 الأعشاب (نسخة العرض)
-  await p.click('.tabbar .aifab'); await p.waitForSelector('.aiw'); assert.strictEqual(await p.locator('.aiw').count(), 6); await pick('herb');
+  await p.click('.tabbar .aifab'); await p.waitForSelector('.aiw'); assert.strictEqual(await p.locator('.aiw').count(), 7); await pick('herb');
   assert(/لا تأكل نباتاً برياً/.test(await p.textContent('.aish')));
   const [fh] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-act="aiPick"][data-v="cam"]')]); await fh.setFiles(IMG); await p.waitForSelector('.aiben');
   assert.strictEqual(calls[calls.length - 1].mode, 'herb'); const ht = await p.textContent('.aish');
@@ -102,6 +103,21 @@ const R = {
   const k0 = await p.evaluate(() => window.HissatiApp.state().msgs.length); await p.click('[data-act="aiShare"]'); await p.waitForFunction(() => !document.querySelector('.aish'));
   const hm = await p.evaluate(() => { const m = window.HissatiApp.state().msgs; return [m.length, m[m.length - 1].t]; }); assert.strictEqual(hm[0], k0 + 1); assert(/سؤال عن عشب: حبة البركة/.test(hm[1]), hm[1]);
   ok('1.57 الأعشاب: صورة أو اسم، ثقة التعرّف وتحذير التشابه و«اكتب الاسم بدلاً»، الفائدة المحتملة، كيف يُستعمل، التعارض مع الطعام والأدوية، من يتجنّبه، و«أرسلها لأخصائيك»');
+
+  // 2.28 صوّر المنيو
+  await p.click('.tabbar .aifab'); await p.waitForSelector('.aiw'); await pick('dine'); await p.waitForSelector('[data-act="aiPick"][data-v="lib"]');
+  const dineChips = await p.locator('[data-act="aiDineMeal"]').count(); if (dineChips > 1) { await p.locator('[data-act="aiDineMeal"]').nth(1).click(); await p.waitForSelector('[data-act="aiDineMeal"][aria-pressed="true"]'); }
+  await shot('11dineform'); const meal = dineChips ? (await p.textContent('[data-act="aiDineMeal"][aria-pressed="true"]')).trim() : '';
+  await p.fill('#aiNote', 'نفسي في مشويات'); const [fd] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-act="aiPick"][data-v="lib"]')]); await fd.setFiles(IMG); await p.waitForSelector('.dnp');
+  const dc = calls[calls.length - 1]; assert.strictEqual(dc.mode, 'dine'); assert.strictEqual(dc.text, 'نفسي في مشويات'); assert(dc.img && dc.ctx && Array.isArray(dc.ctx.no) && Array.isArray(dc.ctx.lines), JSON.stringify(dc.ctx));
+  if (meal) { assert.strictEqual(dc.ctx.meal, meal); assert(dc.ctx.lines.length > 0); } assert.deepStrictEqual(Object.keys(dc.ctx).sort(), ['lines', 'meal', 'no']);
+  const dt = await p.textContent('.dnp'); assert.strictEqual(await p.locator('.dnp li').count(), 3); assert(/🥇/.test(dt) && /اطلبه كده: الصوص جانباً/.test(dt) && /كُل منه: نصف الأرز/.test(dt) && /حوالي 450 سعرة/.test(dt), dt);
+  assert(/الأبعد عن وجبتك/.test(await p.textContent('.aish')) && /كريب بانيه/.test(await p.textContent('.aish'))); await shot('11dine');
+  ok('2.28 صوّر المنيو: سابع قسم في الطبق، يختار وجبة من خطة اليوم، ويرسل الصورة + أسماء أطعمة الوجبة وما يتجنبه فقط، ويعرض 🥇🥈🥉 بإزاي تطلبه وكام تاكل منه، والأبعد عن وجبتك');
+  await p.click('[data-act="aiAddDine"][data-v="1"]'); await p.waitForSelector('.toast:has-text("شيش طاووق")');
+  const DL = await p.evaluate(() => { const S = window.HissatiApp.state(); const k = Object.keys(S.log).sort().pop(); return S.log[k]; });
+  assert(DL.off && DL.off.out && /من المنيو.*شيش طاووق/.test(DL.offT) && DL.ai.some((x) => x.src === 'dine' && x.kcal === 420), JSON.stringify(DL).slice(0, 400));
+  ok('«طلبت ده — سجّله» يضيفه لتسجيل اليوم نفسه كـ«أكل من الخارج» بتقديره، فيوصل الأخصائي مع المتابعة');
   // العرض على الحاسوب
   await p.setViewportSize({ width: 1280, height: 860 }); await p.click('.tabbar .aifab'); await p.waitForSelector('.aiw'); assert.strictEqual(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await shot('10desk');
   await p.setViewportSize({ width: 360, height: 740 }); await p.waitForTimeout(150); assert.strictEqual(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); ok('يعمل على الجوال (360) والحاسوب (1280) بلا تمرير جانبي');
