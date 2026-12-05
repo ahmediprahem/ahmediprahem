@@ -203,11 +203,12 @@
     var g = A.pickGuides(AD, client.phase, opt.seed); return { kind: 'athlete', client: client, T: T, days: days, version: 1, generated: new Date().toISOString(), phr: g.phr, expect: g.expect, warn: g.warn };
   };
   // ---------------------------------------------------------------- تعديلات يدوية
-  A.setGrams = function (plan, AD, d, m, i, g) { var it = plan.days[d].meals[m].items[i], f = A.index(AD)[it.id] || A.fromItem(it), role = it.role, fx = it.fixed; plan.days[d].meals[m].items[i] = mk(f, Math.max(0, num(g)), role, fx); plan.days[d].meals[m].edited = true; A.dayStats(plan.days[d]); };
+  A.setGrams = function (plan, AD, d, m, i, g) { var it = plan.days[d].meals[m].items[i], f = A.index(AD)[it.id] || A.fromItem(it), role = it.role, fx = it.fixed; plan.days[d].meals[m].items[i] = mk(f, Math.max(0, num(g)), role, true); plan.days[d].meals[m].items[i].lock = true; plan.days[d].meals[m].edited = true; A.dayStats(plan.days[d]); };      // 2.08 (ج1): الجرام المكتوب يدوياً يُثبَّت 🔒 فلا يمسحه «ضبط الجرامات تلقائياً»
+  A.toggleLock = function (plan, d, m, i) { var it = plan.days[d].meals[m].items[i]; if (!it) return; if (it.lock) { it.lock = false; it.fixed = it.role === 'v'; } else { it.lock = true; it.fixed = true; } };      // فك القفل يعيد الصنف للضبط التلقائي
   A.alts = function (AD, c, item, type) { var role = item.role; return A.candidates(AD, c, type, role).filter(function (f) { return f.id !== item.id; }); };
   A.swapItem = function (plan, AD, d, m, i, newId) {
     var by = A.index(AD), meal = plan.days[d].meals[m], old = meal.items[i], nf = by[newId], key = old.role === 'p' ? 'p' : old.role === 'c' ? 'c' : old.role === 'f' ? 'f' : null, g = old.g;
-    if (key && nf[key] > 0) g = roundG(nf, old[key] / (nf[key] / 100), AD); meal.items[i] = mk(nf, g, old.role, old.fixed); meal.edited = true; A.dayStats(plan.days[d]);
+    if (key && nf[key] > 0) g = roundG(nf, old[key] / (nf[key] / 100), AD); meal.items[i] = mk(nf, g, old.role, old.fixed); if (old.lock) meal.items[i].lock = true; meal.edited = true; A.dayStats(plan.days[d]);
   };
   A.swapGrams = function (AD, old, nf) { var key = old.role === 'p' ? 'p' : old.role === 'c' ? 'c' : old.role === 'f' ? 'f' : null; return key && nf[key] > 0 ? roundG(nf, old[key] / (nf[key] / 100), AD) : old.g; };   // جرامات البديل التي تعادل الماكرو الرئيسي (مثل swapItem)
   A.addItem = function (plan, AD, d, m, id, g) { var f = A.index(AD)[id], meal = plan.days[d].meals[m]; meal.items.push(mk(f, g || 100, 'x', false)); meal.edited = true; A.dayStats(plan.days[d]); };
