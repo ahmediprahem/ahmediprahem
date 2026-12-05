@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-dir="a" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Color Foundation Lab — زنها Pro</title>
+<!-- تجربة داخلية فقط: لا تُبنى في admin.html ولا index.html ولا تُنشر. الخطوط الستة من Google Fonts بالأوزان المتاحة فعلاً (Tajawal بلا 600). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Sans+Arabic:wght@300..700&family=Readex+Pro:wght@300..700&family=Alexandria:wght@300..700&family=Tajawal:wght@300;400;500;700&family=Cairo:wght@300..700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header class="lab-bar" aria-label="أدوات المختبر">
+  <div class="lab-id">
+    <b>Color Foundation Lab</b>
+    <span>مختبر الخطوط والألوان — تجربة داخلية، لا تؤثر على النظام</span>
+  </div>
+  <div class="lab-ctrls">
+    <div class="ctl"><span class="ctl-l" id="l-dir">الاتجاه</span>
+      <div class="seg" role="radiogroup" aria-labelledby="l-dir">
+        <button type="button" role="radio" data-set="dir" data-v="a">A طبيعي</button>
+        <button type="button" role="radio" data-set="dir" data-v="b">B حيوي</button>
+        <button type="button" role="radio" data-set="dir" data-v="c">C دافئ</button>
+      </div></div>
+    <div class="ctl"><span class="ctl-l" id="l-mode">الوضع</span>
+      <div class="seg" role="radiogroup" aria-labelledby="l-mode">
+        <button type="button" role="radio" data-set="mode" data-v="light">فاتح</button>
+        <button type="button" role="radio" data-set="mode" data-v="dark">داكن</button>
+      </div></div>
+    <label class="ctl"><span class="ctl-l">الخط</span><select id="font"></select></label>
+    <label class="ctl"><span class="ctl-l">وزن العينات</span><select id="weight"></select></label>
+    <div class="ctl"><span class="ctl-l" id="l-dg">الأرقام</span>
+      <div class="seg" role="radiogroup" aria-labelledby="l-dg">
+        <button type="button" role="radio" data-set="digits" data-v="latn">123</button>
+        <button type="button" role="radio" data-set="digits" data-v="arab">١٢٣</button>
+      </div></div>
+    <details class="ctl sizes"><summary>الأحجام</summary><div class="sizes-p" id="sizes"></div></details>
+  </div>
+</header>
+<nav class="lab-views" aria-label="أقسام المختبر">
+  <button type="button" data-set="view" data-v="preview">معاينة على المنتج</button>
+  <button type="button" data-set="view" data-v="fonts">مقارنة الخطوط</button>
+  <button type="button" data-set="view" data-v="colors">لوحة الألوان</button>
+  <button type="button" data-set="view" data-v="grid">الاتجاهات الستة معاً</button>
+</nav>
+<main id="lab"></main>
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <h2 id="dlg-t">حذف وجبة العشاء؟</h2>
+  <p>ستُحذف الوجبة وأصنافها الثلاثة من هذا اليوم فقط. يمكنك إضافتها من جديد لاحقاً.</p>
+  <div class="act"><button type="button" class="btn danger" data-dlg="ok">احذف الوجبة</button><button type="button" class="btn ghost" data-dlg="no">إلغاء</button></div>
+</dialog>
+<script src="lab.js"></script>
+</body>
+</html>

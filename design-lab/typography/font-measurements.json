@@ -1,0 +1,111 @@
+{
+ "measuredAt": "2026-12-05T10:43:33.570Z",
+ "browser": "Chromium 158.0.8127.88",
+ "units": "alef/yehDesc/xh بـ px عند 100px؛ width16 بـ px؛ sp* = تفاوت عرض الأرقام بـ px عند 40px",
+ "loaded": [
+  [
+   "IBM Plex Sans Arabic",
+   true
+  ],
+  [
+   "Noto Sans Arabic",
+   true
+  ],
+  [
+   "Readex Pro",
+   true
+  ],
+  [
+   "Alexandria",
+   true
+  ],
+  [
+   "Tajawal",
+   true
+  ],
+  [
+   "Cairo",
+   true
+  ]
+ ],
+ "fonts": {
+  "plex": {
+   "spLatin": 0,
+   "spLatinP": 0,
+   "spArab": 14.67,
+   "latinOwn": true,
+   "arabDigitsOwn": true,
+   "alef": 74,
+   "yehDesc": 44,
+   "xh": 52,
+   "width16": 187,
+   "tnumLatin": true,
+   "tnumArab": false
+  },
+  "noto": {
+   "spLatin": 0,
+   "spLatinP": 0,
+   "spArab": 0,
+   "latinOwn": true,
+   "arabDigitsOwn": true,
+   "alef": 72,
+   "yehDesc": 42,
+   "xh": 54,
+   "width16": 199,
+   "tnumLatin": true,
+   "tnumArab": true
+  },
+  "readex": {
+   "spLatin": 4.81,
+   "spLatinP": 4.81,
+   "spArab": 13.95,
+   "latinOwn": true,
+   "arabDigitsOwn": true,
+   "alef": 74,
+   "yehDesc": 48,
+   "xh": 53,
+   "width16": 219,
+   "tnumLatin": false,
+   "tnumArab": false
+  },
+  "alexandria": {
+   "spLatin": 0,
+   "spLatinP": 13.28,
+   "spArab": 18.92,
+   "latinOwn": true,
+   "arabDigitsOwn": true,
+   "alef": 82,
+   "yehDesc": 53,
+   "xh": 54,
+   "width16": 219,
+   "tnumLatin": true,
+   "tnumArab": false
+  },
+  "tajawal": {
+   "spLatin": 7.13,
+   "spLatinP": 7.13,
+   "spArab": 13.92,
+   "latinOwn": true,
+   "arabDigitsOwn": false,
+   "alef": 65,
+   "yehDesc": 36,
+   "xh": 46,
+   "width16": 203,
+   "tnumLatin": false,
+   "tnumArab": false
+  },
+  "cairo": {
+   "spLatin": 0,
+   "spLatinP": 0,
+   "spArab": 17.13,
+   "latinOwn": true,
+   "arabDigitsOwn": true,
+   "alef": 72,
+   "yehDesc": 43,
+   "xh": 50,
+   "width16": 206,
+   "tnumLatin": true,
+   "tnumArab": false
+  }
+ }
+}

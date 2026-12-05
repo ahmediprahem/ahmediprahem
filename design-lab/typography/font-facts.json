@@ -1,0 +1,155 @@
+{
+ "IBM Plex Sans Arabic": {
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "bytes400": {
+   "arabic": 42848,
+   "latin": 19164
+  },
+  "ui_weights": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "ui_files": 10,
+  "ui_bytes": 322700,
+  "variable": false
+ },
+ "Noto Sans Arabic": {
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "bytes400": {
+   "arabic": 48840,
+   "latin": 10748
+  },
+  "ui_weights": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "ui_files": 2,
+  "ui_bytes": 197376,
+  "variable": true
+ },
+ "Readex Pro": {
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "bytes400": {
+   "arabic": 9776,
+   "latin": 14420
+  },
+  "ui_weights": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "ui_files": 2,
+  "ui_bytes": 54292,
+  "variable": true
+ },
+ "Alexandria": {
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "bytes400": {
+   "arabic": 12500,
+   "latin": 12816
+  },
+  "ui_weights": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "ui_files": 2,
+  "ui_bytes": 61488,
+  "variable": true
+ },
+ "Tajawal": {
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   700,
+   800,
+   900
+  ],
+  "bytes400": {
+   "arabic": 8932,
+   "latin": 10256
+  },
+  "ui_weights": [
+   300,
+   400,
+   500,
+   700
+  ],
+  "ui_files": 8,
+  "ui_bytes": 75240,
+  "variable": false
+ },
+ "Cairo": {
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "bytes400": {
+   "arabic": 13292,
+   "latin": 15016
+  },
+  "ui_weights": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "ui_files": 2,
+  "ui_bytes": 64716,
+  "variable": true
+ }
+}
