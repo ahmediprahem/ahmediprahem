@@ -650,3 +650,22 @@ html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk:hover{background:rgba(133
 html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk:is(.on,[aria-pressed="true"]){color:#26C2A4!important;background:rgba(38,194,164,.12)!important}
 html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk:focus-visible{outline:2px solid #66DEA9!important;outline-offset:1px}
 html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk .czi{width:20px;height:20px}
+/* 2.18 (طلب المالك): ترتيب ومسافات صورته الثانية، بنسبها (32pt → 40px): [دائرة خضراء 40] ← [كاميرا] ← [حقل كبسولة 40 وأيقونة الملصقات داخله عند طرفه الأيمن].
+   الدائرة ميكروفون والحقل فارغ، وتصير «إرسال» بمجرد الكتابة (Enter يرسل دائماً). بلا :has() في متصفح قديم يظهر الزرّان معاً */
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa{gap:10px!important;align-items:center}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa > .czsend{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;max-height:40px}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czsend .czi{width:19px;height:19px}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czmic .czi{width:22px;height:22px;stroke-width:2}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czmic .czi rect{fill:currentColor}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa:has(.czmic):has(#chIn:placeholder-shown) .czsnd{display:none!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa:not(:has(#chIn:placeholder-shown)) .czmic{display:none!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czin textarea{min-height:40px!important;border-radius:20px!important;padding-block:9px!important;padding-inline:16px!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czin.hassk textarea{padding-inline:48px 16px!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czin .czsk{inset-inline-start:6px!important;inset-inline-end:auto!important;width:36px!important;min-width:36px!important;height:36px!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czin .czsk .czi{width:22px;height:22px;stroke-width:1.7}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czcam{width:40px;min-width:40px;height:40px!important;min-height:40px!important;padding:0!important;border:0!important;border-radius:50%;background:transparent!important;box-shadow:none!important;display:inline-grid!important;place-items:center;flex:none;color:#3E4C7C!important;cursor:pointer;margin-inline-end:6px;font-size:0!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czcam .czi{width:27px;height:27px;stroke-width:1.7}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czcam:hover{background:rgba(133,147,195,.14)!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czcam:focus-visible{outline:2px solid #66DEA9!important;outline-offset:2px}
+html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czcam{color:#E6EAF7!important}
+html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czin .czsk{color:#C9D1EC!important}
