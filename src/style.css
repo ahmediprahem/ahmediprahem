@@ -671,3 +671,5 @@ html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czcam{color:#E6
 html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czin .czsk{color:#C9D1EC!important}
 /* 2.20 (قرار المالك ١/أ): داخل «شات زنها» يختفي «المساعد» و«السابق/التالي» العائمان لأنهما يغطّيان شريط الكتابة؛ يعودان بمجرد الخروج من الشات. CSS فقط بلا تغيير في منطقهما */
 body:has(.chwrap) #dtfab,body:has(.chwrap) #navfab{display:none!important}
+/* 2.22: الضغط المطوّل على الميكروفون لا يفتح قائمة النظام ولا يحدّد نصاً */
+.chcomp .czmic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

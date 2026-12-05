@@ -2456,13 +2456,33 @@ function skPanel() {
 function sendSki(img) { V.skp = 0; const m = { from: 'c', t: 'ملصق', ts: now(), ski: img }; S.msgs.push(m); S.msgs = S.msgs.slice(-300); return send({ t: 'msg', text: m.t, ski: img, ts: m.ts }).then(render); }
 // 2.21 (طلب المالك): ميكروفون وإرسال بشكل صورته — دائرة نعناعية واحدة بأيقونة كحلية: ميكروفون والحقل فارغ، ورأس سهم «إرسال» بمجرد الكتابة (كما في «زنها Pro» 2.18)
 const CZG = { mic: '<svg class="czg czg-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.6" y="2.6" width="6.8" height="11.8" rx="3.4"/><path d="M18.6 10.9v.8a6.6 6.6 0 0 1-13.2 0v-.8"/><path d="M12 18.4v3.1"/></svg>', send: '<svg class="czg czg-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 11.7 18.3 4.6a.6.6 0 0 1 .85.78L16.2 12l2.95 6.62a.6.6 0 0 1-.85.78L4.8 12.3a.34.34 0 0 1 0-.6Z"/></svg>' };
+// 2.22 (طلب المالك): تسجيل الصوت مثل واتساب — اضغط مطوّلاً على الميكروفون فيسجّل، وارفع إصبعك فيُرسل؛ اسحب بعيداً (80px) يُلغى، والضغط القصير (< 0.6 ث) يُلغى مع تلميح.
+// لوحة المفاتيح (Enter/Space) تبقى بالطريقة القديمة: يبدأ التسجيل وزر الإرسال في الشريط. HXV نفسه بلا تغيير
+let PTT = null;
+function pttEnd(how) {
+  const p = PTT; if (!p) return; PTT = null; window.__pttSw = Date.now();
+  const fin = () => { if (how === 'send' && Date.now() - p.t0 >= 600) { const b = document.querySelector('[data-act="vsend"]'); if (b) { b.click(); return; } } HXV.stop(true); V.vrec = 0; render(); if (how === 'send') toast('اضغط مطوّلاً على الميكروفون للتسجيل، وارفع إصبعك للإرسال'); else if (how === 'move') toast('أُلغي التسجيل'); };
+  if (p.ready) fin(); else p.go = fin;
+}
+document.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest && e.target.closest('[data-act="vrec"]'); if (!b || e.button > 0 || V.vrec || S.removed) return;
+  e.preventDefault(); const p = PTT = { x: e.clientX, y: e.clientY, t0: Date.now(), ready: 0, go: null };
+  ['pointerup', 'pointercancel', 'pointermove'].forEach((k) => b.addEventListener(k, (ev) => { if (PTT !== p) return; if (k === 'pointermove') { if (Math.abs(ev.clientX - p.x) > 80 || Math.abs(ev.clientY - p.y) > 80) pttEnd('move'); } else pttEnd(k === 'pointerup' ? 'send' : 'move'); }));   // iOS: الزر يُزال من الصفحة أثناء الضغط فتصله الأحداث وحده
+  HXV.start((t) => { const el = $('#vrT'); if (el) el.textContent = t; }, () => { const x = document.querySelector('[data-act="vsend"]'); if (x) x.click(); PTT = null; })
+    .then(() => { V.vrec = 1; render(); p.ready = 1; if (p.go) p.go(); }).catch((er) => { PTT = null; toast(er.message); });
+});
+document.addEventListener('pointermove', (e) => { if (PTT && (Math.abs(e.clientX - PTT.x) > 80 || Math.abs(e.clientY - PTT.y) > 80)) pttEnd('move'); });
+document.addEventListener('pointerup', () => { if (PTT) pttEnd('send'); });
+document.addEventListener('pointercancel', () => { if (PTT) pttEnd('move'); });
+document.addEventListener('click', (e) => { if ((PTT || Date.now() - (window.__pttSw || 0) < 500) && e.target.closest && e.target.closest('.composer') && e.detail !== 0) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('[data-act="vrec"]')) e.preventDefault(); });
 function scrChat() {
   const empty = S.msgs.length ? '' : '<div class="empty" style="padding:20px 6px">' + emptyArt('chat') + '<h3>ابدأ الحديث</h3><p class="mut">اكتب لأخصائيك أي سؤال عن خطتك أو يومك. يصله إشعار.</p></div>';
   return '<div class="scr"><div class="chat"><div class="who"><button class="back" data-act="chatClose" aria-label="رجوع" style="width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line)">' + I('back') + '</button><div class="av sm"' + (S.dph ? ' style="padding:0;overflow:hidden"' : '') + '>' + drAv() + '</div><div style="flex:1;min-width:0"><b>' + esc(S.dname) + '</b><div class="dim">يرد عادة خلال ساعات العمل</div></div></div>'
     + (S.replyAt ? '<div class="replyb">' + I('clock') + ' يرد أخصائيك على الرسائل يومياً الساعة ' + esc(hm12(S.replyAt)) + ' — اكتب متى شئت.</div>' : '') + '<div class="thread" id="thread">' + empty + bubbles() + '</div>'
     + (S.msgs.length ? '' : '<div class="qr">' + CLIENT_Q.map((q) => '<button data-act="qmsg" data-v="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>')
     + (S.ctx ? '<div class="ctxbar">' + I('utensils') + '<span>بخصوص: ' + esc(S.ctx) + '</span><button class="link" data-act="ctxClear" aria-label="إزالة">' + I('x') + '</button></div>' : '')
-    + (V.vrec ? '<div class="composer vrec"><button class="vx" data-act="vcancel" aria-label="إلغاء التسجيل">' + I('x') + '</button><span class="vdot" aria-hidden="true"></span><b id="vrT">0:00</b><span class="dim">' + (V.vrec === 2 ? 'جارٍ الإرسال…' : 'يسجّل… حتى 5 دقائق') + '</span><button class="snd" data-act="vsend" aria-label="إرسال الرسالة الصوتية"' + (V.vrec === 2 ? ' disabled' : '') + '>' + CZG.send + '</button></div>'
+    + (V.vrec ? '<div class="composer vrec"><button class="vx" data-act="vcancel" aria-label="إلغاء التسجيل">' + I('x') + '</button><span class="vdot" aria-hidden="true"></span><b id="vrT">0:00</b><span class="dim">' + (V.vrec === 2 ? 'جارٍ الإرسال…' : PTT ? 'ارفع إصبعك للإرسال • اسحب بعيداً للإلغاء' : 'يسجّل… حتى 5 دقائق') + '</span><button class="snd" data-act="vsend" aria-label="إرسال الرسالة الصوتية"' + (V.vrec === 2 ? ' disabled' : '') + '>' + CZG.send + '</button></div>'
       : (V.skp ? skPanel() : '')
       + '<div class="composer"><button class="mic attb' + (sheet && sheet.t === 'att' ? ' on' : '') + '" data-act="attOpen" aria-label="إرفاق: صورة أو تحليل أو دواء" aria-haspopup="dialog">' + I('plus') + '</button>' + (window.HXSK ? '<button class="mic' + (V.skp ? ' on' : '') + '" data-act="skp" aria-label="الملصقات" aria-expanded="' + !!V.skp + '">😊</button>' : '') + '<textarea id="chatIn" rows="1" maxlength="2000" placeholder="اكتب رسالتك…" aria-label="رسالتك"></textarea>' + (window.HXV && HXV.ok() ? '<button class="czmic" data-act="vrec" aria-label="تسجيل رسالة صوتية">' + CZG.mic + '</button>' : '') + '<button class="snd czsnd" data-act="sendc" aria-label="إرسال">' + CZG.send + '</button></div>') + '</div></div>';
 }

@@ -1200,3 +1200,5 @@ html:has(.scr.qz),body:has(.scr.qz){background:#fff!important}body:has(.scr.qz):
 @media (prefers-reduced-motion:reduce){.composer .snd:active{transform:none}}
 .composer .czmic{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;padding:0;background:linear-gradient(135deg,#66DEA9 0%,#26C2A4 100%);color:#0B1A43;border:0;box-shadow:none;cursor:pointer}
 .composer .czmic:active{transform:scale(.95)}.composer .czmic:focus-visible{outline:2px solid #66DEA9;outline-offset:2px}
+/* 2.22: الضغط المطوّل على الميكروفون لا يفتح قائمة النظام ولا يحدّد نصاً */
+.composer .czmic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
