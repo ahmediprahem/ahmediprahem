@@ -641,6 +641,15 @@ html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp .czb{background:#1826
 html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp .czb:hover{background:#1E2D66!important;color:#A9B5DE!important}
 html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp .czb:is(.on,[aria-pressed="true"]){border-color:#3AC8A7!important;color:#66DEA9!important}
 @media (prefers-reduced-motion:reduce){html:not(#mxz):not(#mxy):not(#mxw) .chcomp :is(.czb,.czsend){transition:none}}
+/* 2.17: الترتيب كصورة المالك — [ميكروفون] [الحقل] [إرسال]، وزر الملصقات أيقونة صغيرة داخل الحقل عند طرفه الأيسر */
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin{position:relative;flex:1;min-width:0;display:flex}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin textarea{flex:1;width:100%;margin:0}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin.hassk textarea{padding-inline-end:46px!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:36px!important;min-width:36px!important;height:36px!important;padding:0!important;border-radius:50%!important;border:0!important;background:transparent!important;box-shadow:none!important;display:grid!important;place-items:center;font-size:0!important;line-height:0;color:#8593C3!important;cursor:pointer}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk:hover{background:rgba(133,147,195,.14)!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk:is(.on,[aria-pressed="true"]){color:#26C2A4!important;background:rgba(38,194,164,.12)!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk:focus-visible{outline:2px solid #66DEA9!important;outline-offset:1px}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk .czi{width:20px;height:20px}
 </style><style id="thm">/* ===== ثيم «Linear داكن» (وهو أيضاً أساس الثيم «الزجاجي» الذي يضيف فوقه theme_glass.css) — طبقة إضافية فقط، لا تُحذف قواعد القالب الكلاسيكي ولا تُعطَّل. يعمل عند html:is([data-theme="linear"],[data-theme="glass"]) وعلى الشاشة فقط (الطباعة والتصدير كما هما). ===== */
 @media screen{
 html:is([data-theme="linear"],[data-theme="glass"]){color-scheme:dark;--lbg:#0b1329;--lpanel:rgba(255,255,255,.045);--lpanel2:rgba(255,255,255,.08);--lline:rgba(255,255,255,.10);--lline2:rgba(255,255,255,.2);--ltext:#f4f6fc;--lmut:#a3b2d6;--lacc:#22c55e;--lacc-d:#052e16;--lglow:rgba(34,197,94,.22);--lerr:#fca5a5;--lwarn:#fde68a}
@@ -10849,7 +10858,7 @@ function chThread(c) {
   });
   return out || '<div class="empty chempty"><p class="small">لا رسائل بعد. ما يكتبه العميل من «راسل الأخصائي» يظهر هنا مع إشعار، وتستطيع أن تبدأ أنت.</p></div>';
 }
-// 2.15 (طلب المالك): أيقونات خطية احترافية لشريط الكتابة بدل الإيموجي — من Lucide (ISC) كما هي: mic، smile، x؛ وسهم الإرسال رأس سهم مصمت نحو اليسار بفرضة خلفية طبق الأصل من مرجع المالك (2.16). محلية هنا كي لا نعدّل مكتبة الأيقونات المشتركة
+// 2.17 (طلب المالك): الترتيب كالصورة — الميكروفون يمين الحقل والإرسال يساره، والملصقات أيقونة داخل الحقل. 2.15: أيقونات خطية احترافية لشريط الكتابة بدل الإيموجي — من Lucide (ISC) كما هي: mic، smile، x؛ وسهم الإرسال رأس سهم مصمت نحو اليسار بفرضة خلفية طبق الأصل من مرجع المالك (2.16). محلية هنا كي لا نعدّل مكتبة الأيقونات المشتركة
 var CZI = { mic: '<rect x="8.6" y="2.6" width="6.8" height="11.8" rx="3.4"/><path d="M18.6 10.9v.8a6.6 6.6 0 0 1-13.2 0v-.8"/><path d="M12 18.4v3.1"/>', smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>', x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', send: '<path d="M4.8 11.7 18.3 4.6a.6.6 0 0 1 .85.78L16.2 12l2.95 6.62a.6.6 0 0 1-.85.78L4.8 12.3a.34.34 0 0 1 0-.6Z"/>' };
 function czI(n) { return '<svg class="czi czi-' + n + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + CZI[n] + '</svg>'; }
 function chPage() {
@@ -10859,7 +10868,7 @@ function chPage() {
     + '<div class="chbody" id="chBody">' + chThread(c) + '</div><div class="chquick">' + CH_QUICK.map(function (q, i) { return '<button class="chip" data-a="czQuick" data-v="' + i + '">' + esc(q) + '</button>'; }).join('') + '</div>'
     + (CHT.rec ? '<div class="chcomp chrec"><button class="sec czb" data-a="czRecX" aria-label="إلغاء التسجيل">' + czI('x') + '</button><span class="vdot" aria-hidden="true"></span><b id="chRT">0:00</b><span class="small" style="flex:1">' + (CHT.rec === 2 ? 'جارٍ الإرسال…' : 'يسجّل… حتى 5 دقائق') + '</span><button class="czsend" data-a="czRecSend" aria-label="إرسال الرسالة الصوتية"' + (CHT.rec === 2 ? ' disabled' : '') + '>' + czI('send') + '</button></div></section>'
       : (CHT.skp ? chSkPanel() : '')
-      + '<div class="chcomp">' + (window.HXSK ? '<button class="sec chmic czb' + (CHT.skp ? ' on' : '') + '" data-a="czSkp" aria-label="الملصقات" aria-pressed="' + !!CHT.skp + '">' + czI('smile') + '</button>' : '') + '<textarea id="chIn" rows="1" maxlength="2000" placeholder="اكتب رسالة…" aria-label="رسالة للعميل"></textarea>' + (window.HXV && HXV.ok() ? '<button class="sec chmic czb" data-a="czRec" aria-label="تسجيل رسالة صوتية">' + czI('mic') + '</button>' : '') + '<button class="czsend" data-a="czSend" aria-label="إرسال">' + czI('send') + '</button></div></section>')
+      + '<div class="chcomp">' + (window.HXV && HXV.ok() ? '<button class="sec chmic czb" data-a="czRec" aria-label="تسجيل رسالة صوتية">' + czI('mic') + '</button>' : '') + '<div class="czin' + (window.HXSK ? ' hassk' : '') + '"><textarea id="chIn" rows="1" maxlength="2000" placeholder="اكتب رسالة…" aria-label="رسالة للعميل"></textarea>' + (window.HXSK ? '<button class="sec chmic czsk' + (CHT.skp ? ' on' : '') + '" data-a="czSkp" aria-label="الملصقات" aria-pressed="' + !!CHT.skp + '">' + czI('smile') + '</button>' : '') + '</div><button class="czsend" data-a="czSend" aria-label="إرسال">' + czI('send') + '</button></div></section>')
     : '<section class="chm chnone"><div class="empty"><p><b>شات زنها</b></p><p class="small">اختر عميلاً من القائمة لتبدأ المحادثة. كل الرسائل مشفّرة بين جوالك وجواله.</p></div></section>';
   return '<div class="chwrap' + (c || gsel ? ' open' : '') + '"><div class="chlbar"><button class="chexit" data-a="home" aria-label="رجوع إلى زنها برو">›</button><b>شات زنها</b></div><div class="hxtop"><h2>💬 شات زنها</h2><small class="small">محادثات الأخصائي مع عملائه، مشفّرة طرفاً لطرف.</small></div><div class="chgrid">' + side + main + '</div></div>';
 }

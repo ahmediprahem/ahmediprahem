@@ -641,3 +641,12 @@ html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp .czb{background:#1826
 html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp .czb:hover{background:#1E2D66!important;color:#A9B5DE!important}
 html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp .czb:is(.on,[aria-pressed="true"]){border-color:#3AC8A7!important;color:#66DEA9!important}
 @media (prefers-reduced-motion:reduce){html:not(#mxz):not(#mxy):not(#mxw) .chcomp :is(.czb,.czsend){transition:none}}
+/* 2.17: الترتيب كصورة المالك — [ميكروفون] [الحقل] [إرسال]، وزر الملصقات أيقونة صغيرة داخل الحقل عند طرفه الأيسر */
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin{position:relative;flex:1;min-width:0;display:flex}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin textarea{flex:1;width:100%;margin:0}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin.hassk textarea{padding-inline-end:46px!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:36px!important;min-width:36px!important;height:36px!important;padding:0!important;border-radius:50%!important;border:0!important;background:transparent!important;box-shadow:none!important;display:grid!important;place-items:center;font-size:0!important;line-height:0;color:#8593C3!important;cursor:pointer}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk:hover{background:rgba(133,147,195,.14)!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk:is(.on,[aria-pressed="true"]){color:#26C2A4!important;background:rgba(38,194,164,.12)!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk:focus-visible{outline:2px solid #66DEA9!important;outline-offset:1px}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czin .czsk .czi{width:20px;height:20px}
