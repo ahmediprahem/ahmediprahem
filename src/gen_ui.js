@@ -183,7 +183,7 @@ function genPlanStep(c, g) {
     + (po.has && ck && genZz() ? '<div class="zzrow zzproline"><span class="zzmini">' + genZz(ck.st === 'ok' ? { prop: 'board', mouth: 'smile', anim: 'nod' } : { prop: 'magnifier', mouth: 'calm', brow: 1 }) + '</span><span class="zzs">' + (ck.st === 'ok' ? 'تمام يا دكتور: ' + ck.ok + ' من ' + (ck.ok + ck.warn + ck.block) + ' أيام مطابقة ✓' : 'لحظة… في ' + (ck.warn + ck.block) + (ck.warn + ck.block > 1 ? ' أيام تحتاج' : ' يوم يحتاج') + ' نظرك قبل الإرسال') + '</span></div>' : '')
     + (po.has ? genBento(c, ck, T, po) : '<p class="small">لا خطة بعد.</p>')
     + (ck ? '<p class="genst">' + { ok: '✔ مطابقة', warn: '⚠ تحتاج نظرك', block: '⛔ غير مطابقة' }[ck.st] + ': ' + ck.ok + ' أيام مطابقة، ' + ck.warn + ' تنبيه، ' + ck.block + ' مانع</p>' : '')
-    + '<p>' + (man ? '' : '<button data-a="genBuild">' + (po.has ? '↻ أعد التوليد' : '⚙ ولّد الخطة') + '</button> ') + (po.has ? '<button class="sec" data-a="tab" data-v="plan">افتح الخطة للتعديل</button> ' : '') + '<button class="sec" data-a="genStep" data-v="5">التالي: الإرسال ›</button></p></div>' ;
+    + '<p>' + (man ? '' : '<button data-a="genBuild">' + (po.has ? '↻ أعد التوليد' : '⚙ ولّد الخطة') + '</button> ') + (po.has && po.src !== 'engine' ? '<button class="sec" data-a="tab" data-v="plan">افتح الخطة للتعديل</button> ' : '') + '<button class="sec" data-a="genStep" data-v="5">التالي: الإرسال ›</button></p></div>' + (po.has && po.src === 'engine' ? planEdit(c) + '<p class="genfoot"><button data-a="genStep" data-v="5">التالي: الإرسال ›</button></p>' : '');      // 2.13: التعديل داخل المسار
 }
 function genSend(c, g) {
   var po = planOf(c), ck = null, T = null; try { T = c.kind === 'athlete' ? null : E.targets(ec(c), D); if (po.src === 'engine' && c.plan && c.plan.days && c.kind !== 'athlete') ck = E.checkPlan(c.plan, D); } catch (e) { }
@@ -221,7 +221,7 @@ function genAthPlan(c, g) {
   var ck = genAthPlanCk(c), po = planOf(c);
   return genQual(c) + genAthFrame(c) + '<div class="ucard genplan gen-' + (ck ? 'st-' + ck.st : 'none') + '" data-st="' + (ck ? ck.st : '') + '"><h3>خطة الجرامات</h3>' + athGoalBar(c, true) + (po.has ? '<p>الخطة الحالية: <b>' + esc(po.label) + '</b></p>' : '<p class="small">لا خطة بعد.</p>')
     + (ck ? '<ul class="small">' + c.plan.days.map(function (d, i) { var r = ck.days[i]; return '<li class="st-' + r.st + '">' + esc(d.name) + ' (' + esc(d.type || '') + '): ' + { ok: '✔', warn: '⚠', block: '⛔' }[r.st] + ' ' + E.ST_AR[r.st] + ' — ' + Math.round(d.got.k) + ' سعرة مقابل ' + Math.round(d.t.macroKcal || d.t.kcal) + (r.reasons.length ? ' • ' + esc(r.reasons[0]) : '') + '</li>'; }).join('') + '</ul>' : '')
-    + '<p><button data-a="genBuild">' + (po.has ? '↻ أعد التوليد' : '⚙ ولّد الخطة') + '</button> ' + (po.has ? '<button class="sec" data-a="tab" data-v="plan">افتح الخطة للتعديل بالجرامات</button> ' : '') + '<button class="sec" data-a="genStep" data-v="5">التالي: الإرسال ›</button></p></div>';
+    + '<p><button data-a="genBuild">' + (po.has ? '↻ أعد التوليد' : '⚙ ولّد الخطة') + '</button> ' + '<button class="sec" data-a="genStep" data-v="5">التالي: الإرسال ›</button></p></div>' + (po.has ? planEdit(c) + '<p class="genfoot"><button data-a="genStep" data-v="5">التالي: الإرسال ›</button></p>' : '');      // 2.13: التعديل داخل المسار
 }
 function genAthSend(c, g) {
   var ck = genAthPlanCk(c), po = planOf(c), st = ck ? ck.st : 'ok';

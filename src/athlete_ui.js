@@ -304,7 +304,7 @@ function athSetMealCount(c, n) {
 }
 Object.assign(A, {
   athMealAdd: function () { var c = cur(); if (c.athMeals.length >= 8) { toast('الحد الأقصى 8 وجبات'); return; } c.athMeals.push({ n: 'وجبة إضافية', t: '', on: true, rest: [0.08, 0.08, 0.08], train: [0.08, 0.08, 0.08] }); S.mealsOpen = true; save(); main(); },
-  athDay: function (v) { S.athDay = +v || 0; main(); },      // 2.12 (ج5)
+  athDay: function (v) { S.athDay = +v || 0; if (typeof S.page === 'number') S.page = S.athDay; main(); },      // 2.12 (ج5)
   athOvClr: function (v) { var c = cur(); if (c.dayOv) delete c.dayOv[v]; save(); main(); toast('رجع اليوم للأهداف العامة'); },
   athOvCopy: function (v, el) { var c = cur(), to = [].slice.call(el.closest('.a212cp').querySelectorAll('[data-cp]:checked')).map(function (x) { return +x.dataset.cp; }); if (!to.length) { toast('اختر يوماً واحداً على الأقل'); return; } Ath.dayOvCopy(c, +v, to); save(); main(); toast('نُسخت الأهداف إلى ' + to.length + (to.length > 2 ? ' أيام' : ' يوم')); },
   athCopyDay: function (v, el) { var c = cur(), from = +el.dataset.d, to = [].slice.call(el.closest('.a212cd').querySelectorAll('[data-cd]:checked')).map(function (x) { return +x.dataset.cd; }); if (!to.length) { toast('اختر يوماً واحداً على الأقل'); return; } to.forEach(function (j) { Ath.copyDay(c, AD, from, j); }); save(); main(); toast('نُسخت الوجبات إلى ' + to.length + (to.length > 2 ? ' أيام' : ' يوم') + '، والجرامات مضبوطة على أهداف كل يوم'); },
