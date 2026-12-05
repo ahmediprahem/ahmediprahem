@@ -1,0 +1,70 @@
+/* 2.23 مفكرة المهام العائمة — زجاجية شفافة فوق كل صفحات «زنها Pro» */
+html:not(#mxz):not(#mxy):not(#mxw) #tdp.tdp{position:fixed;z-index:88;width:min(340px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 32px));display:flex;flex-direction:column;border-radius:20px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(14,127,114,.18);box-shadow:0 18px 50px rgba(15,25,66,.18);color:#13213F;font-size:14px;overflow:hidden}
+html:not(#mxz):not(#mxy):not(#mxw) #tdp[hidden],html:not(#mxz):not(#mxy):not(#mxw) #tdfab[hidden]{display:none!important}
+html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) #tdp.tdp{background:rgba(15,25,66,.68);border-color:rgba(102,222,169,.22);color:#EEF2FF;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+html:not(#mxz):not(#mxy):not(#mxw) .tdhd{display:flex;align-items:center;gap:6px;padding:10px 12px 8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+html:not(#mxz):not(#mxy):not(#mxw) .tdhd b{display:flex;align-items:center;gap:6px;font-size:15px}.tdhd b svg{width:18px;height:18px;color:#26C2A4}
+html:not(#mxz):not(#mxy):not(#mxw) .tdgrip{opacity:.45;letter-spacing:-3px;font-size:12px}.tdsp{flex:1}
+html:not(#mxz):not(#mxy):not(#mxw) .tdp.tddrag,html:not(#mxz):not(#mxy):not(#mxw) .tdfab.tddrag{cursor:grabbing;opacity:.92}
+html:not(#mxz):not(#mxy):not(#mxw) .tdib{width:32px;height:32px;min-width:32px;padding:0!important;border-radius:10px!important;background:transparent!important;border:0!important;color:inherit!important;display:grid;place-items:center;font-size:15px;cursor:pointer;box-shadow:none!important}
+html:not(#mxz):not(#mxy):not(#mxw) .tdib:hover{background:rgba(127,140,180,.16)!important}.tdib svg{width:18px;height:18px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdq{display:flex;gap:6px;padding:0 12px 8px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdq input{flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid rgba(127,140,180,.35);background:rgba(255,255,255,.6);color:inherit;padding:0 12px;font:inherit}
+html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .tdq input,html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .tdf :is(textarea,html:not(#mxz):not(#mxy):not(#mxw) select,html:not(#mxz):not(#mxy):not(#mxw) input){background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#fff}
+html:not(#mxz):not(#mxy):not(#mxw) .tdq .tdib{width:40px;height:40px;background:linear-gradient(135deg,#66DEA9,#26C2A4)!important;color:#0B1A43!important;border-radius:12px!important}
+html:not(#mxz):not(#mxy):not(#mxw) .tdctx{margin:0 12px 8px;padding:7px 10px;border-radius:10px;border:1px dashed rgba(38,194,164,.55);background:rgba(38,194,164,.08)!important;color:inherit!important;font:inherit;font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;text-align:start}
+html:not(#mxz):not(#mxy):not(#mxw) .tdctx svg{width:15px;height:15px;flex:none}
+html:not(#mxz):not(#mxy):not(#mxw) .tdtabs{display:flex;gap:4px;padding:0 10px 6px;overflow-x:auto;scrollbar-width:none}
+html:not(#mxz):not(#mxy):not(#mxw) .tdtabs button{flex:none;height:30px;padding:0 10px!important;border-radius:15px!important;border:0!important;background:transparent!important;color:inherit!important;opacity:.7;font:inherit;font-size:13px;cursor:pointer;box-shadow:none!important}
+html:not(#mxz):not(#mxy):not(#mxw) .tdtabs button[aria-selected="true"]{background:rgba(38,194,164,.16)!important;opacity:1;font-weight:600}
+html:not(#mxz):not(#mxy):not(#mxw) .tdtabs small{font-size:11px;opacity:.8}
+html:not(#mxz):not(#mxy):not(#mxw) .tdl0{list-style:none;margin:0;padding:0 6px;overflow-y:auto;flex:1;min-height:0}
+html:not(#mxz):not(#mxy):not(#mxw) #tdp .tdl0{max-height:330px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdr{display:flex;align-items:flex-start;gap:8px;padding:8px 6px;border-radius:12px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdr:hover{background:rgba(127,140,180,.1)}
+html:not(#mxz):not(#mxy):not(#mxw) .tdck{width:22px;height:22px;min-width:22px;padding:0!important;margin-top:1px;border-radius:7px!important;border:2px solid rgba(38,194,164,.8)!important;background:transparent!important;color:#fff!important;font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:none!important}
+html:not(#mxz):not(#mxy):not(#mxw) .tdr.done .tdck{background:#26C2A4!important;border-color:#26C2A4!important}
+html:not(#mxz):not(#mxy):not(#mxw) .tdr.done .tdt{text-decoration:line-through;opacity:.55}
+html:not(#mxz):not(#mxy):not(#mxw) .tdb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdt{overflow-wrap:anywhere;line-height:1.45}
+html:not(#mxz):not(#mxy):not(#mxw) .tdms{display:flex;flex-wrap:wrap;gap:4px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdm{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;padding:1px 7px;border-radius:9px;background:rgba(127,140,180,.14);color:inherit;opacity:.9}
+html:not(#mxz):not(#mxy):not(#mxw) .tdm svg{width:12px;height:12px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdm.late{background:rgba(255,95,95,.16);color:#D33F3F}html[data-dw="dark"] .tdm.late{color:#FF9B9B}
+html:not(#mxz):not(#mxy):not(#mxw) .tdm.nv{background:rgba(38,194,164,.16)}
+html:not(#mxz):not(#mxy):not(#mxw) button.tdm.tdc{border:0!important;cursor:pointer;font:inherit;font-size:11.5px;box-shadow:none!important;height:auto;min-height:0}
+html:not(#mxz):not(#mxy):not(#mxw) .tdr.late .tdt{color:#D33F3F}html[data-dw="dark"] .tdr.late .tdt{color:#FF9B9B}
+html:not(#mxz):not(#mxy):not(#mxw) .tdx{width:28px;height:28px;min-width:28px;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;opacity:.5;border-radius:8px!important;display:grid;place-items:center;cursor:pointer;box-shadow:none!important}
+html:not(#mxz):not(#mxy):not(#mxw) .tdx:hover,html:not(#mxz):not(#mxy):not(#mxw) .tdx:focus-visible{opacity:1}.tdx svg{width:15px;height:15px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdempty{padding:18px 8px;text-align:center;opacity:.65;font-size:13px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdmore{margin:6px 12px 12px;padding:8px!important;border-radius:12px!important;border:1px solid rgba(127,140,180,.3)!important;background:transparent!important;color:inherit!important;font:inherit;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:none!important}
+html:not(#mxz):not(#mxy):not(#mxw) .tdmore svg{width:15px;height:15px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdf{padding:4px 12px 12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+html:not(#mxz):not(#mxy):not(#mxw) .tdl{display:flex;flex-direction:column;gap:3px;font-size:12px;opacity:.95;flex:1;min-width:0}
+html:not(#mxz):not(#mxy):not(#mxw) .tdf :is(textarea,html:not(#mxz):not(#mxy):not(#mxw) select,html:not(#mxz):not(#mxy):not(#mxw) input[type=date],html:not(#mxz):not(#mxy):not(#mxw) input[type=time]){width:100%;border-radius:10px;border:1px solid rgba(127,140,180,.35);background:rgba(255,255,255,.65);color:inherit;padding:7px 9px;font:inherit;font-size:14px;min-height:38px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdf textarea{resize:vertical}
+html:not(#mxz):not(#mxy):not(#mxw) .tdg{display:flex;gap:8px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdchk{display:flex;align-items:center;gap:6px;font-size:13px}
+html:not(#mxz):not(#mxy):not(#mxw) .tdfa{display:flex;gap:6px;flex-wrap:wrap}.tdfa button{flex:1}.tdfa .tddel{flex:0 0 auto;color:#D33F3F!important}
+html:not(#mxz):not(#mxy):not(#mxw) #tdfab.tdfab{position:fixed;z-index:88;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px!important;border-radius:22px!important;background:rgba(255,255,255,.78)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(14,127,114,.2)!important;color:#13213F!important;font:inherit;font-size:14px;cursor:grab;touch-action:none;box-shadow:0 8px 24px rgba(15,25,66,.16)!important}
+html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) #tdfab.tdfab{background:rgba(15,25,66,.72)!important;color:#EEF2FF!important;border-color:rgba(102,222,169,.25)!important}
+html:not(#mxz):not(#mxy):not(#mxw) #tdfab svg{width:18px;height:18px;color:#26C2A4}
+html:not(#mxz):not(#mxy):not(#mxw) #tdfab em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#26C2A4;color:#0B1A43;font-size:12px;font-weight:700;display:grid;place-items:center}
+html:not(#mxz):not(#mxy):not(#mxw) #tdp :is(button,html:not(#mxz):not(#mxy):not(#mxw) input,html:not(#mxz):not(#mxy):not(#mxw) select,html:not(#mxz):not(#mxy):not(#mxw) textarea):focus-visible,html:not(#mxz):not(#mxy):not(#mxw) #tdfab:focus-visible{outline:2px solid #26C2A4;outline-offset:2px}
+/* داخل «شات زنها»: اللوحة لا تغطّي شريط الكتابة — تظهر الأيقونة المصغّرة فقط، إلا إذا فتحتها بنفسك */
+html:not(#mxz):not(#mxy):not(#mxw) body:has(.chwrap) #tdp:not(.forced){display:none!important}
+html:not(#mxz):not(#mxy):not(#mxw) body:has(.chwrap):not(:has(#tdp.forced)) #tdfab{display:inline-flex!important}
+html:not(#mxz):not(#mxy):not(#mxw) body.gating #tdp,html:not(#mxz):not(#mxy):not(#mxw) body.gating #tdfab,html:not(#mxz):not(#mxy):not(#mxw) body.gating #tdal{display:none!important}
+@media print{#tdp,#tdfab,#tdal{display:none!important}}
+/* بطاقة التذكير */
+html:not(#mxz):not(#mxy):not(#mxw) .tdal{position:fixed;z-index:89;top:16px;inset-inline:0;margin-inline:auto;width:min(460px,calc(100vw - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(38,194,164,.45);box-shadow:0 18px 50px rgba(15,25,66,.25);color:#13213F;animation:tdin .35s cubic-bezier(.2,.8,.2,1)}
+html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .tdal{background:rgba(15,25,66,.92);color:#EEF2FF}
+html:not(#mxz):not(#mxy):not(#mxw) .tdali{font-size:26px}.tdalb{flex:1;min-width:0;display:flex;flex-direction:column}.tdalb b{overflow-wrap:anywhere}.tdalb small{opacity:.75}
+html:not(#mxz):not(#mxy):not(#mxw) .tdala{display:flex;gap:6px;flex-wrap:wrap;width:100%}.tdala button{flex:1;min-width:0}
+@keyframes tdin{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.tdal{animation:none}}
+/* ملف العميل والرئيسية والمواعيد */
+html:not(#mxz):not(#mxy):not(#mxw) .tdcl{margin:0 0 12px;padding:10px 12px;border-radius:16px;border:1px solid rgba(38,194,164,.35);background:rgba(38,194,164,.07)}
+html:not(#mxz):not(#mxy):not(#mxw) .tdclh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tdclh b{flex:1;min-width:0}.tdclh small{font-weight:400;opacity:.75}
+html:not(#mxz):not(#mxy):not(#mxw) .tdcl .tdl0,html:not(#mxz):not(#mxy):not(#mxw) .tdhome .tdl0,html:not(#mxz):not(#mxy):not(#mxw) .tdag .tdl0{padding:4px 0 0;max-height:none}
+html:not(#mxz):not(#mxy):not(#mxw) .tdagh{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}.tdagd{margin:10px 0 2px;font-size:13px;opacity:.8}.tdagd.late{color:#D33F3F}
