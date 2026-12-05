@@ -29,7 +29,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await m.click('#qa' + (await m.evaluate(() => window.HissatiApp.khams.meta().s[35][0] + 9))); await m.click('[data-act="khRX"]'); await m.waitForSelector('[data-act="qkFreeGo"]'); assert(/أكمل من يس 10/.test(await m.textContent('[data-act="qkFreeGo"]')));
   ok('المصحف للقراءة الحرة: قائمة 114 سورة مع بحث، ويس 83 آية، ونقطة توقف منفصلة «أكمل من يس 10»');
   await m.click('[data-act="khRX"]').catch(() => { }); await m.evaluate(() => { const A = window.HissatiApp; A.state().ui = Object.assign({}, A.state().ui, { today2: true }); A.state().tab = 'today'; A.render(); });
-  await m.click('[data-act="qkFreeX"]').catch(() => { }); await m.waitForSelector('[data-act="hbSheet"]'); await m.click('[data-act="hbSheet"]'); await m.waitForSelector('.sheet .qkc'); assert(/وردي من القرآن/.test(await m.textContent('.sheet .qkc')));
+  await m.click('[data-act="qkFreeX"]').catch(() => { }); await m.click('[data-act="tab"][data-v="plan"]'); await m.click('.ptseg button:has-text("تخطيط اليوم")'); await m.waitForSelector('[data-act="plGo"][data-v="habits"]'); await m.click('[data-act="plGo"][data-v="habits"]');      /* الرئيسية الجديدة: «عاداتي» من «تخطيط اليوم» */ await m.waitForSelector('.sheet .qkc'); assert(/وردي من القرآن/.test(await m.textContent('.sheet .qkc')));
   ok('«اليوم» الجديد: بطاقة «وردي من القرآن» داخل ورقة «عاداتي»');
   assert.deepStrictEqual(errs, []); await close(); console.log('\nنجح ' + n + ' اختبارات وردي من القرآن');
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1500)); console.log('أخطاء:', JSON.stringify(errs).slice(0, 600)); process.exit(1); });

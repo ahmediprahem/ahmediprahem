@@ -1141,11 +1141,11 @@ function appPage(url) {
   if (ic && ICONS[ic[1] + (ic[2] || '')]) return new Response(unb64u(ICONS[ic[1] + (ic[2] || '')]), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
   if (url.pathname === '/icon.png' && ICON_B64) return new Response(unb64u(ICON_B64), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } });
   if (url.pathname === '/manifest.webmanifest') {              // البيان يتبع ثيم العميل (?t=rose|pulse): أيقونة وألوان؛ المعرّف id ثابت فيبقى التطبيق نفسه
-    const th = url.searchParams.get('t'), sf = th === 'rose' ? '-rose' : th === 'pulse' ? '-pulse' : '', C = { '': ['#0E1440', '#0E1440'], '-rose': ['#FAF6F2', '#FAF6F2'], '-pulse': ['#0A0C0F', '#0A0C0F'] }[th === 'sun' ? 'sun' : sf] || ['#FFFFFF', '#FFFFFF'];
+    const th = url.searchParams.get('t'), sf = th === 'rose' || th === 'pulse' || th === 'firoz' ? '-' + th : '', C = { '': ['#0E1440', '#0E1440'], '-rose': ['#FAF6F2', '#FAF6F2'], '-pulse': ['#0A0C0F', '#0A0C0F'], '-firoz': ['#031A1F', '#031A1F'] }[th === 'sun' ? 'sun' : sf] || ['#FFFFFF', '#FFFFFF'];
     return new Response(JSON.stringify({
       id: '/', name: 'زنها — عافيتك اليومية', short_name: 'زنها', description: 'خطتك من أخصائي التغذية، ومتابعة يومك، والمحادثة معه — مشفّرة على جوالك.', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait', dir: 'rtl', lang: 'ar',
       background_color: C[0], theme_color: C[1], categories: ['health', 'food', 'lifestyle'], prefer_related_applications: false,
-      shortcuts: [['الوجبة القادمة', 'الوجبة', 'meal'], ['سجّل كوب ماء', 'ماء', 'water'], ['راسل الأخصائي', 'المحادثة', 'chat'], ['رسالة اليوم', 'رسالة اليوم', 'wheel']].map((x) => ({ name: x[0], short_name: x[1], url: '/?a=' + x[2], icons: [{ src: '/icon-192' + sf + '.png', sizes: '192x192', type: 'image/png?v=z1' }] })),
+      shortcuts: [['الوجبة القادمة', 'الوجبة', 'meal'], ['سجّل كوب ماء', 'ماء', 'water'], ['راسل الأخصائي', 'المحادثة', 'chat'], ['رسالة اليوم', 'رسالة اليوم', 'wheel']].map((x) => ({ name: x[0], short_name: x[1], url: '/?a=' + x[2], icons: [{ src: '/icon-192' + sf + '.png?v=z1', sizes: '192x192', type: 'image/png' }] })),      // 2.26 إصلاح: ?v=z1 كان في النوع بدل العنوان
       icons: ICONS['icon-192'] ? [{ src: '/icon-192' + sf + '.png?v=z1', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: '/icon-512' + sf + '.png?v=z1', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: '/maskable-512' + sf + '.png?v=z1', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] : ICON_B64 ? [{ src: '/icon.png', sizes: '256x256', type: 'image/png' }] : []
     }), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'no-cache' } });
   }

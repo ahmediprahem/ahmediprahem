@@ -5,7 +5,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 const C = () => (DPApp.S.clients.find((x) => x.code === DPApp.S.cur) || DPApp.S.draft);
 (async () => {
   const br = await chromium.launch(), p = await (await br.newContext({ viewport: { width: 1300, height: 950 } })).newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('dialog', (d) => d.accept());
-  await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
+  await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p); await p.evaluate(() => { DPApp.S.settings.zzOn = true; });      /* 1.50 «زيزو» مخفي في Pro افتراضياً؛ الاختبار يفحصه مفعّلاً */
   await p.click('aside [data-a="genTab"]'); await p.waitForSelector('.genpage'); await p.click('.genpage [data-a="genNewAsk"]'); assert.strictEqual(await p.locator('.genpage [data-a="genNew"]').count(), 1); await p.click('.genpage [data-a="genNew"]'); await p.waitForSelector('.genclient');
   assert.strictEqual(await p.evaluate(() => DPApp.S.tab), 'gen'); assert.strictEqual(await p.locator('.gkinds').count(), 0); ok('«＋ عميل جديد» يبدأ ببيانات العميل داخل «توليد الخطة»، والنظام لم يُطلب بعد');
   await p.click('.genclient [data-a="genStep"][data-v="2"]'); await p.waitForSelector('.genclient.miss'); assert.strictEqual(await p.evaluate(() => (DPApp.S.clients.find((x) => x.code === DPApp.S.cur) || DPApp.S.draft).gen.step), 1); ok('لا انتقال قبل اكتمال البيانات المطلوبة، مع تمييز الخانات الناقصة');

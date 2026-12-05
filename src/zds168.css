@@ -7,7 +7,7 @@ html.zt162:not(#mxz):not(#mxy) main :is(.cfname,.cfsec>summary h3,.cfsec h3,.cfs
 html.zt162:not(#mxz):not(#mxy) main .cfhead{position:relative;overflow:hidden;border-radius:26px!important;border:1px solid var(--zd-line)!important;background:linear-gradient(160deg,var(--zd-tint) 0,rgba(238,249,245,.6) 60%,var(--zd-card) 100%)!important;box-shadow:var(--zd-sh)!important;padding:16px 18px!important}
 html.zt162:not(#mxz):not(#mxy):not([data-tone="light"]) main .cfhead{background:linear-gradient(160deg,rgba(63,217,164,.12),rgba(63,217,164,.03) 70%,transparent)!important}
 html.zt162:not(#mxz):not(#mxy) main .cfhead>*{position:relative;z-index:1}
-html.zt162:not(#mxz):not(#mxy) main .cfhead .cav{width:52px!important;height:52px!important;font-size:22px!important;font-family:var(--zd-head);background:linear-gradient(135deg,var(--zd-mint),var(--zd-teal))!important;color:#fff!important;box-shadow:0 0 0 4px rgba(79,227,164,.22)!important}
+html.zt162:not(#mxz):not(#mxy) main .cfhead .cav{width:52px!important;height:52px!important;font-size:22px!important;font-family:var(--zd-head);background:linear-gradient(135deg,var(--zd-mint),var(--zd-teal))!important;color:#0B1A43!important;box-shadow:0 0 0 4px rgba(79,227,164,.22)!important}
 html.zt162:not(#mxz):not(#mxy) main .cfhead .cfname{font-size:clamp(20px,1.7vw,26px)!important;font-weight:800!important;color:var(--zd-ink)!important}
 html.zt162:not(#mxz):not(#mxy) main .cfhead .cfb{border-radius:999px!important;border:1px solid var(--zd-line)!important;background:var(--zd-card)!important;box-shadow:0 3px 10px rgba(22,50,74,.05)!important;transition:transform .2s,box-shadow .2s}
 html.zt162:not(#mxz):not(#mxy) main .cfhead .cfb:hover{transform:translateY(-1px);box-shadow:var(--zd-sh)!important}
