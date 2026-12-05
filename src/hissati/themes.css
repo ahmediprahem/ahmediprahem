@@ -1038,3 +1038,10 @@ html.hx-theming,html.hx-theming *,html.hx-theming *::before,html.hx-theming *::a
 [data-theme="firoz"] .bub.me .mt .rd{color:#06454C}
 [data-theme="firoz"] .bub.me .cx{background:rgba(3,26,31,.14);color:#032A2C}
 [data-theme="firoz"] .hx-skel{background:#0E4A52}
+
+/* 2.07: زر الكاميرا (مساعد الطعام) يتبع لون الثيم: خلفية بلون الفعل، وأيقونة بلون نصه، وحلقة بلون الشريط، وتوهّج وأشعة من اللون نفسه */
+:is([data-theme="rose"],[data-theme="pulse"],[data-theme="firoz"]) .tabbar .aifab{--aifab-bg:var(--hx-accent);background:linear-gradient(160deg,var(--hx-accent-hover),var(--hx-accent));color:var(--hx-accent-ink);border-radius:50%;width:72px;height:72px;flex:0 0 72px;padding:0;box-shadow:0 0 0 5px var(--hx-tabbar-bg,var(--hx-surface-1)),0 0 0 6px var(--hx-line),0 8px 24px var(--hx-accent-ring)}
+:is([data-theme="rose"],[data-theme="pulse"],[data-theme="firoz"]) .tabbar .aifab img{display:none}
+:is([data-theme="rose"],[data-theme="pulse"],[data-theme="firoz"]) .tabbar .aifab .aiic{display:block;width:60px;height:60px}
+:is([data-theme="rose"],[data-theme="pulse"],[data-theme="firoz"]) .aifab .airays i{background:var(--hx-accent);box-shadow:0 0 6px var(--hx-accent-ring)}
+:is([data-theme="rose"],[data-theme="pulse"],[data-theme="firoz"]) .tabbar .aifab:focus-visible{outline-color:var(--hx-focus,var(--hx-accent))}

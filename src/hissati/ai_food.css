@@ -127,3 +127,6 @@
 .aiwt{text-anchor:middle;dominant-baseline:central}
 .aipin{fill:#ffc861;stroke:#fff;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 @media (prefers-reduced-motion:reduce){.aiwheel,.aiup{transition:none}}
+
+/* 2.07: زر الكاميرا بلون كل ثيم — «الحالي» يبقى بصورته، والثيمات الأخرى أيقونة مرسومة بلون الفعل (--hx-accent) */
+.aifab .aiic{display:none}
