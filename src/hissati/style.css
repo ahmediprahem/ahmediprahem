@@ -1186,3 +1186,4 @@ html:has(.scr.qz),body:has(.scr.qz){background:#fff!important}body:has(.scr.qz):
 .atti:focus-visible{outline:0}.atti:focus-visible .attc{outline:2px solid var(--mint);outline-offset:3px}
 .attn{display:flex;align-items:center;gap:6px;justify-content:center;margin:18px 0 4px;font-size:calc(12.5px*var(--fs))}.attn svg{width:14px;height:14px}
 @media (prefers-reduced-motion:reduce){.atti .attc{transition:none}}
+.attml{display:grid;gap:8px;margin:10px 0 12px}

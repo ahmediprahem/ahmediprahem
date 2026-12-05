@@ -1909,16 +1909,25 @@ const ATT_I = {
   cam: '<path d="M8.6 4.5h6.8l1.6 2.3H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.8a2 2 0 0 1 2-2h3Z"/><circle class="k" cx="12" cy="13.2" r="4.4"/><circle cx="12" cy="13.2" r="2.8"/><circle class="k" cx="18.5" cy="9.7" r="1"/>',
   lab: '<path d="M9 2.5h6v1.9h-1.1v4.8l5.4 9.2A2.4 2.4 0 0 1 17.2 22H6.8a2.4 2.4 0 0 1-2.1-3.6L10.1 9.2V4.4H9Z"/><path class="k" d="M7.6 15.5h8.8l1.5 2.6a1 1 0 0 1-.9 1.5H7a1 1 0 0 1-.9-1.5Z"/>',
   pill: '<rect x="2.6" y="8" width="18.8" height="8" rx="4" transform="rotate(-45 12 12)"/><path class="ks" d="m8.8 8.8 6.4 6.4"/>',
-  inb: '<rect x="3" y="3" width="18" height="18" rx="4.6"/><path class="k" d="M7.2 10.2a6.6 6.6 0 0 1 9.6 0l-2.3 2.4a3.4 3.4 0 0 1-5 0Z"/><circle class="k" cx="9" cy="17.2" r="1.1"/><circle class="k" cx="15" cy="17.2" r="1.1"/>'
+  inb: '<circle cx="12" cy="4.6" r="2.6"/><path d="M8.2 8.6h7.6a1.8 1.8 0 0 1 1.8 1.8v5.2a1.2 1.2 0 0 1-2.4 0V12h-.6v9.2a1.4 1.4 0 0 1-2.8 0V16.4h-.6v4.8a1.4 1.4 0 0 1-2.8 0V12h-.6v3.6a1.2 1.2 0 0 1-2.4 0v-5.2a1.8 1.8 0 0 1 1.8-1.8Z"/><path class="ks" d="M9 13.2h6"/>',
+  scale: '<rect x="3" y="3" width="18" height="18" rx="4.6"/><path class="k" d="M7.2 10.2a6.6 6.6 0 0 1 9.6 0l-2.3 2.4a3.4 3.4 0 0 1-5 0Z"/><circle class="k" cx="9" cy="17.2" r="1.1"/><circle class="k" cx="15" cy="17.2" r="1.1"/>',
+  meal: '<circle cx="12" cy="12" r="9.5"/><circle class="k" cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="4.2"/>',
+  doc: '<path d="M6 2.5h7.5l5.5 5.5v12a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4A1.5 1.5 0 0 1 6 2.5Z"/><path class="k" d="M13.5 2.5V7a1 1 0 0 0 1 1H19Z" fill-opacity=".45"/>',
+  tape: '<path d="M3 12a8 8 0 0 1 8-8h0a8 8 0 0 1 0 16H3Z"/><circle class="k" cx="11" cy="12" r="3.2"/><path d="M11 20h10v-4.5H15"/><path class="ks" d="M17 20v-2M19.5 20v-2"/>'
 };
 const ATT = [
   { k: 'gal', n: 'الصور', act: 'attGal', c: '#6AA6FF' },
   { k: 'cam', n: 'الكاميرا', act: 'attCam', c: '#EEF1F7' },
+  { k: 'meal', n: 'صورة وجبة', act: 'attMeal', c: '#FF9F5A', ok: () => !!S.plan },
   { k: 'lab', n: 'صورة تحليل', act: 'labAtt', c: '#FF6B78', ok: () => !!window.HXD },
   { k: 'pill', n: 'دواء', act: 'medph', c: '#5ED6A0' },
-  { k: 'inb', n: 'InBody', act: 'attInb', c: '#F6C453' }
+  { k: 'doc', n: 'مستند', act: 'attDoc', c: '#5AA9F0', ok: () => !!window.HXD },
+  { k: 'inb', n: 'InBody', act: 'attInb', c: '#F6C453' },
+  { k: 'tape', n: 'قياسات', act: 'attMeas', c: '#4FD1C5' },
+  { k: 'scale', n: 'الوزن الأسبوعي', act: 'wkGo', c: '#C792F5' }
 ];
 function attSheet() {
+  if (sheet.k === 'meal') { const sl = (S.plan && dayPlan(TODAY).slots) || []; return '<p class="dim">صورة أي وجبة من خطة اليوم؟ تصل لأخصائيك وتظهر تحت الوجبة نفسها.</p><div class="attml">' + sl.map((x, i) => '<button class="btn sec full" data-act="attMealGo" data-v="' + i + '">' + esc(x.name || ('وجبة ' + (i + 1))) + (x.time ? ' <small class="dim">' + esc(hm12(x.time)) + '</small>' : '') + '</button>').join('') + '</div><button class="link" data-act="attOpen">' + I('back') + ' رجوع</button>'; }
   return '<div class="attg" role="menu">' + ATT.filter((x) => !x.ok || x.ok()).map((x) => '<button class="atti" role="menuitem" data-act="' + x.act + '"><span class="attc"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:' + x.c + '">' + ATT_I[x.k] + '</svg></span><b>' + esc(x.n) + '</b></button>').join('') + '</div><p class="dim attn">' + I('lock') + ' كل ما ترسله مشفّر ويصل لأخصائيك وحده.</p>';
 }
 function attFile(cam, cb, accept) { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept || 'image/*'; if (cam) inp.setAttribute('capture', 'environment'); inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { const f = inp.files && inp.files[0]; inp.remove(); if (f) cb(f); }; inp.click(); }
@@ -1930,6 +1939,18 @@ async function picSend(file) {
     const doc = await HXD.upload(new Blob([u8], { type: 'image/jpeg' }), 'صورة.jpg', (p, o) => api('POST', p, o)), ts = now(), m = { from: 'c', t: '📷 صورة', ts, doc, pic: 1 };
     S.msgs.push(m); S.msgs = S.msgs.slice(-300); save(); await send({ t: 'msg', text: m.t, doc, pic: 1, ts }); toast('وصلت الصورة لأخصائيك'); render();
   } catch (e) { toast(e.message || 'تعذّر إرسال الصورة'); }
+}
+async function docSend(file) {          // 2.20 مستند (تقرير طبيب، روشتة…): صورة أو PDF مشفّر، بلا «اقرأ الفحص»
+  if (!file || !window.HXD) return;
+  const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''); if (!pdf && !/^image\//.test(file.type)) { toast('أرسل صورة أو ملف PDF فقط'); return; }
+  if (pdf && file.size > HXD.MAX) { toast('الملف أكبر من 4 ميجابايت'); return; }
+  toast('جارٍ تشفير المستند وإرساله…');
+  try {
+    let blob = pdf ? new Blob([await file.arrayBuffer()], { type: 'application/pdf' }) : null;
+    if (!pdf) { const [a] = await shrink(file, [[2200, 0.85]]), bin = atob(a.split(',')[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); blob = new Blob([u8], { type: 'image/jpeg' }); }
+    const doc = await HXD.upload(blob, pdf ? (file.name || 'مستند.pdf') : 'مستند.jpg', (p, o) => api('POST', p, o)), ts = now(), m = { from: 'c', t: '📄 مستند', ts, doc, fl: 1 };
+    S.msgs.push(m); S.msgs = S.msgs.slice(-300); save(); await send({ t: 'msg', text: m.t, doc, fl: 1, ts }); toast('وصل المستند لأخصائيك'); render();
+  } catch (e) { toast(e.message || 'تعذّر إرسال المستند'); }
 }
 async function inbSend(file) {
   if (!file) return; toast('جارٍ تجهيز صورة InBody…');
@@ -2418,7 +2439,7 @@ function bubbles() {
     const mine = m.from === 'c', d = new Date(m.ts).toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'short' }), sep = d !== last ? '<span class="daysep">' + d + '</span>' : '', cont = !sep && prev && prev.from === m.from && m.ts - prev.ts < 120000; last = d; prev = m;
     if (m.del) return sep + '<div class="bub mdel' + (mine ? ' me' : '') + '">🚫 ' + (mine ? 'حذفت هذه الرسالة' : 'حُذفت هذه الرسالة') + '<div class="mt"><span>' + hm(m.ts) + '</span></div></div>';      // 1.09 الحذف للجميع
     const sel = mine && V.msel === m.ts;
-    return sep + '<div class="bub' + (mine ? ' me' : '') + (cont ? ' cont' : '') + (sel ? ' sel' : '') + (m.sk || m.ski ? ' stk' : '') + '"' + (mine ? ' data-act="msel" data-v="' + m.ts + '" title="المس للحذف"' : '') + '>' + (m.ctx ? '<span class="cx">بخصوص: ' + esc(m.ctx) + '</span><br>' : '') + (m.sk || m.ski ? skImg(m, mine) : m.vo && window.HXV ? HXV.html(m.vo) : m.doc && window.HXD ? (m.pic ? HXD.html(m.doc).replace('<b>🔬 فحص طبي</b>', '<b>📷 صورة</b>') : HXD.html(m.doc)) : esc(m.t)) + (sel ? '<button class="mdelb" data-act="mdel" data-v="' + m.ts + '">🗑 حذف للجميع</button>' : '')
+    return sep + '<div class="bub' + (mine ? ' me' : '') + (cont ? ' cont' : '') + (sel ? ' sel' : '') + (m.sk || m.ski ? ' stk' : '') + '"' + (mine ? ' data-act="msel" data-v="' + m.ts + '" title="المس للحذف"' : '') + '>' + (m.ctx ? '<span class="cx">بخصوص: ' + esc(m.ctx) + '</span><br>' : '') + (m.sk || m.ski ? skImg(m, mine) : m.vo && window.HXV ? HXV.html(m.vo) : m.doc && window.HXD ? (m.pic || m.fl ? HXD.html(m.doc).replace('<b>🔬 فحص طبي</b>', m.fl ? '<b>📄 مستند</b>' : '<b>📷 صورة</b>') : HXD.html(m.doc)) : esc(m.t)) + (sel ? '<button class="mdelb" data-act="mdel" data-v="' + m.ts + '">🗑 حذف للجميع</button>' : '')
       + '<div class="mt"><span>' + hm(m.ts) + '</span>' + (mine ? '<span class="' + (m.read ? 'rd' : '') + '">' + (m.read ? '✓✓ قُرئت' : S.outbox.some((q) => q.t === 'msg' && q.ts === m.ts) ? '◷ بانتظار الإنترنت' : '✓ أُرسلت') + '</span>' : '') + '</div></div>';
   }).join('');
 }
@@ -2770,6 +2791,10 @@ document.addEventListener('click', (e) => {
     case 'attGal': sheet = null; attFile(0, picSend); break;
     case 'attCam': sheet = null; attFile(1, picSend); break;
     case 'attInb': sheet = null; attFile(0, inbSend); break;
+    case 'attMeal': sheet = { t: 'att', k: 'meal' }; break;
+    case 'attMealGo': { sheet = null; const si = +v; attFile(1, (f) => phTake(f, si)); break; }
+    case 'attDoc': sheet = null; attFile(0, docSend, 'image/*,application/pdf'); break;
+    case 'attMeas': sheet = null; V.hf = { k: 'meas', d: {} }; break;
     case 'labAtt': sheet = null; labPick(); break;
     case 'medph': { sheet = null; const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment'); inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { medTake(inp.files && inp.files[0]); inp.remove(); }; inp.click(); break; }
     case 'photo': { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment'); inp.style.display = 'none'; document.body.appendChild(inp); inp.onchange = () => { phTake(inp.files && inp.files[0], +v); inp.remove(); }; inp.click(); return; }

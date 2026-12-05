@@ -118,7 +118,7 @@ function lb7Post(p, o) { return hxFetch('POST', p, o, true); }
 function lb7Btns(m) {
   if (!m || !m.doc || m.from !== 'c' || !window.HXD) return '';
   var gone = HXD.gone(m.doc), saved = m.lb7 && m.lb7.saved;
-  if (m.pic) return gone ? '' : '<span class="lb7b"><button class="sec sm" data-a="lb7Open" data-v="' + esc(String(m.ts)) + '">📂 فتح الصورة</button></span>';   // 2.19 صورة عادية من «＋»: فتح فقط، بلا «اقرأ الفحص»
+  if (m.pic || m.fl) return gone ? '' : '<span class="lb7b"><button class="sec sm" data-a="lb7Open" data-v="' + esc(String(m.ts)) + '">📂 ' + (m.fl ? 'فتح المستند' : 'فتح الصورة') + '</button></span>';   // 2.19 صورة عادية من «＋»: فتح فقط، بلا «اقرأ الفحص»
   return '<span class="lb7b">' + (gone ? '' : '<button class="sec sm" data-a="lb7Open" data-v="' + esc(String(m.ts)) + '">📂 فتح</button>') + (gone ? '<small class="dim">انتهت صلاحية الملف على الخادم</small>' : '<button class="sm' + (saved ? ' sec' : '') + '" data-a="lb7Read" data-v="' + esc(String(m.ts)) + '">' + '✨ اقرأ الفحص' + '</button>') + (saved ? '<small class="ok">✓ حُفظ في الملف الطبي</small>' : '') + '</span>';
 }
 function lb7Age() {                                  // عمر الفحص معلومة فقط (بلا حكم): يساعد الأخصائي ألّا يبني الخطة على فحص قديم دون أن ينتبه
