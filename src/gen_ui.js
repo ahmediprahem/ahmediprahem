@@ -169,7 +169,7 @@ function genEqv(c, g, T) {
       h += '<div class="eqdish"><div class="eqlines">' + lines + '</div><div class="mf"><span class="mc kc">🔥 ' + Math.round(mv.k) + ' سعرة</span><span class="mc cb">● ' + mv.c + ' جم</span><span class="mc pr">◆ ' + mv.p + ' جم</span><span class="mc ft">✦ ' + mv.f + ' جم</span></div></div>'
         + '<p class="small">«تلقائي» يختار من الأصناف المناسبة للوجبة والعميل (بلا المستبعد والحساسية) ويتنوّع كل يوم؛ اختيار صنف يثبّته كل الأيام.</p>';
     }
-    h += eqWeekRow(c) + genFavBox(c) + '<p><button data-a="genEqBuild">⚙ ولّد خطة الأسبوع بالبدائل</button></p>' + genExportBar(c);
+    h += eqWeekRow(c) + genFavBox(c) + '<p><button data-a="genEqBuild">⚙ ولّد خطة الأسبوع بالبدائل</button> ' + '<button class="sec" data-a="genBlank">✍ ابدأ من الصفر</button> ' + '</p>' + genExportBar(c);
   }
   return h + '<p class="genfoot eqfoot">' + (es > 1 ? '<button class="sec" data-a="genEs" data-v="' + (es - 1) + '" aria-label="السابق">›</button>' : '') + (es < EQ_STEPS.length ? '<button data-a="genEs" data-v="' + (es + 1) + '">التالي: ' + EQ_STEPS[es] + ' ‹</button>' : '<button data-a="genStep" data-v="5">التالي: الإرسال ‹</button>') + '</p></div>';
 }
@@ -221,7 +221,7 @@ function genAthPlan(c, g) {
   var ck = genAthPlanCk(c), po = planOf(c);
   return genQual(c) + genAthFrame(c) + '<div class="ucard genplan gen-' + (ck ? 'st-' + ck.st : 'none') + '" data-st="' + (ck ? ck.st : '') + '"><h3>خطة الجرامات</h3>' + athGoalBar(c, true) + (po.has ? '<p>الخطة الحالية: <b>' + esc(po.label) + '</b></p>' : '<p class="small">لا خطة بعد.</p>')
     + (ck ? '<ul class="small">' + c.plan.days.map(function (d, i) { var r = ck.days[i]; return '<li class="st-' + r.st + '">' + esc(d.name) + ' (' + esc(d.type || '') + '): ' + { ok: '✔', warn: '⚠', block: '⛔' }[r.st] + ' ' + E.ST_AR[r.st] + ' — ' + Math.round(d.got.k) + ' سعرة مقابل ' + Math.round(d.t.macroKcal || d.t.kcal) + (r.reasons.length ? ' • ' + esc(r.reasons[0]) : '') + '</li>'; }).join('') + '</ul>' : '')
-    + '<p><button data-a="genBuild">' + (po.has ? '↻ أعد التوليد' : '⚙ ولّد الخطة') + '</button> ' + '<button class="sec" data-a="genStep" data-v="5">التالي: الإرسال ›</button></p></div>' + (po.has ? planEdit(c) + '<p class="genfoot"><button data-a="genStep" data-v="5">التالي: الإرسال ›</button></p>' : '');      // 2.13: التعديل داخل المسار
+    + '<p><button data-a="genBuild">' + (po.has ? '↻ أعد التوليد' : '⚙ ولّد الخطة') + '</button> ' + '<button class="sec" data-a="genBlank">✍ ابدأ من الصفر</button> ' + '<button class="sec" data-a="genStep" data-v="5">التالي: الإرسال ›</button></p></div>' + (po.has ? planEdit(c) + '<p class="genfoot"><button data-a="genStep" data-v="5">التالي: الإرسال ›</button></p>' : '');      // 2.13: التعديل داخل المسار
 }
 function genAthSend(c, g) {
   var ck = genAthPlanCk(c), po = planOf(c), st = ck ? ck.st : 'ok';
@@ -407,6 +407,14 @@ Object.assign(A, {
   genMealPick: function (v) { var c = cur(); if (!c || !c.plan) return; var q = v.split(',').map(Number), d = genOf(c).day || 0, s = c.plan.days[d].slots[q[0]], m = E.mealMatch(ec(c), E.slotReq(s), s.type, D, 8)[q[1]]; if (!m) return; var r = E.placeMeal(c.plan, d, q[0], m, D); GENX.meals = null; save(); main(); toast('«' + m.n + '» (' + E.MATCH_AR[m.lvl] + ')' + (r.done ? '، وعُوّض ' + r.done + ' حصة في باقي اليوم' : '') + (r.left ? '؛ بقي ' + r.left + ' حصة بلا تعويض' : '')); },
   genReset: function () { var c = cur(); if (!c) return; delete c.baseCounts; save(); main(); toast('رجعت الحصص لاقتراح النظام'); },
   genMove: function () { var c = cur(); if (!c || !c.plan) return; var g = genOf(c), gi = +$('#gen_mg').value, f = +$('#gen_mf').value, t = +$('#gen_mt').value; if (f === t) { toast('اختر وجبتين مختلفتين'); return; } if (!E.moveEx(c.plan, g.day || 0, gi, f, t, D)) { toast('لا توجد حصة من هذه المجموعة في الوجبة المختارة'); return; } save(); main(); toast('نُقلت حصة'); },
+  genBlank: function () {      // 2.14 (طلب المالك): «ابدأ من الصفر» — الأيام والوجبات والأهداف نفسها بلا أصناف، والأخصائي يبني كل وجبة بنفسه في «عدّل الخطة هنا»
+    var c = cur(); if (!c) return; if (!c.name || !c.sex) { toast('اكتب الاسم وحدّد الجنس أولاً'); return; }
+    if (planOf(c).has && !confirm('ستُستبدل الخطة الحالية بخطة فارغة تبنيها بنفسك. متابعة؟')) return;
+    if (c.kind === 'athlete') { var p = Ath.planWeek(ec(c), AD); p.days.forEach(function (d) { d.meals.forEach(function (m) { m.items = []; m.edited = true; }); Ath.dayStats(d); }); c.plan = p; }
+    else { var old = c.plan; A.genEqBuild(); if (!c.plan || c.plan === old) return; var z = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; c.plan.days.forEach(function (d, di) { d.slots.forEach(function (s0, k) { E.regenSlotG(c.plan, di, k, z.slice(), D); }); }); }
+    c.plan.blank = true; c.planSrc = ''; S.page = 0; S.athDay = 0; S.tab = 'gen'; genOf(c).step = 4; save(); main();
+    toast(c.kind === 'athlete' ? 'خطة فارغة: أضف أصناف كل وجبة من «عدّل الخطة هنا» ثم «ضبط الجرامات» إن أردت' : 'خطة فارغة: اكتب عدد الحصص لكل مجموعة في الوجبة، ثم «بدّل» لاختيار الصنف');
+  },
   genBuild: function () { var c = cur(); if (!c) return; var g = genOf(c); if (g.path === 'ready' && c.kind !== 'athlete') { S.tab = 'pw'; render(); return; } A.gen(); if (c.plan && c.kind !== 'athlete') genWeek(c); S.tab = 'gen'; g.step = 4; save(); render(); }
 });
 document.addEventListener('input', function (e) { var t = e.target; if (t.id !== 'gen_bkq') return; var q = t.value.trim(); document.querySelectorAll('.eqbkl li').forEach(function (li) { li.hidden = !!q && (li.getAttribute('data-bkn') || '').indexOf(q) < 0; }); });      // 1.31: بحث في وجبات البنك
