@@ -36,4 +36,18 @@ ok('«اجعل كل مجموع 100%» يكتب النسب المطبَّعة ن�
 c = mk({ trainLink: true }); L = act(c); A.amEven(c, ['rest', 'train']); ['rest', 'train'].forEach((col) => [0, 1, 2].forEach((k) => { near(sum(c, col, k), 1, 0.002); L.forEach((i) => near(c.athMeals[i][col][k], 1 / L.length, 0.0001)); }));
 const ge = grams(c, 2); assert(Math.max(...ge) - Math.min(...ge) <= 1);
 ok('قالب «متساوٍ»: كل وجبة فعّالة 1/' + L.length + ' من كل ماكرو في عمودي الراحة والتدريب');
+// قالب «حول التدريب» (موافقة المالك): يوم التدريب فقط
+c = mk({ trainLink: true }); L = act(c); const restB = JSON.stringify(c.athMeals.map((m) => m.rest)), P = A.amPrePost(c); assert(P.pre != null && P.post != null);
+const oth = L.filter((i) => i !== P.pre && i !== P.post), rB = oth.map((i) => c.athMeals[i].train[1]); assert(A.amAroundTrain(c));
+assert.strictEqual(c.athMeals[P.pre].train[1], 0.2); assert.strictEqual(c.athMeals[P.post].train[1], 0.25); assert.strictEqual(c.athMeals[P.pre].train[2], 0.05); assert.strictEqual(c.athMeals[P.post].train[2], 0.05);
+[0, 1, 2].forEach((k) => near(sum(c, 'train', k), 1, 0.002)); L.forEach((i) => near(c.athMeals[i].train[0], 1 / L.length, 0.0001)); near(oth.map((i) => c.athMeals[i].train[1])[0] / oth.map((i) => c.athMeals[i].train[1])[1], rB[0] / rB[1], 0.01);
+assert.strictEqual(JSON.stringify(c.athMeals.map((m) => m.rest)), restB);
+ok('«حول التدريب»: كارب قبل 20% وبعد 25%، ودهون 5% لكل منهما، والباقي على الوجبات الأخرى بنسبها، وبروتين متساوٍ — ويوم الراحة لا يتغيّر');
+const c2 = mk(); c2.athMeals.forEach((m) => { m.n = m.n.replace(/قبل التدريب|بعد التدريب/, '').replace(/ \/ $/, ''); }); assert.strictEqual(A.amAroundTrain(c2), false);
+c.athMeals[L[0]].train[1] = 0.4; c.athMeals[P.pre].train[1] = 0.3; assert(c.athMeals[P.pre].train[1] === 0.3); ok('بلا وجبة قبل/بعد التدريب لا يُطبَّق، والقيم تبقى قابلة للتعديل اليدوي بعد القالب');
+// «بروتين متساوٍ» + تنبيه 0.3 جم/كجم
+c = mk(); L = act(c); A.amProtEven(c, ['rest']); L.forEach((i) => near(c.athMeals[i].rest[0], 1 / L.length, 0.0001)); assert.deepStrictEqual(A.amProtLow(c, AD), []);
+const c7 = mk(); c7.athMeals.forEach((m) => { m.on = true; }); while (c7.athMeals.length < 8) c7.athMeals.push({ n: 'سناك إضافي', t: '', on: true, rest: [0.1, 0.1, 0.1], train: [0.1, 0.1, 0.1] }); A.amProtEven(c7, ['rest']);
+const low = A.amProtLow(c7, AD), pd = A.targets(c7, AD).days[0].p; assert.strictEqual(low.length, 8); assert(low.every((x) => x.g / 82 < 0.3)); assert(pd / 8 / 82 < 0.3);
+ok('«بروتين متساوٍ»: 5 وجبات = ' + Math.round(pd / 5) + ' جم لكل وجبة (≥0.3 جم/كجم، بلا تنبيه)، و8 وجبات = ' + Math.round(pd / 8) + ' جم فيُنبَّه (أقل من 0.3)');
 console.log('\nنجح ' + n + ' اختبارات أدوات توزيع الوجبات 2.10 (ج3)');

@@ -38,6 +38,14 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   c = await C(); const tr0 = c.athMeals[L[0]].train[1]; await p.selectOption('.a210mv [data-mv="col"]', 'train'); await p.selectOption('.a210mv [data-mv="from"]', String(L[0])); await p.selectOption('.a210mv [data-mv="to"]', String(L[1])); await p.click('.a210mv [data-a="athAmMove"]');
   await p.waitForFunction(() => /نُقل 20 جم/.test(document.body.textContent)); c = await C(); assert(c.athMeals[L[0]].train[1] < tr0); assert(Math.abs(c.athMeals[L[0]].rest[1] - 1 / L.length) < 0.001);
   ok('مع الربط بالتدريب: النقل يختار «يوم التدريب» ولا يمس عمود الراحة');
+  // القالبان السريريان (موافقة المالك)
+  await p.click('.a210bar [data-a="athAmTpl"][data-v="train"]'); await p.waitForFunction(() => /قالب «حول التدريب»/.test(document.body.textContent)); c = await C();
+  const pre = act(c).find((i) => /قبل/.test(c.athMeals[i].n)), post = act(c).find((i) => /بعد/.test(c.athMeals[i].n)); assert.strictEqual(c.athMeals[pre].train[1], 0.2); assert.strictEqual(c.athMeals[post].train[1], 0.25);
+  assert.strictEqual(await p.inputValue('.a208 [data-am="' + pre + ',train,1"]'), '20'); const sp = '.a208 [data-am="' + pre + ',train,1"]'; await p.fill(sp, '30'); await p.press(sp, 'Tab'); await p.waitForFunction(() => /amwarn/.test(document.querySelector('.a208 [data-ams="train,1"]').innerHTML)); c = await C(); assert.strictEqual(c.athMeals[pre].train[1], 0.3);
+  ok('قالب «حول التدريب» بنقرة (قبل 20%، بعد 25%)، ثم تعديل يدوي لقبل التدريب إلى 30% يُحفظ ويظهر مجموعه');
+  await p.click('.a210bar [data-a="athAmTpl"][data-v="prot"]'); await p.waitForFunction(() => /قالب «بروتين متساوٍ»/.test(document.body.textContent)); c = await C(); assert(act(c).every((i) => Math.abs(c.athMeals[i].rest[0] - 1 / L.length) < 0.001 && Math.abs(c.athMeals[i].train[0] - 1 / L.length) < 0.001));
+  await p.click('[data-a="athTrain"]'); await p.waitForFunction(() => !document.querySelector('.a210mv [data-mv="col"]')); assert(await p.locator('.a210bar [data-a="athAmTpl"][data-v="train"][disabled]').count() === 1);
+  ok('قالب «بروتين متساوٍ» على اليومين، و«حول التدريب» معطّل حين يكون الربط متوقفاً');
   // البيانات: الأدوات نفسها
   await p.evaluate(() => DPApp.A.tab('data')); await p.waitForSelector('#atg'); assert(await p.locator('.a210bar [data-a="athAmEven"]').count() >= 1); ok('الأدوات نفسها في تبويب «البيانات» (مكون مشترك)');
   assert.deepStrictEqual(errs, []); await b.close(); console.log('\nنجح ' + n + ' اختبارات أدوات جدول الوجبات 2.10 (ج3)');

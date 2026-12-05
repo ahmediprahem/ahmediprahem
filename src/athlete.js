@@ -225,6 +225,24 @@
     var M = c.athMeals; if (!(tot > 0) || from === to || !M[from] || !M[to] || !M[from].on || !M[to].on) return 0; A.amNorm(c, col, k);
     var d = Math.min(Math.max(0, num(g)) / tot, num(M[from][col][k])); M[from][col][k] = amR(num(M[from][col][k]) - d); M[to][col][k] = amR(num(M[to][col][k]) + d); return Math.round(d * tot);
   };
+  // 2.10 (ج3) — قالبان سريريان بموافقة المالك 2026-12-05، نقطة بداية يعدّلها الأخصائي يدوياً بعدها:
+  // «حول التدريب» (يوم التدريب فقط؛ ISSN — Kerksick 2017): كارب قبل التدريب 20% وبعده 25% والباقي على الوجبات الأخرى بنسبها؛ دهون قبل وبعد 5% لكل منهما؛ بروتين متساوٍ.
+  // «بروتين متساوٍ» (Schoenfeld & Aragon 2018؛ ISSN 2017): البروتين بالتساوي على الوجبات الفعّالة، مع تنبيه لوجبة أقل من 0.3 جم/كجم.
+  A.AM_TPL = { pre: { c: 0.20, f: 0.05 }, post: { c: 0.25, f: 0.05 }, minPkg: 0.3 };
+  A.amPrePost = function (c) { var L = amAct(c), pre = L.filter(function (i) { return /قبل/.test(c.athMeals[i].n); })[0], post = L.filter(function (i) { return A.mealType(c.athMeals[i].n) === 'S2'; })[0]; return { pre: pre, post: post }; };
+  A.amAroundTrain = function (c) {                            // يرجع false إن لم توجد وجبة «قبل التدريب» ولا «بعد التدريب»
+    var P = A.amPrePost(c), L = amAct(c), T = A.AM_TPL, col = 'train'; if (P.pre == null && P.post == null) return false;
+    [[1, 'c'], [2, 'f']].forEach(function (x) { var k = x[0], fx = 0; [['pre', P.pre], ['post', P.post]].forEach(function (y) { if (y[1] != null) { c.athMeals[y[1]][col][k] = T[y[0]][x[1]]; fx += T[y[0]][x[1]]; } });
+      var O = L.filter(function (i) { return i !== P.pre && i !== P.post; }), so = O.reduce(function (a, i) { return a + num(c.athMeals[i][col][k]); }, 0);
+      O.forEach(function (i) { c.athMeals[i][col][k] = amR(so > 0 ? num(c.athMeals[i][col][k]) / so * (1 - fx) : (1 - fx) / O.length); }); });
+    L.forEach(function (i) { c.athMeals[i][col][0] = amR(1 / L.length); }); return true;
+  };
+  A.amProtEven = function (c, cols) { var L = amAct(c); cols.forEach(function (col) { L.forEach(function (i) { c.athMeals[i][col][0] = amR(1 / L.length); }); }); };
+  A.amProtLow = function (c, AD) {                            // وجبات بروتينها أقل من 0.3 جم/كجم في أيام المرجع
+    var w = num(c.weight), T, out = []; if (!(w > 0)) return out; try { T = A.targets(c, AD); } catch (e) { return out; }
+    var seen = {}; T.days.forEach(function (d) { var key = d.train ? 't' : 'r'; if (seen[key]) return; seen[key] = 1; A.mealTargets(c, AD, d).forEach(function (m) { if (m.target.p / w < A.AM_TPL.minPkg - 1e-9) out.push({ n: m.name, g: Math.round(m.target.p), train: d.train }); }); });
+    return out;
+  };
   A.amEven = function (c, cols) { var L = amAct(c); cols.forEach(function (col) { L.forEach(function (i) { c.athMeals[i][col] = [0, 1, 2].map(function () { return amR(1 / L.length); }); }); }); };      // قالب «متساوٍ»
   A.alts = function (AD, c, item, type) { var role = item.role; return A.candidates(AD, c, type, role).filter(function (f) { return f.id !== item.id; }); };
   A.swapItem = function (plan, AD, d, m, i, newId) {
