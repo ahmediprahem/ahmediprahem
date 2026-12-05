@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>C مدار اليوم ديسكتوب</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#6fe8b0}a:hover{color:#a8f3cf}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font-family:inherit;cursor:pointer}
+@keyframes pulse{0%,100%{r:9}50%{r:12}}
+.now{animation:pulse 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.now{animation:none}}
+</style>
+</helmet>
+<div dir="rtl" style="width:1440px;height:1120px;box-sizing:border-box;background:#101538;color:#eef1ff;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;display:flex;flex-direction:column">
+
+<header style="height:64px;flex:none;display:flex;align-items:center;gap:14px;padding:0 24px">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="zg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#85f6ae"/><stop offset="1" stop-color="#19cba6"/></linearGradient></defs><rect width="34" height="34" rx="11" fill="url(#zg)"/><path d="M10 11h14l-14 12h14" fill="none" stroke="#101538" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<b style="font-family:Alexandria,sans-serif;font-size:20px">زنها <span style="font-size:13px;background:#6fe8b0;color:#101538;border-radius:99px;padding:1px 8px;vertical-align:middle">Pro</span></b>
+<label style="margin-inline-start:150px;display:flex;align-items:center;gap:8px;width:400px;height:42px;padding:0 16px;border-radius:99px;background:#1b2257;color:#b3bbe0"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M16 16l4 4"/></svg><input aria-label="بحث عن عميل" placeholder="بحث بالاسم أو الكود أو الجوال" style="border:0;background:transparent;font:inherit;font-size:14.5px;outline:none;width:100%;color:#eef1ff"></label>
+<button aria-label="قفل" style="margin-inline-start:auto;width:42px;height:42px;border:0;background:#1b2257;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#eef1ff"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></button>
+<span style="width:42px;height:42px;border-radius:40% 60% 55% 45%;background:#6fe8b0;color:#101538;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px">أ</span>
+</header>
+
+<div style="display:flex;flex-grow:1;min-height:0;padding:0 16px 16px;gap:16px">
+<nav aria-label="التنقل" style="width:208px;flex:none;box-sizing:border-box;padding:16px 12px;background:#141a45;border-radius:26px;display:flex;flex-direction:column;gap:4px">
+<button style="height:44px;border:0;border-radius:16px;background:linear-gradient(90deg,#19cba6,#85f6ae);color:#101538;font-size:14px;font-weight:700">+ عميل جديد — الحصص</button>
+<button style="height:44px;border:1.5px solid #6fe8b0;border-radius:16px;background:transparent;color:#6fe8b0;font-size:14px;font-weight:700;margin:4px 0 14px">+ عميل جديد — الجرامات</button>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="8">
+<a href="#" style="display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;border-radius:14px;text-decoration:none;font-size:14.5px;{{n.style}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}" fill="{{n.fill}}" fill-opacity=".3"/></svg><span style="flex-grow:1">{{n.t}}</span><span style="font-size:12.5px;font-weight:700;color:#101538;background:#ff8a6b;border-radius:99px;min-width:20px;text-align:center;{{n.bs}}">{{n.badge}}</span></a>
+</sc-for>
+</nav>
+
+<aside aria-label="العملاء" style="width:240px;flex:none;box-sizing:border-box;padding:16px 12px;background:#141a45;border-radius:26px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 6px 8px"><b style="font-family:Alexandria,sans-serif;font-size:16px">العملاء</b><span style="font-size:13px;color:#b3bbe0">48</span></div>
+<sc-for list="{{clients}}" as="c" hint-placeholder-count="9">
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:14px;text-decoration:none;color:#eef1ff">
+<span style="width:34px;height:34px;flex:none;border-radius:{{c.shape}};background:{{c.col}};color:#101538;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700">{{c.i}}</span>
+<span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:14px;font-weight:600">{{c.n}}</span><span style="font-size:12.5px;color:#b3bbe0">{{c.m}}</span></span>
+</a>
+</sc-for>
+</aside>
+
+<main style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:16px">
+<section style="background:#1b2257;border-radius:30px 30px 30px 8px;padding:22px 28px;display:flex;gap:28px;align-items:center;position:relative;overflow:hidden">
+<svg width="230" height="230" viewBox="0 0 300 300" role="img" aria-label="مدار اليوم من 8 صباحاً إلى 10 مساءً مع ثلاثة مواعيد" style="flex:none">
+<circle cx="150" cy="150" r="120" fill="none" stroke="#2b3472" stroke-width="16" stroke-dasharray="628.3 125.7" transform="rotate(120 150 150)" stroke-linecap="round"/>
+<circle cx="150" cy="150" r="120" fill="none" stroke="#6fe8b0" stroke-width="16" stroke-dasharray="101 653" transform="rotate(120 150 150)" stroke-linecap="round"/>
+<circle cx="{{b0.x}}" cy="{{b0.y}}" r="15" fill="{{b0.c}}" stroke="#1b2257" stroke-width="4"/><circle cx="{{b1.x}}" cy="{{b1.y}}" r="15" fill="{{b1.c}}" stroke="#1b2257" stroke-width="4"/><circle cx="{{b2.x}}" cy="{{b2.y}}" r="15" fill="{{b2.c}}" stroke="#1b2257" stroke-width="4"/>
+<circle class="now" cx="{{now.x}}" cy="{{now.y}}" r="9" fill="#ffffff" stroke="#6fe8b0" stroke-width="4"/>
+<text x="150" y="140" text-anchor="middle" fill="#eef1ff" style="font:800 46px Alexandria,sans-serif">10:15</text>
+<text x="150" y="178" text-anchor="middle" fill="#b3bbe0" style="font:500 17px 'IBM Plex Sans Arabic',sans-serif">التالي بعد 75 دقيقة</text>
+<text x="150" y="268" text-anchor="middle" fill="#7f89bd" style="font:500 15px 'IBM Plex Sans Arabic',sans-serif">8 ص — 10 م</text>
+</svg>
+<div style="display:flex;flex-direction:column;gap:10px;flex-grow:1">
+<span style="font-size:15px;color:#b3bbe0">السبت 5 ديسمبر</span>
+<h1 style="margin:0;font-family:Alexandria,sans-serif;font-weight:800;font-size:40px;line-height:1.2">صباح الخير، د. أحمد</h1>
+<span style="font-size:17px;color:#d5dbf5"><b style="color:#ff8a6b">4 يحتاجونك الآن</b> · 3 مواعيد اليوم · 48 عميلاً، 31 لهم خطة، 9 بالجرامات</span>
+<div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap">
+<sc-for list="{{appts}}" as="a" hint-placeholder-count="3">
+<span style="display:flex;align-items:center;gap:10px;background:#101538;border-radius:18px;padding:8px 14px 8px 8px"><span style="width:12px;height:12px;border-radius:99px;background:{{a.c}}"></span><b style="font-family:Alexandria,sans-serif;font-size:15px">{{a.t}}</b><span style="font-size:14px">{{a.n}} · {{a.k}}</span></span>
+</sc-for>
+</div>
+</div>
+<svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true" style="position:absolute;left:-30px;bottom:-40px;opacity:.5"><g fill="none" stroke="#6fe8b0" stroke-width="1.5"><path d="M75 10l16 39 42 3-32 27 10 41-36-22-36 22 10-41-32-27 42-3z"/><circle cx="75" cy="78" r="20"/></g></svg>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;flex-grow:1;min-height:0">
+<sc-for list="{{cols}}" as="col" hint-placeholder-count="3">
+<section style="background:#141a45;border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:40% 60% 55% 45%;background:{{col.c}}"></span><h2 style="margin:0;font-family:Alexandria,sans-serif;font-size:17px">{{col.h}}</h2><span style="font-size:13px;color:#b3bbe0">{{col.n}}</span></div>
+<sc-for list="{{col.items}}" as="it" hint-placeholder-count="3">
+<a href="#" style="background:#1b2257;border-radius:18px 18px 18px 6px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:#eef1ff">
+<span style="width:38px;height:38px;flex:none;border-radius:14px;background:{{it.bg}};color:{{it.c}};display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{it.d}}" fill="{{it.c}}" fill-opacity=".25"/></svg></span>
+<span style="display:flex;flex-direction:column;min-width:0;gap:2px"><b style="font-size:15px">{{it.n}}</b><span style="font-size:13.5px;color:#d5dbf5;line-height:1.5">{{it.t}}</span></span>
+</a>
+</sc-for>
+</section>
+</sc-for>
+</div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<sc-for list="{{quick}}" as="q" hint-placeholder-count="6">
+<a href="#" style="display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:99px;background:#1b2257;text-decoration:none;color:#eef1ff;font-size:13.5px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px;color:#6fe8b0"><path d="{{q.d}}"/></svg>{{q.t}}</a>
+</sc-for>
+<span style="margin-inline-start:auto;font-size:13px;color:#ffd36b">لم تأخذ نسخة احتياطية بعد · <a href="#" style="color:#ffd36b">خذها الآن</a></span>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() {
+const I={cal:'M4 6.5h16v13H4z M8 3.5v5 M16 3.5v5 M4 10.5h16',msg:'M4.5 5.5h15v10h-9l-4 3.5v-3.5h-2z',inbox:'M4 13l2.5-7.5h11L20 13v6H4z M4 13h5l1 2h4l1-2h5',sym:'M12 4l8.5 15h-17z M12 10v4 M12 16.8v.2',low:'M4 7l6 6 4-4 6 6 M20 11v4h-4',late:'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z M12 8v4.5l3 2',send:'M4 12l16-7-6 16-3-7z',noplan:'M7 3.5h7l4 4v13H7z M12.5 11v6 M9.5 14h6',follow:'M5 10a7 7 0 0 1 12-3l2 2 M19 5v4h-4 M19 14a7 7 0 0 1-12 3l-2-2 M5 19v-4h4',lab:'M10 3.5h4 M10.5 3.5v6L5.5 19h13l-5-9.5v-6 M8 15h8',home:'M4 11l8-6.5 8 6.5v8.5H4z M10 19.5v-5h4v5',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5 M16 4.5a3.5 3.5 0 0 1 0 6.5',book:'M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z',pkg:'M4 7.5l8-4 8 4v9l-8 4-8-4z M4 7.5l8 4 8-4 M12 11.5v9',phone:'M8 3.5h8v17H8z M11 17.5h2',mega:'M4 10v4h3l8 4V6L7 10z M18 9.5a3.5 3.5 0 0 1 0 5',set:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M12 3.5v2.5 M12 18v2.5 M3.5 12H6 M18 12h2.5 M6 6l1.8 1.8 M16.2 16.2L18 18 M6 18l1.8-1.8 M16.2 7.8L18 6'};
+const nav=[['home','الرئيسية','',1],['users','العملاء','48'],['book','بنك الوجبات',''],['pkg','الخطط الجاهزة',''],['phone','طلبات زنها','3'],['cal','المواعيد','3'],['mega','التثقيف',''],['set','إعدادات النظام','']].map(x=>({d:I[x[0]],t:x[1],badge:x[2],bs:x[2]&&x[0]!=='users'?'':'display:none',style:x[3]?'background:#6fe8b0;color:#101538;font-weight:700':'color:#d5dbf5',fill:x[3]?'#101538':'none'}));
+const pt=(h,r)=>{const a=(-150+(h-8)/14*300)*Math.PI/180;return {x:(150+r*Math.sin(a)).toFixed(1),y:(150-r*Math.cos(a)).toFixed(1)};};
+const CO='#ff8a6b',SU='#ffd36b',LI='#b9a6ff',MI='#6fe8b0';
+const beads=[[11.5,CO],[14,MI],[17.5,LI]].map(b=>Object.assign(pt(b[0],120),{c:b[1]}));
+const now=pt(10.25,120);
+const appts=[['11:30','نهى ع.','متابعة',CO],['14:00','أحمد ز.','قياس',MI],['17:30','مها ر.','أسبوعية · فيديو',LI]].map(x=>({t:x[0],n:x[1],k:x[2],c:x[3]}));
+const mk=(c,bg,arr)=>arr.map(x=>({d:I[x[0]],n:x[1],t:x[2],c,bg}));
+const cols=[
+{h:'الآن',n:'4',c:CO,items:mk(CO,'rgba(255,138,107,.16)',[['sym','نهى ع.','سجّلت أعراضاً أمس وتطلب تعديل النظام'],['msg','كريم س.','رسالتان جديدتان في «زنها»'],['inbox','زنها','3 طلبات جديدة بانتظار الاعتماد']])},
+{h:'اليوم',n:'3',c:SU,items:mk(SU,'rgba(255,211,107,.16)',[['low','مها ر.','التزام منخفض يومين: 45% ثم 38%'],['late','يوسف ح.','موعد 3 ديسمبر لم يُسجَّل حضوره'],['send','سلمى ف.','خطة لم تُرسل إلى «زنها»']])},
+{h:'حين يتسع الوقت',n:'3',c:LI,items:mk(LI,'rgba(185,166,255,.16)',[['noplan','عمر ط.','بلا خطة بعد'],['follow','هالة م.','متابعة مستحقة، آخر تواصل قبل 34 يوماً'],['lab','ليلى ك.','تنبيهان في تحاليل حديثة']])}];
+const shapes=['40% 60% 55% 45%','55% 45% 40% 60%','50% 50% 35% 65%'], pal=[MI,CO,LI,SU];
+const clients=[['ن','نهى ع.','N104 · حصص'],['ك','كريم س.','K221 · جرامات'],['م','مها ر.','M087 · حصص'],['ي','يوسف ح.','Y130 · حصص'],['س','سلمى ف.','S219 · جرامات'],['ع','عمر ط.','O301 · حصص'],['ه','هالة م.','H045 · حصص'],['ل','ليلى ك.','L112 · حصص'],['أ','أحمد ز.','A066 · جرامات']].map((x,i)=>({i:x[0],n:x[1],m:x[2],shape:shapes[i%3],col:pal[i%4]}));
+const quick=[['book','بنك الوجبات'],['pkg','الخطط الجاهزة'],['phone','ادعُ إلى زنها'],['mega','التثقيف'],['cal','المواعيد'],['set','الإعدادات']].map(x=>({d:I[x[0]],t:x[1]}));
+const [b0,b1,b2]=beads;
+return { nav, b0, b1, b2, now, appts, cols, clients, quick };
+}
+}
+</script>
+</body>
+</html>

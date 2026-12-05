@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>A دفتر اليوم موبايل</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Noto+Naskh+Arabic:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1f6b4f}a:hover{color:#134a36}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font-family:inherit}
+</style>
+</helmet>
+<div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#f6efe4;color:#22201b;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;position:relative;overflow:hidden">
+<header style="height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid #d9ccb8">
+<span style="font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:22px">زنها</span><span style="font-size:11.5px;border:1px solid #22201b;border-radius:3px;padding:0 5px;font-weight:600">Pro</span>
+<button style="margin-inline-start:auto;height:36px;padding:0 12px;border:0;border-radius:3px;background:#1f6b4f;color:#fffaf2;font-size:13.5px;font-weight:600">+ عميل جديد</button>
+<button aria-label="بحث" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#22201b"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M16 16l4 4"/></svg></button>
+</header>
+<div style="padding:16px 18px 0;display:flex;flex-direction:column;gap:2px;border-bottom:2px solid #22201b;margin:0 18px;padding-inline:0;padding-bottom:12px">
+<span style="font-size:13px;color:#5c5446">صباح الخير، د. أحمد</span>
+<h1 style="margin:0;font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:34px;line-height:1.25">السبت 5 ديسمبر</h1>
+<span style="font-size:14.5px">3 مواعيد · 10 حالات، <b style="color:#b23a3a">4 الآن</b></span>
+</div>
+<div style="margin:14px 18px 0;display:flex;gap:12px;align-items:center;padding:10px 12px;background:#fffaf2;border-top:2px solid #1f6b4f">
+<span style="font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:24px">11:30</span>
+<span style="display:flex;flex-direction:column;flex-grow:1"><b style="font-size:15px">نهى ع.</b><span style="font-size:13px;color:#5c5446">الموعد التالي · متابعة</span></span>
+<button style="height:36px;padding:0 10px;border:1px solid #1f6b4f;color:#1f6b4f;background:transparent;border-radius:3px;font-size:13px">حضر</button>
+</div>
+<h2 style="margin:18px 18px 4px;font-family:'Noto Naskh Arabic',serif;font-size:21px">من يحتاج اهتمامك</h2>
+<div style="margin:0 18px;display:flex;flex-direction:column">
+<span style="font-size:12.5px;font-weight:700;color:#5c5446;padding:6px 0 4px;border-bottom:1px solid #22201b">الآن</span>
+<sc-for list="{{items}}" as="it" hint-placeholder-count="6">
+<a href="#" style="display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid #e0d3bf;text-decoration:none;color:#22201b">
+<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:{{it.col}}"><path d="{{it.d}}"/></svg>
+<span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:15px">{{it.n}}</b><span style="font-size:13.5px;color:#4a4338;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{it.t}}</span></span>
+</a>
+</sc-for>
+<a href="#" style="padding:12px 0;font-size:14px;font-weight:600">عرض الكل (10)</a>
+</div>
+<nav aria-label="التنقل السريع" style="position:absolute;bottom:0;left:0;right:0;height:72px;background:#fffaf2;border-top:1px solid #d9ccb8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<a href="#" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12.5px;{{t.style}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.d}}"/></svg>{{t.t}}</a>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const I = {cal:'M4 6.5h16v13H4z M8 3.5v5 M16 3.5v5 M4 10.5h16',msg:'M4.5 5.5h15v10h-9l-4 3.5v-3.5h-2z',inbox:'M4 13l2.5-7.5h11L20 13v6H4z M4 13h5l1 2h4l1-2h5',sym:'M12 4l8.5 15h-17z M12 10v4 M12 16.8v.2',home:'M4 11l8-6.5 8 6.5v8.5H4z M10 19.5v-5h4v5',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5 M16 4.5a3.5 3.5 0 0 1 0 6.5',book:'M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z',set:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M12 3.5v2.5 M12 18v2.5 M3.5 12H6 M18 12h2.5 M6 6l1.8 1.8 M16.2 16.2L18 18 M6 18l1.8-1.8 M16.2 7.8L18 6'};
+const R='#b23a3a';
+const items = [['sym','نهى ع.','سجّلت أعراضاً أمس وتطلب تعديل النظام'],['cal','نهى ع.','موعد اليوم 11:30 — متابعة'],['msg','كريم س.','رسالتان جديدتان في «زنها»'],['inbox','زنها','3 طلبات جديدة بانتظار الاعتماد']].map(x=>({d:I[x[0]],n:x[1],t:x[2],col:R}));
+const tabs = [['home','الرئيسية',1],['users','العملاء'],['book','بنك الوجبات'],['set','الإعدادات']].map(x=>({d:I[x[0]],t:x[1],style:x[2]?'color:#1f6b4f;font-weight:700':'color:#5c5446'}));
+return { items, tabs };
+}
+}
+</script>
+</body>
+</html>

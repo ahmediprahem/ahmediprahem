@@ -1,0 +1,19 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-05T10:05:00Z"},"title":"زنها برو — تجربة صفحة اليوم","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1440,"h":1560,"title":"المقارنة والاختيار"},
+"Research.dc.html":{"x":1520,"y":0,"w":1440,"h":1560,"title":"البحث والـ DNA البصري"},
+"A_Desktop.dc.html":{"x":0,"y":1980,"w":1440,"h":1120,"title":"A «دفتر اليوم» — ديسكتوب"},
+"A_Mobile.dc.html":{"x":1520,"y":1980,"w":390,"h":844,"title":"A — موبايل"},
+"B_Desktop.dc.html":{"x":0,"y":3420,"w":1440,"h":1120,"title":"B «غرفة القياس» — ديسكتوب"},
+"B_Mobile.dc.html":{"x":1520,"y":3420,"w":390,"h":844,"title":"B — موبايل"},
+"C_Desktop.dc.html":{"x":0,"y":4860,"w":1440,"h":1120,"title":"C «مدار اليوم» — ديسكتوب"},
+"C_Mobile.dc.html":{"x":1520,"y":4860,"w":390,"h":844,"title":"C — موبايل"}
+},
+"order":["Main.dc.html","Research.dc.html","A_Desktop.dc.html","A_Mobile.dc.html","B_Desktop.dc.html","B_Mobile.dc.html","C_Desktop.dc.html","C_Mobile.dc.html"],
+"notes":{
+"t0":{"x":0,"y":-300,"text":"زنها برو — تجربة «صفحة اليوم»: 3 اتجاهات للاختيار","kind":"title1","maxW":2960},
+"tA":{"x":0,"y":1700,"text":"A — دفتر اليوم (Human Editorial)","kind":"title1","maxW":1910},
+"tB":{"x":0,"y":3140,"text":"B — غرفة القياس (Modern Professional)","kind":"title1","maxW":1910},
+"tC":{"x":0,"y":4580,"text":"C — مدار اليوم (Expressive Human Tech)","kind":"title1","maxW":1910}
+},
+"designSystems":[]}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>B غرفة القياس موبايل</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Noto+Naskh+Arabic:wght@700&amp;family=Inter:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0f5c45}a:hover{color:#0a4030}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font-family:inherit}
+</style>
+</helmet>
+<div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#f3f5f4;color:#0c1f19;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;position:relative;overflow:hidden;font-variant-numeric:tabular-nums">
+<header style="height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#fff;border-bottom:1px solid #dde3e0">
+<span style="width:28px;height:28px;border-radius:8px;background:#0f7a5a;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;font-weight:600">Z</span><b style="font-size:16px">زنها <span style="font-weight:500;color:#5b6863">Pro</span></b>
+<button aria-label="بحث" style="margin-inline-start:auto;width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#0c1f19"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M16 16l4 4"/></svg></button>
+<button aria-label="عميل جديد" style="width:40px;height:40px;border:0;border-radius:10px;background:#0f7a5a;color:#fff;display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button>
+</header>
+<div style="padding:14px 16px 10px;display:flex;align-items:flex-end;gap:10px">
+<div style="display:flex;flex-direction:column"><span style="font-size:13px;color:#5b6863">صباح الخير، د. أحمد</span><h1 style="margin:0;font-family:'Noto Naskh Arabic',serif;font-size:27px;line-height:1.3">السبت 5 ديسمبر</h1></div>
+<span style="margin-inline-start:auto;display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid #dde3e0;border-radius:10px;padding:4px 12px"><b style="font-size:19px;color:#c2410c">4</b><span style="font-size:12px;color:#5b6863">الآن</span></span>
+</div>
+<div style="margin:0 16px;background:#fff;border:1px solid #dde3e0;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:12px">
+<b style="font-family:Inter,sans-serif;font-weight:600;font-size:17px">11:30</b>
+<span style="display:flex;flex-direction:column;flex-grow:1"><b style="font-size:14.5px">نهى ع.</b><span style="font-size:12.5px;color:#5b6863">التالي · متابعة · ثم 14:00 و17:30</span></span>
+<button style="height:36px;padding:0 12px;border:0;background:#e3ece8;color:#0f5c45;border-radius:8px;font-size:13px;font-weight:600">حضر</button>
+</div>
+<section style="margin:12px 16px 0;background:#fff;border:1px solid #dde3e0;border-radius:12px;overflow:hidden">
+<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #e6ebe8"><h2 style="margin:0;font-size:15px">من يحتاج اهتمامك</h2><span style="font-size:12px;font-family:Inter,sans-serif;background:#f3f5f4;border-radius:99px;padding:0 8px">10</span></div>
+<sc-for list="{{items}}" as="it" hint-placeholder-count="7">
+<a href="#" style="display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px;border-bottom:1px solid #eef1ef;text-decoration:none;color:#0c1f19">
+<span style="width:8px;height:8px;flex:none;border-radius:99px;background:{{it.dot}}"></span>
+<span style="display:flex;flex-direction:column;min-width:0;flex-grow:1"><b style="font-size:14px">{{it.n}}</b><span style="font-size:13px;color:#26352f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{it.t}}</span></span>
+<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;color:#8a9893"><path d="M15 6l-6 6 6 6"/></svg>
+</a>
+</sc-for>
+<a href="#" style="display:block;padding:10px 12px;font-size:13.5px;font-weight:600">عرض الكل (10)</a>
+</section>
+<nav aria-label="التنقل السريع" style="position:absolute;bottom:0;left:0;right:0;height:70px;background:#fff;border-top:1px solid #dde3e0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<a href="#" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;{{t.style}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.d}}"/></svg>{{t.t}}</a>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const I={home:'M4 11l8-6.5 8 6.5v8.5H4z M10 19.5v-5h4v5',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5 M16 4.5a3.5 3.5 0 0 1 0 6.5',book:'M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z',set:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M12 3.5v2.5 M12 18v2.5 M3.5 12H6 M18 12h2.5 M6 6l1.8 1.8 M16.2 16.2L18 18 M6 18l1.8-1.8 M16.2 7.8L18 6'};
+const P0='#c2410c',P1='#d99a06';
+const items=[[P0,'نهى ع.','سجّلت أعراضاً أمس: انتفاخ بعد العشاء'],[P0,'نهى ع.','موعد اليوم 11:30 — متابعة'],[P0,'كريم س.','رسالتان جديدتان في «زنها»'],[P0,'زنها','3 طلبات جديدة بانتظار الاعتماد'],[P1,'مها ر.','التزام منخفض يومين: 45% ثم 38%'],[P1,'يوسف ح.','موعد 3 ديسمبر لم يُسجَّل حضوره'],[P1,'سلمى ف.','خطة لم تُرسل إلى «زنها»']].map(x=>({dot:x[0],n:x[1],t:x[2]}));
+const tabs=[['home','الرئيسية',1],['users','العملاء'],['book','بنك الوجبات'],['set','الإعدادات']].map(x=>({d:I[x[0]],t:x[1],style:x[2]?'color:#0f5c45;font-weight:700':'color:#5b6863'}));
+return { items, tabs };
+}
+}
+</script>
+</body>
+</html>
