@@ -3,7 +3,7 @@
 const assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
-  const { d, m, hxCheck, cPoll, C, close } = await linked('aprem224', errs);
+  const { d, m, env, hxCheck, cPoll, C, close } = await linked('aprem224', errs);
   const patchTones = () => m.evaluate(() => { window.__tones = []; const P = (window.AudioContext || window.webkitAudioContext).prototype, o = P.createOscillator; if (!P.__p) { P.__p = 1; P.createOscillator = function () { const x = o.call(this); setTimeout(() => window.__tones.push(x.frequency.value), 0); return x; }; } });
   const tmrDow = new Date(Date.now() + 864e5).getDay(), tk = await m.evaluate(() => { const x = new Date(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); });
   await d.evaluate(() => DPApp.A.tab('appt')); await d.waitForSelector('.wkweekly'); await d.selectOption('#ww_d', String(tmrDow)); await d.fill('#ww_t', '18:30'); await d.click('[data-a="wkWeekly"]');
@@ -11,6 +11,9 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const ap = async () => (await m.evaluate(() => window.HissatiApp.remItems())).filter((x) => x.t === 'appt').map((x) => [x.d, x.m]);
   let A = await ap(); assert.deepStrictEqual(A.filter((x) => x[0] === tk), [[tk, 1200]], JSON.stringify(A));
   assert(/الافتراضي \(قبلها بيوم الساعة 8:00 م\)/.test(await d.textContent('.aprem')));
+  await m.waitForTimeout(800); const row = env.DB._raw.prepare('SELECT mins, ats FROM remind').get(), ats = JSON.parse(row.ats || '[]'), want = await m.evaluate((k) => Math.round(new Date(k + 'T20:00').getTime() / 1000), tk);
+  assert(ats.includes(want * 1000 > Date.now() ? want : want + 7 * 86400) && ats.every((x) => x * 1000 > Date.now() - 60000), 'التذكير المؤرَّخ لم يصل المحطة بوقته: ' + row.ats); assert(!JSON.parse(row.mins).length, 'الموعد لسه بيصحّي الجوال كل يوم: ' + row.mins);
+  ok('المحطة تعرف وقت تذكير الموعد بتاريخه (مش ساعة كل يوم)، فالجوال يتصحّى في يوم التذكير بس — مهم للآيفون');
   ok('الافتراضي من غير ما الأخصائي يعمل حاجة: «زنها» يذكّر العميل قبل الموعد بيوم الساعة 8 مساءً، وتبويب المواعيد يقول كده');
   // الإعداد العام
   await d.click('.rail [data-a="settings"]'); await d.click('[data-a="setTab"][data-v="hx"]'); await d.waitForSelector('#aprg_t');

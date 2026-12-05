@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.51';
+const VER = '1.52';      // 2.26 تذكيرات مؤرَّخة (ats)
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function licOk(tok, env) {      // رخصة «زنها Pro»: موقّعة بمفتاح المدير، أو (1.89) رخصة تجربة مجانية موقّعة بمفتاح التجارب (trial:1، مدتها ≤ 16 يوماً)
@@ -77,7 +77,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS vault_chunks (vid TEXT NOT NULL, up TEXT NOT NULL, idx INTEGER NOT NULL, data TEXT NOT NULL, ts INTEGER, PRIMARY KEY (vid, up, idx))'
 ];
 let ready = null;
-const MIGRATE = ['ALTER TABLE push_subs ADD COLUMN kind TEXT', 'ALTER TABLE dietitians ADD COLUMN em TEXT', 'ALTER TABLE dietitians ADD COLUMN cnt INTEGER', 'ALTER TABLE dietitians ADD COLUMN act INTEGER', 'ALTER TABLE dietitians ADD COLUMN rep INTEGER', 'ALTER TABLE clients ADD COLUMN last INTEGER'];      // 1.92: آخر ظهور لمستخدم «زنها» (وقت فقط)      // 1.91: بريد الأخصائي وعدد عملائه (أرقام فقط)          // جداول قديمة: أعمدة جديدة (يُتجاهل الخطأ إن وُجد العمود)
+const MIGRATE = ['ALTER TABLE push_subs ADD COLUMN kind TEXT', 'ALTER TABLE dietitians ADD COLUMN em TEXT', 'ALTER TABLE dietitians ADD COLUMN cnt INTEGER', 'ALTER TABLE dietitians ADD COLUMN act INTEGER', 'ALTER TABLE dietitians ADD COLUMN rep INTEGER', 'ALTER TABLE clients ADD COLUMN last INTEGER', 'ALTER TABLE remind ADD COLUMN ats TEXT'];      // 2.26: تذكيرات بتاريخ محدد (أوقات مطلقة فقط)      // 1.92: آخر ظهور لمستخدم «زنها» (وقت فقط)      // 1.91: بريد الأخصائي وعدد عملائه (أرقام فقط)          // جداول قديمة: أعمدة جديدة (يُتجاهل الخطأ إن وُجد العمود)
 const init = (db) => ready || (ready = (async () => { for (const q of SCHEMA) await db.prepare(q).run(); for (const q of MIGRATE) { try { await db.prepare(q).run(); } catch { } } })().catch((e) => { ready = null; throw e; }));
 const one = (db, q, ...a) => db.prepare(q).bind(...a).first();
 const all = async (db, q, ...a) => (await db.prepare(q).bind(...a).all()).results || [];
@@ -972,8 +972,9 @@ async function api(req, env, url, ctx) {
   if (p === '/v1/remind' && method === 'POST') {                  // تذكيرات العميل (الماء والوجبات): دقائق اليوم بتوقيت UTC مقرّبة لربع ساعة؛ المحطة لا تعرف إلا الأوقات
     if (me.role !== 'c') return err(403, 'role', 'للعميل فقط');
     const mins = [...new Set((Array.isArray(J.mins) ? J.mins : []).map((x) => Math.round(+x)).filter((x) => x >= 0 && x < 1440 && x % 15 === 0))].sort((a, b) => a - b).slice(0, LIM.remind);
-    if (mins.length) await run(db, 'INSERT INTO remind (id, mins, upd) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET mins = excluded.mins, upd = excluded.upd', me.id, JSON.stringify(mins), now()); else await run(db, 'DELETE FROM remind WHERE id = ?', me.id);
-    await run(db, "INSERT OR REPLACE INTO kv (k, v) VALUES ('origin', ?)", origin); return json({ ok: true, mins });
+    const t0 = now(), ats = [...new Set((Array.isArray(J.ats) ? J.ats : []).map((x) => Math.round(+x)).filter((x) => x % 900 === 0 && x > t0 - 900 && x < t0 + 60 * 86400))].sort((a, b) => a - b).slice(0, LIM.remind);      // 2.26 أوقات مطلقة (ثوانٍ، ربع ساعة) للتذكيرات المؤرَّخة: الموعد والقياس — فلا يُصحّى الجوال يومياً بلا داعٍ
+    if (mins.length || ats.length) await run(db, 'INSERT INTO remind (id, mins, ats, upd) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET mins = excluded.mins, ats = excluded.ats, upd = excluded.upd', me.id, JSON.stringify(mins), JSON.stringify(ats), now()); else await run(db, 'DELETE FROM remind WHERE id = ?', me.id);
+    await run(db, "INSERT OR REPLACE INTO kv (k, v) VALUES ('origin', ?)", origin); return json({ ok: true, mins, ats });
   }
   if (p === '/v1/push/unsub' && method === 'POST') { await run(db, 'DELETE FROM push_subs WHERE ep = ? AND id = ?', String(J.ep || ''), me.id); return json({ ok: true }); }
   if (p === '/v1/send' && method === 'POST') {
@@ -1162,8 +1163,8 @@ function appPage(url) {
 // ---------- التذكيرات المجدولة: مشغّل Cron كل ربع ساعة (*/15 * * * *) يرسل إشعاراً بلا محتوى لمن حان وقت تذكيره، وعامل الخدمة يعرض «وقت الماء/الوجبة»
 export async function remindTick(env, at) {
   const db = env.DB; if (!db) return 0; await init(db);
-  const m = Math.floor(((at || Date.now()) / 60000) % 1440 / 15) * 15, o = await one(db, "SELECT v FROM kv WHERE k = 'origin'"), origin = o ? o.v : 'https://hissati.workers.dev';
-  const rows = (await all(db, 'SELECT id, mins FROM remind')).filter((r) => JSON.parse(r.mins).includes(m));
+  const T = at || Date.now(), m = Math.floor((T / 60000) % 1440 / 15) * 15, slot = Math.floor(T / 900000) * 900, o = await one(db, "SELECT v FROM kv WHERE k = 'origin'"), origin = o ? o.v : 'https://hissati.workers.dev';
+  const rows = (await all(db, 'SELECT id, mins, ats FROM remind')).filter((r) => JSON.parse(r.mins || '[]').includes(m) || JSON.parse(r.ats || '[]').includes(slot));
   for (const r of rows) await pushTo(db, r.id, origin, 'rem'); return rows.length;
 }
 export default {

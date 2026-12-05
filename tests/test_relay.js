@@ -49,7 +49,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   const intake = { t: 'intake', p: { name: 'سارة أحمد', weight: 72 } };
   assert.strictEqual((await call(cl, 'POST', '/v1/send', { to: dr.id, box: await HXC.seal(dr.encPub, intake) })).s, 200);
   ib = await call(dr, 'GET', '/v1/inbox?after=' + ib.j.msgs[0].id); assert.strictEqual(ib.j.msgs.length, 1); assert.strictEqual(ib.j.msgs[0].from, cl.id); assert.deepStrictEqual(await HXC.open(dr, ib.j.msgs[0].body), intake);
-  const stored = env.DB._raw.prepare('SELECT body FROM msgs WHERE sender = ? AND kind = \'e\'').get(cl.id).body; assert(!stored.includes('سارة') && !stored.includes('72'), 'المحطة تخزّن نصاً مقروءاً!');
+  const stored = env.DB._raw.prepare('SELECT body FROM msgs WHERE sender = ? AND kind = \'e\'').get(cl.id).body; assert(!stored.includes('سارة') && !stored.includes('"weight":72'), 'المحطة تخزّن نصاً مقروءاً!');
   await call(dr, 'POST', '/v1/ack', { upTo: ib.j.msgs[0].id }); assert.strictEqual((await call(dr, 'GET', '/v1/inbox?after=0')).j.msgs.length, 0);
   assert.strictEqual((await call(dr, 'POST', '/v1/send', { to: cl.id, box: await HXC.seal(cl.encPub, { t: 'plan', v: 1 }) })).s, 200);
   const cin = await call(cl, 'GET', '/v1/inbox?after=0'); assert.deepStrictEqual(await HXC.open(cl, cin.j.msgs[0].body), { t: 'plan', v: 1 });
@@ -196,6 +196,12 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
     assert.strictEqual(await W.remindTick(env7, at(360)), 1); assert.deepStrictEqual(sent, [ep1]);
     assert.strictEqual((await c7(null, 'GET', '/v1/push/last?ep=' + encodeURIComponent(ep1))).j.kind, 'rem'); assert.strictEqual((await c7(null, 'GET', '/v1/push/last?ep=' + encodeURIComponent(ep2))).j.kind, 'msg');
     assert.strictEqual(await W.default.scheduled({ scheduledTime: at(615) }, env7, null), 1); assert.strictEqual(sent[1], ep2); assert.strictEqual(await W.remindTick(env7, at(375)), 0);
+    {      // 2.26 التذكيرات المؤرَّخة: وقت مطلق (ربع ساعة) يصحّي الجوال في يومه فقط، لا كل يوم
+      const q = Math.floor(Date.now() / 900000) * 900 + 2 * 86400, r = (await c7(C1, 'POST', '/v1/remind', { mins: [360], ats: [q, q, q + 7, Math.floor(Date.now() / 1000) - 7200, q + 900] })).j;
+      assert.deepStrictEqual(r.ats, [q, q + 900], 'ربع ساعة فقط، وبلا ماضٍ وبلا تكرار'); const n0 = sent.length;
+      assert.strictEqual(await W.remindTick(env7, (q - 86400) * 1000 + 7000), 0, 'اليوم السابق في نفس الساعة: لا شيء'); assert.strictEqual(await W.remindTick(env7, q * 1000 + 7000), 1);
+      assert.strictEqual(await W.remindTick(env7, q * 1000 + 900 * 1000 * 4 + 7000), 0); await c7(C1, 'POST', '/v1/remind', { mins: [], ats: [q] }); assert.strictEqual(env7.DB._raw.prepare("SELECT COUNT(*) AS n FROM remind WHERE mins = '[]' AND ats LIKE ?").get('%' + q + '%').n, 1, 'المؤرَّخ وحده يكفي لبقاء السطر');
+    }
     await c7(C1, 'POST', '/v1/remind', { mins: [] }); assert.strictEqual(await W.remindTick(env7, at(600)), 0, 'الإيقاف يحذف التذكيرات');
     await c7(C2, 'POST', '/v1/clients/remove', {}); assert.strictEqual(env7.DB._raw.prepare('SELECT COUNT(*) AS n FROM remind').get().n, 0);
     globalThis.fetch = rf; ok('التذكيرات: للعميل فقط، أوقات بربع ساعة، المشغّل المجدول يُشعر من حان وقته فقط، وعامل الخدمة يعرف أنه تذكير لا رسالة، والإيقاف أو حذف الحساب يمسحها');

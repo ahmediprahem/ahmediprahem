@@ -481,7 +481,7 @@ function apCard() {
   const a = apNext(); if (!a) return ''; const tmr = dkey(new Date(now() + 864e5)), tdy = dkey(new Date()), soon = a.d === tmr || a.d === tdy, c = (S.apConf || {})[a.id] || a.conf;
   const when = new Date(a.d + 'T12:00').toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' }) + ' • ' + hm12(a.t) + (a.mode ? ' • ' + a.mode : '');
   return '<section class="card stack apc' + (soon && !c ? ' soon' : '') + '"><div class="row"><span style="font-size:22px">📅</span><div style="flex:1"><h3>' + (a.d === tdy ? 'موعد متابعتك اليوم' : a.d === tmr ? 'غداً موعد متابعتك' : 'موعد متابعتك القادم') + '</h3><div class="dim">' + esc(a.type) + ' • ' + esc(when) + '</div></div></div>'
-    + apResp(a, c) + '</section>';
+    + apResp(a, c) + (['ios', 'denied', 'off'].includes(pushState()) ? '<p class="dim apnot">🔔 عشان يوصلك تذكير الموعد حتى والتطبيق مقفول:</p>' + notifCard(false) : '') + '</section>';      // 2.26
 }
 
 // ---- 0.55: نقاطي ومكافآتي (يحددها أخصائيك)، وكود دعوتي
@@ -2031,9 +2031,10 @@ function remItems() {                              // أوقات اليوم ال
   return remLimit(it);
 }
 async function remSync(force) {
-  if (!S || !S.cid) return; const it = remItems(), off = new Date().getTimezoneOffset(), sig = JSON.stringify(it) + off; if (!force && sig === S.remSig) return;
+  if (!S || !S.cid) return; const it = remItems(), off = new Date().getTimezoneOffset(), sig = JSON.stringify(it) + off + '|a2'; if (!force && sig === S.remSig) return;
   try { if ('caches' in window) await (await caches.open('hissati-rem')).put('/rem', new Response(JSON.stringify({ items: it }), { headers: { 'content-type': 'application/json' } })); } catch (e) { }
-  try { await api('POST', '/v1/remind', { mins: it.map((x) => ((x.m + off) % 1440 + 1440) % 1440) }); S.remSig = sig; save(); } catch (e) { }
+  const ats = [...new Set(it.filter((x) => x.d).map((x) => Math.round((new Date(x.d + 'T00:00').getTime() + x.m * 60000) / 900000) * 900).filter((x) => x * 1000 > now() - 60000))].sort((a, b) => a - b);      // 2.26 المؤرَّخ يصحّي الجوال في يومه فقط
+  try { await api('POST', '/v1/remind', { mins: [...new Set(it.filter((x) => !x.d).map((x) => ((x.m + off) % 1440 + 1440) % 1440))], ats }); S.remSig = sig; save(); } catch (e) { }
 }
 function remCard() {
   const R = S.rem || {}, tg = (k, t, d) => '<label class="remrow"><span><b>' + t + '</b><span class="dim">' + d + '</span></span><input type="checkbox" class="sw" data-rem="' + k + '"' + (R[k] ? ' checked' : '') + '></label>';

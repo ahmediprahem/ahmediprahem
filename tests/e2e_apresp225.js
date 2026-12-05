@@ -9,7 +9,9 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await d.waitForSelector('.toast:has-text("مواعيد المتابعة الأسبوعية")'); await d.waitForTimeout(500); await cPoll();
   const home = async () => { await m.click('[data-act="tab"][data-v="plan"]'); await m.click('[data-act="tab"][data-v="today"]'); await m.waitForSelector('.apc'); };
   await home(); const btns = await m.$$eval('.apc .aprow .btn', (b) => b.map((x) => x.textContent.trim())); assert.deepStrictEqual(btns.map((t) => t.replace(/^[⏳✕]\s*/, '').trim()), ['هحضر', 'عايز أأجّل', 'مش هقدر أحضر'], JSON.stringify(btns));
-  ok('بطاقة الموعد في «زنها» فيها 3 اختيارات: «هحضر» و«⏳ عايز أأجّل» و«✕ مش هقدر أحضر»');
+  const hint = await m.evaluate(() => { const e = document.querySelector('.apc .apnot'); return e ? e.parentElement.querySelector('.notif').textContent : ''; });
+  if (await m.evaluate(() => Notification.permission !== 'granted')) assert(/عشان يوصلك تذكير الموعد/.test(await m.textContent('.apc')) && /تفعيل الإشعارات|آيفون|محظورة/.test(hint), 'مفيش تنبيه إن الإشعارات مقفولة: ' + hint);
+  ok('بطاقة الموعد في «زنها» فيها 3 اختيارات (ولو الإشعارات مقفولة: «عشان يوصلك تذكير الموعد…» + تفعيل الإشعارات)،: «هحضر» و«⏳ عايز أأجّل» و«✕ مش هقدر أحضر»');
   // Pro: نغمة وإشعار المتصفح والصفحة في الخلفية
   await d.evaluate(() => { window.__tones = 0; const P = (window.AudioContext || window.webkitAudioContext).prototype, o = P.createOscillator; P.createOscillator = function () { window.__tones++; return o.call(this); }; window.__notes = []; window.Notification = function (t, o) { window.__notes.push([t, o.body]); }; window.Notification.permission = 'granted'; Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); });
   // التأجيل
