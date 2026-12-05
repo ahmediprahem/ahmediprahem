@@ -616,3 +616,23 @@ html .a208seg button.a208b:focus-visible{outline:2px solid #0f8a66;outline-offse
 .a208k{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px}.a208l{font-size:13px;color:#5f6e73}
 .a208sum{margin-top:8px}.a208bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#f4f7f6}.a208bar .p{background:#2f80ed}.a208bar .f{background:#d4a800}.a208bar .c{background:#c4661b}.a208sum p{margin:4px 0 0}.a208ok{color:#0f8a66;font-weight:700}.a208bad{color:#b45309;font-weight:700}.a208tip{margin-top:8px}
 @media (max-width:900px){.a208m{grid-template-columns:1fr auto;row-gap:6px}.a208hd{display:none}.a208m .a208seg{grid-column:1/-1}.a208rs{grid-column:1/-1;justify-content:flex-start}.a208cb{grid-column:1/-1}.a208r{min-width:0;text-align:start}.a208dl{display:block!important}}
+/* 2.15 (طلب المالك): شريط الكتابة في «شات زنها» — أزرار دائرية بأيقونات خطية بدل الإيموجي، وإرسال دائرة نعناعية بلون العلامة. يُطبَّق في كل الثيمات والوضعين */
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp{align-items:center}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp textarea{border-radius:24px!important;min-height:46px}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp :is(.czb,.czsend){width:46px!important;min-width:46px!important;height:46px!important;padding:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center;flex:none;font-size:0!important;line-height:0;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s,transform .1s,filter .15s}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czb{background:transparent!important;border:1px solid rgba(22,50,74,.18)!important;color:#5E7183!important;box-shadow:none!important;outline:0}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czb:hover{background:rgba(63,217,164,.10)!important;border-color:rgba(31,181,140,.55)!important;color:#16324A!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czb:is(.on,[aria-pressed="true"]){background:rgba(63,217,164,.16)!important;border-color:var(--zd-mint,#3FD9A4)!important;color:var(--zd-deep,#0E7F72)!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czsend{background:linear-gradient(135deg,var(--zd-mint,#3FD9A4) 0%,#1FB58C 100%)!important;border:0!important;color:#0B2236!important;box-shadow:0 4px 14px rgba(31,181,140,.30)!important}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czsend:hover{filter:brightness(1.06)}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czsend:active{transform:scale(.95)}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp .czsend:disabled{opacity:.5;box-shadow:none!important;cursor:default}
+html:not(#mxz):not(#mxy):not(#mxw) .chcomp :is(.czb,.czsend):focus-visible{outline:2px solid var(--zd-mint,#3FD9A4)!important;outline-offset:2px}
+.czi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.czsend .czi{width:21px;height:21px;stroke-width:2.1}
+[dir="rtl"] .czi-send{transform:scaleX(-1)}
+html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp .czb{border-color:rgba(255,255,255,.16)!important;color:#B6C6D6!important}
+html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp .czb:hover{background:rgba(79,227,164,.10)!important;border-color:rgba(79,227,164,.5)!important;color:#EAF3F1!important}
+html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp .czb:is(.on,[aria-pressed="true"]){color:var(--zd-mint,#4FE3A4)!important}
+html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp .czsend{box-shadow:0 4px 16px rgba(79,227,164,.22)!important}
+@media (prefers-reduced-motion:reduce){html:not(#mxz):not(#mxy):not(#mxw) .chcomp :is(.czb,.czsend){transition:none}}
