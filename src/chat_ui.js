@@ -28,8 +28,8 @@ function chThread(c) {
   });
   return out || '<div class="empty chempty"><p class="small">لا رسائل بعد. ما يكتبه العميل من «راسل الأخصائي» يظهر هنا مع إشعار، وتستطيع أن تبدأ أنت.</p></div>';
 }
-// 2.15 (طلب المالك): أيقونات خطية احترافية لشريط الكتابة بدل الإيموجي — من Lucide (ISC) كما هي: mic، smile، x، send-horizontal. محلية هنا كي لا نعدّل مكتبة الأيقونات المشتركة
-var CZI = { mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>', smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>', x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', send: '<path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"/><path d="M6 12h16"/>' };
+// 2.15 (طلب المالك): أيقونات خطية احترافية لشريط الكتابة بدل الإيموجي — من Lucide (ISC) كما هي: mic، smile، x؛ وسهم الإرسال رأس سهم مصمت نحو اليسار بفرضة خلفية طبق الأصل من مرجع المالك (2.16). محلية هنا كي لا نعدّل مكتبة الأيقونات المشتركة
+var CZI = { mic: '<rect x="8.6" y="2.6" width="6.8" height="11.8" rx="3.4"/><path d="M18.6 10.9v.8a6.6 6.6 0 0 1-13.2 0v-.8"/><path d="M12 18.4v3.1"/>', smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>', x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', send: '<path d="M4.8 11.7 18.3 4.6a.6.6 0 0 1 .85.78L16.2 12l2.95 6.62a.6.6 0 0 1-.85.78L4.8 12.3a.34.34 0 0 1 0-.6Z"/>' };
 function czI(n) { return '<svg class="czi czi-' + n + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + CZI[n] + '</svg>'; }
 function chPage() {
   var gsel = String(CHT.sel).indexOf('g:') === 0, c = gsel ? null : S.clients.filter(function (x) { return x.code === CHT.sel && x.hx; })[0];
