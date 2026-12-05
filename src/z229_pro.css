@@ -8,3 +8,4 @@
 .zff{display:grid;gap:8px;margin:10px 0 14px}.zff label{display:grid;gap:4px}.zff input,.zff textarea{width:100%;box-sizing:border-box}
 .zfq{list-style:none;margin:6px 0 0;padding:0}.zfq li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(127,127,127,.25)}
 .zsmsg{min-width:36px}
+html:not(#mxz):not(#mxy):not(#mxw) .zfb .zff{border:0;border-radius:0;background:none;box-shadow:none;padding:0;width:auto;height:auto;aspect-ratio:auto}

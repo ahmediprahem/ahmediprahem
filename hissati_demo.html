@@ -8139,7 +8139,7 @@ function z9Calm() {
   const svg = '<svg class="z9tr" viewBox="0 0 300 70" role="img" aria-label="الاتجاه الحقيقي للوزن"><polyline points="' + pts.map((p, i) => X(i) + ',' + Y(p[1])).join(' ') + '" class="raw"/><polyline points="' + pts.map((p, i) => X(i) + ',' + Y(p[2])).join(' ') + '" class="tr"/></svg>';
   const msg = dRaw > 0.1 && dTr <= 0 ? 'الرقم النهارده طلع ' + dRaw + ' كجم، بس اتجاهك الحقيقي ' + (dTr < 0 ? 'نازل ' + Math.abs(dTr) + ' كجم' : 'ثابت') + ' — الطلعة دي غالباً مية مش دهون 💙'
     : dTr < 0 ? 'اتجاهك الحقيقي نازل ' + Math.abs(dTr) + ' كجم في آخر القياسات. كمّل 👏' : dTr > 0 ? 'الاتجاه طالع ' + dTr + ' كجم في آخر القياسات — كلّم أخصائيك نراجع سوا.' : 'وزنك ثابت في آخر القياسات.';
-  return '<section class="card z9calm"><h3>⚖ الميزان الهادي</h3><div class="z9kp"><div><b>' + a[1] + '</b><small>رقم آخر وزن</small></div><div><b>' + a[2] + '</b><small>اتجاهك الحقيقي</small></div></div>' + svg + '<p>' + msg + '</p><small class="dim">الخط الفاتح: الأرقام زي ما هي. الخط الغامق: المتوسط اللي بيشيل تذبذب المية والملح من يوم ليوم.</small></section>';
+  return '<section class="card z9calm"><h3>⚖ الميزان الهادي</h3><div class="z9kp"><div><b>' + a[1] + '</b><small>رقم آخر وزن</small></div><div><b>' + a[2] + '</b><small>اتجاهك الحقيقي</small></div></div>' + svg + '<p>' + msg + '</p><small class="dim">المتقطع: أرقام الميزان زي ما هي. الأخضر: اتجاهك الحقيقي، بيشيل تذبذب المية والملح من يوم ليوم.</small></section>';
 }
 tabProgress = ((f) => function () { const h = f.apply(this, arguments); return z9Calm() + h; })(tabProgress);
 const Z9WR = ['أكل فيه ملح كتير', 'شربت مية أقل', 'الدورة الشهرية', 'إمساك', 'تمرين جديد / عضلاتي واجعاني', 'نوم قليل أو توتر', 'وزنت في وقت مختلف'];
