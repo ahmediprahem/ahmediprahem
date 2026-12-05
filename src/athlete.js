@@ -4,7 +4,7 @@
   var A = {}, r1 = function (x) { return Math.round(x * 10) / 10; }, num = function (v, d) { v = parseFloat(v); return isNaN(v) ? (d || 0) : v; };
   var hash = function (s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
   A.DEFAULT_SCHEDULE = [['تدريب ثقيل', 75, '17:00'], ['تدريب متوسط', 60, '17:00'], ['راحة', 0, ''], ['تدريب ثقيل', 75, '17:00'], ['تدريب متوسط', 60, '17:00'], ['تدريب خفيف', 45, '17:00'], ['راحة', 0, '']].map(function (x) { return { type: x[0], min: x[1], time: x[2] }; });
-  A.newAthlete = function (AD) { return { kind: 'athlete', trainLink: false, sex: 'ذكر', age: '', weight: '', height: '', bf: '', sport: 'كمال أجسام', phase: AD.phases[2].n, carbMethod: 'remainder', schedule: JSON.parse(JSON.stringify(A.DEFAULT_SCHEDULE)), athMeals: JSON.parse(JSON.stringify(AD.meals)) }; };
+  A.newAthlete = function (AD) { return { kind: 'athlete', trainLink: false, tmLink: true, sex: 'ذكر', age: '', weight: '', height: '', bf: '', sport: 'كمال أجسام', phase: AD.phases[2].n, carbMethod: 'remainder', schedule: JSON.parse(JSON.stringify(A.DEFAULT_SCHEDULE)), athMeals: JSON.parse(JSON.stringify(AD.meals)) }; };
   A.phase = function (AD, n) { return AD.phases.filter(function (p) { return p.n === n; })[0] || AD.phases[2]; };
   A.dayType = function (AD, n) { return AD.dayTypes.filter(function (d) { return d.n === n; })[0] || AD.dayTypes[0]; };
   // ---------------------------------------------------------------- الأهداف (مطابقة لمعادلات ملف Pro في الإكسل)
@@ -49,11 +49,23 @@
     var ffm = c.pBase === 'ffm' && b.ffm, k = c.kcalMode === 'adj' ? 'سعرات ' + (num(c.kcalAdj) > 0 ? '+' : '') + num(c.kcalAdj) + '%' : c.kcalMode === 'fixed' ? 'سعرات ثابتة ' + num(c.kcalTrain) + (c.kcalRest !== '' && c.kcalRest != null && num(c.kcalRest) !== num(c.kcalTrain) ? ' تدريب / ' + num(c.kcalRest) + ' راحة' : '') : 'سعرات المرحلة ' + (ph.adj > 0 ? '+' : '') + Math.round(ph.adj * 100) + '%';
     return 'يدوي: بروتين ' + (c.pMode === 'g' ? num(c.pVal) + ' جم' : c.pMode === 'pct' ? num(c.pVal) + '% من السعرات' : num(c.pVal) + ' جم/كجم ' + (ffm ? 'كتلة خالية' : 'وزن')) + ' • دهون ' + (c.fMode === 'g' ? num(c.fVal) + ' جم' : c.fMode === 'pct' ? num(c.fVal) + '% من السعرات' : num(c.fVal) + ' جم/كجم') + ' • ' + k;
   };
+  // 2.11 (ج4): وقتا «قبل التدريب» و«بعد التدريب» من وقت تدريب اليوم — قبل البداية بـ90 دقيقة وبعد النهاية (البداية + المدة) بـ30 (قرار المالك 2026-12-05)، ويعدّلهما الأخصائي لكل عميل.
+  // يعمل فقط مع الربط بالتدريب وفي يوم تدريب له وقت؛ العملاء الحاليون (بلا tmLink) بلا تغيير حتى يفعّله الأخصائي.
+  A.TM_DEF = { pre: 90, post: 30 };
+  A.tmOn = function (c) { return A.trainOn(c) && c.tmLink === true; };
+  var hm = function (t) { var m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? (+m[1]) * 60 + (+m[2]) : null; }, fmt = function (x) { x = ((Math.round(x) % 1440) + 1440) % 1440; return ('0' + Math.floor(x / 60)).slice(-2) + ':' + ('0' + x % 60).slice(-2); };
+  A.tmTimes = function (c, day) {                              // { pre: 'HH:MM', post: 'HH:MM' } أو null
+    if (!A.tmOn(c) || !day || !day.train) return null; var st = hm(day.time); if (st == null) return null;
+    var pre = num(c.tmPre, A.TM_DEF.pre), post = num(c.tmPost, A.TM_DEF.post); return { pre: fmt(st - Math.max(0, pre)), post: fmt(st + num(day.min) + Math.max(0, post)) };
+  };
   A.mealTargets = function (c, AD, day) {                    // توزيع ماكروز اليوم على الوجبات الفعّالة (يُطبَّع تلقائياً)
     var col = day.train ? 'train' : 'rest', meals = (c.athMeals || AD.meals).map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return x.m.on; }), sum = [0, 0, 0];
     var nz = meals.filter(function (x) { return num(x.m[col][0]) + num(x.m[col][1]) + num(x.m[col][2]) > 0; }); if (nz.length) meals = nz;       // وجبة وزنها صفر في هذا النوع من الأيام (مثل يوم صيام) تُحذف منه
     meals.forEach(function (x) { for (var k = 0; k < 3; k++) sum[k] += num(x.m[col][k]); });
-    return meals.map(function (x) { var sh = [0, 1, 2].map(function (k) { return sum[k] > 0 ? num(x.m[col][k]) / sum[k] : 1 / meals.length; }); return { i: x.i, name: x.m.n, time: x.m.t, type: A.mealType(x.m.n), target: { p: day.p * sh[0], c: day.c * sh[1], f: day.f * sh[2] } }; });
+    var out = meals.map(function (x) { var sh = [0, 1, 2].map(function (k) { return sum[k] > 0 ? num(x.m[col][k]) / sum[k] : 1 / meals.length; }); return { i: x.i, name: x.m.n, time: x.m.t, type: A.mealType(x.m.n), target: { p: day.p * sh[0], c: day.c * sh[1], f: day.f * sh[2] } }; });
+    var TT = A.tmTimes(c, day); if (TT) { var pre = out.filter(function (m) { return /قبل/.test(m.name); })[0], post = out.filter(function (m) { return m.type === 'S2'; })[0]; if (pre) pre.time = TT.pre; if (post) post.time = TT.post;      // 2.11 (ج4)
+      if (out.every(function (m) { return hm(m.time) != null; })) out = out.map(function (m, j) { return [m, j]; }).sort(function (a, b) { return hm(a[0].time) - hm(b[0].time) || a[1] - b[1]; }).map(function (x) { return x[0]; }); }      // ترتيب اليوم بالوقت
+    return out;
   };
   A.mealType = function (n) { n = String(n || ''); if (/إفطار|فطور/.test(n)) return 'B'; if (/غداء/.test(n)) return 'L'; if (/عشاء/.test(n)) return 'D'; if (/ليلي/.test(n)) return 'N'; if (/بعد/.test(n)) return 'S2'; return 'S1'; };
   // ---------------------------------------------------------------- الأصناف: أدوار وملاءمة الوجبات (بحسب الاسم)

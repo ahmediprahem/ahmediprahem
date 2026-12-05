@@ -212,7 +212,7 @@ function genAthSetup(c, g) {      // 2.08 (ج2): المحطة ② «الأهدا
   var on = Ath.trainOn(c), n = c.athMeals.filter(function (m) { return m.on; }).length;
   return '<div class="ucard gensetup a208">' + genKindCards(c) + '<h3>الأهداف والتوزيع</h3><div class="row">' + sel('phase', 'المرحلة', AD.phases.map(function (p) { return p.n; })) + (on ? '' : sel('activity', 'معامل النشاط', D.settings.activity.map(function (a) { return a[0]; }))) + '</div>'
     + '<details class="a208adv"><summary>متقدم: نسبة الدهون وصيغة الحرق والرياضة</summary><div class="row">' + fld('bf', 'نسبة الدهون % (اختياري)', 'number', 'step="0.1"') + sel('bmrF', 'صيغة الحرق الأساسي (مع نسبة الدهون)', ['katch', 'cunningham', 'mifflin'], function (o) { return [o, o === 'katch' ? 'Katch-McArdle' : o === 'cunningham' ? 'Cunningham' : 'Mifflin-St Jeor']; }) + fld('sport', 'الرياضة') + '</div></details>'
-    + athTrainSw(c) + (on && !c.diet ? '<div class="schc">' + athSchTbl(c) + '</div>' : '')
+    + athTrainSw(c) + (on && !c.diet ? '<div class="schc">' + athSchTbl(c) + '</div>' : '') + (on ? athTmBox(c) : '')
     + '<h4 class="a208h">الماكروز</h4>' + athMacro2(c)
     + '<h4 class="a208h">توزيع الوجبات</h4><div class="row"><div><label for="g-amc">عدد الوجبات يومياً</label><select id="g-amc" data-amc>' + [2, 3, 4, 5, 6, 7, 8].map(function (k) { return '<option ' + (k === n ? 'selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div></div>' + athMealsTbl(c)
     + '<p class="genfoot"><button data-a="genStep" data-v="3">التالي: الفحص ›</button></p></div>';

@@ -1,0 +1,26 @@
+// 2.11 (ج4): وقتا «قبل/بعد التدريب» من وقت تدريب اليوم — قبل البداية بـ90 د وبعد النهاية بـ30 د (قرار المالك 2026-12-05)، وقابلان للتعديل لكل عميل
+const assert = require('assert'), A = require('../src/athlete.js'), AD = require('../src/athlete.json'); AD.activity = require('../src/data.json').settings.activity;
+let n = 0; const ok = (m) => { n++; console.log('✔', m); };
+const mk = (o) => Object.assign(A.newAthlete(AD), { sex: 'ذكر', age: 26, weight: 82, height: 180, trainLink: true, athMeals: JSON.parse(JSON.stringify(AD.meals)) }, o || {});
+const tm = (c, d) => A.mealTargets(c, AD, A.targets(c, AD).days[d]).map((m) => [m.name, m.time]);
+const at = (L, re) => (L.find((x) => re.test(x[0])) || [])[1];
+let c = mk(), L = tm(c, 0);
+assert.strictEqual(c.tmLink, true); assert.deepStrictEqual(A.TM_DEF, { pre: 90, post: 30 });
+assert.strictEqual(at(L, /قبل/), '15:30'); assert.strictEqual(at(L, /بعد/), '18:45'); assert.deepStrictEqual(L.map((x) => x[1]), L.map((x) => x[1]).slice().sort());
+ok('العميل الجديد: الأحد تدريب 17:00 لمدة 75 د ← قبل التدريب 15:30 وبعده 18:45 (17:00+75+30)، واليوم مرتّب بالوقت');
+c.schedule[0] = Object.assign({}, c.schedule[0], { time: '07:00', min: 60 }); L = tm(c, 0);
+assert.deepStrictEqual(L.map((x) => x[1]).slice(0, 3), ['05:30', '07:30', '08:30']); assert(/قبل/.test(L[0][0]) && /بعد/.test(L[2][0]));
+ok('تدريب صباحي 07:00 (60 د): «قبل التدريب» 05:30 تنتقل قبل الإفطار، و«بعد التدريب» 08:30 بعده');
+c.tmPre = 60; c.tmPost = 45; L = tm(c, 0); assert.strictEqual(at(L, /قبل/), '06:00'); assert.strictEqual(at(L, /بعد/), '08:45');
+c.schedule[0].time = '00:30'; c.schedule[0].min = 30; c.tmPre = 90; c.tmPost = 30; L = tm(c, 0); assert.strictEqual(at(L, /قبل/), '23:00');
+ok('الأخصائي يعدّل الفاصلين (قبل 60، بعد 45)، والوقت يلتف حول منتصف الليل');
+const rest = A.targets(c, AD).days.findIndex((d) => !d.train); L = tm(c, rest); assert.strictEqual(at(L, /قبل/), '10:30'); assert.strictEqual(at(L, /بعد/), '16:30');
+c.schedule[1].time = ''; L = tm(c, 1); assert.strictEqual(at(L, /قبل/), '10:30');
+ok('يوم الراحة ويوم تدريب بلا وقت: أوقات جدول الوجبات كما هي');
+const legacy = mk(); delete legacy.tmLink; L = tm(legacy, 0); assert.strictEqual(at(L, /قبل/), '10:30'); assert.strictEqual(at(L, /بعد/), '16:30');
+const off = mk({ trainLink: false }); L = tm(off, 0); assert.strictEqual(at(L, /قبل/), '10:30');
+ok('العميل الحالي (بلا tmLink) والعميل بلا ربط بالتدريب: لا تغيير في الأوقات');
+c = mk(); const tg = tm(c, 0), sum0 = A.mealTargets(mk({ tmLink: false }), AD, A.targets(c, AD).days[0]).reduce((a, m) => a + m.target.c, 0), sum1 = A.mealTargets(c, AD, A.targets(c, AD).days[0]).reduce((a, m) => a + m.target.c, 0);
+assert(Math.abs(sum0 - sum1) < 1e-6); const pre0 = A.mealTargets(c, AD, A.targets(c, AD).days[0]).find((m) => /قبل/.test(m.name)), pre1 = A.mealTargets(mk({ tmLink: false }), AD, A.targets(c, AD).days[0]).find((m) => /قبل/.test(m.name)); assert.deepStrictEqual(pre0.target, pre1.target);
+ok('الأوقات فقط تتغيّر: أهداف كل وجبة بالجرام كما هي');
+console.log('\nنجح ' + n + ' اختبارات مواعيد قبل/بعد التدريب 2.11 (ج4)');
