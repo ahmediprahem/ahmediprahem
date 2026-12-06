@@ -9,3 +9,6 @@ __pycache__/
 worker/landing/public/
 worker/admin/public/console/
 .claude/ralph-loop.local.md
+# نماذج تجربة زنها بودي 3D الكبيرة (تُنزَّل بـ prototypes/body3d/fetch_models.sh)
+prototypes/body3d/models/*.glb
+!prototypes/body3d/models/za_omentum.glb

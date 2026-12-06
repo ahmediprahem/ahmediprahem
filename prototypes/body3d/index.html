@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>زنها بودي 3D — تجربة المصادر</title>
+<style>
+:root{--bg:#0b1f1a;--panel:#10291f;--line:#1f4436;--ink:#e8f3ee;--mute:#9fbdb1;--acc:#c8f25a;--acc2:#36c08a;--warn:#f2b45a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.6 "Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif}
+.app{display:grid;grid-template-columns:320px 1fr;height:100dvh}
+.side{background:var(--panel);border-inline-start:1px solid var(--line);overflow:auto;padding:14px 14px 90px}
+.stage{position:relative;min-height:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+h1{font-size:17px;margin:0 0 2px}h2{font-size:13px;color:var(--mute);margin:16px 0 6px;font-weight:600}
+.sub{color:var(--mute);font-size:12px;margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chip{border:1px solid var(--line);background:#0d2219;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--acc);color:#10291f;border-color:var(--acc);font-weight:700}
+.seg button:disabled,.chip:disabled{opacity:.45;cursor:not-allowed}
+.chip .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.note{font-size:12px;color:var(--mute);background:#0d2219;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
+.note.warn{border-color:#6b5222;color:#f4d6a6}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.views{position:absolute;inset-block-start:12px;inset-inline-start:12px;display:flex;gap:6px}
+.views button{background:rgba(11,31,26,.85);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 12px;font:inherit;min-height:36px;cursor:pointer}
+.views button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.card{position:absolute;inset-inline-end:12px;inset-block-end:44px;max-width:min(360px,calc(100% - 24px));background:rgba(16,41,31,.95);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:none}
+.card.on{display:block}.card b{font-size:15px}.card .en{color:var(--mute);direction:ltr;text-align:right;font-size:12px}
+.card .meta{font-size:12px;color:var(--mute);margin-top:4px}
+.hud{position:absolute;inset-block-end:12px;inset-inline-start:12px;font:11px/1.5 ui-monospace,monospace;color:var(--mute);background:rgba(11,31,26,.7);border-radius:8px;padding:4px 8px;direction:ltr}
+.load{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,31,26,.6);font-size:15px}
+.load[hidden]{display:none}
+.credit{font-size:11px;color:var(--mute);margin-top:18px;line-height:1.7}
+.credit a{color:var(--acc2)}
+@media (max-width:820px){.app{grid-template-columns:1fr;grid-template-rows:58dvh 1fr}.side{order:2;border:0;border-top:1px solid var(--line);padding-bottom:30px}.stage{order:1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="التحكم">
+    <h1>زنها بودي 3D — تجربة المصادر</h1>
+    <p class="sub">نموذج أولي مستقل لمقارنة مصادر التشريح المفتوحة. ليس جزءاً من النظام الحالي.</p>
+    <h2>المصدر</h2>
+    <div class="seg" id="src" role="group" aria-label="المصدر">
+      <button data-s="oa_m" aria-pressed="true">Open Anatomy — ذكر</button>
+      <button data-s="oa_f" aria-pressed="false">Open Anatomy — أنثى</button>
+      <button data-s="ec" aria-pressed="false">Écorché — ذكر</button>
+      <button data-s="za" aria-pressed="false">Z-Anatomy — مقارنة</button>
+    </div>
+    <div class="note" id="srcNote"></div>
+    <h2>الطبقات</h2>
+    <div class="seg" id="layers" role="group" aria-label="الطبقات"></div>
+    <div class="note warn" id="fatNote"></div>
+    <h2>إضافات على Open Anatomy (ذكر)</h2>
+    <div class="seg">
+      <button class="chip" id="ecOver" aria-pressed="false">عضلات تفصيلية من Écorché (362)</button>
+    </div>
+    <h2>ظهور الجلد</h2>
+    <input type="range" id="skinA" min="0" max="100" value="35" aria-label="ظهور الجلد">
+    <h2>الأداء</h2>
+    <div class="seg"><button class="chip" id="lite" aria-pressed="false">وضع الهاتف الخفيف</button></div>
+    <div class="credit" id="credit"></div>
+  </aside>
+  <main class="stage">
+    <canvas id="c" aria-label="مجسم الجسم ثلاثي الأبعاد — اسحب للتدوير وقرّب بالقرص أو العجلة"></canvas>
+    <div class="views" role="group" aria-label="زاوية العرض">
+      <button data-v="front" aria-pressed="true">أمام</button><button data-v="side" aria-pressed="false">جنب</button><button data-v="back" aria-pressed="false">ضهر</button><button data-v="reset" aria-pressed="false">↺</button>
+    </div>
+    <div class="hud" id="hud"></div>
+    <div class="card" id="card" role="status" aria-live="polite"></div>
+    <div class="load" id="load">جاري التحميل…</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
