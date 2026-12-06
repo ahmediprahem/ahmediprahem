@@ -3766,6 +3766,8 @@ html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 td,html:not(#zba):not(#zbb):not
 html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 th{color:#444!important;background:transparent!important}
 
 .zbcr{display:block;font-size:10px;line-height:1.5;opacity:.6;margin-top:4px;text-align:center}
+html:not(#zbb1):not(#zbb2) .zbroot input.zbbad{border-color:#c8463a!important;box-shadow:0 0 0 2px color-mix(in srgb,#c8463a 35%,transparent)!important;background:color-mix(in srgb,#c8463a 10%,transparent)!important}
+.zbchkh{margin:10px 0 0;font-weight:700;color:#c8463a;font-size:14px}
 </style></head>
 <body class="gating"><header id="hd"></header><div id="gate" style="display:flex"><div class="gcard" style="text-align:center"><div style="font-weight:700;color:#253464">زنها Pro — جارٍ التحميل…</div></div></div><div id="app" style="display:none"><aside></aside><main></main></div>
 <noscript><div style="position:fixed;inset:0;background:#092061;color:#fff;padding:24px;text-align:center;font:16px Tahoma,Arial">هذا الملف يحتاج تفعيل JavaScript. افتحه مباشرة في Chrome أو Edge أو Safari (وليس من معاينة واتساب أو البريد).</div></noscript>
@@ -16271,6 +16273,29 @@ window.ZS229 = { seasons: zsSeasons, brief: zsBrief, faq: zfList };
   function vpred(lv0, fm0, kg) { if (!(lv0 > 0) || !(fm0 > 0)) return lv0; var dFM = Math.max(0, kg) * R.vShare, pF = dFM / fm0, r = Math.exp(0.3 - 0.01 * dFM), pV = Math.min(0.9, pF * r); return Math.max(1, lv0 * (1 - pV)); }
   ZB.vpred = vpred;
   // ---------- 2) التحليل
+  // ---------- 1ب) 2.32 مراجعة منطقية لأرقام الورقة (قبل الاعتماد): علاقات حسابية ثابتة في ورقة InBody + مدى معقول لكل رقم.
+  // تُعلِّم الخانة المشكوك فيها فقط — لا تغيّر أي رقم ولا قرار؛ الأخصائي يراجع ويصحّح. على القيم المقروءة نفسها (لا المحسوبة).
+  ZB.verify = function (sc) {
+    sc = sc || {}; var sv = sc.v || {}, v = {}, k, out = [], h = num(sc.height), add = function (keys, t) { out.push({ k: keys, t: t }); };
+    for (k in sv) if (Object.prototype.hasOwnProperty.call(sv, k)) { var n = num(sv[k]); if (n != null) v[k] = n; }
+    if (v.w != null && v.ffm != null && v.bfm != null && Math.abs(v.ffm + v.bfm - v.w) > 0.3) add(['w', 'ffm', 'bfm'], 'الوزن ' + fmt(v.w) + ' لا يساوي الكتلة الخالية ' + fmt(v.ffm) + ' + الدهون ' + fmt(v.bfm) + ' (= ' + fmt(v.ffm + v.bfm) + ')');
+    if (v.w && v.bfm != null && v.pbf != null && Math.abs(v.bfm / v.w * 100 - v.pbf) > 0.6) add(['pbf', 'bfm', 'w'], 'نسبة الدهون ' + fmt(v.pbf) + '% لا تطابق الدهون ÷ الوزن (= ' + fmt(v.bfm / v.w * 100) + '%)');
+    if (v.w && h && v.bmi != null && Math.abs(v.w / Math.pow(h / 100, 2) - v.bmi) > 0.4) add(['bmi', 'w'], 'مؤشر الكتلة ' + fmt(v.bmi) + ' لا يطابق الوزن ÷ مربع الطول (= ' + fmt(v.w / Math.pow(h / 100, 2)) + ')');
+    if (/inbody/i.test(sc.device || '') && v.bmr != null && v.ffm != null && Math.abs(370 + 21.6 * v.ffm - v.bmr) > 40) add(['bmr', 'ffm'], 'الحرق الأساسي ' + fmt(v.bmr, 0) + ' بعيد عن معادلة الجهاز من الكتلة الخالية (= ' + fmt(370 + 21.6 * v.ffm, 0) + ')');
+    if (v.tbw != null && v.ffm && (v.tbw / v.ffm < 0.68 || v.tbw / v.ffm > 0.78)) add(['tbw', 'ffm'], 'مية الجسم ' + fmt(v.tbw) + ' بعيدة عن المعتاد (حوالي 73% من الكتلة الخالية = ' + fmt(v.ffm * 0.73) + ')');
+    if (v.smm != null && v.ffm != null && (v.smm > v.ffm * 0.7 || v.smm < v.ffm * 0.35)) add(['smm', 'ffm'], 'العضل الهيكلي ' + fmt(v.smm) + ' بعيد عن المتوقع من الكتلة الخالية ' + fmt(v.ffm));
+    [['pbf', 2, 75], ['vfl', 1, 30], ['w', 20, 300], ['ecwr', 0.3, 0.45], ['pa', 1, 15], ['bmi', 10, 80]].forEach(function (q) { if (v[q[0]] != null && (v[q[0]] < q[1] || v[q[0]] > q[2])) add([q[0]], 'رقم ' + fmt(v[q[0]], q[0] === 'ecwr' ? 3 : 1) + ' خارج المدى المعقول — غالباً قراءة غلط'); });
+    var seg = sc.seg || {}, g = function (q, s, f) { return num(((seg[q] || {})[s] || {})[f]); }, RG = { lean: { kg: { a: [0.5, 10], tr: [8, 50], l: [3, 25] }, pct: [40, 250] }, fat: { kg: { a: [0.05, 15], tr: [0.5, 70], l: [0.2, 30] }, pct: [10, 900] } }, NM = { lean: 'عضل', fat: 'دهون' };
+    ['lean', 'fat'].forEach(function (q) {
+      SEGS.forEach(function (s) { var x = g(q, s, 'kg'), p = g(q, s, 'pct'), r = RG[q].kg[s === 'tr' ? 'tr' : s === 'ra' || s === 'la' ? 'a' : 'l'];
+        if (x != null && (x < r[0] || x > r[1])) add([q + '.' + s + '.kg'], NM[q] + ' ' + ZB.SEGN[s] + ' ' + fmt(x, 2) + ' كجم خارج المدى المعقول');
+        if (p != null && (p < RG[q].pct[0] || p > RG[q].pct[1])) add([q + '.' + s + '.pct'], NM[q] + ' ' + ZB.SEGN[s] + ' ' + fmt(p) + '% خارج المدى المعقول'); });
+      [['ra', 'la', 1.35], ['rl', 'll', 1.3]].forEach(function (pr) { var a = g(q, pr[0], 'kg'), b = g(q, pr[1], 'kg'); if (q === 'lean' && a && b && Math.max(a, b) / Math.min(a, b) > pr[2]) add([q + '.' + pr[0] + '.kg', q + '.' + pr[1] + '.kg'], 'فرق كبير بين ' + ZB.SEGN[pr[0]] + ' (' + fmt(a, 2) + ') و' + ZB.SEGN[pr[1]] + ' (' + fmt(b, 2) + ') — اتأكد إن الرقمين اتقروا صح'); });
+      var all = SEGS.map(function (s) { return g(q, s, 'kg'); }), tot = q === 'lean' ? v.ffm : v.bfm, lim = q === 'lean' ? [0.7, 1.0] : [0.75, 1.1];
+      if (tot && all.every(function (x) { return x != null; })) { var sm = all.reduce(function (a, b) { return a + b; }, 0); if (sm / tot < lim[0] || sm / tot > lim[1]) add(SEGS.map(function (s) { return q + '.' + s + '.kg'; }), 'مجموع ' + NM[q] + ' الأجزاء ' + fmt(sm) + ' كجم بعيد عن ' + (q === 'lean' ? 'الكتلة الخالية' : 'كتلة الدهون') + ' ' + fmt(tot) + ' — غالباً رقم جزء اتقرا غلط'); }
+    });
+    return out;
+  };
   ZB.analyze = function (sc, o) {
     sc = sc || {}; o = o || {}; var v = {}, k, sv = sc.v || {};
     for (k in sv) if (Object.prototype.hasOwnProperty.call(sv, k)) { var n = num(sv[k]); if (n != null) v[k] = n; }
@@ -16290,10 +16315,7 @@ window.ZS229 = { seasons: zsSeasons, brief: zsBrief, faq: zfList };
     st.asmi = asmi == null ? '' : asmi < R.asmi[sex] ? 'lo' : 'ok';
     st.bmi = v.bmi == null ? '' : v.bmi >= R.bmiN ? 'hi' : v.bmi < 18.5 ? 'lo' : 'ok';
     // فحص اتساق القراءة (للأخصائي)
-    var chk = [];
-    if (v.w != null && v.bfm != null && v.ffm != null && Math.abs(v.bfm + v.ffm - v.w) > 1.5) chk.push('الدهون + الكتلة الخالية لا تساوي الوزن (فرق ' + fmt(Math.abs(v.bfm + v.ffm - v.w)) + ' كجم) — راجع القراءة');
-    if (v.w && v.bfm != null && v.pbf != null && Math.abs(v.bfm / v.w * 100 - v.pbf) > 1.5) chk.push('نسبة الدهون لا تطابق كتلة الدهون ÷ الوزن');
-    if (v.smm != null && v.ffm != null && (v.smm > v.ffm * 0.7 || v.smm < v.ffm * 0.35)) chk.push('العضل الهيكلي بعيد عن المتوقع من الكتلة الخالية');
+    var ver = ZB.verify(sc), bad = {}, chk = ver.map(function (q) { q.k.forEach(function (x) { bad[x] = 1; }); return q.t; });
     if (v.ecwr != null && v.ecwr > R.ecwr[1]) chk.push('مية برّا الخلايا عالية: قراءة الدهون والعضل أقل دقة في الحالة دي');
     if (v.w == null) chk.push('الوزن ناقص');
     var conf = chk.length ? (chk.length > 1 ? 'low' : 'mid') : 'high';
@@ -16353,7 +16375,7 @@ window.ZS229 = { seasons: zsSeasons, brief: zsBrief, faq: zfList };
         ms: lp < R.seg.lo ? 'lo' : lp > R.seg.hi ? 'hi' : 'ok', fs: est ? (s === 'tr' && st.pbf === 'hi' ? 'hi' : 'ok') : fp > R.seg.fhi ? 'hi' : fp < R.seg.flo ? 'lo' : 'ok', est: est,
         msI: lpI < R.seg.lo ? 'lo' : lpI > R.seg.hi ? 'hi' : 'ok', fsI: est ? (s === 'tr' && pbfT != null && pbfT > rg[1] ? 'hi' : 'ok') : fpI > R.seg.fhi ? 'hi' : fpI < R.seg.flo ? 'lo' : 'ok' };
     });
-    var A = { sex: sex, h: h, age: age, goal: goal, mode: mode, weeks: weeks, v: v, asmi: asmi, st: st, chk: chk, conf: conf, flags: fl, cmp: cmp, days: days, imb: { a: imbA, l: imbL },
+    var A = { sex: sex, h: h, age: age, goal: goal, mode: mode, weeks: weeks, v: v, asmi: asmi, st: st, chk: chk, bad: bad, conf: conf, flags: fl, cmp: cmp, days: days, imb: { a: imbA, l: imbL },
       e: { katch: katch, mif: mif, dev: dev, bmrM: bmrM, bmr: bmr, act: act, tdee: tdee, real: real, kcal: kcal, protein: protein, fat: fatG, carb: carb, pr: pr },
       t: { pbf: pbfT, lean: leanT, w: wT, fm: fmT, smm: smmT, vfl: lvT, rate: r1(rate) }, segs: segs, visc: { lv0: lv0, fm0: v.bfm, lvT: lvT },
       next: addDays(sc.date, mode === 'recomp' || mode === 'gain' ? R.nextSlow : R.next) };
@@ -16874,11 +16896,11 @@ function zbReadings(A) {
   return '<div class="ucard zbrd"><h3>القراءات <small>' + esc(sc.device || 'InBody') + ' • ' + esc(sc.date || '') + '</small><span class="zbp zbconf c-' + A.conf + '">دقة القراءة: ' + conf + (ZBS.by ? ' • ' + ({ ai: 'قراءة ذكية', aiv: 'قراءة ذكية بالصورة', local: 'قراءة محلية', manual: 'إدخال يدوي', hinb: 'من «زنها»' }[ZBS.by] || '') : '') + '</span></h3>'
     + '<div class="zbrows">' + ZB_V.map(function (f) {
       var v = A.v[f[0]] != null ? A.v[f[0]] : null, raw = sc.v[f[0]];
-      return '<div class="zbrow' + (ZB_PRO[f[0]] ? ' zbp' : '') + '"><label for="zbv_' + f[0] + '">' + f[1] + '</label>' + zbBar(f[0], v, A) + '<span class="zbin"><input id="zbv_' + f[0] + '" inputmode="decimal" data-zv="' + f[0] + '" value="' + (raw != null ? esc(String(raw)) : '') + '" placeholder="' + (v != null && raw == null ? esc(zbN(v, f[0] === 'ecwr' ? 3 : 1)) : '—') + '"><small>' + f[2] + '</small></span></div>';
+      return '<div class="zbrow' + (ZB_PRO[f[0]] ? ' zbp' : '') + '"><label for="zbv_' + f[0] + '">' + f[1] + '</label>' + zbBar(f[0], v, A) + '<span class="zbin"><input id="zbv_' + f[0] + '"' + (A.bad[f[0]] ? ' class="zbbad" aria-invalid="true" title="راجع الرقم ده مع الورقة"' : '') + ' inputmode="decimal" data-zv="' + f[0] + '" value="' + (raw != null ? esc(String(raw)) : '') + '" placeholder="' + (v != null && raw == null ? esc(zbN(v, f[0] === 'ecwr' ? 3 : 1)) : '—') + '"><small>' + f[2] + '</small></span></div>';
     }).join('') + '</div>'
-    + '<details class="zbp zbmore"><summary>بيانات الفحص والأجزاء الخمسة</summary><div class="zbmeta"><label>التاريخ<input type="date" data-zm="date" value="' + esc(sc.date || '') + '"></label><label>الجنس<select data-zm="sex"><option value="m"' + (sc.sex === 'm' ? ' selected' : '') + '>ذكر</option><option value="f"' + (sc.sex === 'f' ? ' selected' : '') + '>أنثى</option></select></label><label>العمر<input inputmode="numeric" data-zm="age" value="' + esc(sc.age == null ? '' : String(sc.age)) + '"></label><label>الطول (سم)<input inputmode="numeric" data-zm="height" value="' + esc(sc.height == null ? '' : String(sc.height)) + '"></label></div>'
-    + '<table class="zbsegt"><thead><tr><th>الجزء</th><th>عضل كجم</th><th>عضل %</th><th>دهون كجم</th><th>دهون %</th></tr></thead><tbody>' + ZB.SEGS.map(function (s) { var l = sc.seg.lean[s] || {}, f = sc.seg.fat[s] || {}, inp = function (q, k, x) { return '<td><input inputmode="decimal" data-zs="' + q + '.' + s + '.' + k + '" value="' + (x[k] != null ? esc(String(x[k])) : '') + '" aria-label="' + ZB.SEGN[s] + ' ' + (q === 'lean' ? 'عضل' : 'دهون') + ' ' + (k === 'kg' ? 'كجم' : '%') + '"></td>'; }; return '<tr><th>' + ZB.SEGN[s] + '</th>' + inp('lean', 'kg', l) + inp('lean', 'pct', l) + inp('fat', 'kg', f) + inp('fat', 'pct', f) + '</tr>'; }).join('') + '</tbody></table></details>'
-    + (A.chk.length ? '<ul class="zbp zbchk">' + A.chk.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + (ZBS.img ? '<details class="zbp"><summary>الورقة الأصلية</summary><img class="zbsheet" alt="ورقة InBody" src="' + ZBS.img + '"></details>' : '') + '</div>';
+    + '<details class="zbp zbmore"' + (Object.keys(A.bad).some(function (x) { return x.indexOf('.') > 0; }) ? ' open' : '') + '><summary>بيانات الفحص والأجزاء الخمسة</summary><div class="zbmeta"><label>التاريخ<input type="date" data-zm="date" value="' + esc(sc.date || '') + '"></label><label>الجنس<select data-zm="sex"><option value="m"' + (sc.sex === 'm' ? ' selected' : '') + '>ذكر</option><option value="f"' + (sc.sex === 'f' ? ' selected' : '') + '>أنثى</option></select></label><label>العمر<input inputmode="numeric" data-zm="age" value="' + esc(sc.age == null ? '' : String(sc.age)) + '"></label><label>الطول (سم)<input inputmode="numeric" data-zm="height" value="' + esc(sc.height == null ? '' : String(sc.height)) + '"></label></div>'
+    + '<table class="zbsegt"><thead><tr><th>الجزء</th><th>عضل كجم</th><th>عضل %</th><th>دهون كجم</th><th>دهون %</th></tr></thead><tbody>' + ZB.SEGS.map(function (s) { var l = sc.seg.lean[s] || {}, f = sc.seg.fat[s] || {}, inp = function (q, k, x) { return '<td><input' + (A.bad[q + '.' + s + '.' + k] ? ' class="zbbad" aria-invalid="true"' : '') + ' inputmode="decimal" data-zs="' + q + '.' + s + '.' + k + '" value="' + (x[k] != null ? esc(String(x[k])) : '') + '" aria-label="' + ZB.SEGN[s] + ' ' + (q === 'lean' ? 'عضل' : 'دهون') + ' ' + (k === 'kg' ? 'كجم' : '%') + '"></td>'; }; return '<tr><th>' + ZB.SEGN[s] + '</th>' + inp('lean', 'kg', l) + inp('lean', 'pct', l) + inp('fat', 'kg', f) + inp('fat', 'pct', f) + '</tr>'; }).join('') + '</tbody></table></details>'
+    + (A.chk.length ? '<p class="zbp zbchkh" role="status">⚠ ' + A.chk.length + (A.chk.length > 1 ? ' ملاحظات' : ' ملاحظة') + ' على القراءة — الخانات المعلّمة بالأحمر راجعها مع الورقة:</p><ul class="zbp zbchk">' + A.chk.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + (ZBS.img ? '<details class="zbp"><summary>الورقة الأصلية</summary><img class="zbsheet" alt="ورقة InBody" src="' + ZBS.img + '"></details>' : '') + '</div>';
 }
 function zbInputs(A) {
   var o = ZBS.o, sel = function (k, L) { return '<select data-zo="' + k + '">' + L.map(function (x) { return '<option value="' + x[0] + '"' + (String(o[k]) === String(x[0]) ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>'; };

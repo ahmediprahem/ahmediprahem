@@ -60,6 +60,18 @@ const HTML = '<!doctype html><meta charset="utf-8"><body style="margin:0;backgro
   if (process.env.SHOTS) { await pg.evaluate(() => { window.Va.set({ fig: { ...window.Va.cfg.fig, sex: 'f' } }); }); await pg.waitForFunction(() => /af$/.test(window.Va.built)); await pg.evaluate(() => { window.Va.view(0.25); window.Va.snap(); }); await pg.locator('#a').screenshot({ path: path.join(process.env.SHOTS, 'body_pair_f.png') });
     await pg.evaluate(() => { window.Va.set({ mode: 'ideal', snapT: true }); window.Va.view(Math.PI); window.Va.snap(); }); await pg.locator('#a').screenshot({ path: path.join(process.env.SHOTS, 'body_back_f.png') });
     await pg.evaluate(() => { window.Va.set({ fig: { ...window.Va.cfg.fig, sex: 'm' }, mode: 'ideal', layer: 'm' }); window.Va.view(0); window.Va.snap(); }); await pg.locator('#a').screenshot({ path: path.join(process.env.SHOTS, 'body_muscle_m.png') }); }
+  // ===== 2.32 المراجعة المنطقية لأرقام الورقة: صفر إنذار على ورقة حقيقية سليمة، وكل غلطة قراءة شائعة تتعلّم في خانتها
+  const VR = await pg.evaluate(() => {
+    const ok = () => ({ device: 'InBody370S', height: 173, v: { w: 76.9, smm: 35.2, bfm: 15.6, pbf: 20.2, ffm: 61.3, tbw: 44.9, vfl: 6, bmr: 1695, bmi: 25.7 },
+      seg: { lean: { la: { kg: 3.55, pct: 108.6 }, ra: { kg: 3.58, pct: 109.4 }, tr: { kg: 27.8, pct: 106.5 }, ll: { kg: 8.89, pct: 97.7 }, rl: { kg: 8.97, pct: 98.5 } }, fat: { la: { kg: 0.8, pct: 129.8 }, ra: { kg: 0.8, pct: 128 }, tr: { kg: 8.6, pct: 205.3 }, ll: { kg: 2.1, pct: 125.1 }, rl: { kg: 2.2, pct: 126.7 } } } });
+    const keys = (f) => { const s = ok(); f(s); const o = {}; ZB.verify(s).forEach((q) => q.k.forEach((k) => (o[k] = 1))); return Object.keys(o).sort(); };
+    return { clean: keys(() => {}), swap: keys((s) => (s.v.w = 79.6)), drop: keys((s) => (s.v.bfm = 1.56)), pbf: keys((s) => (s.v.pbf = 2.02)), bmi: keys((s) => (s.v.bmi = 2.57)), tbw: keys((s) => (s.v.tbw = 4.49)), bmr: keys((s) => (s.v.bmr = 1965)),
+      arm: keys((s) => (s.seg.lean.la.kg = 35.5)), trf: keys((s) => (s.seg.fat.tr.kg = 86)), pct: keys((s) => (s.seg.fat.rl.pct = 1267)), noDev: keys((s) => { s.device = ''; s.v.bmr = 1965; }) };
+  });
+  assert.deepStrictEqual(VR.clean, [], 'إنذار كاذب على ورقة سليمة: ' + VR.clean);
+  for (const [c, k] of [['swap', 'w'], ['drop', 'bfm'], ['pbf', 'pbf'], ['bmi', 'bmi'], ['tbw', 'tbw'], ['bmr', 'bmr'], ['arm', 'lean.la.kg'], ['trf', 'fat.tr.kg'], ['pct', 'fat.rl.pct']]) assert(VR[c].includes(k), c + ' لم يُكتشف: ' + JSON.stringify(VR[c]));
+  assert(!VR.noDev.includes('bmr'), 'معادلة الحرق لأجهزة InBody فقط');
+  ok('المراجعة المنطقية: صفر إنذار على ورقة حقيقية سليمة، و9 أغلاط قراءة شائعة (رقم مقلوب، علامة عشرية ضايعة، رقم ×10) كلها اتعلّمت في خانتها');
   // ===== 4) تعذّر الأصل ← المجسم الإجرائي بلا أخطاء
   const pg2 = await b.newPage(); pg2.on('pageerror', (e) => errs.push('2: ' + e)); block = true;
   await pg2.route('http://zb.test/', (r) => r.fulfill({ contentType: 'text/html', body: HTML })); await pg2.route('**/zb/body-*.bin', (r) => r.abort());

@@ -120,3 +120,5 @@ html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 td,html:not(#zba):not(#zbb):not
 html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 th{color:#444!important;background:transparent!important}
 
 .zbcr{display:block;font-size:10px;line-height:1.5;opacity:.6;margin-top:4px;text-align:center}
+html:not(#zbb1):not(#zbb2) .zbroot input.zbbad{border-color:#c8463a!important;box-shadow:0 0 0 2px color-mix(in srgb,#c8463a 35%,transparent)!important;background:color-mix(in srgb,#c8463a 10%,transparent)!important}
+.zbchkh{margin:10px 0 0;font-weight:700;color:#c8463a;font-size:14px}

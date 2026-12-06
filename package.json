@@ -1,6 +1,6 @@
 {
   "name": "hessa-app",
-  "version": "2.3.2",
+  "version": "2.3.3",
   "private": true,
   "description": "حصة (Hissa/Hessa) — تطبيق تغذية علاجية عربي مبني على نظام الحصص والبدائل، مع المساعد dt/hamed",
   "scripts": {

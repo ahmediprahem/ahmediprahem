@@ -43,6 +43,13 @@ const SEG = { lean: { ra: { kg: 3.9, pct: 108 }, la: { kg: 3.75, pct: 104 }, tr:
   assert(await d.locator('.zbfig .zb3d canvas, .zbfig .zb3d svg').count() === 1, 'المجسم (WebGL أو بديل SVG)');
   assert(/الآن والمستهدف/.test(await d.textContent('.zbfig')));
   ok('التحليل: «زيادة عضل» مع دهون 26.8% ← «ابدأ بإعادة التشكيل» (Barakat 2020) ثم زيادة تدريجية (Iraki 2019)، BMR بثلاث طرق، الرجلين أقل من المعدل، والمجسم الآن والمستهدف');
+  // 2.32 المراجعة المنطقية في الشاشة: رقم غلط (الكتلة الخالية 51.9 بدل 61.9) ← الخانة حمراء وملاحظة فوق القائمة، وبالتصحيح تختفي
+  assert.strictEqual(await d.locator('.zbrd .zbbad').count(), 0, 'لا إنذار على أرقام سليمة');
+  await d.fill('#zbv_ffm', '51.9'); await d.locator('#zbv_ffm').dispatchEvent('change'); await d.waitForSelector('#zbv_ffm.zbbad');
+  assert(await d.locator('#zbv_w.zbbad').count() === 1 && /ملاحظ/.test(await d.textContent('.zbchkh')) && /لا يساوي الكتلة الخالية 51\.9/.test(await d.textContent('.zbchk')));
+  await shot(d, 'verify.png', '.zbrd');
+  await d.fill('#zbv_ffm', '61.9'); await d.locator('#zbv_ffm').dispatchEvent('change'); await d.waitForFunction(() => !document.querySelector('.zbrd .zbbad'));
+  ok('المراجعة المنطقية في الشاشة: الرقم الغلط وشركاه بالأحمر مع ملاحظة بالحساب، وبالتصحيح تختفي');
   // الحشوية: بالكيلو وبالمستوى، والأعضاء ثابتة
   const v0 = await d.textContent('.zbxc[data-v="1"]'); await d.locator('[data-zr="vkg"]').fill('2'); await d.waitForTimeout(80);
   const v1 = await d.textContent('.zbxc[data-v="1"]'); assert(v0 !== v1 && /بعد نزول 2 كجم/.test(v1), v1);
