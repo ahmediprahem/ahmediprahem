@@ -7,9 +7,7 @@ This folder holds the owner's visual reference images:
 - attachment points
 
 ## Status
-**No anatomy images are in this folder yet.**
-
-When the skill was upgraded (2026-12-06), the reference images the owner described were not received. Only `SKILL.md` was attached. Until images are added, the anatomical standard is `../anatomy-standard.md`.
+Two full-body references were added on 2026-12-06 (anterior, and posterior superficial/deep). The anatomical standard remains `../anatomy-standard.md`.
 
 ## How to add references
 Save each image here with a descriptive name:
@@ -35,7 +33,8 @@ Only add images the owner has the right to use. Do not commit sensitive personal
 
 | File | Region | View | Layer | What it shows / what to take from it | Source and rights |
 |---|---|---|---|---|---|
-| _(empty)_ | | | | | |
+| `fullbody-anterior-superficial-01.webp` | Full body | Anterior | Superficial | Atlas-style 3D render, about 40 labeled structures. Take: neutral pose with palms forward; rose muscle with ivory tendons and aponeuroses (linea alba, inguinal ligament, patellar ligament, palmar aponeurosis, epicranial aponeurosis); the pectoralis major converging on the humerus; serratus slips interdigitating with the external oblique; 3 rectus intersections; the sartorius crossing inferomedially; the vastus medialis teardrop; a soft translucent blue body halo; labels outside the body with thin leader lines. | Owner-supplied; source and license unknown. **Internal reference only. Never copy it into a product or deliverable.** |
+| `fullbody-posterior-superficial-deep-01.webp` | Full body | Posterior | Subject's left = superficial; subject's right = deep | Split-layer plate. The superficial side shows the trapezius, deltoid, latissimus, gluteus maximus, hamstrings, and gastrocnemius. The deep side shows the levator scapulae, rhomboids, supraspinatus, infraspinatus, teres minor/major, serratus posterior inferior, gluteus medius/minimus, gemelli, tibialis posterior, and soleus. Take: the split-layer technique for showing two layers in one view; the white thoracolumbar fascia diamond; flat 2D shading usable for print/SVG. | Owner-supplied; appears to be OpenStax *Anatomy & Physiology*, Fig. 11.4 (CC BY 4.0). Unverified. If reused, attribute OpenStax and confirm the license first. |
 
 ## How Claude uses these
 1. Read this index and pick the rows matching the task's region, view, and layer.
