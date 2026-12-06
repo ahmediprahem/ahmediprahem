@@ -9,7 +9,7 @@ EC=https://raw.githubusercontent.com/Charleeh/ecorche/320805e06aee51e2e6f6b22533
 curl -fsSL -o anatomy-male.glb   "$OA/anatomy-male.glb"
 curl -fsSL -o anatomy-female.glb "$OA/anatomy-female.glb"
 curl -fsSL -o ecorche.meshopt.glb "$EC/ecorche.meshopt.glb"
-# نسخ الهاتف الخفيفة (meshoptimizer simplify بحد خطأ 6 مم ثم ضغط meshopt)
+# نسخ الهاتف الخفيفة (meshoptimizer simplify بحد خطأ 0.6% نسبي ثم ضغط meshopt)
 for f in anatomy-male anatomy-female; do
   npx --yes @gltf-transform/cli@4.1.1 simplify $f.glb $f.tmp.glb --ratio 0.25 --error 0.006
   npx --yes @gltf-transform/cli@4.1.1 meshopt $f.tmp.glb $f.lite.glb && rm $f.tmp.glb

@@ -137,7 +137,7 @@ function zbStrat(A) {
 function zbViscCard(A) {
   var V = zbVisc(A); if (!V) return '';
   var cli = ZBS.vw === 'cli', mx = Math.max(10, Math.ceil(V.kgT + 5)), lvMax = Math.max(15, Math.ceil(V.lv0 + 2));
-  ZB.cfg['pro-visc'] = { kind: 'visc', cfg: { lv: ZBS.vAft ? V.aft : V.lv0, sat: ZBS.vAft ? V.s1 : V.s0 } };
+  ZB.cfg['pro-visc'] = { kind: 'visc', cfg: { sex: A.sex, lv: ZBS.vAft ? V.aft : V.lv0, sat: ZBS.vAft ? V.s1 : V.s0 } };
   var card = function (on, t, lv, s, small) { return '<button class="zbxc' + (on ? ' on' : '') + '" data-a="zbVAft" data-v="' + (t === 'now' ? 0 : 1) + '" aria-pressed="' + on + '"><div class="zbxsv">' + ZB.xs(lv, s, false, 'pv' + t) + '</div><b>' + (t === 'now' ? 'الآن' : small) + ': مستوى <span data-zbl="' + t + '">' + zbN(lv) + '</span></b><small>المساحة حوالي <span data-zba="' + t + '">' + Math.round(lv * 10) + '</span> سم²</small></button>'; };
   return '<div class="ucard zbvc"><h3>الدهون الحشوية <small>اللي حوالين الأعضاء</small></h3><div class="zbvg"><div class="zbv3">' + ZB.slot('pro-visc', 'visc', ZB.cfg['pro-visc'].cfg) + '<small class="zbvt">الأعضاء ثابتة الحجم — الدهون بس اللي بتتغير. اسحب للتدوير.</small></div>'
     + '<div class="zbxcs">' + card(!ZBS.vAft, 'now', V.lv0, V.s0) + card(!!ZBS.vAft, 'aft', V.aft, V.s1, ZBS.vm === 'lv' ? 'المستوى المختار' : 'بعد نزول ' + zbN(V.kg) + ' كجم') + '</div></div>'
@@ -165,7 +165,7 @@ function zbFig(A, T) {
   var note = g ? '<b>' + ZB.SEGN[sel] + '</b> <small>' + (cli ? '' : 'عضل ' + zbN(g.lp, 0) + '% • دهون ' + (g.est ? zbSt(g.fs) : zbN(g.fp, 0) + '%')) + '</small><br>' + esc(cli ? T.seg[sel].cli : T.seg[sel].pro) : '<b>اضغط على أي جزء</b> في الجسم عشان تشوف تحليله.';
   return '<div class="zbfig" role="region" aria-label="مجسم الجسم"><div class="zbfh"><div class="zbseg2" role="group" aria-label="الشكل">' + b('zbFm', 'pair', ZBS.fm === 'pair', 'الآن والمستهدف') + b('zbFm', 'now', ZBS.fm === 'now', 'الآن') + b('zbFm', 'ideal', ZBS.fm === 'ideal', 'المستهدف') + b('zbFm', 'morph', ZBS.fm === 'morph', 'تحوّل') + '</div>'
     + '<div class="zbviews">' + b('zbRot', '0', false, 'أمام') + b('zbRot', '1.5708', false, 'جنب') + b('zbRot', '3.1416', false, 'ضهر') + '</div></div>'
-    + '<div class="zbcvb">' + ZB.slot('pro-body', 'body', ZB.cfg['pro-body'].cfg) + (ZBS.fm === 'pair' ? '<span class="zbtagl r">الآن</span><span class="zbtagl l">المستهدف</span>' : '') + '</div>'
+    + '<div class="zbcvb">' + ZB.slot('pro-body', 'body', ZB.cfg['pro-body'].cfg) + (ZBS.fm === 'pair' ? '<span class="zbtagl r">الآن</span><span class="zbtagl l">المستهدف</span>' : '') + '</div><small class="zbcr" dir="auto">' + ZB.CREDIT + '</small>'
     + '<div class="zbff">' + (ZBS.fm === 'morph' ? '<label class="zbrng">الآن <input type="range" min="0" max="100" value="' + Math.round(ZBS.t * 100) + '" data-zr="t" aria-label="من الآن للمستهدف"> المستهدف</label>' : '')
     + '<div class="zbseg2 sm" role="group" aria-label="الطبقة">' + b('zbLay', 'm', ZBS.lay === 'm', 'العضل') + b('zbLay', 'f', ZBS.lay === 'f', 'الدهون') + b('zbLay', 'b', ZBS.lay === 'b', 'الاتنين') + '</div>'
     + '<div class="zbseg2 sm" role="group" aria-label="الألوان">' + b('zbPal', 'state', ZBS.pal === 'state', 'ألوان الحالة') + b('zbPal', 'anat', ZBS.pal === 'anat', 'تشريحي') + '</div>'

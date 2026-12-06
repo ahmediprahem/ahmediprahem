@@ -5,6 +5,10 @@ const V = { w: 84.6, smm: 35.2, bfm: 22.7, pbf: 26.8, ffm: 61.9, vfl: 11, ecwr: 
 const SEG = { lean: { ra: { kg: 3.9, pct: 108 }, la: { kg: 3.75, pct: 104 }, tr: { kg: 27.4, pct: 101 }, rl: { kg: 9.6, pct: 86 }, ll: { kg: 9.5, pct: 85 } }, fat: { tr: { kg: 11.8, pct: 210 }, ra: { pct: 120 }, la: { pct: 121 }, rl: { pct: 118 }, ll: { pct: 119 } } };
 (async () => {
   const { d, m, cPoll, C, close } = await linked('zbody', errs);
+  // 2.31: ملف المجسم التشريحي من النسخة المحلية (على الإنترنت يأتي من hessanu/zb)
+  const fsx = require('fs'), px = require('path'), SH = process.env.SHOTS;
+  for (const pg of [d, m]) await pg.context().route('**/zb/body-*.bin', (r) => r.fulfill({ contentType: 'application/octet-stream', headers: { 'access-control-allow-origin': '*' }, body: fsx.readFileSync(px.join(__dirname, '..', 'worker/site/static/zb', r.request().url().split('/').pop())) }));
+  const shot = async (pg, f, sel) => { if (!SH) return; fsx.mkdirSync(SH, { recursive: true }); await pg.waitForFunction(() => !window.ZB || !ZB.anat || Object.keys(ZB.anat).every((k) => !ZB.anat[k].ld), null, { timeout: 30000 }).catch(() => {}); await pg.waitForTimeout(700); await (sel ? pg.locator(sel).first() : pg).screenshot({ path: px.join(SH, f) }); };
   // ===== 1) التبويب ومصادر القراءة
   await d.evaluate(() => DPApp.A.tab('body')); await d.waitForSelector('.zbsrc');
   assert(await d.locator('main .cftabs [data-v="body"]').count() === 1, 'تبويب «زنها بودي» في شريط ملف العميل');
@@ -31,6 +35,7 @@ const SEG = { lean: { ra: { kg: 3.9, pct: 108 }, la: { kg: 3.75, pct: 104 }, tr:
   const v1 = await d.textContent('.zbxc[data-v="1"]'); assert(v0 !== v1 && /بعد نزول 2 كجم/.test(v1), v1);
   await d.click('[data-a="zbVm"][data-v="lv"]'); await d.locator('[data-zr="vlv"]').fill('6'); await d.waitForTimeout(80); assert(/مستوى 6\b/.test(await d.textContent('.zbxc[data-v="1"]')));
   assert(!/تقريبي|تجريبي/.test(await d.textContent('.zbvc')), 'بلا كلمة تقريبي/تجريبي (قرار المالك)');
+  await shot(d, 'pro_tab.png');
   ok('الدهون الحشوية: تحكم بالكيلو (تنبؤ) وبالمستوى (يدوي) والمقطع العرضي يتغير، بلا «تقريبي/تجريبي»');
   // نسخة العميل تخفي ما لا يهمه
   await d.evaluate(() => DPApp.A.zbVw('cli')); await d.waitForSelector('.zbroot.zbcli');
@@ -41,6 +46,7 @@ const SEG = { lean: { ra: { kg: 3.9, pct: 108 }, la: { kg: 3.75, pct: 104 }, tr:
   await d.click('[data-a="zbPrint"]'); await d.waitForSelector('.zbdlg .zba4');
   let a4 = await d.textContent('.zba4'); assert(/زنها بودي/.test(a4) && /ECW\/TBW/.test(a4) && /Katch/.test(a4) && /الدهون الحشوية: الآن والمستهدف/.test(a4));
   await d.click('[data-a="zbPv"][data-v="cli"]'); a4 = await d.textContent('.zba4'); assert(!/ECW|Katch|Barakat|دقة القراءة/.test(a4) && /رسالة من أخصائيك/.test(a4), a4.slice(0, 400));
+  await shot(d, 'a4_cli.png', '.zba4');
   await d.click('[data-a="zbPc"][data-v="bw"]'); assert(await d.locator('.zba4.bw').count() === 1); assert(/url\(#zbp-|url\(#hv/.test(await d.innerHTML('.zba4')), 'نقوش بدل الألوان');
   await d.click('[data-a="zbPrintX"]'); await d.waitForSelector('.zbdlg', { state: 'detached' });
   ok('طباعة A4: نسخة الأخصائي (ECW وBMR والمراجع) ونسخة العميل بدونها، وألوان أو أبيض وأسود بالنقوش');
@@ -61,6 +67,7 @@ const SEG = { lean: { ra: { kg: 3.9, pct: 108 }, la: { kg: 3.75, pct: 104 }, tr:
   await m.click('[data-act="tab"][data-v="today"]'); await m.waitForSelector('.zbban'); await m.click('.zbban [data-act="zbOpen"]'); await m.waitForSelector('.zbsh .zb3d');
   assert(await m.locator('.zbsh .zb3d canvas, .zbsh .zb3d svg').count() >= 1); const sh = await m.textContent('.zbsh');
   assert(/الدهون اللي حوالين أعضائك/.test(sh) && /القياس الجاي/.test(sh) && /ابعت ورقة InBody لأخصائيك/.test(sh) && !/ECW|Katch|زاوية الطور/.test(sh), sh.slice(0, 300));
+  await m.waitForTimeout(400); await shot(m, 'client_sheet.png', '.zbsh');
   await m.click('.zbsh [data-act="zbFm"][data-v="ideal"]'); assert.strictEqual(await m.getAttribute('.zbsh [data-act="zbFm"][data-v="ideal"]', 'aria-pressed'), 'true');
   await m.click('.zbsh [data-act="zbClose"]'); assert.strictEqual(await m.locator('.zbban').count(), 0, 'بعد الفتح يختفي التنبيه');
   await m.click('[data-act="sub"][data-v="progress"]').catch(() => {}); await m.click('[data-act="sub"][data-v="file"]').catch(() => {});

@@ -37,14 +37,14 @@ function zbSheet() {
   const ch = z.ch.map((c) => { const m = ZB_CH[c.k], good = c.d * m[2] > 0; return '<li class="' + (good ? 'g' : '') + '">' + m[0] + ' ' + (c.d > 0 ? 'زاد' : 'نزل') + ' <b>' + zbF(Math.abs(c.d)) + ' ' + m[1] + '</b>' + (good ? ' 👏' : '') + '</li>'; }).join('');
   let vh = '';
   if (z.v) {
-    ZB.cfg['cli-visc'] = { kind: 'visc', cfg: { lv: ZBU.vA ? z.v.aft : z.v.lv0, sat: ZBU.vA ? z.v.s1 : z.v.s0 } };
+    ZB.cfg['cli-visc'] = { kind: 'visc', cfg: { sex: (z.fig || {}).sex, lv: ZBU.vA ? z.v.aft : z.v.lv0, sat: ZBU.vA ? z.v.s1 : z.v.s0 } };
     const xc = (on, t, lv, s, l) => '<button class="zbxc' + (on ? ' on' : '') + '" data-act="zbVA" data-v="' + (t === 'now' ? 0 : 1) + '" aria-pressed="' + on + '">' + ZB.xs(lv, s, false, 'c' + t) + '<b>' + l + ': مستوى ' + zbF(lv) + '</b></button>';
     vh = '<h3 class="zbh3">الدهون اللي حوالين أعضائك</h3><p class="dim">دي الدهون الحشوية. الأعضاء نفسها ثابتة، والدهون هي اللي بتقل مع الخطة.</p><div class="zbv3">' + ZB.slot('cli-visc', 'visc', ZB.cfg['cli-visc'].cfg) + '</div>'
       + '<div class="zbxcs">' + xc(!ZBU.vA, 'now', z.v.lv0, z.v.s0, 'الآن') + xc(!!ZBU.vA, 'aft', z.v.aft, z.v.s1, 'هدفنا') + '</div>';
   }
   const kp = [['w', 'الوزن', 'كجم'], ['pbf', 'نسبة الدهون', '%'], ['smm', 'العضل', 'كجم'], ['vfl', 'الحشوية', '']].filter((q) => z.k[q[0]] != null).map((q) => '<div><small>' + q[1] + '</small><b>' + zbF(z.k[q[0]]) + '<small>' + q[2] + '</small></b>' + (z.tg[q[0]] != null ? '<i>هدفنا ' + zbF(z.tg[q[0]]) + '</i>' : '') + '</div>').join('');
   const body = '<div class="zbseg" role="group" aria-label="الشكل">' + b('pair', 'الآن والمستهدف') + b('now', 'الآن') + b('ideal', 'المستهدف') + '</div>'
-    + '<div class="zbcv">' + ZB.slot('cli-body', 'body', ZB.cfg['cli-body'].cfg) + (ZBU.fm === 'pair' ? '<span class="zbtl r">الآن</span><span class="zbtl l">المستهدف</span>' : '') + '</div>'
+    + '<div class="zbcv">' + ZB.slot('cli-body', 'body', ZB.cfg['cli-body'].cfg) + (ZBU.fm === 'pair' ? '<span class="zbtl r">الآن</span><span class="zbtl l">المستهدف</span>' : '') + '</div><small class="zbcr" dir="auto">' + ZB.CREDIT + '</small>'
     + '<div class="zbleg"><span style="--c:' + ZB.COL.lo + '">محتاج تقوية</span><span style="--c:' + ZB.COL.ok + '">كويس</span><span style="--c:' + ZB.COL.hi + '">أعلى من المعدل</span></div>'
     + '<div class="zbnote" aria-live="polite">' + zbNoteH(z) + '</div>'
     + (z.tx.sum ? '<p class="zbsum">' + esc(z.tx.sum) + '</p>' : '') + '<div class="zbk4 big">' + kp + '</div>' + (ch ? '<ul class="zbchl">' + ch + '</ul>' : '') + vh

@@ -118,3 +118,5 @@ html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 h1{color:#0d3b33!important}html
 html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4.bw h4{background:#000!important}html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4.bw h1{color:#000!important}
 html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 td,html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 th,html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 p,html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 div{color:#111!important}
 html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 th{color:#444!important;background:transparent!important}
+
+.zbcr{display:block;font-size:10px;line-height:1.5;opacity:.6;margin-top:4px;text-align:center}

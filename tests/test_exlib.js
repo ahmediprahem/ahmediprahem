@@ -86,7 +86,7 @@ const rec = (id, o = {}) => Object.assign({
   ok('تصنيفات «زنها»: فلاتر المجموعة والمكان والمستوى والمعتمد والاسم العربي، والبدائل الأسهل والأصعب من المكتبة فقط، والقيم غير المسموحة تُتجاهل');
   // 5) CSP: صور wger وفيديوهاته فقط
   const h = (await W.default.fetch(new Request('https://relay.example/'), env)).headers.get('content-security-policy');
-  assert(/img-src data: blob: 'self' https:\/\/wger\.de;/.test(h) && /media-src 'self' blob: https:\/\/wger\.de /.test(h) && /connect-src 'self';/.test(h));
+  assert(/img-src data: blob: 'self' https:\/\/wger\.de;/.test(h) && /media-src 'self' blob: https:\/\/wger\.de /.test(h) && /connect-src 'self'( https:\/\/hessanu\.ah6171317\.workers\.dev)?;/.test(h));
   const site = require('fs').readFileSync(path.join(__dirname, '../worker/site/static/_headers'), 'utf8'); assert(/img-src [^;]*https:\/\/wger\.de;/.test(site) && /media-src data: blob: https:\/\/wger\.de;/.test(site));
   ok('CSP في «زنها» و«زنها Pro»: يُسمح بصور wger.de وفيديوهاته فقط، والاتصال المباشر بـ wger يبقى محجوباً في «زنها» (عبر المحطة فقط)');
   console.log('\nنجح ' + n + ' اختبارات مكتبة التمارين (wger) 2.05');

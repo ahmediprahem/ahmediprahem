@@ -3764,6 +3764,8 @@ html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 h1{color:#0d3b33!important}html
 html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4.bw h4{background:#000!important}html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4.bw h1{color:#000!important}
 html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 td,html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 th,html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 p,html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 div{color:#111!important}
 html:not(#zba):not(#zbb):not(#zbc) .zbroot .zba4 th{color:#444!important;background:transparent!important}
+
+.zbcr{display:block;font-size:10px;line-height:1.5;opacity:.6;margin-top:4px;text-align:center}
 </style></head>
 <body class="gating"><header id="hd"></header><div id="gate" style="display:flex"><div class="gcard" style="text-align:center"><div style="font-weight:700;color:#253464">زنها Pro — جارٍ التحميل…</div></div></div><div id="app" style="display:none"><aside></aside><main></main></div>
 <noscript><div style="position:fixed;inset:0;background:#092061;color:#fff;padding:24px;text-align:center;font:16px Tahoma,Arial">هذا الملف يحتاج تفعيل JavaScript. افتحه مباشرة في Chrome أو Edge أو Safari (وليس من معاينة واتساب أو البريد).</div></noscript>
@@ -16488,7 +16490,7 @@ window.ZS229 = { seasons: zsSeasons, brief: zsBrief, faq: zfList };
   function hex(c) { c = String(c).replace('#', ''); return [parseInt(c.slice(0, 2), 16) / 255, parseInt(c.slice(2, 4), 16) / 255, parseInt(c.slice(4, 6), 16) / 255]; }
   // ---------- الألوان (نفس رموز الحالة في كل مكان: أقل = أزرق، طبيعي = أخضر، أعلى = برتقالي؛ وفي الأبيض والأسود نقوش)
   var COL = ZB.COL = { lo: '#3b82c4', ok: '#24945f', hi: '#d9821b', mus: '#b4544c', fat: '#f2c48a', fatHi: '#e0952f', fatOk: '#e9c48f', skin: '#e9d3c0' };
-  var VS = 'attribute vec3 aP;attribute vec3 aN;attribute float aV;uniform mat4 uPV,uM,uR;uniform vec3 uNS;varying vec3 vN,vW;varying float vV;void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=(uR*vec4(aN*uNS,0.)).xyz;vV=aV;gl_Position=uPV*w;}';
+  var VS = 'attribute vec3 aP;attribute vec3 aN;attribute float aV;uniform mat4 uPV,uM,uR;uniform vec3 uNS;uniform float uInf;varying vec3 vN,vW;varying float vV;void main(){vec4 w=uM*vec4(aP+aN*uInf,1.);vW=w.xyz;vN=(uR*vec4(aN*uNS,0.)).xyz;vV=aV;gl_Position=uPV*w;}';
   var FS = 'precision mediump float;uniform vec3 uC,uE,uEye;uniform float uA,uStr,uPick;varying vec3 vN,vW;varying float vV;void main(){if(uPick>.5){gl_FragColor=vec4(uC,1.);return;}'
     + 'vec3 n=normalize(vN),v=normalize(uEye-vW);if(dot(n,v)<0.)n=-n;vec3 l1=normalize(vec3(.55,.8,.9)),l2=normalize(vec3(-.8,.25,.35));'
     + 'float d=max(dot(n,l1),0.)*.72+max(dot(n,l2),0.)*.26,hm=.5+.5*n.y,rim=pow(1.-max(dot(n,v),0.),2.4),st=1.-uStr*(.5+.5*sin(vV*150.)),sp=pow(max(dot(reflect(-l1,n),v),0.),28.)*.16;'
@@ -16504,7 +16506,7 @@ window.ZS229 = { seasons: zsSeasons, brief: zsBrief, faq: zfList };
     var sh = function (t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pg = gl.createProgram();
     gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); gl.useProgram(pg); this.pg = pg;
     this.loc = {}; ['aP', 'aN', 'aV'].forEach(function (k) { self.loc[k] = gl.getAttribLocation(pg, k); });
-    ['uPV', 'uM', 'uR', 'uNS', 'uC', 'uE', 'uEye', 'uA', 'uStr', 'uPick'].forEach(function (k) { self.loc[k] = gl.getUniformLocation(pg, k); });
+    ['uPV', 'uM', 'uR', 'uNS', 'uC', 'uE', 'uEye', 'uA', 'uStr', 'uPick', 'uInf'].forEach(function (k) { self.loc[k] = gl.getUniformLocation(pg, k); });
     gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
     var drag = null, cv = this.cv;
     cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, r: self.rot, m: 0 }; self.auto = false; try { cv.setPointerCapture(e.pointerId); } catch (x) { } self.go(); });
@@ -16563,19 +16565,86 @@ window.ZS229 = { seasons: zsSeasons, brief: zsBrief, faq: zfList };
   View.prototype.set = function (cfg) {
     var c = this.cfg, k; for (k in cfg) if (Object.prototype.hasOwnProperty.call(cfg, k)) c[k] = cfg[k];
     if (!this.ok) return this;
-    if (this.kind === 'visc') { if (this.built !== 'visc') this.buildVisc(); this.viscFat(c.lv); }
-    else { var want = 'body' + (c.mode === 'pair' ? 2 : 1); if (this.built !== want) this.buildBody(); this.t1 = c.mode === 'ideal' ? 1 : c.mode === 'morph' ? cl(num(c.t) || 0, 0, 1) : 0; if (c.snapT) this.t = this.t1; }
+    var self = this, V = this.kind === 'visc', sx = (V ? c.sex : (c.fig || {}).sex) === 'f' ? 'f' : 'm', A = ZB.loadAnat(sx, function (a) { if (a.parts && self.cv.isConnected !== false) self.set({}); });
+    var want = (V ? 'visc' : 'body' + (c.mode === 'pair' ? 2 : 1)) + (A ? 'a' + sx : '');
+    if (V) { if (this.built !== want) { if (A) this.buildAnat(A, sx, want); else this.buildVisc(); } if (!A) this.viscFat(c.lv); }
+    else { if (this.built !== want) { if (A) this.buildAnat(A, sx, want); else this.buildBody(); } this.t1 = c.mode === 'ideal' ? 1 : c.mode === 'morph' ? cl(num(c.t) || 0, 0, 1) : 0; if (c.snapT) this.t = this.t1; }
     this.dirty = true; this.go(); return this;
   };
   View.prototype.seg = function (p, t) { var f = (this.cfg.fig || {}).s || {}, g = f[p.seg] || { L: [1, 1], F: [1, 1], ms: ['ok', 'ok'], fs: ['ok', 'ok'] }; return { L: g.L[0] + (g.L[1] - g.L[0]) * t, F: g.F[0] + (g.F[1] - g.F[0]) * t, ms: g.ms[t > 0.5 ? 1 : 0], fs: g.fs[t > 0.5 ? 1 : 0] }; };
   View.prototype.style = function (p) {                  // لون وشفافية ومقياس كل قطعة حسب الطبقة ونمط الألوان والتحوّل
     var c = this.cfg, lay = c.layer || 'b', pal = c.pal || 'state';
+    if (p.an) return this.styleA(p);
     if (this.kind === 'visc') return { c: p.c, a: p.a, S: p.S || [1, 1, 1], str: 0, show: true };
     if (p.skin) return { c: hex(COL.skin), a: 1, S: [1, 1, 1], str: 0, show: true };
     var t = c.mode === 'pair' ? p.ph : this.t, g = this.seg(p, t), on = c.sel === p.seg, wide = (p.c0 && p.c0[2] > 0.06) || (p.c0 && p.c0[2] < -0.06);
-    if (p.lay === 'm') { var col = pal === 'anat' ? COL.mus : COL[g.ms]; return { c: hex(col), a: 1, S: [g.L, wide ? g.L : 1, g.L], str: pal === 'anat' ? 0.06 : 0.02, show: lay !== 'f', e: on ? 0.16 : 0 }; }
-    var th = 0.94 + 0.22 * Math.sqrt(g.F), sx = g.L * th;
+    // الشكل ثابت (قرار المالك 2026-12-06): لا تكبير/تصغير للأجزاء — الحالة باللون فقط
+    if (p.lay === 'm') { var col = pal === 'anat' ? COL.mus : COL[g.ms]; return { c: hex(col), a: 1, S: [1, 1, 1], str: pal === 'anat' ? 0.06 : 0.02, show: lay !== 'f', e: on ? 0.16 : 0 }; }
+    var sx = 1.06;
     return { c: hex(g.fs === 'hi' ? COL.fatHi : lay === 'f' ? COL.fatOk : COL.fat), a: lay === 'f' ? 0.82 : g.fs === 'hi' ? 0.62 : 0.34, S: [sx, wide ? sx : 1, sx], str: 0, show: lay !== 'm', e: on ? 0.1 : 0 };
+  };
+
+  // ---------- 3ب) المجسم التشريحي: Open Anatomy 3D (CC BY 4.0) مبسّط + الثرب من Z-Anatomy (CC BY-SA 4.0) — tools/zb_body_asset.js
+  // بلا أعضاء تناسلية ولا نسيج ثدي (شورت للاثنين وتوب للأنثى)، والحشوية بلا رأس. يُحمَّل مرة لكل جنس؛ وإن تعذّر يبقى المجسم الإجرائي.
+  var ANAT = ZB.anat = {}, AW = {};
+  ZB.ASSET = 'v1';
+  ZB.CREDIT = 'المجسم: Open Anatomy 3D (BodyParts3D © DBCLS) CC BY 4.0 • الثرب: Z-Anatomy CC BY-SA 4.0 — مُعدَّلان';
+  ZB.assetBase = function () { var h = (G.location && G.location.host) || ''; return h === 'hessanu.ah6171317.workers.dev' ? '/zb/' : 'https://hessanu.ah6171317.workers.dev/zb/'; };
+  function parseZBM(ab) {
+    var u8 = new Uint8Array(ab), dv = new DataView(ab); if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== 'ZBM1') throw new Error('zbm');
+    var hl = dv.getUint32(4, true), H = JSON.parse(new TextDecoder().decode(u8.subarray(8, 8 + hl))), off = 8 + hl, half = 0, out = [];
+    H.parts.forEach(function (q) {
+      var nv = q.nv, b = q.b, P16 = new Int16Array(ab, off, nv * 3); off += nv * 6;
+      var N8 = new Int8Array(ab, off, nv * 3); off += Math.ceil(nv * 3 / 4) * 4;
+      var I = new Uint16Array(ab.slice(off, off + q.ni * 2)); off += Math.ceil(q.ni * 2 / 4) * 4;
+      var p = new Float32Array(nv * 3), n = new Float32Array(nv * 3), sc = [b[3] - b[0] || 1e-6, b[4] - b[1] || 1e-6, b[5] - b[2] || 1e-6];
+      for (var i = 0; i < nv * 3; i++) { var k = i % 3; p[i] = b[k] + (P16[i] + 32768) / 65535 * sc[k]; n[i] = N8[i] / 127; }
+      if (q.vw.indexOf('b') >= 0) half = Math.max(half, -b[0], b[3]);
+      out.push({ k: q.k, g: q.g, s: q.s || '', vw: q.vw, c: q.c, c0: [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], d: { p: p, n: n, v: new Float32Array(nv), i: I } });
+    });
+    return { parts: out, half: half, src: H.src };
+  }
+  ZB.parseZBM = parseZBM;
+  ZB.loadAnat = function (sex, cb) {
+    sex = sex === 'f' ? 'f' : 'm'; var a = ANAT[sex];
+    if (a && a.parts) return a; if (a && a.fail) return null;
+    (AW[sex] = AW[sex] || []).push(cb); if (a) return null; a = ANAT[sex] = { ld: 1 };
+    var done = function (r) { a.ld = 0; if (r) { a.parts = r.parts; a.half = r.half; a.src = r.src; } else a.fail = 1; var L = AW[sex]; AW[sex] = []; L.forEach(function (f) { if (f) try { f(a); } catch (e) { } }); };
+    try {
+      if (!G.fetch || !G.DecompressionStream || !G.TextDecoder) throw new Error('old');
+      G.fetch(ZB.assetBase() + 'body-' + sex + '.' + ZB.ASSET + '.bin', { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('http'); return new Response(r.body.pipeThrough(new G.DecompressionStream('gzip'))).arrayBuffer(); })
+        .then(function (ab) { done(parseZBM(ab)); })['catch'](function () { done(null); });
+    } catch (e) { setTimeout(function () { done(null); }, 0); }
+    return null;
+  };
+  View.prototype.buildAnat = function (A, sx, want) {
+    var self = this, P = [], V = this.kind === 'visc', pair = !V && this.cfg.mode === 'pair', w = Math.max(0.4, A.half + 0.05);
+    (pair ? [[w, 0], [-w, 1]] : [[0, -1]]).forEach(function (o) {
+      A.parts.forEach(function (q, i) {
+        if (q.vw.indexOf(V ? 'v' : 'b') < 0) return;
+        P.push({ g: self.buf('a' + sx + i, function () { return q.d; }), base: o[0] ? mT(o[0], 0, 0) : mI(), an: q, seg: q.s || null, ox: o[0], ph: o[1], c0: [q.c0[0] + o[0], q.c0[1], q.c0[2]], c: hex(q.c) });
+      });
+    });
+    this.parts = P; this.built = want; this.fatLv = null;
+  };
+  // الألوان: الجلد يتلوّن بحالة دهون الجزء (لا طبقة دهون مولّدة)، والعضل بحالة العضل، والثرب يتخن ويقوى لونه مع مستوى الدهون الحشوية
+  function mixHex(a, b, t) { var x = hex(a), y = hex(b); return [x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t]; }
+  ZB.omentum = function (lv) { var t = cl(num(lv) || 0, 0, 20) / 20; return { inf: 0.0015 + t * 0.014, c: mixHex('#f4e2b0', '#e0920c', t), a: 0.5 + t * 0.45 }; };
+  View.prototype.styleA = function (p) {
+    var c = this.cfg, q = p.an, lay = c.layer || 'b', pal = c.pal || 'state';
+    if (this.kind === 'visc') {
+      if (q.g === 'skin') return { c: hex('#e8c4a6'), a: 0.13, show: true };
+      if (q.g === 'cover') return { c: hex('#3d4b5c'), a: 0.28, show: true };
+      if (q.g === 'om') { var o = ZB.omentum(c.lv); return { c: o.c, a: o.a, inf: o.inf, show: true }; }
+      return { c: p.c, a: /^lung/.test(q.k) ? 0.28 : 1, show: true };
+    }
+    var g = q.s ? this.seg(p, c.mode === 'pair' ? p.ph : this.t) : null, e = q.s && c.sel === q.s ? 0.14 : 0;
+    if (q.g === 'cover') return { c: hex('#3d4b5c'), a: 1, show: true };
+    if (q.g === 'skin' && !g) return { c: hex(COL.skin), a: 1, show: true };                    // الرأس والرقبة: جلد معتم دائماً (لا جمجمة ظاهرة)
+    if (q.g === 'skin') return { c: hex(g.fs === 'hi' ? COL.fatHi : g.fs === 'lo' ? '#b9d3ea' : COL.fatOk), a: lay === 'f' ? 1 : g.fs === 'hi' ? 0.62 : 0.36, show: lay !== 'm', e: e * 0.7 };
+    if (q.g === 'bone') return { c: hex('#efe6d6'), a: 1, show: lay !== 'f' };
+    if (q.g === 'mus') return { c: hex(!g ? '#c7a49a' : pal === 'anat' ? COL.mus : COL[g.ms]), a: 1, show: lay !== 'f', e: e };
+    return { show: false };
   };
   View.prototype.fit = function () {
     var cv = this.cv, w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(G.devicePixelRatio || 1, 2); if (!w || !h) return false;
@@ -16583,7 +16652,7 @@ window.ZS229 = { seasons: zsSeasons, brief: zsBrief, faq: zfList };
   };
   View.prototype.cam = function () {
     var cv = this.cv, asp = cv.width / Math.max(1, cv.height), V = this.kind === 'visc', pair = this.cfg.mode === 'pair';
-    var tgt = V ? [0, 1.1, 0] : [0, 0.88, 0], dist = V ? (asp < 0.95 ? 1.45 : 1.2) : pair ? (asp < 1 ? 5.5 : 4.3) : (asp < 0.8 ? 4.6 : 4.1), eye = [0, tgt[1] + (V ? 0.1 : 0.07), dist];
+    var an = /a[mf]$/.test(this.built || ''), tgt = V ? [0, an ? 1.13 : 1.1, 0] : [0, 0.88, 0], dist = V ? (asp < 0.95 ? (an ? 1.75 : 1.45) : (an ? 1.42 : 1.2)) : pair ? (asp < 1 ? 5.5 : 4.3) : (asp < 0.8 ? 4.6 : 4.1), eye = [0, tgt[1] + (V ? 0.1 : 0.07), dist];
     var fov = (V ? 30 : 28) * Math.PI / 180; this.eye = eye; return mMul(mPersp(fov, asp, 0.05, 20), mLook(eye, tgt));
   };
   View.prototype.draw = function (pick) {
@@ -16593,12 +16662,13 @@ window.ZS229 = { seasons: zsSeasons, brief: zsBrief, faq: zfList };
     var items = this.parts.map(function (p) { var s = self.style(p); s.p = p; return s; }).filter(function (s) { return s.show; });
     var op = items.filter(function (s) { return s.a >= 1; }), tr = items.filter(function (s) { return s.a < 1; });
     var one = function (s) {
+      if (!s.S) s.S = [1, 1, 1];
       var p = s.p, Wp = p.ox ? mMul(mT(p.ox, 0, 0), mMul(W, mT(-p.ox, 0, 0))) : W, M = mMul(Wp, mMul(p.base, mS(s.S[0], s.S[1], s.S[2]))), Rm = mMul(Wp, p.base);
       Rm[12] = Rm[13] = Rm[14] = 0;
       gl.uniformMatrix4fv(L.uM, false, M); gl.uniformMatrix4fv(L.uR, false, Rm); gl.uniform3f(L.uNS, 1 / s.S[0], 1 / s.S[1], 1 / s.S[2]);
       if (pick) { var id = p.seg ? SEGS.indexOf(p.seg) + 1 + (p.ph ? 10 : 0) : 0; gl.uniform3f(L.uC, id / 255, 0, 0); }
       else gl.uniform3fv(L.uC, s.c);
-      gl.uniform3f(L.uE, s.e || 0, s.e || 0, s.e || 0); gl.uniform1f(L.uA, pick ? 1 : s.a); gl.uniform1f(L.uStr, s.str || 0);
+      gl.uniform3f(L.uE, s.e || 0, s.e || 0, s.e || 0); gl.uniform1f(L.uA, pick ? 1 : s.a); gl.uniform1f(L.uStr, s.str || 0); gl.uniform1f(L.uInf, s.inf || 0);
       var g = p.g; ['aP', 'aN', 'aV'].forEach(function (k) { if (L[k] < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, g[k][0]); gl.enableVertexAttribArray(L[k]); gl.vertexAttribPointer(L[k], g[k][1], gl.FLOAT, false, 0, 0); });
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.ib); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_SHORT, 0);
     };
@@ -16666,7 +16736,7 @@ window.ZS229 = { seasons: zsSeasons, brief: zsBrief, faq: zfList };
       BODY.forEach(function (b) {
         if (b.skin) { mus += '<polygon points="' + outline(b, 1, w[0]) + '" fill="' + (bw ? '#fff' : COL.skin) + '" stroke="' + (bw ? '#333' : '#c9b09a') + '" stroke-width=".8"/>'; return; }
         var g = (fig.s || {})[b.s] || { L: [1, 1], F: [1, 1], ms: ['ok', 'ok'], fs: ['ok', 'ok'] }, L = g.L[0] + (g.L[1] - g.L[0]) * tt, F = g.F[0] + (g.F[1] - g.F[0]) * tt, ms = g.ms[tt > 0.5 ? 1 : 0], fs = g.fs[tt > 0.5 ? 1 : 0];
-        var th = L * (0.94 + 0.22 * Math.sqrt(F)); if (b.ell && b.p[2] < 0) return;          // الألوية خلفية لا تظهر من الأمام
+        L = 1; var th = 1.08; if (b.ell && b.p[2] < 0) return;          // الشكل ثابت والحالة باللون (قرار المالك 2026-12-06)          // الألوية خلفية لا تظهر من الأمام
         if (lay !== 'm') fat += '<polygon points="' + outline(b, th, w[0]) + '" fill="' + (bw ? (fs === 'hi' ? 'url(#zbp-hi)' : 'url(#zbp-f)') : (lay === 'f' ? (fs === 'hi' ? COL.fatHi : COL.fatOk) : COL.fat)) + '" fill-opacity="' + (bw ? 1 : lay === 'f' ? 0.9 : 0.55) + '" stroke="' + (bw ? '#555' : '#d9a56a') + '" stroke-width=".6"/>';
         if (lay !== 'f') mus += '<polygon points="' + outline(b, L, w[0]) + '" fill="' + (bw ? 'url(#zbp-' + ms + ')' : COL[ms]) + '" stroke="' + (bw ? '#111' : 'rgba(0,0,0,.25)') + '" stroke-width=".7"/>';
       });
@@ -16827,7 +16897,7 @@ function zbStrat(A) {
 function zbViscCard(A) {
   var V = zbVisc(A); if (!V) return '';
   var cli = ZBS.vw === 'cli', mx = Math.max(10, Math.ceil(V.kgT + 5)), lvMax = Math.max(15, Math.ceil(V.lv0 + 2));
-  ZB.cfg['pro-visc'] = { kind: 'visc', cfg: { lv: ZBS.vAft ? V.aft : V.lv0, sat: ZBS.vAft ? V.s1 : V.s0 } };
+  ZB.cfg['pro-visc'] = { kind: 'visc', cfg: { sex: A.sex, lv: ZBS.vAft ? V.aft : V.lv0, sat: ZBS.vAft ? V.s1 : V.s0 } };
   var card = function (on, t, lv, s, small) { return '<button class="zbxc' + (on ? ' on' : '') + '" data-a="zbVAft" data-v="' + (t === 'now' ? 0 : 1) + '" aria-pressed="' + on + '"><div class="zbxsv">' + ZB.xs(lv, s, false, 'pv' + t) + '</div><b>' + (t === 'now' ? 'الآن' : small) + ': مستوى <span data-zbl="' + t + '">' + zbN(lv) + '</span></b><small>المساحة حوالي <span data-zba="' + t + '">' + Math.round(lv * 10) + '</span> سم²</small></button>'; };
   return '<div class="ucard zbvc"><h3>الدهون الحشوية <small>اللي حوالين الأعضاء</small></h3><div class="zbvg"><div class="zbv3">' + ZB.slot('pro-visc', 'visc', ZB.cfg['pro-visc'].cfg) + '<small class="zbvt">الأعضاء ثابتة الحجم — الدهون بس اللي بتتغير. اسحب للتدوير.</small></div>'
     + '<div class="zbxcs">' + card(!ZBS.vAft, 'now', V.lv0, V.s0) + card(!!ZBS.vAft, 'aft', V.aft, V.s1, ZBS.vm === 'lv' ? 'المستوى المختار' : 'بعد نزول ' + zbN(V.kg) + ' كجم') + '</div></div>'
@@ -16855,7 +16925,7 @@ function zbFig(A, T) {
   var note = g ? '<b>' + ZB.SEGN[sel] + '</b> <small>' + (cli ? '' : 'عضل ' + zbN(g.lp, 0) + '% • دهون ' + (g.est ? zbSt(g.fs) : zbN(g.fp, 0) + '%')) + '</small><br>' + esc(cli ? T.seg[sel].cli : T.seg[sel].pro) : '<b>اضغط على أي جزء</b> في الجسم عشان تشوف تحليله.';
   return '<div class="zbfig" role="region" aria-label="مجسم الجسم"><div class="zbfh"><div class="zbseg2" role="group" aria-label="الشكل">' + b('zbFm', 'pair', ZBS.fm === 'pair', 'الآن والمستهدف') + b('zbFm', 'now', ZBS.fm === 'now', 'الآن') + b('zbFm', 'ideal', ZBS.fm === 'ideal', 'المستهدف') + b('zbFm', 'morph', ZBS.fm === 'morph', 'تحوّل') + '</div>'
     + '<div class="zbviews">' + b('zbRot', '0', false, 'أمام') + b('zbRot', '1.5708', false, 'جنب') + b('zbRot', '3.1416', false, 'ضهر') + '</div></div>'
-    + '<div class="zbcvb">' + ZB.slot('pro-body', 'body', ZB.cfg['pro-body'].cfg) + (ZBS.fm === 'pair' ? '<span class="zbtagl r">الآن</span><span class="zbtagl l">المستهدف</span>' : '') + '</div>'
+    + '<div class="zbcvb">' + ZB.slot('pro-body', 'body', ZB.cfg['pro-body'].cfg) + (ZBS.fm === 'pair' ? '<span class="zbtagl r">الآن</span><span class="zbtagl l">المستهدف</span>' : '') + '</div><small class="zbcr" dir="auto">' + ZB.CREDIT + '</small>'
     + '<div class="zbff">' + (ZBS.fm === 'morph' ? '<label class="zbrng">الآن <input type="range" min="0" max="100" value="' + Math.round(ZBS.t * 100) + '" data-zr="t" aria-label="من الآن للمستهدف"> المستهدف</label>' : '')
     + '<div class="zbseg2 sm" role="group" aria-label="الطبقة">' + b('zbLay', 'm', ZBS.lay === 'm', 'العضل') + b('zbLay', 'f', ZBS.lay === 'f', 'الدهون') + b('zbLay', 'b', ZBS.lay === 'b', 'الاتنين') + '</div>'
     + '<div class="zbseg2 sm" role="group" aria-label="الألوان">' + b('zbPal', 'state', ZBS.pal === 'state', 'ألوان الحالة') + b('zbPal', 'anat', ZBS.pal === 'anat', 'تشريحي') + '</div>'

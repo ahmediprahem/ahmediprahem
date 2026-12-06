@@ -25,3 +25,5 @@
 .zbxc{display:grid;gap:2px;text-align:center;padding:8px;border-radius:var(--r3);border:2px solid transparent;background:var(--glass);font-size:13px}.zbxc[aria-pressed=true]{border-color:#c6f04d}.zbxc svg{width:100%;height:auto}
 .zbnx{margin:14px 0 10px;padding:10px 12px;border-radius:var(--r3);background:var(--glass)}.zbnx p{margin:4px 0 0;line-height:1.7;color:var(--mut)}
 .zbsh .sb>*{flex-shrink:0}.zbcv,.zbv3,.zbcm{flex:none}
+
+.zbcr{display:block;font-size:10px;line-height:1.5;opacity:.6;margin-top:4px;text-align:center}
