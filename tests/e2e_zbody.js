@@ -18,6 +18,19 @@ const SEG = { lean: { ra: { kg: 3.9, pct: 108 }, la: { kg: 3.75, pct: 104 }, tr:
   const lo = await d.evaluate(() => ZBPRO.local('Weight 84.6 kg (61.2~82.8)\nSkeletal Muscle Mass 35.2\nPercent Body Fat 26.8 %\nVisceral Fat Level 11\nECW/TBW 0.382\n2026.12.04'));
   assert.deepStrictEqual([lo.v.w, lo.v.smm, lo.v.pbf, lo.v.vfl, lo.v.ecwr, lo.date], [84.6, 35.2, 26.8, 11, 0.382, '2026-12-04']);
   ok('تبويب «زنها بودي» في ملف العميل: رفع صورة/PDF، والتجهيل قبل أي إرسال (الاسم والهوية والهاتف والبريد)، وقراءة محلية بديلة');
+  // 2.32 قصاصة ورقة InBody للمساعد: الورقة كلها من أول قسم لحد قبل «History»، بلا صف الرأس (الاسم/ID)، وأي سطر شخصي جوّاها يتغطّى
+  const cr = await d.evaluate(() => {
+    const cv = document.createElement('canvas'); cv.width = 1000; cv.height = 3000; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 1000, 3000);
+    const ln = (t, x0, y0, x1, y1) => ({ t, b: { x0, y0, x1, y1 } });
+    const L = [ln('ID 0544547929 Height 173cm Age 40 Gender Male Test Date / Time', 0, 100, 900, 160), ln('Body Composition Analysis', 20, 200, 500, 240), ln('Weight 76.9', 20, 400, 400, 440),
+      ln('Segmental Lean Analysis 3.55kg 108.6%', 20, 1500, 600, 1540), ln('Mobile 01012345678', 600, 1800, 900, 1840), ln('Body Composition History', 20, 2600, 600, 2640)];
+    const c = ZBPRO.crop({ all: [{ cv, lines: L }], crop: null }); if (!c) return null;
+    return new Promise((res) => { const im = new Image(); im.onload = () => { const k = document.createElement('canvas'); k.width = im.width; k.height = im.height; const x = k.getContext('2d'); x.drawImage(im, 0, 0); const px = (a, b) => x.getImageData(a, b, 1, 1).data[0];
+      res({ w: im.width, h: im.height, kb: Math.round(c.b64.length / 1024), mask: px(750, 1820 - 188), data: px(200, 420 - 188), seg: px(300, 1520 - 188) }); }; im.src = c.url; });
+  });
+  assert(cr && cr.w === 1000 && Math.abs(cr.h - (2594 - 188)) <= 2, JSON.stringify(cr)); assert(cr.mask > 230 && cr.data < 40 && cr.seg < 40, 'سطر شخصي متغطّي والبيانات ظاهرة: ' + JSON.stringify(cr));
+  assert.strictEqual(await d.evaluate(() => ZBPRO.crop({ all: [], crop: { b64: 'x' } }).b64), 'x', 'من غير سطور مقروءة ← القصاصة القديمة');
+  ok('قصاصة InBody للمساعد: الورقة كلها (من «Body Composition» لحد قبل «History») بلا صف الرأس، والسطر الشخصي جوّاها متغطّي');
   // ===== 2) إدخال يدوي ← التحليل
   await d.click('[data-a="zbManual"]'); await d.waitForSelector('#zbv_w');
   await d.fill('#zbv_w', '84.6'); await d.locator('#zbv_w').dispatchEvent('change'); await d.waitForSelector('.zbfind');

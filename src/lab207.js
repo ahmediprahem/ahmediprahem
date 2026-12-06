@@ -60,7 +60,7 @@ function lb7Ocr(canvases, best) {
   }).then(function (w) {
     var out = []; return w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' }).then(function () {
       var ch = Promise.resolve(); canvases.forEach(function (cv) { ch = ch.then(function () { return w.recognize(cv, {}, best ? { text: true, blocks: true } : undefined).then(function (r) { out.push(best ? { t: r.data.text || '', cv: cv, lines: lb7Lines(r.data) } : r.data.text || ''); }); }); }); return ch;
-    }).then(function () { w.terminate(); if (best) { var bi = 0; out.forEach(function (o, i) { if (lb7Score(o.t) > lb7Score(out[bi].t)) bi = i; }); return { t: out[bi].t, by: 'ocr', crop: lb7Crop(out[bi]) }; } return out.join('\n'); }, function (e) { w.terminate(); throw e; });
+    }).then(function () { w.terminate(); if (best) { var bi = 0; out.forEach(function (o, i) { if (lb7Score(o.t) > lb7Score(out[bi].t)) bi = i; }); return { t: out[bi].t, by: 'ocr', crop: lb7Crop(out[bi]), all: out }; } return out.join('\n'); }, function (e) { w.terminate(); throw e; });
   });
 }
 function lb7ImgEl(blob) { return new Promise(function (res, rej) { var u = URL.createObjectURL(blob), im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { rej(new Error('تعذّر فتح الصورة')); }; im.src = u; LB7.img = u; }); }
