@@ -1,0 +1,71 @@
+// 2.30 «زنها بودي» (موافقة المالك 2026-12-06): تبويب في ملف العميل بـ«زنها Pro» ← تحليل وقراءات ومجسم الآن/المستهدف وحشوية ← اعتماد وتطبيق ← طباعة A4 ← إرسال لـ«زنها» (نسخة العميل فقط)
+const assert = require('assert'), linked = require('./hx_link_helper');
+let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
+const V = { w: 84.6, smm: 35.2, bfm: 22.7, pbf: 26.8, ffm: 61.9, vfl: 11, ecwr: 0.382, pa: 6.1, bmr: 1790 };
+const SEG = { lean: { ra: { kg: 3.9, pct: 108 }, la: { kg: 3.75, pct: 104 }, tr: { kg: 27.4, pct: 101 }, rl: { kg: 9.6, pct: 86 }, ll: { kg: 9.5, pct: 85 } }, fat: { tr: { kg: 11.8, pct: 210 }, ra: { pct: 120 }, la: { pct: 121 }, rl: { pct: 118 }, ll: { pct: 119 } } };
+(async () => {
+  const { d, m, cPoll, C, close } = await linked('zbody', errs);
+  // ===== 1) التبويب ومصادر القراءة
+  await d.evaluate(() => DPApp.A.tab('body')); await d.waitForSelector('.zbsrc');
+  assert(await d.locator('main .cftabs [data-v="body"]').count() === 1, 'تبويب «زنها بودي» في شريط ملف العميل');
+  assert(/ارفع صورة أو PDF/.test(await d.textContent('.zbsrc')) && await d.locator('#zbFile').count() === 1);
+  const de = await d.evaluate(() => ZBPRO.deid('InBody770\nID 0123AB Height 178cm Age 32 Gender Male\nName: Mohamed Ali Tel 01012345678\nWeight 84.6 kg\nmohamed@x.com 22.7'));
+  assert(!/Mohamed|0123AB|01012345678|@/.test(de) && /Weight 84\.6/.test(de) && /Height 178/.test(de), de);
+  const lo = await d.evaluate(() => ZBPRO.local('Weight 84.6 kg (61.2~82.8)\nSkeletal Muscle Mass 35.2\nPercent Body Fat 26.8 %\nVisceral Fat Level 11\nECW/TBW 0.382\n2026.12.04'));
+  assert.deepStrictEqual([lo.v.w, lo.v.smm, lo.v.pbf, lo.v.vfl, lo.v.ecwr, lo.date], [84.6, 35.2, 26.8, 11, 0.382, '2026-12-04']);
+  ok('تبويب «زنها بودي» في ملف العميل: رفع صورة/PDF، والتجهيل قبل أي إرسال (الاسم والهوية والهاتف والبريد)، وقراءة محلية بديلة');
+  // ===== 2) إدخال يدوي ← التحليل
+  await d.click('[data-a="zbManual"]'); await d.waitForSelector('#zbv_w');
+  await d.fill('#zbv_w', '84.6'); await d.locator('#zbv_w').dispatchEvent('change'); await d.waitForSelector('.zbfind');
+  await d.evaluate((a) => { const S = ZBPRO.state(); S.sc.v = a.V; S.sc.seg = a.SEG; S.sc.date = '2026-12-04'; S.sc.age = 32; S.sc.height = 178; S.sc.sex = 'm'; S.o.goal = 'gain'; DPApp.A.zbVw('pro'); }, { V, SEG });
+  await d.waitForSelector('.zbstrat, .zbst');
+  const A = await d.evaluate(() => { const a = ZBPRO.analyze(); return { mode: a.mode, kcal: a.e.kcal, pr: a.e.protein, katch: a.e.katch, t: a.t, legs: a.segs.rl.ms, tr: a.segs.tr.fs, strat: a.strat.map((s) => s.id) }; });
+  assert.strictEqual(A.mode, 'recomp', 'زيادة عضل مع دهون عالية ← إعادة تشكيل أولاً'); assert.deepStrictEqual(A.strat.slice(0, 2), ['recomp', 'surplus']); assert.strictEqual(A.katch, Math.round(370 + 21.6 * 61.9));
+  assert.strictEqual(A.legs, 'lo'); assert.strictEqual(A.tr, 'hi'); assert(A.t.w < 84.6 && A.t.pbf === 18, JSON.stringify(A.t));
+  const st = await d.textContent('.zbst'); assert(/Barakat 2020/.test(st) && /Iraki 2019/.test(st) && /الدليل: قوي نسبياً/.test(st));
+  assert(await d.locator('.zbfig .zb3d canvas, .zbfig .zb3d svg').count() === 1, 'المجسم (WebGL أو بديل SVG)');
+  assert(/الآن والمستهدف/.test(await d.textContent('.zbfig')));
+  ok('التحليل: «زيادة عضل» مع دهون 26.8% ← «ابدأ بإعادة التشكيل» (Barakat 2020) ثم زيادة تدريجية (Iraki 2019)، BMR بثلاث طرق، الرجلين أقل من المعدل، والمجسم الآن والمستهدف');
+  // الحشوية: بالكيلو وبالمستوى، والأعضاء ثابتة
+  const v0 = await d.textContent('.zbxc[data-v="1"]'); await d.locator('[data-zr="vkg"]').fill('2'); await d.waitForTimeout(80);
+  const v1 = await d.textContent('.zbxc[data-v="1"]'); assert(v0 !== v1 && /بعد نزول 2 كجم/.test(v1), v1);
+  await d.click('[data-a="zbVm"][data-v="lv"]'); await d.locator('[data-zr="vlv"]').fill('6'); await d.waitForTimeout(80); assert(/مستوى 6\b/.test(await d.textContent('.zbxc[data-v="1"]')));
+  assert(!/تقريبي|تجريبي/.test(await d.textContent('.zbvc')), 'بلا كلمة تقريبي/تجريبي (قرار المالك)');
+  ok('الدهون الحشوية: تحكم بالكيلو (تنبؤ) وبالمستوى (يدوي) والمقطع العرضي يتغير، بلا «تقريبي/تجريبي»');
+  // نسخة العميل تخفي ما لا يهمه
+  await d.evaluate(() => DPApp.A.zbVw('cli')); await d.waitForSelector('.zbroot.zbcli');
+  for (const s of ['#zbv_ecwr', '#zbv_pa', '.zbe', '.zbst', '.zbconf']) assert(!(await d.locator(s).first().isVisible()), 'ظاهر في نسخة العميل: ' + s);
+  await d.evaluate(() => DPApp.A.zbVw('pro'));
+  ok('نسخة العميل: بلا ثقة القراءة ولا ECW/TBW ولا زاوية الطور ولا طرق BMR ولا المراجع');
+  // ===== 3) الطباعة A4
+  await d.click('[data-a="zbPrint"]'); await d.waitForSelector('.zbdlg .zba4');
+  let a4 = await d.textContent('.zba4'); assert(/زنها بودي/.test(a4) && /ECW\/TBW/.test(a4) && /Katch/.test(a4) && /الدهون الحشوية: الآن والمستهدف/.test(a4));
+  await d.click('[data-a="zbPv"][data-v="cli"]'); a4 = await d.textContent('.zba4'); assert(!/ECW|Katch|Barakat|دقة القراءة/.test(a4) && /رسالة من أخصائيك/.test(a4), a4.slice(0, 400));
+  await d.click('[data-a="zbPc"][data-v="bw"]'); assert(await d.locator('.zba4.bw').count() === 1); assert(/url\(#zbp-|url\(#hv/.test(await d.innerHTML('.zba4')), 'نقوش بدل الألوان');
+  await d.click('[data-a="zbPrintX"]'); await d.waitForSelector('.zbdlg', { state: 'detached' });
+  ok('طباعة A4: نسخة الأخصائي (ECW وBMR والمراجع) ونسخة العميل بدونها، وألوان أو أبيض وأسود بالنقوش');
+  // ===== 4) اعتماد وتطبيق
+  await d.click('[data-a="zbApply"]'); await d.waitForSelector('.toast:has-text("اتعتمد")');
+  const c = await C(); assert.strictEqual(c.med.body.length, 1); const vis = c.med.visits.find((x) => x.src === 'zb'); assert(vis && vis.w === 84.6 && vis.bf === 26.8 && vis.mm === 35.2 && vis.visc === 11 && vis.mf === 1);
+  assert.strictEqual(c.weight, 84.6); assert.strictEqual(c.bf, 26.8); assert.strictEqual(c.kcalManual, A.kcal); assert.strictEqual(c.proRef, 'actual'); assert(Math.abs(c.proGkg * 84.6 - A.pr) < 1);
+  assert((c.appts || []).some((x) => /InBody/.test(x.note) && x.d === '2027-01-15'), JSON.stringify(c.appts));
+  ok('«اعتماد وتطبيق»: الفحص في الملف الطبي (زيارة InBody)، الوزن والدهون، السعرات والبروتين على الخطة، وموعد القياس الجاي بعد 6 أسابيع');
+  // ===== 5) الإرسال لـ«زنها» — نسخة العميل فقط
+  const pl = await d.evaluate(() => ZBPRO.payload()); const pj = JSON.stringify(pl);
+  assert(!/ecwr|"pa"|katch|mif|Barakat|Iraki|conf|flags|coach/.test(pj), pj.slice(0, 500)); assert(pl.fig && pl.fig.s.tr && pl.v && pl.tx.seg.rl);
+  await d.click('[data-a="zbSend"]'); await d.waitForSelector('.toast:has-text("وصل «زنها بودي»")'); await cPoll();
+  const z = await m.evaluate(() => JSON.parse(JSON.stringify(window.HissatiApp.state().zbody || [])));
+  assert.strictEqual(z.length, 1); assert.strictEqual(z[0].k.w, 84.6); assert(z[0].v && z[0].v.lv0 === 11 && z[0].v.aft === 6); assert.strictEqual(z[0].next, '2027-01-15');
+  ok('الإرسال: رسالة مشفّرة بنسخة العميل فقط (متجه المجسم، 4 مؤشرات، الحشوية، رسايلك، القياس الجاي) — بلا أرقام وأدوات الأخصائي');
+  // ===== 6) «زنها»: الكارت والورقة
+  await m.click('[data-act="tab"][data-v="today"]'); await m.waitForSelector('.zbban'); await m.click('.zbban [data-act="zbOpen"]'); await m.waitForSelector('.zbsh .zb3d');
+  assert(await m.locator('.zbsh .zb3d canvas, .zbsh .zb3d svg').count() >= 1); const sh = await m.textContent('.zbsh');
+  assert(/الدهون اللي حوالين أعضائك/.test(sh) && /القياس الجاي/.test(sh) && /ابعت ورقة InBody لأخصائيك/.test(sh) && !/ECW|Katch|زاوية الطور/.test(sh), sh.slice(0, 300));
+  await m.click('.zbsh [data-act="zbFm"][data-v="ideal"]'); assert.strictEqual(await m.getAttribute('.zbsh [data-act="zbFm"][data-v="ideal"]', 'aria-pressed'), 'true');
+  await m.click('.zbsh [data-act="zbClose"]'); assert.strictEqual(await m.locator('.zbban').count(), 0, 'بعد الفتح يختفي التنبيه');
+  await m.click('[data-act="sub"][data-v="progress"]').catch(() => {}); await m.click('[data-act="sub"][data-v="file"]').catch(() => {});
+  if (await m.locator('.zbc').count()) assert(/زنها بودي/.test(await m.textContent('.zbc')));
+  ok('«زنها»: تنبيه في «اليوم» وورقة فيها المجسم الآن/المستهدف والحشوية ورسايل أخصائيك والقياس الجاي وزر إرسال ورقة InBody — بلا أي أداة للأخصائي');
+  assert.deepStrictEqual(errs, [], errs.join('\n'));
+  console.log('\nنجح', n, 'اختبارات «زنها بودي»'); await close();
+})().catch((e) => { console.log('✘', e && e.stack || e); console.log(errs.join('\n')); process.exit(1); });

@@ -1,0 +1,27 @@
+/* 2.30 «زنها بودي» في «زنها» */
+.zbc .zbch,.zbban{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.zbc .zbch small{display:block;color:var(--mut);font-size:12px}
+.zbc.new{border-color:rgba(198,240,77,.6)}
+.zbcm{display:block;width:100%;margin:8px 0;border-radius:var(--r2);background:radial-gradient(120% 80% at 50% 30%,#165a4c,#0a2e28);color:#fff;padding:6px}
+.zbcm svg{display:block;width:100%;max-height:220px}
+.zbk4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.zbk4 div{background:var(--glass);border-radius:var(--r3);padding:6px 4px;display:grid;gap:2px}.zbk4 b{font-size:17px;font-variant-numeric:tabular-nums}.zbk4 b small{font-size:11px;font-weight:400;margin-inline-start:2px}
+.zbk4 small{font-size:11.5px;color:var(--mut)}.zbk4 i{font-style:normal;font-size:12px;color:#c6f04d}
+.zbk4.big{margin:10px 0}.zbk4.big b{font-size:19px}
+.zbban{flex-wrap:wrap}.zbban b{width:100%}.zbban .dim{flex:1}
+.zbsh .sb{padding-bottom:18px}
+.zbseg{display:flex;gap:2px;background:var(--glass);border-radius:999px;padding:3px;margin-bottom:8px}
+.zbseg button{flex:1;padding:7px 6px;border-radius:999px;font-size:13.5px}.zbseg button[aria-pressed=true]{background:#c6f04d;color:#0d3b33;font-weight:700}
+.zbcv{position:relative;height:min(56vh,400px);border-radius:var(--r2);background:radial-gradient(120% 80% at 50% 30%,#165a4c,#0a2e28);overflow:hidden;color:#fff}
+.zbcv .zb3d{position:absolute!important;inset:0}
+.zbtl{position:absolute;bottom:6px;font-size:13px;font-weight:700;opacity:.85;pointer-events:none}.zbtl.r{right:20%}.zbtl.l{left:18%}
+.zbleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);margin:8px 0}.zbleg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px;background:var(--c)}
+.zbnote{background:var(--glass);border:1px solid var(--line);border-radius:var(--r3);padding:10px 12px;line-height:1.7;min-height:64px}.zbnote b{color:#c6f04d}
+.zbsum{line-height:1.8;margin:10px 0 0;font-size:1.02em}
+.zbchl{list-style:none;margin:6px 0;padding:0}.zbchl li{padding:5px 0;border-bottom:1px dashed var(--line)}.zbchl li.g b{color:var(--mint)}
+.zbh3{margin:16px 0 4px;font-size:1.05em}
+.zbv3{position:relative;height:260px;border-radius:var(--r2);background:radial-gradient(120% 90% at 50% 35%,#1d4a42,#0b221e);overflow:hidden;margin:8px 0}.zbv3 .zb3d{position:absolute!important;inset:0}
+.zbxcs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zbxc{display:grid;gap:2px;text-align:center;padding:8px;border-radius:var(--r3);border:2px solid transparent;background:var(--glass);font-size:13px}.zbxc[aria-pressed=true]{border-color:#c6f04d}.zbxc svg{width:100%;height:auto}
+.zbnx{margin:14px 0 10px;padding:10px 12px;border-radius:var(--r3);background:var(--glass)}.zbnx p{margin:4px 0 0;line-height:1.7;color:var(--mut)}
+.zbsh .sb>*{flex-shrink:0}.zbcv,.zbv3,.zbcm{flex:none}
