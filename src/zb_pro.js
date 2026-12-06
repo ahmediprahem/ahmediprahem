@@ -68,21 +68,32 @@ function zbCrop(r) {
   return r.crop || null;
 }
 function zbStart(c, sc, by) { ZBS.sc = sc; ZBS.tx = null; ZBS.id = 'b' + Date.now().toString(36); ZBS.saved = ''; ZBS.vkg = null; ZBS.vlv = null; ZBS.by = by || ''; ZBS.st = ''; ZBS.sel = null; ZBS.fm = 'pair'; }
+// 2.34 شاشة الانتظار (اختيار المالك: «الجسم بيتملي»): المجسم بيتلوّن من تحت لفوق مع عدّاد 0–100 مربوط بالتقدّم الحقيقي، وسطر بيقول بنعمل إيه
+function zbProg(p, st) {
+  ZBS.prog = Math.max(ZBS.prog || 0, Math.min(100, p)); if (st) ZBS.st = st; var el = document.getElementById('zbload'); if (!el) return;
+  var n = Math.round(ZBS.prog); el.style.setProperty('--p', n + '%'); el.setAttribute('aria-valuenow', n); var a = el.querySelector('.zbldn'), b = el.querySelector('.zbldt'); if (a) a.textContent = n; if (b && st) b.textContent = st;
+}
+function zbLoader(c) {
+  var n = Math.round(ZBS.prog || 0), f = ZB.fig2d({ sex: c && c.sex === 'f' ? 'f' : 'm', s: {} }, { mode: 'ideal', layer: 'b' });
+  return '<div class="zbload" id="zbload" role="progressbar" aria-label="قراءة الفحص" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + n + '" style="--p:' + n + '%"><div class="zbldf" aria-hidden="true"><div class="zbldg">' + f + '</div><div class="zbldc">' + f + '</div></div>'
+    + '<div class="zbldx"><b><span class="zbldn">' + n + '</span><small>%</small></b><p class="zbldt" aria-live="polite">' + esc(ZBS.st || '') + '</p></div></div>';
+}
 function zbRead(c, blob) {
-  var pdf = blob.type === 'application/pdf'; ZBS.st = pdf ? 'جارٍ قراءة ملف PDF على جهازك…' : 'جارٍ قراءة الصورة على جهازك… قد تأخذ ثوانٍ'; ZBS.err = ''; main();
+  var pdf = blob.type === 'application/pdf', creep = 0; ZBS.st = pdf ? 'بنفتح ملف PDF على جهازك…' : 'بنفتح الصورة على جهازك…'; ZBS.err = ''; ZBS.prog = 2; main();
+  var stop = function () { if (creep) clearInterval(creep); creep = 0; };
   if (!pdf) try { if (ZBS.img) URL.revokeObjectURL(ZBS.img); ZBS.img = URL.createObjectURL(blob); } catch (e) { }
   var crop = null;
-  return (pdf ? lb7Pdf(blob) : lb7ImgEl(blob).then(function (im) { return lb7Ocr([lb7Prep(im, 'gray'), lb7Prep(im)], true); })).then(function (r) {
-    var clean = zbDeid(r.t); crop = zbCrop(r); if (clean.replace(/\D/g, '').length < 6) throw new Error('لم أقرأ أرقام كفاية في الورقة. صوّرها من قريب وبإضاءة كويسة ومن غير ميل.');
+  return (pdf ? (zbProg(20, 'بنقرا الأرقام من الملف على جهازك…'), lb7Pdf(blob)) : lb7ImgEl(blob).then(function (im) { zbProg(5, 'بنقرا الأرقام من الورقة على جهازك…'); return lb7Ocr([lb7Prep(im, 'gray'), lb7Prep(im)], true, function (f) { zbProg(5 + f * 75); }); })).then(function (r) {
+    zbProg(82, 'بنخفي الاسم والبيانات الشخصية…'); var clean = zbDeid(r.t); crop = zbCrop(r); if (clean.replace(/\D/g, '').length < 6) throw new Error('لم أقرأ أرقام كفاية في الورقة. صوّرها من قريب وبإضاءة كويسة ومن غير ميل.');
     var linked = typeof HX !== 'undefined' && HX.st && HX.st.ident;
     if (!linked) { ZBS.err = 'اربط «زنها Pro» بالمحطة للقراءة الذكية؛ دي قراءة محلية — راجع كل رقم.'; return { j: zbLocal(clean), by: 'local' }; }
-    ZBS.st = 'جارٍ ترتيب الأرقام بالمساعد (أرقام الورقة فقط، من غير اسم)…'; main();
+    zbProg(86, 'بنرتّب الأرقام بالمساعد (أرقام الورقة بس، من غير اسم)…'); creep = setInterval(function () { zbProg((ZBS.prog || 86) + (97 - (ZBS.prog || 86)) * 0.08); }, 400);
     return lb7Post('/v1/ai/food', crop ? { mode: 'inbody', text: clean, img: crop.b64, mime: 'image/jpeg' } : { mode: 'inbody', text: clean })
       .then(function (j) { return { j: j, by: j.vis ? 'aiv' : 'ai' }; }, function (e) { ZBS.err = 'تعذّر المساعد (' + e.message + ')؛ دي قراءة محلية — راجع كل رقم.'; return { j: zbLocal(clean), by: 'local' }; });
   }).then(function (r) {
-    var sc = zbMerge(c, r.j); if (Object.keys(sc.v).length < 3) { ZBS.err = (ZBS.err ? ZBS.err + ' ' : '') + 'قريت أرقام قليلة؛ كمّلها بإيدك.'; }
+    stop(); zbProg(100, 'بنراجع الحسابات… خلصنا ✓'); ZBS.prog = null; var sc = zbMerge(c, r.j); if (Object.keys(sc.v).length < 3) { ZBS.err = (ZBS.err ? ZBS.err + ' ' : '') + 'قريت أرقام قليلة؛ كمّلها بإيدك.'; }
     zbStart(c, sc, r.by); main(); toast('✓ اتقرت الورقة — راجع الأرقام قبل الاعتماد');
-  }).catch(function (e) { ZBS.st = ''; ZBS.err = e.message || 'تعذّرت القراءة'; main(); });
+  }).catch(function (e) { stop(); ZBS.st = ''; ZBS.prog = null; ZBS.err = e.message || 'تعذّرت القراءة'; main(); });
 }
 // ---------- الواجهة
 function zbN(x, d) { return ZB.fmt(x, d); }
@@ -97,7 +108,7 @@ function zbSrc(c) {
     + (im.length ? '<h4>صور InBody من «زنها»</h4><div class="zbims">' + im.map(function (q) { return '<button class="zbim" data-a="zbImg" data-v="' + esc(q.id) + '" aria-label="اقرأ صورة InBody بتاريخ ' + mdDate(q.ts) + '"><img alt="" src="' + q.img + '"><span>' + mdDate(q.ts) + '</span></button>'; }).join('') + '</div>' : '')
     + (docs.length ? '<h4>ملفات من المحادثة</h4><div class="zbdocs">' + docs.map(function (m) { return '<button class="sec sm" data-a="zbDoc" data-v="' + esc(String(m.ts)) + '">' + IC('file') + ' ' + esc((m.doc.nm || (m.doc.m === 'application/pdf' ? 'PDF' : 'صورة')).slice(0, 30)) + ' • ' + mdDate(m.ts) + '</button>'; }).join('') + '</div>' : '')
     + (L.length ? '<h4>فحوصات محفوظة</h4><div class="zbdocs">' + L.slice().reverse().map(function (r) { return '<button class="sec sm' + (r.id === ZBS.saved ? ' on' : '') + '" data-a="zbOpen" data-v="' + esc(r.id) + '">' + esc(r.sc.date || '') + ' • ' + zbN(ZB.num(r.sc.v.w)) + ' كجم</button>'; }).join('') + '</div>' : '')
-    + (ZBS.st ? '<p class="zbbusy" role="status"><span class="zbspin"></span>' + esc(ZBS.st) + '</p>' : '') + (ZBS.err ? '<p class="zberr" role="alert">' + esc(ZBS.err) + '</p>' : '') + '</div>';
+    + (ZBS.prog != null ? zbLoader(c) : ZBS.st ? '<p class="zbbusy" role="status"><span class="zbspin"></span>' + esc(ZBS.st) + '</p>' : '') + (ZBS.err ? '<p class="zberr" role="alert">' + esc(ZBS.err) + '</p>' : '') + '</div>';
 }
 function zbKpis(A, cli) {
   var cm = {}; (A.cmp || []).forEach(function (q) { cm[q.k] = q; });
@@ -192,6 +203,24 @@ function zbFig(A, T) {
     + '<div class="zbnote" aria-live="polite">' + note + '</div></div></div>';
 }
 function zbPick(s) { ZBS.sel = s; var c = cur(), A = c && zbA(c); if (!A) return; var n = document.querySelector('.zbnote'), T = zbTx(A), g = s ? A.segs[s] : null, cli = ZBS.vw === 'cli'; if (n) n.innerHTML = g ? '<b>' + ZB.SEGN[s] + '</b> <small>' + (cli ? '' : 'عضل ' + zbN(g.lp, 0) + '% • دهون ' + (g.est ? zbSt(g.fs) : zbN(g.fp, 0) + '%')) + '</small><br>' + esc(cli ? T.seg[s].cli : T.seg[s].pro) : '<b>اضغط على أي جزء</b> في الجسم عشان تشوف تحليله.'; }
+// 2.34 ملخص الفحص في أول النتيجة (للأخصائي): الأهم، العضل، اللي اتغيّر، سلامة القراءة، و«ركّز مع العميل على» —
+// كله من التحليل الموجود ونصوص التنبيهات والاستراتيجيات المعتمدة في قواعد «زنها بودي»؛ لا أرقام ولا نصائح جديدة.
+function zbSum(A) {
+  var S = A.segs, N = ZB.SEGN, top = [], low = [], ch = [], i;
+  ZB.SEGS.forEach(function (s) { var g = S[s]; if (g && !g.est && g.fs === 'hi') top.push('دهون ' + N[s] + ' عالية (' + zbN(g.fp) + '%)'); if (g && g.ms === 'lo') low.push(N[s]); });
+  if (A.v.vfl != null) top.push('الحشوية ' + zbN(A.v.vfl, 0) + ' ' + (A.st.vfl === 'hi' ? 'عالية' : 'طبيعي'));
+  if (A.v.pbf != null) top.unshift('نسبة الدهون ' + zbN(A.v.pbf) + '% (' + zbSt(A.st.pbf) + ')');
+  var CM = { w: ['الوزن', 'كجم'], bfm: ['الدهون', 'كجم'], smm: ['العضل', 'كجم'], pbf: ['نسبة الدهون', '%'], vfl: ['الحشوية', ''] };
+  (A.cmp || []).forEach(function (q) { if (CM[q.k] && q.d) ch.push(CM[q.k][0] + ' ' + (q.d > 0 ? '+' : '−') + zbN(Math.abs(q.d)) + ' ' + CM[q.k][1] + (q.real ? '' : ' (جوّه هامش الجهاز)')); });
+  var foc = []; if (A.chk.length) foc.push('راجع الأرقام المعلّمة بالأحمر مع الورقة قبل الكلام');
+  (A.flags || []).forEach(function (f) { foc.push(f.t); }); (A.strat || []).forEach(function (s) { foc.push(s.t); });
+  var row = function (l, t) { return t ? '<div class="zbsr"><span>' + l + '</span><b>' + t + '</b></div>' : ''; };
+  return '<div class="ucard zbp zbsum"><h3>ملخص الفحص <small>' + esc(ZBS.sc.date || '') + '</small></h3>'
+    + row('الأهم', esc(top.slice(0, 3).join(' • '))) + row('العضل', ZB.SEGS.some(function (s) { return S[s] && !S[s].est && S[s].ms; }) ? (low.length ? 'أقل من المعدل في: ' + esc(low.join('، ')) : 'طبيعي في الأجزاء الخمسة') : '')
+    + row('اتغيّر', A.cmp && A.cmp.length ? esc(ch.slice(0, 3).join(' • ') || 'مفيش تغيير يُذكر') : 'أول فحص — مفيش مقارنة')
+    + row('القراءة', A.chk.length ? '<span class="zbsw">⚠ ' + A.chk.length + (A.chk.length > 1 ? ' ملاحظات' : ' ملاحظة') + ' — راجع الخانات الحمرا</span>' : '<span class="zbsk">سليمة ✓</span>')
+    + (foc.length ? '<div class="zbsf"><span>ركّز مع العميل على</span><ol>' + foc.slice(0, 3).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' : '') + '</div>';
+}
 function zbTab(c) {
   zbC(); if (typeof ZB === 'undefined') return '<div class="ucard">تعذّر تحميل «زنها بودي».</div>';
   if (!ZBS.sc) return '<div class="zbroot">' + zbSrc(c) + '</div>';
@@ -203,7 +232,7 @@ function zbTab(c) {
   var apply = cli ? '' : '<div class="ucard zbp zbap"><h3>اعتماد وتطبيق</h3><label class="zbck"><input type="checkbox" data-zap="w"' + (ZBS.ap.w ? ' checked' : '') + '>حدّث الوزن (' + zbN(A.v.w) + ') ونسبة الدهون (' + zbN(A.v.pbf) + '%) في بيانات العميل</label>'
     + '<label class="zbck"><input type="checkbox" data-zap="kc"' + (ZBS.ap.kc ? ' checked' : '') + '>طبّق السعرات (' + (A.e.kcal || '—') + ') والبروتين (' + (A.e.protein || '—') + ' جم) على الخطة</label>'
     + '<label class="zbck"><input type="checkbox" data-zap="ap"' + (ZBS.ap.ap ? ' checked' : '') + '>احجز القياس الجاي ' + A.next + '</label><p class="small dim">الفحص نفسه بيتحفظ في الملف الطبي دايماً (InBody والزيارات).</p></div>';
-  return '<div class="zbroot' + (cli ? ' zbcli' : '') + '">' + head + '<div class="zbwrap"><div class="zbcol">' + find + zbReadings(A) + zbInputs(A) + zbChange(A) + zbFlags(A) + zbEnergy(A) + zbStrat(A) + zbViscCard(A) + zbTxCard(A, T) + zbNext(A) + apply + '</div>' + zbFig(A, T) + '</div>'
+  return '<div class="zbroot' + (cli ? ' zbcli' : '') + '">' + head + '<div class="zbwrap"><div class="zbcol">' + (cli ? '' : zbSum(A)) + find + zbReadings(A) + zbInputs(A) + zbChange(A) + zbFlags(A) + zbEnergy(A) + zbStrat(A) + zbViscCard(A) + zbTxCard(A, T) + zbNext(A) + apply + '</div>' + zbFig(A, T) + '</div>'
     + '</div>';
 }
 // ---------- الطباعة A4 (ألوان أو أبيض وأسود بالنقوش؛ نسخة الأخصائي أو العميل)
@@ -336,4 +365,4 @@ CF_G.splice(3, 0, ['body', 'زنها بودي', 'scale', ['body']]);
 cfBody = (function (f) { return function (c) { return S.tab === 'body' ? zbTab(c) : f.apply(this, arguments); }; })(cfBody);
 // زر «اقرأ في زنها بودي» في قسم صور InBody بالوسائط
 mdTab = (function (f) { return function (c) { var h = f.apply(this, arguments); return h.replace('🧬 صور InBody</h3>', '🧬 صور InBody <button class="sec sm" data-a="tab" data-v="body">' + IC('scale') + ' حلّلها في «زنها بودي»</button></h3>'); }; })(mdTab);
-window.ZBPRO = { state: function () { return ZBS; }, analyze: function () { var c = cur(); return c && zbA(c); }, payload: function () { var c = cur(), Aa = zbA(c); return Aa && zbPayload(c, Aa, zbTx(Aa)); }, read: zbRead, crop: zbCrop, deid: zbDeid, local: zbLocal };
+window.ZBPRO = { state: function () { return ZBS; }, analyze: function () { var c = cur(); return c && zbA(c); }, payload: function () { var c = cur(), Aa = zbA(c); return Aa && zbPayload(c, Aa, zbTx(Aa)); }, read: zbRead, crop: zbCrop, prog: zbProg, sum: zbSum, deid: zbDeid, local: zbLocal };

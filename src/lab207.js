@@ -54,12 +54,12 @@ function lb7Crop(o) {
   return null;
 }
 function lb7Score(t) { var c = lb7Deid(t); return c ? c.split('\n').length + 2 * lb7Local(c).length : 0; }
-function lb7Ocr(canvases, best) {
+function lb7Ocr(canvases, best, onP) {                 // onP(0..1) اختياري: تقدّم القراءة الحقيقي (2.34 شاشة انتظار «زنها بودي»)
   var B = lb7Base(); return lb7Script(B + 'tesseract.min.js', function () { return !!window.Tesseract; }).then(function () {
-    return Tesseract.createWorker('eng', 1, { workerPath: B + 'worker.min.js', corePath: B + (lb7Simd() ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js'), langPath: B, gzip: true, workerBlobURL: location.protocol === 'file:' });
+    return Tesseract.createWorker('eng', 1, { workerPath: B + 'worker.min.js', corePath: B + (lb7Simd() ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js'), langPath: B, gzip: true, workerBlobURL: location.protocol === 'file:', logger: onP ? function (m) { if (m && m.status === 'recognizing text') try { onP((lb7Ocr.k + (m.progress || 0)) / canvases.length); } catch (e) { } } : function () { } });
   }).then(function (w) {
     var out = []; return w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' }).then(function () {
-      var ch = Promise.resolve(); canvases.forEach(function (cv) { ch = ch.then(function () { return w.recognize(cv, {}, best ? { text: true, blocks: true } : undefined).then(function (r) { out.push(best ? { t: r.data.text || '', cv: cv, lines: lb7Lines(r.data) } : r.data.text || ''); }); }); }); return ch;
+      var ch = Promise.resolve(); lb7Ocr.k = 0; canvases.forEach(function (cv, ci) { ch = ch.then(function () { lb7Ocr.k = ci; return w.recognize(cv, {}, best ? { text: true, blocks: true } : undefined).then(function (r) { out.push(best ? { t: r.data.text || '', cv: cv, lines: lb7Lines(r.data) } : r.data.text || ''); }); }); }); return ch;
     }).then(function () { w.terminate(); if (best) { var bi = 0; out.forEach(function (o, i) { if (lb7Score(o.t) > lb7Score(out[bi].t)) bi = i; }); return { t: out[bi].t, by: 'ocr', crop: lb7Crop(out[bi]), all: out }; } return out.join('\n'); }, function (e) { w.terminate(); throw e; });
   });
 }

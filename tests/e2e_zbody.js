@@ -50,6 +50,28 @@ const SEG = { lean: { ra: { kg: 3.9, pct: 108 }, la: { kg: 3.75, pct: 104 }, tr:
   await shot(d, 'verify.png', '.zbrd');
   await d.fill('#zbv_ffm', '61.9'); await d.locator('#zbv_ffm').dispatchEvent('change'); await d.waitForFunction(() => !document.querySelector('.zbrd .zbbad'));
   ok('المراجعة المنطقية في الشاشة: الرقم الغلط وشركاه بالأحمر مع ملاحظة بالحساب، وبالتصحيح تختفي');
+  // 2.34 ملخص الفحص في أول النتيجة (للأخصائي فقط) من التحليل ونصوص التنبيهات/الاستراتيجيات الموجودة
+  await d.waitForSelector('.zbsum'); let sm = await d.textContent('.zbsum');
+  assert(/ملخص الفحص/.test(sm) && /نسبة الدهون 26\.8%/.test(sm) && /دهون الجذع عالية/.test(sm) && /الحشوية 11/.test(sm), sm);
+  assert(/أقل من المعدل في: .*الرجل/.test(sm) && /أول فحص/.test(sm) && /سليمة ✓/.test(sm) && /ركّز مع العميل على/.test(sm), sm);
+  const fx = await d.evaluate(() => { const a = ZBPRO.analyze(); return a.flags.map((f) => f.t).concat(a.strat.map((x) => x.t)).slice(0, 3); });
+  assert.deepStrictEqual(await d.locator('.zbsf li').allTextContents(), fx, '«ركّز على» من نصوص التنبيهات/الاستراتيجيات المعتمدة فقط');
+  assert(await d.evaluate(() => document.querySelector('.zbsum').compareDocumentPosition(document.querySelector('.zbfind')) & 4), 'الملخص قبل بطاقة النتيجة');
+  await d.fill('#zbv_ffm', '51.9'); await d.locator('#zbv_ffm').dispatchEvent('change'); await d.waitForSelector('#zbv_ffm.zbbad');
+  sm = await d.textContent('.zbsum'); assert(/⚠ \d+ ملاحظ/.test(sm) && /راجع الأرقام المعلّمة بالأحمر/.test(await d.textContent('.zbsf li')), sm);
+  await d.fill('#zbv_ffm', '61.9'); await d.locator('#zbv_ffm').dispatchEvent('change'); await d.waitForFunction(() => !document.querySelector('.zbrd .zbbad'));
+  await shot(d, 'summary.png', '.zbsum');
+  await d.click('[data-a="zbPv"][data-v="cli"]').catch(() => {}); await d.evaluate(() => DPApp.A.zbVw('cli')); await d.waitForTimeout(80);
+  assert(!(await d.locator('.zbsum').isVisible().catch(() => false)), 'الملخص مش ظاهر في عرض العميل'); await d.evaluate(() => DPApp.A.zbVw('pro'));
+  ok('ملخص الفحص في أول النتيجة: الأهم والعضل واللي اتغيّر وسلامة القراءة و«ركّز مع العميل على» من النصوص المعتمدة، وللأخصائي بس');
+  // 2.34 شاشة الانتظار «الجسم بيتملي»: عدّاد مربوط بالتقدّم وسطر حالة، ومش بيرجع لورا
+  const ld = await d.evaluate(async () => { const S = ZBPRO.state(), sc = S.sc; S.sc = null; S.prog = 3; S.st = 'بنفتح الصورة على جهازك…'; DPApp.A.tab('body'); await new Promise((r) => setTimeout(r, 60));
+    const el = document.getElementById('zbload'); if (!el) return null; ZBPRO.prog(47, 'بنقرا الأرقام من الورقة على جهازك…'); window.__zbl = el.outerHTML; ZBPRO.prog(47, 'بنقرا الأرقام من الورقة على جهازك…'); ZBPRO.prog(30);
+    const o = { role: el.getAttribute('role'), now: el.getAttribute('aria-valuenow'), n: el.querySelector('.zbldn').textContent, t: el.querySelector('.zbldt').textContent, p: el.style.getPropertyValue('--p'), figs: el.querySelectorAll('svg').length };
+    S.prog = null; S.st = ''; S.sc = sc; DPApp.A.zbVw('pro'); return o; });
+  if (process.env.SHOTS) { await d.evaluate(() => { const S = ZBPRO.state(); S.keep = S.sc; S.sc = null; S.prog = 3; S.st = 'بنقرا الأرقام من الورقة على جهازك…'; DPApp.A.zbVw('pro'); ZBPRO.prog(47); }); await shot(d, 'loader.png', '#zbload'); await d.evaluate(() => { const S = ZBPRO.state(); S.sc = S.keep; S.prog = null; S.st = ''; DPApp.A.zbVw('pro'); }); }
+  assert(ld && ld.role === 'progressbar' && ld.now === '47' && ld.n === '47' && ld.p === '47%' && /بنقرا الأرقام/.test(ld.t) && ld.figs === 2, JSON.stringify(ld));
+  ok('شاشة الانتظار: المجسم بيتلوّن من تحت لفوق، عدّاد % مربوط بالتقدّم (ما بيرجعش لورا) وسطر «بنعمل إيه دلوقتي»');
   // الحشوية: بالكيلو وبالمستوى، والأعضاء ثابتة
   const v0 = await d.textContent('.zbxc[data-v="1"]'); await d.locator('[data-zr="vkg"]').fill('2'); await d.waitForTimeout(80);
   const v1 = await d.textContent('.zbxc[data-v="1"]'); assert(v0 !== v1 && /بعد نزول 2 كجم/.test(v1), v1);
