@@ -167,6 +167,7 @@ function hxQuiz(p) {
 }
 function hxIn(c, p) {                                              // بعد الاعتماد: المتابعة اليومية، الوزن، التفضيلات، الصحة، المحادثة
   var x = c.hx, nm = c.name || x.label || '';
+  if (p.t === 'bk') { if (/^[A-Za-z0-9_-]{43}$/.test(String(p.k)) && /^[A-Za-z0-9_-]{43}$/.test(String(p.r))) x.bk = { k: String(p.k), r: String(p.r), at: +p.ts || Date.now() }; return 0; }   // 2.43 مفتاح نسخة العميل الاحتياطية ورمز استرجاعها (طرفاً لطرف؛ يدخل نسخة الأخصائي)
   if (p.t === 'log' && /^\d{4}-\d{2}-\d{2}$/.test(p.d)) {
     x.logs = x.logs || {}; x.logs[p.d] = { dow: p.dow, pv: p.pv, ck: p.ck || {}, sw: p.sw || {}, note: p.note || {}, skip: p.skip || {}, water: +p.water || 0, done: +p.done || 0, n: +p.n || 0, ts: p.ts, h: p.h && typeof p.h === 'object' && JSON.stringify(p.h).length < 2000 ? p.h : {}, hs: Array.isArray(p.hs) ? p.hs.slice(0, 12).map(String) : [], off: hxOff(p.off), offT: String(p.offT || '').slice(0, 500), sub: +p.sub || 0, pl: p.pl && +p.pl.n > 0 ? { d: Math.max(0, Math.min(+p.pl.d || 0, +p.pl.n)), n: Math.min(40, +p.pl.n) } : null };
     if (p.off && (p.off.sym || p.off.change) && !(x.flags || {})[p.d]) { x.flags = x.flags || {}; x.flags[p.d] = 1; x.unread = (x.unread || 0) + 1; toast('🩺 ' + nm + (p.off.sym ? ' سجّل أعراضاً اليوم' : ' يطلب تعديل النظام')); return 1; }

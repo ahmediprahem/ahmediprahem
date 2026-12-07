@@ -79,5 +79,18 @@ const r2 = (opt) => {
     const Cl = await HXC.genIdentity(), cc = (await c3(Cl, 'POST', '/v1/vm/put', { i: 0, d: 2, c: 'Z' })); if (cc.s === 200) assert.notStrictEqual(md(cc.j.k, 0).type, 'doc/keep', 'العميل لا يصنع نسخة دائمة');
     ok('الفحوص والصوت في R2: الفحص 14 يوماً والصوت 7، والانتهاء والحذف يمسحان من R2 وD1، وبلا R2 كما كان');
   }
+  // 7) 2.43 نسخة العميل: للعميل فقط، حد الحجم والإيقاع، نسختين بالتبادل في R2، وتنحذف لما العميل يتفصل
+  {
+    const e5 = { DB: d1(), MEDIA: r2() }, c5 = mk(e5); W._test.reset(); await c5(D, 'POST', '/v1/register', { sigPub: D.sigPub, encPub: D.encPub, name: 'د' });
+    const tok = HXC.token(), h = await HXC.tokenHash(tok); await c5(D, 'POST', '/v1/invites', { h, label: 'ع' }); const Cl = await HXC.genIdentity(); assert.strictEqual((await c5(Cl, 'POST', '/v1/join', { token: tok, sigPub: Cl.sigPub, encPub: Cl.encPub })).s, 200);
+    const b = { iv: 'A'.repeat(16), c: 'x'.repeat(500), rh: 'R'.repeat(43) };
+    assert.strictEqual((await c5(D, 'POST', '/v1/cbk/put', b)).s, 403, 'للعميل فقط'); assert.strictEqual((await c5(null, 'POST', '/v1/cbk/put', b)).s, 401);
+    assert.strictEqual((await c5(Cl, 'POST', '/v1/cbk/put', { ...b, rh: 'short' })).s, 400); assert.strictEqual((await c5(Cl, 'POST', '/v1/cbk/put', { ...b, c: 'x'.repeat(2000001) })).s, 413);
+    assert.strictEqual((await c5(Cl, 'POST', '/v1/cbk/put', b)).s, 200); assert.strictEqual((await c5(Cl, 'POST', '/v1/cbk/put', b)).s, 429, 'نسخة كل 5 دقائق');
+    e5.DB._raw.prepare("UPDATE kv SET v = json_set(v, '$.at', 1) WHERE k = ?").run('cbk.' + Cl.id); assert.strictEqual((await c5(Cl, 'POST', '/v1/cbk/put', { ...b, c: 'y'.repeat(10) })).s, 200);
+    assert.deepStrictEqual([...e5.MEDIA.M.keys()].sort(), ['cb/' + Cl.id + '/a', 'cb/' + Cl.id + '/b']); assert(JSON.parse(e5.MEDIA.M.get('cb/' + Cl.id + '/b')).c === 'y'.repeat(10));
+    assert.strictEqual((await c5(D, 'POST', '/v1/clients/remove', { cid: Cl.id })).s, 200); assert.strictEqual(e5.MEDIA.M.size, 0); assert(!e5.DB._raw.prepare("SELECT 1 FROM kv WHERE k LIKE 'cbk.%'").get());
+    ok('2.43 نسخة العميل: للعميل فقط، حد الحجم ونسخة كل 5 دقائق، آخر نسختين بالتبادل في R2، وتنحذف كلها لما يتفصل');
+  }
   console.log('\nكل اختبارات خزنة R2 نجحت:', n);
 })().catch((e) => { console.error('✘', e && e.stack || e); process.exit(1); });

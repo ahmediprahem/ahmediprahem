@@ -4166,7 +4166,7 @@ async function poll() {
     if (j.msgs.length) { S.after = mx; await persist(); api('POST', '/v1/ack', { upTo: mx }).catch(() => { }); }
     V.idle = j.msgs.length || ch || out ? 0 : (V.idle || 0) + 1;
     if (ch || !V.online) { V.online = true; render(); }
-    if (j.more) setTimeout(poll, 300);
+    if (j.more) setTimeout(poll, 300); else bkTick();
   } catch (e) { if (e.net) { if (V.online) { V.online = false; render(); } } else if (e.code === 'unknown') { S.removed = true; persist(); render(); } }
   finally { V.polling = false; }
 }
@@ -4251,6 +4251,24 @@ async function xferDone() {                         // الحساب انتقل: 
   try { const reg = swReg && await swReg, sub = reg && await reg.pushManager.getSubscription(); if (sub) { if (S && S.ident) await api('POST', '/v1/push/unsub', { ep: sub.endpoint }).catch(() => { }); await sub.unsubscribe(); } } catch (e) { }
   try { localStorage.removeItem(KEY); } catch (e) { }
   S = null; K = null; sheet = null; V.screen = 'moved'; render();
+}
+// 2.43 نسخة احتياطية مشفّرة تلقائية: مفتاح عشوائي على الجوال يصل الأخصائي وحده (رسالة bk طرفاً لطرف) ومعه رمز الاسترجاع،
+// والمحطة لا تحفظ إلا النص المشفّر وبصمة الرمز. ترفع بعد أي تغيير بحد أقصى مرة كل 10 دقائق، ويُعاد إرسال المفتاح أسبوعياً.
+const BK_GAP = 10 * 60000, BK_RESEND = 7 * 86400000;
+async function bkTick(force) {
+  if (DEMO || !S || !K || !S.cid || S.removed || S.req !== 'approved' || V.bkBusy) return 0; V.bkBusy = true;
+  try {
+    if (!S.bk) { const rnd = () => HXC.b64u(crypto.getRandomValues(new Uint8Array(32))); S.bk = { k: rnd(), r: rnd() }; save(); }
+    if (!S.bk.sent || now() - S.bk.sent > BK_RESEND) { S.bk.sent = now(); send({ t: 'bk', k: S.bk.k, r: S.bk.r }); }
+    if (!force && now() - (S.bk.at || 0) < BK_GAP) return 0;
+    const st = JSON.parse(JSON.stringify(S)); delete st.pushEp; delete st.pushAt; delete st.xferId; st.chat = false; st.bk = { k: S.bk.k, r: S.bk.r };
+    const txt = JSON.stringify(st), dg = async (t) => HXC.b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(t)))), h = await dg(txt);
+    if (h === S.bk.h) { S.bk.at = now(); return 0; }
+    const iv = crypto.getRandomValues(new Uint8Array(12)), key = await crypto.subtle.importKey('raw', HXC.unb64u(S.bk.k), 'AES-GCM', false, ['encrypt']);
+    const c = HXC.b64u(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(txt))));
+    await api('POST', '/v1/cbk/put', { iv: HXC.b64u(iv), c, rh: await dg('cbk.' + S.bk.r) });
+    S.bk.at = now(); S.bk.h = h; save(); return 1;
+  } catch (e) { if (S && S.bk && e && (e.code === 'rate' || e.code === 'big')) S.bk.at = now(); return 0; } finally { V.bkBusy = false; }
 }
 function notify(t, b) { toast(t); try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification(t, { body: b || '', icon: '/icon.png', lang: 'ar', dir: 'rtl' }); } catch (e) { } }
 function handle(p) {
@@ -7759,7 +7777,7 @@ window.ZCX = { list: zcList, poll: zcPoll, board: (id) => GRP.board(S.grp[id].ms
 
 window.addEventListener('online', () => { V.online = true; poll(); });
 window.addEventListener('offline', () => { V.online = false; render(); });
-window.HissatiApp = { pollx: { run: () => poll(), gaps: () => ({ chat: chatGap(), main: mainGap(), idle: V.idle || 0 }), idle: (n) => { V.idle = n; } }, remapLogs, mcLeft, remItems, whDayOk, badge: () => V.badge, wheel: { dayOk: whDayOk, cats: () => whCats().map((i) => whx().cats[i].id), dia: whDia, text: (id, i) => { const ci = whx().cats.findIndex((c) => c.id === id); return whText(ci, i); }, maybe: () => { WHL.shown = false; whMaybe(); }, open: (m) => whOpen(m) }, state: () => S, toast, poll, flush, feed: () => FD, feedLoad: fdLoad, celebrateTest: (id) => celebrate(id), sound: { avail: sndAvail, quiet: sndPrayerQuiet, times: prNow, playing: () => SND.playing, state: () => (SND.ctx ? SND.ctx.state : 'none'), vol: () => snd().vol, level: () => { if (!SND.an) return 0; const b = new Float32Array(SND.an.fftSize); SND.an.getFloatTimeDomainData(b); let t = 0, pk = 0; for (const x of b) { t += x * x; pk = Math.max(pk, Math.abs(x)); } return { rms: Math.sqrt(t / b.length), peak: pk }; } },  alarm: (items) => almShow(items), alarmTick: almTick, alarmFire: almFire, remItems, render, prayTimes, khams: { portions: khPortions, range: khRange, state: khState, rel: khRel, meta: () => QM, cert: khCertCanvas, stats: khStats } };     // للاختبارات
+window.HissatiApp = { bk: (f) => bkTick(f), pollx: { run: () => poll(), gaps: () => ({ chat: chatGap(), main: mainGap(), idle: V.idle || 0 }), idle: (n) => { V.idle = n; } }, remapLogs, mcLeft, remItems, whDayOk, badge: () => V.badge, wheel: { dayOk: whDayOk, cats: () => whCats().map((i) => whx().cats[i].id), dia: whDia, text: (id, i) => { const ci = whx().cats.findIndex((c) => c.id === id); return whText(ci, i); }, maybe: () => { WHL.shown = false; whMaybe(); }, open: (m) => whOpen(m) }, state: () => S, toast, poll, flush, feed: () => FD, feedLoad: fdLoad, celebrateTest: (id) => celebrate(id), sound: { avail: sndAvail, quiet: sndPrayerQuiet, times: prNow, playing: () => SND.playing, state: () => (SND.ctx ? SND.ctx.state : 'none'), vol: () => snd().vol, level: () => { if (!SND.an) return 0; const b = new Float32Array(SND.an.fftSize); SND.an.getFloatTimeDomainData(b); let t = 0, pk = 0; for (const x of b) { t += x * x; pk = Math.max(pk, Math.abs(x)); } return { rms: Math.sqrt(t / b.length), peak: pk }; } },  alarm: (items) => almShow(items), alarmTick: almTick, alarmFire: almFire, remItems, render, prayTimes, khams: { portions: khPortions, range: khRange, state: khState, rel: khRel, meta: () => QM, cert: khCertCanvas, stats: khStats } };     // للاختبارات
 boot();
 // ================= 1.28 مساعد الطعام بالذكاء الاصطناعي في «زنها» (طلب المالك 2026-11-27)
 // زر الكاميرا في رأس «اليوم» وفي بطاقة «تسجيل اليوم» يفتح ورقة بأربعة خيارات: وصف الوجبة، صورة الوجبة، ملصق المعلومات الغذائية (مع تقييم صحي)، التخزين والسلامة.

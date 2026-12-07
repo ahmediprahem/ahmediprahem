@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.60';      // 2.41 سقف يومي إجمالي للذكاء الاصطناعي يضبطه المالك من الإدارة (aicfg)؛ 2.38 «احفظ عندي»: نسخة الأخصائي الدائمة من الفحص (doc/keep)؛ 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
+const VER = '1.61';      // 2.43 نسخة العميل الاحتياطية المشفّرة (/v1/cbk/put)؛ 2.41 سقف يومي إجمالي للذكاء الاصطناعي يضبطه المالك من الإدارة (aicfg)؛ 2.38 «احفظ عندي»: نسخة الأخصائي الدائمة من الفحص (doc/keep)؛ 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
 //      // 2.29 اسأل عن وجبتك (mealqa) وصوّر التلاجة (fridge)
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -23,7 +23,7 @@ const SW_JS = /*HISSATI_SW*/''/*END*/;
 const QURAN_TXT = /*QURAN_TXT*/''/*END*/;                      // 0.58: نص المصحف (Tanzil، بلا تعديل) وخط Amiri Quran؛ يُطلبان عند فتح القارئ فقط ويُحفظان على الجوال
 const QURAN_FONT = /*QURAN_FONT*/''/*END*/;
 const ICONS = /*HISSATI_ICONS*/{}/*END*/;                          // أيقونات التثبيت من المتصفح: icon-192 / icon-512 / maskable-512 / apple-180
-const LIM = { remind: 24, chunk: 900000, chunks: 40, keep: 7, xfer: 1500000, xferTtl: 900, body: 1600000, box: 450000, cat: 300000, label: 80, invitesActive: 300, perHour: 400, inbox: 100, skew: 300, groups: 60, gbox: 12000, gperHour: 600, gpoll: 100, gimg: 330000, gTtl: 30 * 86400, gimgTtl: 7 * 86400, vchunk: 610000, vparts: 10, vTtl: 7 * 86400, dTtl: 14 * 86400, keepParts: 6000, vperHour: 120 };
+const LIM = { remind: 24, chunk: 900000, chunks: 40, keep: 7, xfer: 1500000, xferTtl: 900, body: 1600000, box: 450000, cat: 300000, label: 80, invitesActive: 300, perHour: 400, inbox: 100, skew: 300, groups: 60, gbox: 12000, gperHour: 600, gpoll: 100, gimg: 330000, gTtl: 30 * 86400, gimgTtl: 7 * 86400, vchunk: 610000, vparts: 10, vTtl: 7 * 86400, dTtl: 14 * 86400, keepParts: 6000, cbk: 2000000, cbkGap: 300, vperHour: 120 };
 const enc = new TextEncoder();
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '86400' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
@@ -1058,6 +1058,15 @@ async function api(req, env, url, ctx) {
     await run(db, 'DELETE FROM credtry WHERE uh = ?', J.uh); return json({ ok: true });
   }
   if (p === '/v1/creds/revoke' && method === 'POST') { if (me.role !== 'd') return err(403, 'role', 'للأخصائي فقط'); await run(db, 'DELETE FROM creds WHERE uh = ? AND did = ?', String(J.uh || ''), me.id); return json({ ok: true }); }
+  if (p === '/v1/cbk/put' && method === 'POST') {                  // 2.43 نسخة العميل: نص مشفّر بمفتاح على جواله (يصل أخصائيه فقط طرفاً لطرف)؛ المحطة تحفظ آخر نسختين وبصمة رمز الاسترجاع
+    if (me.role !== 'c') return err(403, 'role', 'للعميل فقط'); const c = String(J.c || ''), iv = String(J.iv || ''), rh = String(J.rh || '');
+    if (!/^[A-Za-z0-9_-]{16}$/.test(iv) || !/^[A-Za-z0-9_-]{43}$/.test(rh) || !c || !/^[A-Za-z0-9_-]+$/.test(c)) return err(400, 'cbk', 'نسخة غير صالحة'); if (c.length > LIM.cbk) return err(413, 'big', 'النسخة أكبر من المسموح');
+    const m = await cbkMeta(db, me.id); if (m && now() - m.at < LIM.cbkGap) return err(429, 'rate', 'في نسخة حديثة');
+    const slot = m && m.s === 'a' ? 'b' : 'a', blob = JSON.stringify({ iv, c }), at = now();
+    if (env.MEDIA) await env.MEDIA.put('cb/' + me.id + '/' + slot, blob); else await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', 'cbd.' + me.id + '.' + slot, blob);
+    await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', 'cbk.' + me.id, JSON.stringify({ s: slot, at, rh, z: c.length, st: env.MEDIA ? 'r2' : 'd1' }));
+    return json({ ok: true, at });
+  }
   if (p === '/v1/vault/put' && method === 'POST') {                // رفع جزء من نسخة؛ عند اكتمال الأجزاء تصبح النسخة التالية وتُحذف الأقدم من 7
     if (me.role !== 'd') return err(403, 'role', 'للأخصائي فقط'); const x = await vauth(J); if (x.e) return x.e;
     const up = String(J.up || ''), idx = +J.idx, n = +J.n, data = String(J.data || '');
@@ -1116,6 +1125,7 @@ async function api(req, env, url, ctx) {
   if (p === '/v1/clients/remove' && method === 'POST') {          // الأخصائي يفصل عميلاً (أو العميل يحذف نفسه): تُحذف بياناته ورسائله من المحطة
     const cid = me.role === 'c' ? me.id : String(J.cid || ''), c = await one(db, 'SELECT did FROM clients WHERE id = ?', cid);
     if (!c || (me.role === 'd' && c.did !== me.id)) return err(404, 'client', 'غير موجود');
+    await cbkDrop(env, db, cid);                                    // 2.43 ونسخته الاحتياطية
     await db.batch([db.prepare('DELETE FROM msgs WHERE rcpt = ? OR sender = ?').bind(cid, cid), db.prepare('DELETE FROM push_subs WHERE id = ?').bind(cid), db.prepare('DELETE FROM remind WHERE id = ?').bind(cid), db.prepare('DELETE FROM xfer WHERE cid = ?').bind(cid), db.prepare('UPDATE posts SET likes = MAX(0, likes - (SELECT COUNT(*) FROM post_likes WHERE pid = posts.id AND uid = ?)), comments = MAX(0, comments - (SELECT COUNT(*) FROM comments WHERE pid = posts.id AND uid = ?))').bind(cid, cid), db.prepare('DELETE FROM post_likes WHERE uid = ?').bind(cid), db.prepare('DELETE FROM comments WHERE uid = ?').bind(cid), db.prepare('DELETE FROM clients WHERE id = ?').bind(cid)]);
     return json({ ok: true });
   }
@@ -1328,6 +1338,8 @@ export async function vMove(env, lim) {                             // نقل ت
   }
   return n;
 }
+async function cbkMeta(db, id) { const r = await one(db, 'SELECT v FROM kv WHERE k = ?', 'cbk.' + id); try { return r ? JSON.parse(r.v) : null; } catch (e) { return null; } }
+async function cbkDrop(env, db, id) { if (env.MEDIA) await env.MEDIA.delete(['cb/' + id + '/a', 'cb/' + id + '/b']).catch(() => { }); await run(db, 'DELETE FROM kv WHERE k IN (?, ?, ?, ?)', 'cbk.' + id, 'cbd.' + id + '.a', 'cbd.' + id + '.b', 'cbka.' + id); }
 const vmTtl = (ty) => ty === 'doc/keep' ? Infinity : ty === 'doc/enc' ? LIM.dTtl : LIM.vTtl;
 async function gcGroups(env) {                                    // مجموعات التحدي: الرسائل 30 يوماً والصور 7 أيام
   const db = env.DB; if (!db) return 0; await init(db); const t = now();
