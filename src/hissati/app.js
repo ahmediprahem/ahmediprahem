@@ -138,9 +138,15 @@ function flush() {
   return flushing;
 }
 // الشات المفتوح: تحقق كل 5 ثوانٍ ما دام ظاهراً (بدل 30 ثانية) فتظهر رسائل الأخصائي فوراً تقريباً
-setInterval(() => { if (S && S.chat && K && !document.hidden && !V.polling) poll(); }, 5000);
+// 2.40 سؤال المحطة بإيقاع متكيّف: في المحادثة 5 ث ثم يتباعد لحد 20 ث لو مفيش جديد، ويرجع 5 ث مع أي رسالة أو لمسة؛
+// وبرّه المحادثة 30 ث، و60 ث بعد 10 مرات بلا جديد، و90 ث لو الإشعارات شغّالة (الإشعار نفسه بيصحّي التطبيق فوراً)
+const chatGap = () => [5, 5, 8, 12, 20][Math.min(V.idle || 0, 4)] * 1000;
+const mainGap = () => (typeof pushState === 'function' && pushState() === 'on' ? 90 : (V.idle || 0) >= 10 ? 60 : 30) * 1000;
+const pollDue = (gap) => now() - (V.pAt || 0) >= gap;
+setInterval(() => { if (S && S.chat && K && !document.hidden && !V.polling && pollDue(chatGap())) poll(); }, 1000);
+['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { if (S && S.chat && (V.idle || 0) > 1) V.idle = 1; }, { passive: true }));
 async function poll() {
-  if (!S || !K || !S.cid || V.polling || S.removed) return; V.polling = true;
+  if (!S || !K || !S.cid || V.polling || S.removed) return; V.polling = true; V.pAt = now(); const out = !!(S.outbox && S.outbox.length);
   try {
     await flush();
     const j = await api('GET', '/v1/inbox?after=' + (S.after || 0)); let mx = S.after || 0, ch = 0;
@@ -151,6 +157,7 @@ async function poll() {
     }
     try { ch += await zcPoll(); } catch (e) { }
     if (j.msgs.length) { S.after = mx; await persist(); api('POST', '/v1/ack', { upTo: mx }).catch(() => { }); }
+    V.idle = j.msgs.length || ch || out ? 0 : (V.idle || 0) + 1;
     if (ch || !V.online) { V.online = true; render(); }
     if (j.more) setTimeout(poll, 300);
   } catch (e) { if (e.net) { if (V.online) { V.online = false; render(); } } else if (e.code === 'unknown') { S.removed = true; persist(); render(); } }
@@ -2599,7 +2606,7 @@ function placeBars() {
   const r = scr.getBoundingClientRect(); let top = r.bottom; scr.querySelectorAll(':scope > .tabbar, :scope > .logbar').forEach((b) => { top = Math.min(top, b.getBoundingClientRect().top); });
   dev.style.setProperty('--bars', Math.max(0, Math.round(r.bottom - top)) + 'px');
 }
-function startLoop() { clearInterval(V.timer); V.timer = setInterval(() => { if (!document.hidden) { poll(); if (now() - FD.at > 5 * 60000) fdLoad().then(render); } }, POLL); poll(); fdLoad().then(render); pushSetup(false).then((st) => { if (st === 'on') render(); remSync(); }); almCheck(); }
+function startLoop() { clearInterval(V.timer); V.timer = setInterval(() => { if (!document.hidden) { if (!S.chat && pollDue(mainGap())) poll(); if (now() - FD.at > 5 * 60000) fdLoad().then(render); } }, 5000); poll(); fdLoad().then(render); pushSetup(false).then((st) => { if (st === 'on') render(); remSync(); }); almCheck(); }
 
 // ---------- رمز الدخول: الإنشاء والفتح
 async function onPin() {
@@ -3132,7 +3139,7 @@ document.addEventListener('input', (e) => {
 /*GRPCL*/
 window.addEventListener('online', () => { V.online = true; poll(); });
 window.addEventListener('offline', () => { V.online = false; render(); });
-window.HissatiApp = { remapLogs, mcLeft, remItems, whDayOk, badge: () => V.badge, wheel: { dayOk: whDayOk, cats: () => whCats().map((i) => whx().cats[i].id), dia: whDia, text: (id, i) => { const ci = whx().cats.findIndex((c) => c.id === id); return whText(ci, i); }, maybe: () => { WHL.shown = false; whMaybe(); }, open: (m) => whOpen(m) }, state: () => S, toast, poll, flush, feed: () => FD, feedLoad: fdLoad, celebrateTest: (id) => celebrate(id), sound: { avail: sndAvail, quiet: sndPrayerQuiet, times: prNow, playing: () => SND.playing, state: () => (SND.ctx ? SND.ctx.state : 'none'), vol: () => snd().vol, level: () => { if (!SND.an) return 0; const b = new Float32Array(SND.an.fftSize); SND.an.getFloatTimeDomainData(b); let t = 0, pk = 0; for (const x of b) { t += x * x; pk = Math.max(pk, Math.abs(x)); } return { rms: Math.sqrt(t / b.length), peak: pk }; } },  alarm: (items) => almShow(items), alarmTick: almTick, alarmFire: almFire, remItems, render, prayTimes, khams: { portions: khPortions, range: khRange, state: khState, rel: khRel, meta: () => QM, cert: khCertCanvas, stats: khStats } };     // للاختبارات
+window.HissatiApp = { pollx: { run: () => poll(), gaps: () => ({ chat: chatGap(), main: mainGap(), idle: V.idle || 0 }), idle: (n) => { V.idle = n; } }, remapLogs, mcLeft, remItems, whDayOk, badge: () => V.badge, wheel: { dayOk: whDayOk, cats: () => whCats().map((i) => whx().cats[i].id), dia: whDia, text: (id, i) => { const ci = whx().cats.findIndex((c) => c.id === id); return whText(ci, i); }, maybe: () => { WHL.shown = false; whMaybe(); }, open: (m) => whOpen(m) }, state: () => S, toast, poll, flush, feed: () => FD, feedLoad: fdLoad, celebrateTest: (id) => celebrate(id), sound: { avail: sndAvail, quiet: sndPrayerQuiet, times: prNow, playing: () => SND.playing, state: () => (SND.ctx ? SND.ctx.state : 'none'), vol: () => snd().vol, level: () => { if (!SND.an) return 0; const b = new Float32Array(SND.an.fftSize); SND.an.getFloatTimeDomainData(b); let t = 0, pk = 0; for (const x of b) { t += x * x; pk = Math.max(pk, Math.abs(x)); } return { rms: Math.sqrt(t / b.length), peak: pk }; } },  alarm: (items) => almShow(items), alarmTick: almTick, alarmFire: almFire, remItems, render, prayTimes, khams: { portions: khPortions, range: khRange, state: khState, rel: khRel, meta: () => QM, cert: khCertCanvas, stats: khStats } };     // للاختبارات
 boot();
 /*AIFOOD*/
 })();
