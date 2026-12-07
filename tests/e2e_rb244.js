@@ -12,7 +12,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const pre = await m.evaluate(async (a) => (await fetch('/v1/cbk/get', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(a) })).status, { cid, r: bk.r });
   assert.strictEqual(pre, 410); ok('بلا ضغطة الأخصائي لا يُسترجع شيء (410)');
   await d.evaluate(() => { window.__wa = []; window.open = (u) => { window.__wa.push(u); return null; }; Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => { window.__clip = t; return Promise.resolve(); } }, configurable: true }); });
-  await d.click('.rail [data-a="zchat"]'); await d.click('[data-a="czOpen"]'); await d.click('[data-a="hxRb"]');
+  await d.click('.rail [data-a="zchat"]'); await d.click('[data-a="czOpen"]'); if (process.env.SHOT) await d.locator('.chh').screenshot({ path: process.env.SHOT + '_btn.png' }); await d.click('[data-a="hxRb"]');
   await d.waitForFunction(() => window.__clip, null, { timeout: 10000 });
   const clip = await d.evaluate(() => window.__clip), wa = await d.evaluate(() => window.__wa[0] || '');
   const link = /(https?:\S+#rb=\S+)/.exec(clip)[1]; assert(link.indexOf('#rb=' + cid + '.' + bk.r + '.' + bk.k) > 0, link); assert(/^https:\/\/wa\.me\//.test(wa) && decodeURIComponent(wa).indexOf(link) > 0);
@@ -20,10 +20,10 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   ok('زر «🔁 رابط استرجاع» في المحادثة يفعّل الاسترجاع 48 ساعة وينسخ الرابط ويفتح واتساب');
   // جوال جديد
   const nctx = await b.newContext({ ...devices['iPhone 13'] }), p = await nctx.newPage(); p.on('pageerror', (e) => errs.push('جوال جديد: ' + e));
-  await p.goto(RELAY + '/' + link.slice(link.indexOf('#'))); await p.waitForSelector('.pad', { timeout: 15000 });
+  await p.goto(RELAY + '/' + link.slice(link.indexOf('#'))); await p.waitForSelector('.pad', { timeout: 15000 }); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '_pin.png' });
   assert.strictEqual(await p.evaluate(() => location.hash), '', 'الرابط يُمسح من شريط العنوان');
   for (const k of '56785678') await p.click(`.pad [data-v="${k}"]`);
-  await p.waitForSelector('.tabbar', { timeout: 15000 });
+  await p.waitForSelector('.tabbar', { timeout: 15000 }); if (process.env.SHOT) { await p.waitForTimeout(800); await p.screenshot({ path: process.env.SHOT + '_home.png' }); }
   const got = await p.evaluate(() => { const r = JSON.parse(localStorage.getItem('hissati_v1') || 'null'); return !!r; });
   assert(got, 'حُفظ الحساب على الجوال الجديد');
   assert(!kv('cbka.' + cid), 'التفعيل استُهلك');
