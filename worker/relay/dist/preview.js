@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.56';      // 2.31 «زنها بودي» التشريحي: «زنها» تقرأ ملف المجسم العام من hessanu/zb (connect-src فقط، بلا بيانات عميل)
+const VER = '1.57';      // 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
 //      // 2.29 اسأل عن وجبتك (mealqa) وصوّر التلاجة (fridge)
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -424,13 +424,13 @@ function aiSchema(mode) {                                            // 1.57: م
 async function adminStats(db) {
   const sum = async (q) => { try { const r = await one(db, q); return (r && +r.b) || 0; } catch (e) { return 0; } }, day = new Date().toISOString().slice(0, 10);
   let size = 0; try { const r = await db.prepare('SELECT 1').run(); size = (r.meta && (r.meta.size_after || r.meta.db_size)) || 0; } catch (e) { }
-  const storage = { vault: await sum('SELECT COALESCE(SUM(LENGTH(data)),0) AS b FROM vault_chunks'), msgs: await sum('SELECT COALESCE(SUM(LENGTH(body)),0) AS b FROM msgs') + await sum('SELECT COALESCE(SUM(LENGTH(body)),0) AS b FROM gmsgs'),
+  const storage = { vault: await sum('SELECT COALESCE(SUM(' + VSZ + '),0) AS b FROM vault_chunks'), vaultR2: await sum("SELECT COALESCE(SUM(CAST(substr(data, 5) AS INTEGER)),0) AS b FROM vault_chunks WHERE substr(data, 1, 4) = '@r2:'"), msgs: await sum('SELECT COALESCE(SUM(LENGTH(body)),0) AS b FROM msgs') + await sum('SELECT COALESCE(SUM(LENGTH(body)),0) AS b FROM gmsgs'),
     media: await sum("SELECT COALESCE(SUM(LENGTH(data)),0) AS b FROM media WHERE data IS NOT NULL"), mediaR2: await sum("SELECT COALESCE(SUM(size),0) AS b FROM media WHERE store = 'r2'"),
     posts: await sum('SELECT COALESCE(SUM(LENGTH(COALESCE(title,\'\'))+LENGTH(COALESCE(body,\'\'))+LENGTH(COALESCE(media,\'\'))),0) AS b FROM posts') + await sum('SELECT COALESCE(SUM(LENGTH(COALESCE(body,\'\'))),0) AS b FROM comments'),
     xfer: await sum('SELECT COALESCE(SUM(LENGTH(blob)),0) AS b FROM xfer'), other: await sum('SELECT COALESCE(SUM(LENGTH(v)),0) AS b FROM kv') + await sum('SELECT COALESCE(SUM(LENGTH(blob)),0) AS b FROM creds') + await sum('SELECT COALESCE(SUM(LENGTH(COALESCE(cat,\'\'))),0) AS b FROM invites') };
   const ds = await all(db, 'SELECT id, name, em, cnt, act, rep, created FROM dietitians'), lk = {}, vb = {};
   (await all(db, 'SELECT did, COUNT(*) AS n FROM clients GROUP BY did')).forEach((r) => { lk[r.did] = r.n; });
-  (await all(db, 'SELECT v.owner AS o, SUM(LENGTH(c.data)) AS b FROM vault_chunks c JOIN vaults v ON v.vid = c.vid GROUP BY v.owner').catch(() => [])).forEach((r) => { vb[r.o] = r.b; });
+  (await all(db, 'SELECT v.owner AS o, SUM(' + VSZ + ') AS b FROM vault_chunks c JOIN vaults v ON v.vid = c.vid GROUP BY v.owner').catch(() => [])).forEach((r) => { vb[r.o] = r.b; });
   const CAP = { '': AI.perDay, m: AI.mealPerDay, pl: AI.planPerDay, r: AI.recipePerDay, md: AI.medsPerDay, mi: AI.medInfoPerDay, lr: AI.labRefPerDay, fl: AI.lookPerDay, i: AI.imgPerDay }, ai = {}, top = {};
   Object.keys(CAP).forEach((k) => { ai[k] = { used: 0, cap: CAP[k], maxPct: 0 }; });
   (await all(db, "SELECT k, v FROM kv WHERE k LIKE 'ai.%' AND k LIKE ?", '%' + day + '%')).forEach((r) => {
@@ -993,7 +993,8 @@ async function api(req, env, url, ctx) {
     const x = await vauth(J); if (x.e) return x.e; if (!x.v) return err(404, 'novault', 'لا توجد نسخة بهذه البيانات');
     const vr = await one(db, 'SELECT up, n FROM vault_vers WHERE vid = ? AND ver = ?', x.vid, +J.ver || 0); if (!vr) return err(404, 'nover', 'النسخة غير موجودة');
     const c = await one(db, 'SELECT data FROM vault_chunks WHERE vid = ? AND up = ? AND idx = ?', x.vid, vr.up, +J.idx || 0); if (!c) return err(404, 'nochunk', 'جزء مفقود');
-    return json({ ok: true, n: vr.n, data: c.data });
+    let data = c.data; if (data.startsWith(VR)) { const o = env.MEDIA ? await env.MEDIA.get(vKey(x.vid, vr.up, +J.idx || 0)) : null; if (!o) return err(404, 'nochunk', 'جزء مفقود'); data = await o.text(); }
+    return json({ ok: true, n: vr.n, data });
   }
   if (p === '/v1/push/last' && method === 'GET') {               // عامل الخدمة يسأل: هل آخر إشعار لهذا الجهاز تذكير أم جديد من الأخصائي؟ (يعرف عنوان اشتراكه فقط)
     const r = await one(db, 'SELECT kind, last FROM push_subs WHERE ep = ?', String(url.searchParams.get('ep') || '')); return json({ ok: true, kind: r ? r.kind || 'msg' : 'msg', at: r ? r.last : 0 });
@@ -1038,13 +1039,16 @@ async function api(req, env, url, ctx) {
     const up = String(J.up || ''), idx = +J.idx, n = +J.n, data = String(J.data || '');
     if (!/^[A-Za-z0-9_-]{16}$/.test(up) || !(n >= 1 && n <= LIM.chunks) || !(idx >= 0 && idx < n) || !data) return err(400, 'vault', 'جزء غير صالح'); if (data.length > LIM.chunk) return err(413, 'big', 'الجزء أكبر من المسموح');
     if (!x.v) await run(db, 'INSERT OR IGNORE INTO vaults (vid, ah, head, owner, created) VALUES (?, ?, 0, ?, ?)', x.vid, x.ah, me.id, now());
-    await run(db, 'INSERT OR REPLACE INTO vault_chunks (vid, up, idx, data, ts) VALUES (?, ?, ?, ?, ?)', x.vid, up, idx, data, now());
-    const cnt = await one(db, 'SELECT COUNT(*) AS c, SUM(LENGTH(data)) AS z FROM vault_chunks WHERE vid = ? AND up = ?', x.vid, up);
+    const r2 = vR2(env), vk = vKey(x.vid, up, idx); if (r2) await env.MEDIA.put(vk, data); else if (env.MEDIA) await env.MEDIA.delete(vk).catch(() => { });
+    await run(db, 'INSERT OR REPLACE INTO vault_chunks (vid, up, idx, data, ts) VALUES (?, ?, ?, ?, ?)', x.vid, up, idx, r2 ? VR + data.length : data, now());
+    const cnt = await one(db, 'SELECT COUNT(*) AS c, SUM(' + VSZ + ') AS z FROM vault_chunks WHERE vid = ? AND up = ?', x.vid, up);
     if (cnt.c < n) return json({ ok: true, done: false });
     const v = await one(db, 'SELECT head FROM vaults WHERE vid = ?', x.vid), ver = (v ? v.head : 0) + 1;
     await db.batch([db.prepare('INSERT INTO vault_vers (vid, ver, up, n, size, dev, at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(x.vid, ver, up, n, cnt.z, String(J.dev || '').slice(0, 60), now()), db.prepare('UPDATE vaults SET head = ? WHERE vid = ?').bind(ver, x.vid)]);
     const old = await all(db, 'SELECT up FROM vault_vers WHERE vid = ? AND ver <= ?', x.vid, ver - LIM.keep);
+    for (const o of old) await vDrop(env, await all(db, "SELECT vid, up, idx FROM vault_chunks WHERE vid = ? AND up = ? AND substr(data, 1, 4) = '@r2:'", x.vid, o.up));
     for (const o of old) await db.batch([db.prepare('DELETE FROM vault_chunks WHERE vid = ? AND up = ?').bind(x.vid, o.up), db.prepare('DELETE FROM vault_vers WHERE vid = ? AND up = ?').bind(x.vid, o.up)]);
+    await vDrop(env, await all(db, "SELECT vid, up, idx FROM vault_chunks WHERE vid = ? AND ts < ? AND up NOT IN (SELECT up FROM vault_vers WHERE vid = ?) AND substr(data, 1, 4) = '@r2:'", x.vid, now() - 86400, x.vid));
     await run(db, 'DELETE FROM vault_chunks WHERE vid = ? AND ts < ? AND up NOT IN (SELECT up FROM vault_vers WHERE vid = ?)', x.vid, now() - 86400, x.vid);   // رفع لم يكتمل منذ يوم
     return json({ ok: true, done: true, ver });
   }
@@ -1261,7 +1265,7 @@ export async function remindTick(env, at) {
   for (const r of rows) await pushTo(db, r.id, origin, 'rem'); return rows.length;
 }
 export default {
-  async scheduled(event, env, ctx) { const p = Promise.all([remindTick(env, event && event.scheduledTime).catch(() => 0), gcGroups(env).catch(() => 0), aiGc(env).catch(() => 0), exSyncStep(env).catch(() => 0)]).then((r) => r[0]); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p; },
+  async scheduled(event, env, ctx) { const p = Promise.all([remindTick(env, event && event.scheduledTime).catch(() => 0), gcGroups(env).catch(() => 0), aiGc(env).catch(() => 0), exSyncStep(env).catch(() => 0), vMove(env).catch(() => 0)]).then((r) => r[0]); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p; },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -1272,6 +1276,29 @@ export default {
     } catch (e) { return err(500, 'server', 'خطأ في المحطة'); }
   }
 };
+// 2.36 خزنة النسخ في R2: الجزء في MEDIA بمفتاح v/<vid>/<up>/<idx>، وفي D1 علامة «@r2:<الطول>» فقط (نفس الجداول بلا تغيير مخطط).
+// VAULT_STORE=d1 (متغير في المحطة) = رجوع: الكتابة الجديدة في D1، والـCron يعيد الأجزاء من R2 إلى D1. بلا MEDIA يبقى كل شيء في D1 كما كان.
+const VR = '@r2:', VSZ = "CASE WHEN substr(data, 1, 4) = '@r2:' THEN CAST(substr(data, 5) AS INTEGER) ELSE LENGTH(data) END";
+const vKey = (vid, up, idx) => 'v/' + vid + '/' + up + '/' + idx, vR2 = (env) => !!(env && env.MEDIA) && env.VAULT_STORE !== 'd1';
+async function vDrop(env, rows) { if (!env.MEDIA || !rows.length) return; const ks = rows.map((r) => vKey(r.vid, r.up, r.idx)); for (let i = 0; i < ks.length; i += 500) await env.MEDIA.delete(ks.slice(i, i + 500)).catch(() => { }); }
+export async function vMove(env, lim) {                             // نقل تدريجي (12 جزءاً لكل دورة): يكتب ثم يقرأ للتحقق، ولا يغيّر الصف إلا إن بقي كما قُرئ
+  const db = env.DB; if (!db || !env.MEDIA) return 0; lim = lim || 12; let n = 0;
+  const still = (r, mark) => one(db, 'SELECT substr(data, 1, 4) = ? AS m FROM vault_chunks WHERE vid = ? AND up = ? AND idx = ?', VR, r.vid, r.up, r.idx).then((x) => x ? !!x.m === mark : null);
+  if (env.VAULT_STORE !== 'd1') {
+    for (const r of await all(db, "SELECT vid, up, idx, data, ts FROM vault_chunks WHERE substr(data, 1, 4) <> '@r2:' LIMIT ?", lim)) {
+      const k = vKey(r.vid, r.up, r.idx); await env.MEDIA.put(k, r.data); const o = await env.MEDIA.get(k); if (!o || (await o.text()) !== r.data) continue;
+      const res = await db.prepare("UPDATE vault_chunks SET data = ? WHERE vid = ? AND up = ? AND idx = ? AND ts IS ? AND substr(data, 1, 4) <> '@r2:'").bind(VR + r.data.length, r.vid, r.up, r.idx, r.ts).run();
+      if (res.meta && res.meta.changes) n++; else if ((await still(r, true)) !== true) await env.MEDIA.delete(k).catch(() => { });   // حُذف أو تغيّر في D1: لا نترك نسخة يتيمة
+    }
+  } else {
+    for (const r of await all(db, "SELECT vid, up, idx, data FROM vault_chunks WHERE substr(data, 1, 4) = '@r2:' LIMIT ?", lim)) {
+      const k = vKey(r.vid, r.up, r.idx), o = await env.MEDIA.get(k); if (!o) continue; const t = await o.text(); if (VR + t.length !== r.data) continue;
+      const res = await db.prepare('UPDATE vault_chunks SET data = ? WHERE vid = ? AND up = ? AND idx = ? AND data = ?').bind(t, r.vid, r.up, r.idx, r.data).run();
+      if (res.meta && res.meta.changes) { n++; await env.MEDIA.delete(k).catch(() => { }); }
+    }
+  }
+  return n;
+}
 async function gcGroups(env) {                                    // مجموعات التحدي: الرسائل 30 يوماً والصور 7 أيام
   const db = env.DB; if (!db) return 0; await init(db); const t = now();
   await run(db, 'DELETE FROM gmsgs WHERE ts < ?', t - LIM.gTtl); await run(db, "DELETE FROM media WHERE type = 'application/octet-stream' AND created < ?", t - LIM.gimgTtl); await run(db, "DELETE FROM media WHERE type = 'audio/enc' AND created < ?", t - LIM.vTtl); return 1;
