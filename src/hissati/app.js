@@ -263,6 +263,18 @@ async function bkTick(force) {
     S.bk.at = now(); S.bk.h = h; save(); return 1;
   } catch (e) { if (S && S.bk && e && (e.code === 'rate' || e.code === 'big')) S.bk.at = now(); return 0; } finally { V.bkBusy = false; }
 }
+async function bkRestore(cid, r, k) {               // 2.44 جوال جديد: النسخة من المحطة ← تُفك بالمفتاح اللي في الرابط (ما بيوصلش المحطة) ← رمز دخول جديد للجوال ده
+  V.screen = 'boot'; V.retry = false; render();
+  try {
+    let res; try { res = await fetch(API + '/v1/cbk/get', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cid, r }) }); } catch (e) { throw new Error('لا اتصال بالإنترنت. افتح الرابط تاني لما النت يرجع.'); }
+    const j = await res.json().catch(() => ({})); if (!res.ok) throw new Error(j.error || 'تعذّر الاسترجاع');
+    const key = await crypto.subtle.importKey('raw', HXC.unb64u(k), 'AES-GCM', false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: HXC.unb64u(j.iv) }, key, HXC.unb64u(j.c)).catch(() => { throw new Error('رابط الاسترجاع غير صحيح. اطلب رابطاً جديداً من أخصائيك.'); });
+    const st = JSON.parse(dec.decode(pt)); if (st.cid !== cid) throw new Error('رابط الاسترجاع غير صحيح.');
+    S = Object.assign(fresh(), st); S.chat = false; S.day = TODAY; S.bk = { k: st.bk.k, r: st.bk.r, sent: 0 }; mkData();
+    V.xfer = true; V.restored = true; V.screen = 'pin'; V.pin = V.pin1 = ''; V.err = ''; render();
+  } catch (e) { V.err = e.message; V.screen = 'start'; render(); }
+}
 function notify(t, b) { toast(t); try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification(t, { body: b || '', icon: '/icon.png', lang: 'ar', dir: 'rtl' }); } catch (e) { } }
 function handle(p) {
   if (p.t === 'grp' || p.t === 'grpx') return zcIn(p);
@@ -2637,7 +2649,7 @@ async function onPin() {
     }
     if (V.xfer) {                                    // حساب منقول: لا انضمام جديد، فقط قفل نسخة هذا الجهاز برمزه
       SALT = crypto.getRandomValues(new Uint8Array(16)); K = await pinKey(V.pin, SALT); await persist();
-      V.xfer = false; V.screen = ''; V.pin = V.pin1 = ''; startLoop(); toast('وصل حسابك ✓ وخطتك كما هي'); return render();
+      V.xfer = false; V.screen = ''; V.pin = V.pin1 = ''; startLoop(); toast(V.restored ? 'رجعت بياناتك ✓ وكمّل مع أخصائيك' : 'وصل حسابك ✓ وخطتك كما هي'); V.restored = false; return render();
     }
     V.busy = true; V.err = ''; render();
     try {
@@ -2732,6 +2744,8 @@ async function boot() {
   if (m) { try { sessionStorage.setItem(TKEY, m[1] + '.' + m[2]); } catch (e) { } history.replaceState(null, '', location.pathname); }
   const khL = /^#khams\b/.test(location.hash); if (khL) { history.replaceState(null, '', location.pathname); V.khWant = 1; }       // 0.58: رابط التحدي
   try { const q = new URLSearchParams(location.search); if (q.get('i') === '1') { V.inst = { u: String(q.get('u') || '').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 30) }; history.replaceState(null, '', location.pathname + location.hash); } } catch (e) { }
+  const rb = /#rb=([A-Za-z0-9_-]{8,64})\.([A-Za-z0-9_-]{43})\.([A-Za-z0-9_-]{43})\b/.exec(location.hash);      // 2.44 رابط استرجاع من الأخصائي
+  if (rb) { history.replaceState(null, '', location.pathname); if (!localStorage.getItem(KEY)) return bkRestore(rb[1], rb[2], rb[3]); toast('على الجوال ده حساب «زنها» بالفعل. افتح رابط الاسترجاع على الجوال الجديد.'); }
   if (localStorage.getItem(KEY)) { V.screen = 'lock'; return render(); }
   if (khL && !m) { V.khg = { i: 0, guest: true }; V.screen = 'khg'; return render(); }
   let t = m ? m[1] + '.' + m[2] : null; try { t = t || sessionStorage.getItem(TKEY); } catch (e) { }

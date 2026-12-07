@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.61';      // 2.43 نسخة العميل الاحتياطية المشفّرة (/v1/cbk/put)؛ 2.41 سقف يومي إجمالي للذكاء الاصطناعي يضبطه المالك من الإدارة (aicfg)؛ 2.38 «احفظ عندي»: نسخة الأخصائي الدائمة من الفحص (doc/keep)؛ 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
+const VER = '1.62';      // 2.44 استرجاع نسخة العميل برابط من أخصائيه (arm 48 ساعة، مرة واحدة)؛ 2.43 نسخة العميل الاحتياطية المشفّرة (/v1/cbk/put)؛ 2.41 سقف يومي إجمالي للذكاء الاصطناعي يضبطه المالك من الإدارة (aicfg)؛ 2.38 «احفظ عندي»: نسخة الأخصائي الدائمة من الفحص (doc/keep)؛ 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
 //      // 2.29 اسأل عن وجبتك (mealqa) وصوّر التلاجة (fridge)
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -1023,6 +1023,15 @@ async function api(req, env, url, ctx) {
   if (p === '/v1/push/last' && method === 'GET') {               // عامل الخدمة يسأل: هل آخر إشعار لهذا الجهاز تذكير أم جديد من الأخصائي؟ (يعرف عنوان اشتراكه فقط)
     const r = await one(db, 'SELECT kind, last FROM push_subs WHERE ep = ?', String(url.searchParams.get('ep') || '')); return json({ ok: true, kind: r ? r.kind || 'msg' : 'msg', at: r ? r.last : 0 });
   }
+  if (p === '/v1/cbk/get' && method === 'POST') {                  // 2.44 الجوال الجديد: يحتاج رمز الاسترجاع (المحطة تعرف بصمته فقط) وأن يكون الأخصائي فتح الاسترجاع خلال 48 ساعة؛ مرة واحدة
+    const cid = String(J.cid || ''), r = String(J.r || ''); if (!/^[A-Za-z0-9_-]{8,64}$/.test(cid) || !/^[A-Za-z0-9_-]{43}$/.test(r)) return err(400, 'cbk', 'رابط الاسترجاع غير صحيح');
+    const m = await cbkMeta(db, cid), arm = await one(db, 'SELECT v FROM kv WHERE k = ?', 'cbka.' + cid);
+    if (!m || m.rh !== b64u(await sha256('cbk.' + r))) return err(404, 'cbk', 'رابط الاسترجاع غير صحيح، اطلب رابطاً جديداً من أخصائيك');
+    if (!arm || +arm.v < now()) return err(410, 'expired', 'انتهت صلاحية رابط الاسترجاع أو استُعمل. اطلب رابطاً جديداً من أخصائيك');
+    let blob = null; if (m.st === 'r2') { const o = env.MEDIA ? await env.MEDIA.get('cb/' + cid + '/' + m.s) : null; blob = o ? await o.text() : null; } else { const x = await one(db, 'SELECT v FROM kv WHERE k = ?', 'cbd.' + cid + '.' + m.s); blob = x ? x.v : null; }
+    if (!blob) return err(404, 'cbk', 'النسخة غير موجودة'); await run(db, 'DELETE FROM kv WHERE k = ?', 'cbka.' + cid);
+    const b = JSON.parse(blob); return json({ ok: true, iv: b.iv, c: b.c, at: m.at });
+  }
   if (p === '/v1/push/key' && method === 'GET') return json({ ok: true, key: (await vapid(db)).pub });
   if (p === '/v1/ai/food' && method === 'POST') return aiFood(req, env, db, path, body, J);
   if (p === '/v1/ai/recipe-img' && method === 'POST') return aiImg(req, env, db, path, body, J);      // 1.80 (ر5)
@@ -1058,6 +1067,11 @@ async function api(req, env, url, ctx) {
     await run(db, 'DELETE FROM credtry WHERE uh = ?', J.uh); return json({ ok: true });
   }
   if (p === '/v1/creds/revoke' && method === 'POST') { if (me.role !== 'd') return err(403, 'role', 'للأخصائي فقط'); await run(db, 'DELETE FROM creds WHERE uh = ? AND did = ?', String(J.uh || ''), me.id); return json({ ok: true }); }
+  if (p === '/v1/cbk/arm' && method === 'POST') {                  // 2.44 الأخصائي يفتح استرجاع عميله 48 ساعة (عميله هو فقط)
+    if (me.role !== 'd') return err(403, 'role', 'للأخصائي فقط'); const cid = String(J.cid || ''), c = await one(db, 'SELECT did FROM clients WHERE id = ?', cid); if (!c || c.did !== me.id) return err(404, 'client', 'غير موجود');
+    const m = await cbkMeta(db, cid); if (!m) return err(404, 'nocbk', 'لسه مفيش نسخة احتياطية للعميل ده. هتتعمل لوحدها أول ما يفتح «زنها» بالتحديث الجديد');
+    const exp = now() + 48 * 3600; await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', 'cbka.' + cid, String(exp)); return json({ ok: true, exp, at: m.at });
+  }
   if (p === '/v1/cbk/put' && method === 'POST') {                  // 2.43 نسخة العميل: نص مشفّر بمفتاح على جواله (يصل أخصائيه فقط طرفاً لطرف)؛ المحطة تحفظ آخر نسختين وبصمة رمز الاسترجاع
     if (me.role !== 'c') return err(403, 'role', 'للعميل فقط'); const c = String(J.c || ''), iv = String(J.iv || ''), rh = String(J.rh || '');
     if (!/^[A-Za-z0-9_-]{16}$/.test(iv) || !/^[A-Za-z0-9_-]{43}$/.test(rh) || !c || !/^[A-Za-z0-9_-]+$/.test(c)) return err(400, 'cbk', 'نسخة غير صالحة'); if (c.length > LIM.cbk) return err(413, 'big', 'النسخة أكبر من المسموح');

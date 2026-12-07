@@ -485,6 +485,15 @@ Object.assign(A, {
   hxNotif: function () { hxPushSetup(true).then(function (st) { toast(st === 'on' ? 'فُعّلت إشعارات «زنها» على هذا المتصفح ✓' : st === 'denied' ? 'الإشعارات محظورة من إعدادات المتصفح' : 'تعذّر تفعيل الإشعارات'); main(); }); },
   hxUnlink: function () { if (!confirm('فصل هذا الجهاز عن «زنها»؟ لن تصل رسائل العملاء المرتبطين إلى هذا الجهاز بعد الآن.')) return; if (HX.st.pushEp) hxFetch('POST', '/v1/push/unsub', { ep: HX.st.pushEp }, true).catch(function () { }); HX.st = { key: 'hx', relay: HX.st.relay, name: HX.st.name, cc: HX.st.cc, after: 0, inv: {}, reqs: {} }; clearInterval(HX.timer); hxSave(); main(); },
   hxCheck: function () { toast('جارٍ التحقق…'); hxPoll().then(function (n) { toast(HX.err ? '⚠ ' + HX.err : n ? 'وصل ' + n + ' جديد' : 'لا جديد'); main(); }); },
+  hxRb: function (code) {                                          // 2.44 رابط استرجاع للعميل (جوال جديد): يفتح الاسترجاع 48 ساعة ومرة واحدة
+    var c = S.clients.filter(function (x) { return x.code === code; })[0]; if (!c || !c.hx || !c.hx.bk || !c.hx.cid) return;
+    if (!confirm('رابط استرجاع لـ«' + (c.name || c.hx.label || '') + '»\nابعته للعميل لو غيّر جواله أو ضاع منه: يفتحه على الجوال الجديد فترجع كل بياناته.\nصالح 48 ساعة ولمرة واحدة. ابعته للعميل نفسه بس.')) return;
+    hxFetch('POST', '/v1/cbk/arm', { cid: c.hx.cid }, true).then(function () {
+      var u = hxPub() + '/#rb=' + c.hx.cid + '.' + c.hx.bk.r + '.' + c.hx.bk.k, t = 'رابط استرجاع حسابك في «زنها» (افتحه على جوالك الجديد، صالح 48 ساعة ولمرة واحدة):\n' + u;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('اتنسخ رابط الاسترجاع — ابعته للعميل على واتساب'); }).catch(function () { prompt('انسخ رابط الاسترجاع:', u); });
+      try { window.open('https://wa.me/' + (hxPhone(c.phone || (c.hx && c.hx.phone) || '') || '') + '?text=' + encodeURIComponent(t), '_blank', 'noopener'); } catch (e) { }
+    }).catch(function (e) { toast(e.message || 'تعذّر'); });
+  },
   hxCopyTr: function (h) { var v = HX.st.inv[h]; if (!v) return; var u = hxPub() + '/?tr=1#t=' + v.tok + '.' + v.fp; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('نُسخ رابط التجربة السريعة'); }).catch(function () { prompt('انسخ رابط التجربة:', u); }); },      // 1.16 وضع التجربة
   hxInvForm: function () { HX.form = !HX.form; if (!HX.form) HX.pre = null; HX.made = null; main(); var i = $('#hxi_l'); if (i) i.focus(); },
   hxInvC: function () { var c = cur(); if (!c) return; HX.cform = HX.cform === c.code && !HX.made ? null : c.code; HX.made = null; HX.madeFor = null; S.tab = 'link'; main(); var i = $('#hxi_p'); if (i && !i.value) i.focus(); },
