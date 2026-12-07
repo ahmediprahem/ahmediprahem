@@ -99,7 +99,7 @@ async function resources(env, db) {
   ];
   meters.forEach((m) => { if (m.known) m.pct = add(m.key, m.used, m.cap, m.title, m.unit); });
   const ai = rs ? Object.keys(rs.ai).map((k) => { const a = rs.ai[k], glob = k === 'img' || k === 'demo', pct = glob ? Math.round(a.used / a.cap * 100) : a.maxPct; if (pct >= 70) alerts.push({ key: 'ai.' + k, level: pct >= 90 ? 'crit' : 'warn', pct, title: AI_L[k] || k, glob, top: a.top || '', unit: 'ai' }); return { key: k, title: AI_L[k] || k, used: a.used, cap: a.cap, glob, maxPct: pct, top: a.top || '' }; }) : null;
-  return { plan, limits: L, meters, ai, storage: rs ? Object.assign({ backups: bk, admin: adb }, rs.storage) : { backups: bk, admin: adb }, relay: rs ? { ver: rs.ver, linkedTotal: rs.linkedTotal, dietitians: rs.dietitians } : null, requests: cf, alerts: alerts.sort((a, b) => b.pct - a.pct) };
+  return { plan, limits: L, meters, ai, storage: rs ? Object.assign({ backups: bk, admin: adb }, rs.storage) : { backups: bk, admin: adb }, relay: rs ? { ver: rs.ver, linkedTotal: rs.linkedTotal, dietitians: rs.dietitians } : null, aiAll: rs && rs.aiAll ? rs.aiAll : null, requests: cf, alerts: alerts.sort((a, b) => b.pct - a.pct) };
 }
 async function api(req, env, url) {
   const db = env.DB; await init(db, env);
@@ -178,6 +178,12 @@ async function api(req, env, url) {
     if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const rs = await relayStats(env); if (!rs || !rs.zusers) return json({ ok: true, linked: false });
     const sp = {}; (await all(db, 'SELECT email, name FROM specialists')).forEach((r) => { sp[r.email] = r.name; }); const nm = (x) => sp[x] || x || 'أخصائي غير معروف';
     return json({ ok: true, linked: true, counts: rs.zusers.counts, bySpec: rs.zusers.bySpec.map((z) => Object.assign({}, z, { spec: nm(z.em || z.name) })), list: rs.zusers.list.map((u) => Object.assign({}, u, { spec: nm(u.spec) })) });
+  }
+  if (p === '/api/aicap' && method === 'POST') {      // 2.41 السقف اليومي الإجمالي للذكاء الاصطناعي (صلاحية الإعدادات) ← المحطة عبر الوصلة الداخلية
+    if (!can(me, 'settings')) return err(403, 'perm', 'تعديل السقف يحتاج صلاحية الإعدادات'); if (!env.RELAY || !env.ADMIN_STATS_KEY) return err(503, 'relay', 'وصلة المحطة غير مربوطة');
+    const cap = parseInt(J.cap, 10), pri = parseInt(J.pri, 10); if (!(cap >= 0 && cap <= 1000000) || !(pri >= 10 && pri <= 100)) return err(400, 'cap', 'السقف من 0 لمليون، والأولوية من 10 لـ100٪');
+    const r = await env.RELAY.fetch('https://relay.internal/v1/admin/aicap', { method: 'POST', headers: { 'x-admin-key': env.ADMIN_STATS_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ cap, pri }) }); if (!r.ok) return err(502, 'relay', 'المحطة رفضت التعديل');
+    rsCache = {}; await audit(db, me.email, 'aicap', cap + ' / ' + pri + '%'); return json({ ok: true, cap, pri });
   }
   if (p === '/api/resources' && method === 'GET') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); return json(Object.assign({ ok: true }, await resources(env, db))); }
   // ---- 0.3 لوحة المالك: «نظرة عامة» بأرقام حقيقية من الأخصائيين والنسخ (أرقام مجمّعة؛ لا بيانات عملاء)

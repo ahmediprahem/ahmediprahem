@@ -165,3 +165,4 @@ dialog.drawer::backdrop{background:rgba(11,20,64,.32)}
 .nv.inst .ic{color:#FDE68A}
 
 img.mark{display:block;object-fit:cover;background:none}      /* 0.7: الشعار = أيقونة الإدارة الجديدة */
+.aicap{padding:4px 0 14px;border-bottom:1px solid var(--line);margin-bottom:10px}.aicap p{margin:6px 0}.aicapf{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.aicapf label{display:grid;gap:4px;font-size:13px}.aicapf input{width:150px}

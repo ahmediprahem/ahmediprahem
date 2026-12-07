@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.59';      // 2.38 «احفظ عندي»: نسخة الأخصائي الدائمة من الفحص (doc/keep)؛ 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
+const VER = '1.60';      // 2.41 سقف يومي إجمالي للذكاء الاصطناعي يضبطه المالك من الإدارة (aicfg)؛ 2.38 «احفظ عندي»: نسخة الأخصائي الدائمة من الفحص (doc/keep)؛ 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
 //      // 2.29 اسأل عن وجبتك (mealqa) وصوّر التلاجة (fridge)
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -444,9 +444,28 @@ async function adminStats(db) {
   cs.forEach((c) => { const L = c.last || 0, k = c.did; if (!L) zb.unknown++; else { if (tn - L < 86400) zb.today++; if (tn - L < 7 * 86400) zb.week++; else zb.idle7++; if (tn - L >= 30 * 86400) zb.idle30++; }
     const z = zper[k] || (zper[k] = { em: (dm[k] || {}).em || '', name: (dm[k] || {}).name || '', total: 0, today: 0, idle7: 0, unknown: 0 }); z.total++; if (!L) z.unknown++; else if (tn - L < 86400) z.today++; if (L && tn - L >= 7 * 86400) z.idle7++; });
   const zusers = { counts: zb, bySpec: Object.values(zper).sort((a, b) => b.total - a.total), list: cs.sort((a, b) => (b.last || 0) - (a.last || 0)).slice(0, 500).map((c) => ({ name: String(c.label || '').slice(0, 60), spec: (dm[c.did] || {}).em || (dm[c.did] || {}).name || '', last: c.last || 0, created: c.created || 0 })) };
-  return { ok: true, ver: VER, day, db: { size }, storage, zusers, linkedTotal: Object.values(lk).reduce((a, b) => a + b, 0), dietitians: ds.map((d) => ({ name: d.name || '', em: d.em || '', linked: lk[d.id] || 0, cnt: d.cnt == null ? null : d.cnt, act: d.act == null ? null : d.act, rep: d.rep || 0, vault: vb[d.id] || 0, created: d.created || 0 })), ai };
+  const acf = await aiCfg(db), aun = await one(db, 'SELECT v FROM kv WHERE k = ?', 'aiall.' + aiDay()), aiAll = { used: aun ? +aun.v || 0 : 0, cap: acf.cap, pri: acf.pri };
+  return { ok: true, ver: VER, day, db: { size }, storage, zusers, aiAll, linkedTotal: Object.values(lk).reduce((a, b) => a + b, 0), dietitians: ds.map((d) => ({ name: d.name || '', em: d.em || '', linked: lk[d.id] || 0, cnt: d.cnt == null ? null : d.cnt, act: d.act == null ? null : d.act, rep: d.rep || 0, vault: vb[d.id] || 0, created: d.created || 0 })), ai };
 }
-async function aiCount(db, k, lim) { const r = await one(db, 'SELECT v FROM kv WHERE k = ?', k), n = r ? +r.v || 0 : 0; if (n >= lim) return false; await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(n + 1)); return true; }
+// 2.41 سقف يومي إجمالي (kv «aicfg» = {cap, pri}) يضبطه المالك من لوحة الإدارة؛ cap = 0 = بلا سقف (كما كان).
+// كل طلب ذكاء يُحسب مرة في «aiall.<اليوم>» (عدّادات ip وimg مصاحبة فلا تُحسب). عند pri٪ من السقف تقف طلبات العملاء والتجربة، والأخصائي يكمل حتى السقف.
+const AIG = { at: 0, v: null };
+async function aiCfg(db) { if (AIG.v && Date.now() - AIG.at < 60000) return AIG.v; const r = await one(db, "SELECT v FROM kv WHERE k = 'aicfg'"); let v = {}; try { v = JSON.parse(r ? r.v : '{}') || {}; } catch (e) { v = {}; } AIG.v = { cap: Math.max(0, parseInt(v.cap, 10) || 0), pri: Math.min(100, Math.max(10, parseInt(v.pri, 10) || 80)) }; AIG.at = Date.now(); return AIG.v; }
+const aiDay = () => new Date().toISOString().slice(0, 10);
+async function aiGlobalOk(db, k) {
+  if (/^ai\.(ip|img)\./.test(k)) return true; const c = await aiCfg(db); if (!c.cap) return true;
+  const r = await one(db, 'SELECT v FROM kv WHERE k = ?', 'aiall.' + aiDay()), n = r ? +r.v || 0 : 0; if (n >= c.cap) return false;
+  if (n >= Math.floor(c.cap * c.pri / 100)) { const id = k.split('.').length === 3 ? k.split('.')[1] : k.split('.')[2]; if (k.startsWith('ai.demo.') || !(await one(db, 'SELECT 1 AS x FROM dietitians WHERE id = ?', id))) return false; }
+  return true;
+}
+const aiLim = (msg) => { const b = aiCount.busy; aiCount.busy = false; return err(429, b ? 'aibusy' : 'ailimit', b ? 'المساعد مشغول النهارده من كتر الطلبات. جرّب بكرة.' : msg); };
+async function aiCount(db, k, lim) {
+  aiCount.busy = false; const r = await one(db, 'SELECT v FROM kv WHERE k = ?', k), n = r ? +r.v || 0 : 0; if (n >= lim) return false;
+  if (!(await aiGlobalOk(db, k))) { aiCount.busy = true; return false; }
+  await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(n + 1));
+  if (!/^ai\.(ip|img)\./.test(k)) await run(db, "INSERT INTO kv (k, v) VALUES (?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1", 'aiall.' + aiDay());
+  return true;
+}
 async function aiFood(req, env, db, path, body, J) {
   const mode = String(J.mode || ''); if (!AI_P[mode]) return err(400, 'mode', 'نوع تحليل غير معروف');
   if (mode === 'supp' && env.AI_SUPP !== '1') return err(503, 'nosupp', 'تقييم المكملات قريباً');
@@ -454,18 +473,18 @@ async function aiFood(req, env, db, path, body, J) {
   const day = new Date().toISOString().slice(0, 10), demo = env.AI_DEMO === '1' && J.demo === 1, bench = demo && !!env.AI_BENCH && J.bench === env.AI_BENCH;      // bench: قياس الدقة على المعاينة فقط (سرّ AI_BENCH)
   if (demo && !bench) {                                           // بيئة المعاينة فقط: بلا حساب، بحد يومي عام وحد لكل عنوان
     const ip = req.headers.get('cf-connecting-ip') || 'x', ih = b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip + day)))).slice(0, 16);
-    if (!await aiCount(db, 'ai.demo.' + day, AI.demoPerDay) || !await aiCount(db, 'ai.ip.' + day + '.' + ih, AI.demoIpPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للتجربة. حاول غداً.');
+    if (!await aiCount(db, 'ai.demo.' + day, AI.demoPerDay) || !await aiCount(db, 'ai.ip.' + day + '.' + ih, AI.demoIpPerDay)) return aiLim('وصلت للحد اليومي للتجربة. حاول غداً.');
   } else if (!demo) {
     const a = await authed(req, db, path, body); if (a.e) return a.e;
-    if (mode === 'meds') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.md.' + a.id + '.' + day, AI.medsPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي لتحليل صور الأدوية (' + AI.medsPerDay + '). حاول غداً.'); }
-    else if (mode === 'plan') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.pl.' + a.id + '.' + day, AI.planPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للمخطِّط الذكي. حاول غداً.'); }
-    else if (mode === 'lab') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.lab.' + a.id + '.' + day, AI.labPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي لقراءة الفحوص (' + AI.labPerDay + '). حاول غداً.'); }
-    else if (mode === 'inbody' || mode === 'bodytx') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); const ib = mode === 'inbody'; if (!await aiCount(db, 'ai.' + (ib ? 'ib.' : 'bt.') + a.id + '.' + day, ib ? AI.inbodyPerDay : AI.bodytxPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي ل' + (ib ? 'قراءة أوراق InBody (' + AI.inbodyPerDay + ')' : 'تعليقات زنها بودي (' + AI.bodytxPerDay + ')') + '. حاول غداً.'); }
-    else if (mode === 'tplan') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.tp.' + a.id + '.' + day, AI.tplanPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي لمخطِّط التمرين. حاول غداً.'); }
-    else if (mode === 'recipe') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.r.' + a.id + '.' + day, AI.recipePerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للوصفات (' + AI.recipePerDay + '). حاول غداً.'); }
-    else if (mode === 'meal') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.m.' + a.id + '.' + day, AI.mealPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للمساعد الذكي (' + AI.mealPerDay + ' طلباً). حاول غداً.'); }      // 1.78 (ر3)
+    if (mode === 'meds') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.md.' + a.id + '.' + day, AI.medsPerDay)) return aiLim('وصلت للحد اليومي لتحليل صور الأدوية (' + AI.medsPerDay + '). حاول غداً.'); }
+    else if (mode === 'plan') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.pl.' + a.id + '.' + day, AI.planPerDay)) return aiLim('وصلت للحد اليومي للمخطِّط الذكي. حاول غداً.'); }
+    else if (mode === 'lab') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.lab.' + a.id + '.' + day, AI.labPerDay)) return aiLim('وصلت للحد اليومي لقراءة الفحوص (' + AI.labPerDay + '). حاول غداً.'); }
+    else if (mode === 'inbody' || mode === 'bodytx') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); const ib = mode === 'inbody'; if (!await aiCount(db, 'ai.' + (ib ? 'ib.' : 'bt.') + a.id + '.' + day, ib ? AI.inbodyPerDay : AI.bodytxPerDay)) return aiLim('وصلت للحد اليومي ل' + (ib ? 'قراءة أوراق InBody (' + AI.inbodyPerDay + ')' : 'تعليقات زنها بودي (' + AI.bodytxPerDay + ')') + '. حاول غداً.'); }
+    else if (mode === 'tplan') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.tp.' + a.id + '.' + day, AI.tplanPerDay)) return aiLim('وصلت للحد اليومي لمخطِّط التمرين. حاول غداً.'); }
+    else if (mode === 'recipe') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.r.' + a.id + '.' + day, AI.recipePerDay)) return aiLim('وصلت للحد اليومي للوصفات (' + AI.recipePerDay + '). حاول غداً.'); }
+    else if (mode === 'meal') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.m.' + a.id + '.' + day, AI.mealPerDay)) return aiLim('وصلت للحد اليومي للمساعد الذكي (' + AI.mealPerDay + ' طلباً). حاول غداً.'); }      // 1.78 (ر3)
     else { if (!a.who || a.who.role !== 'c') return err(403, 'role', 'متاح لحسابات العملاء فقط');
-    if (!await aiCount(db, 'ai.' + a.id + '.' + day, AI.perDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للمساعد (' + AI.perDay + ' تحليلاً). حاول غداً.'); }
+    if (!await aiCount(db, 'ai.' + a.id + '.' + day, AI.perDay)) return aiLim('وصلت للحد اليومي للمساعد (' + AI.perDay + ' تحليلاً). حاول غداً.'); }
   }
   let ut = '', img = '', mime = '', note = '';
   if (mode === 'plan') {      // 1.84 (ر6): يوم واحد مُجهّل — الحصص وأسماء الأصناف المسموحة فقط
@@ -563,8 +582,8 @@ export function imgPick(hits, q) {      // صورة Pixabay تُقبل فقط إ
 async function aiImg(req, env, db, path, body, J) {
   const day = new Date().toISOString().slice(0, 10), demo = env.AI_DEMO === '1' && J.demo === 1, bench = demo && !!env.AI_BENCH && J.bench === env.AI_BENCH;
   const q = String(J.prompt || '').replace(/[^A-Za-z0-9 ,.'()-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160); if (q.length < 3) return err(400, 'empty', 'لا وصف للصورة');
-  if (demo && !bench) { if (!await aiCount(db, 'ai.demo.' + day, AI.demoPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للتجربة. حاول غداً.'); }
-  else if (!demo) { const a = await authed(req, db, path, body); if (a.e) return a.e; if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.i.' + a.id + '.' + day, AI.imgPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للصور (' + AI.imgPerDay + '). حاول غداً.'); }
+  if (demo && !bench) { if (!await aiCount(db, 'ai.demo.' + day, AI.demoPerDay)) return aiLim('وصلت للحد اليومي للتجربة. حاول غداً.'); }
+  else if (!demo) { const a = await authed(req, db, path, body); if (a.e) return a.e; if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.i.' + a.id + '.' + day, AI.imgPerDay)) return aiLim('وصلت للحد اليومي للصور (' + AI.imgPerDay + '). حاول غداً.'); }
   const want = bench && J.src === 'pixabay' ? 'pixabay' : '';
   if (!want && env.AI && env.AI.run && await aiCount(db, 'ai.img.' + day, AI.imgAll)) {
     try {
@@ -601,8 +620,8 @@ export function fdcPortions(ps) {      // foodPortions ← [{u: cup|tbsp|tsp|pie
 async function foodLookup(req, env, db, path, body, J) {
   const day = new Date().toISOString().slice(0, 10), demo = env.AI_DEMO === '1' && J.demo === 1, bench = demo && !!env.AI_BENCH && J.bench === env.AI_BENCH;
   const q = aiStr(J.q, 50).replace(/[0-9٠-٩]/g, '').trim(); if (q.length < 2) return err(400, 'empty', 'اكتب اسم المكوّن');
-  if (demo && !bench) { if (!await aiCount(db, 'ai.demo.' + day, AI.demoPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للتجربة. حاول غداً.'); }
-  else if (!demo) { const a = await authed(req, db, path, body); if (a.e) return a.e; if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.fl.' + a.id + '.' + day, AI.lookPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي لاستيراد المكونات (' + AI.lookPerDay + '). حاول غداً.'); }
+  if (demo && !bench) { if (!await aiCount(db, 'ai.demo.' + day, AI.demoPerDay)) return aiLim('وصلت للحد اليومي للتجربة. حاول غداً.'); }
+  else if (!demo) { const a = await authed(req, db, path, body); if (a.e) return a.e; if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.fl.' + a.id + '.' + day, AI.lookPerDay)) return aiLim('وصلت للحد اليومي لاستيراد المكونات (' + AI.lookPerDay + '). حاول غداً.'); }
   const ck = 'fl.' + b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(q.replace(/\s+/g, ' ').toLowerCase())))).slice(0, 24);
   if (!(bench && J.nocache)) { const h = await one(db, 'SELECT v FROM kv WHERE k = ?', ck), i = h ? h.v.indexOf('|') : -1; if (i > 0 && +h.v.slice(0, i) > Date.now() - 90 * 864e5) { try { return json(Object.assign(JSON.parse(h.v.slice(i + 1)), { cached: 1 })); } catch { /* تُعاد */ } } }
   // 1) الاسم الإنجليزي والفئة (الموزّع نفسه)
@@ -671,11 +690,11 @@ async function mlpLink(code) {
 async function labRef(req, env, db, path, body, J) {
   const day = new Date().toISOString().slice(0, 10), q = String(J.q || '').replace(/[^A-Za-z0-9؀-ۿ +\-,.()/%]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); if (q.length < 2) return err(400, 'empty', 'اكتب اسم القياس أو التحليل');
   const demo = env.AI_DEMO === '1' && J.demo === 1; let who = 'demo';
-  if (demo) { if (!await aiCount(db, 'ai.demo.' + day, AI.demoPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للتجربة. حاول غداً.'); }
+  if (demo) { if (!await aiCount(db, 'ai.demo.' + day, AI.demoPerDay)) return aiLim('وصلت للحد اليومي للتجربة. حاول غداً.'); }
   else { const a = await authed(req, db, path, body); if (a.e) return a.e; if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); who = a.id; }
   const ck = 'lr.' + b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(q.toLowerCase())))).slice(0, 24);
   const h = await one(db, 'SELECT v FROM kv WHERE k = ?', ck), i = h ? h.v.indexOf('|') : -1; if (i > 0 && +h.v.slice(0, i) > Date.now() - 90 * 864e5) { try { return json(Object.assign(JSON.parse(h.v.slice(i + 1)), { cached: 1 })); } catch { /* تُعاد */ } }
-  if (!demo && !await aiCount(db, 'ai.lr.' + who + '.' + day, AI.labRefPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي لإضافة القياسات. حاول غداً.');
+  if (!demo && !await aiCount(db, 'ai.lr.' + who + '.' + day, AI.labRefPerDay)) return aiLim('وصلت للحد اليومي لإضافة القياسات. حاول غداً.');
   let lc = /^[A-Za-z]/.test(q) ? await loincFind(q) : null, out = null;
   for (const p of ['groq', 'zai']) { if (!env[AI_PV[p].key]) continue; let r; try { r = await aiCall(p, env, 'labref', 'القياس: ' + q + (lc ? '\nالاسم في LOINC: ' + lc.name + ' (' + lc.code + ')' : ''), '', '', '', 25000); } catch { continue; } if (!r || !r.o) continue; const c = aiClean('labref', r.o, J); if (!aiGuard('labref', c)) { out = Object.assign(c, { pv: p }); break; } }
   if (!out) return json({ ok: false, reason: 'تعذّر الوصول لمعلومات هذا القياس الآن' });
@@ -687,8 +706,8 @@ async function labRef(req, env, db, path, body, J) {
 async function medInfo(req, env, db, path, body, J) {
   const day = new Date().toISOString().slice(0, 10), demo = env.AI_DEMO === '1' && J.demo === 1, bench = demo && !!env.AI_BENCH && J.bench === env.AI_BENCH;
   const g0 = String(J.generic || J.name || '').replace(/[^A-Za-z0-9؀-ۿ +\-,.()/]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80), kind = ['drug', 'supp', 'herb'].includes(J.kind) ? J.kind : 'drug'; if (g0.length < 2) return err(400, 'empty', 'اكتب اسم الدواء');
-  if (demo && !bench) { if (!await aiCount(db, 'ai.demo.' + day, AI.demoPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي للتجربة. حاول غداً.'); }
-  else if (!demo) { const a = await authed(req, db, path, body); if (a.e) return a.e; if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.mi.' + a.id + '.' + day, AI.medInfoPerDay)) return err(429, 'ailimit', 'وصلت للحد اليومي لمعلومات الأدوية. حاول غداً.'); }
+  if (demo && !bench) { if (!await aiCount(db, 'ai.demo.' + day, AI.demoPerDay)) return aiLim('وصلت للحد اليومي للتجربة. حاول غداً.'); }
+  else if (!demo) { const a = await authed(req, db, path, body); if (a.e) return a.e; if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.mi.' + a.id + '.' + day, AI.medInfoPerDay)) return aiLim('وصلت للحد اليومي لمعلومات الأدوية. حاول غداً.'); }
   const ck = 'md.' + b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(kind + '|' + g0.toLowerCase())))).slice(0, 24);
   if (!(bench && J.nocache)) { const h = await one(db, 'SELECT v FROM kv WHERE k = ?', ck), i = h ? h.v.indexOf('|') : -1; if (i > 0 && +h.v.slice(0, i) > Date.now() - 90 * 864e5) { try { return json(Object.assign(JSON.parse(h.v.slice(i + 1)), { cached: 1 })); } catch { /* تُعاد */ } } }
   let ing = /^[A-Za-z]/.test(g0) ? g0 : '', label = null, link = '', diag = {};
@@ -926,6 +945,11 @@ async function api(req, env, url, ctx) {
   if (p === '/v1/admin/stats' && method === 'GET') {      // 1.91 للوحة الإدارة فقط (وصلة داخلية + مفتاح سري ADMIN_STATS_KEY): أرقام مجمّعة، لا محتوى
     const k = req.headers.get('x-admin-key') || ''; if (!env.ADMIN_STATS_KEY || k.length !== env.ADMIN_STATS_KEY.length || k !== env.ADMIN_STATS_KEY) return err(401, 'key', 'غير مصرّح');
     return json(await adminStats(db));
+  }
+  if (p === '/v1/admin/aicap' && method === 'POST') {        // 2.41 المالك يضبط السقف اليومي من لوحة الإدارة (نفس الوصلة الداخلية والمفتاح)
+    const k = req.headers.get('x-admin-key') || ''; if (!env.ADMIN_STATS_KEY || k.length !== env.ADMIN_STATS_KEY.length || k !== env.ADMIN_STATS_KEY) return err(401, 'key', 'غير مصرّح');
+    const cap = parseInt(J.cap, 10), pri = parseInt(J.pri, 10); if (!(cap >= 0 && cap <= 1000000) || !(pri >= 10 && pri <= 100)) return err(400, 'cap', 'السقف من 0 لمليون، والأولوية من 10 لـ100٪');
+    await run(db, "INSERT INTO kv (k, v) VALUES ('aicfg', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", JSON.stringify({ cap, pri })); AIG.v = null; return json({ ok: true, cap, pri });
   }
   if (p === '/v1/st' && method === 'GET') {                         // 1.12 حزمة الملصقات (عامة، تُخزَّن في المتصفح)
     const n = await one(db, "SELECT v FROM kv WHERE k = 'st.n'"); if (!n) return json({ ok: true, st: {} });
@@ -1314,4 +1338,4 @@ async function gcGroups(env) {                                    // مجموع�
   }
   return 1;
 }
-export const _test = { reset: () => { ready = null; vapidC = null; jwtC.clear(); } };
+export const _test = { reset: () => { ready = null; vapidC = null; jwtC.clear(); AIG.v = null; }, aiCount: (db, k, lim) => aiCount(db, k, lim), aiLim: (m) => aiLim(m) };

@@ -132,7 +132,7 @@
     return head('خطتك الحالية: ' + (r.plan === 'paid' ? 'Workers المدفوعة' : 'المجانية') + ' • تنبيه عند 70% وخطر عند 90%', '<a class="btn ' + (crit ? '' : 'ghost') + '" href="' + BILL + '" target="_blank" rel="noopener">' + ic('plus') + 'أضف مساحة</a>')
       + (r.alerts.length ? '<div class="panel" style="margin-bottom:18px"><h2>' + ic('bell') + 'تنبيهات</h2>' + alertsHtml(r.alerts) + '</div>' : '<div class="panel okbar">' + ic('checkCircle') + 'كل الموارد ضمن الحدود الآمنة.</div>')
       + '<div class="row2" style="margin-top:0"><div class="panel"><h2>' + ic('gauge') + 'الحدود</h2>' + meters + '</div><div class="panel"><h2>' + ic('layers') + 'المساحة لكل وظيفة</h2><div class="tblwrap">' + store + '</div></div></div>'
-      + '<div class="panel" style="margin-top:18px"><h2>' + ic('sparkles') + 'الذكاء الاصطناعي اليوم<span class="aside">يُصفَّر يومياً منتصف الليل UTC</span></h2><div class="tblwrap">' + ai + '</div></div>';
+      + '<div class="panel" style="margin-top:18px"><h2>' + ic('sparkles') + 'الذكاء الاصطناعي اليوم<span class="aside">يُصفَّر يومياً منتصف الليل UTC</span></h2>' + aiCapHtml(r.aiAll) + '<div class="tblwrap">' + ai + '</div></div>';
   }
 
   // ---------- 1.92 مستخدمو تطبيق «زنها»
@@ -234,6 +234,16 @@
     render();
   }
   async function getFile(q) { const r = await fetch(q, { credentials: 'same-origin', cache: 'no-store' }); if (!r.ok) throw new Error('تعذّر التنزيل'); const m = /filename="([^"]+)"/.exec(r.headers.get('content-disposition') || ''); const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = m ? m[1] : 'zenha_admin_backup.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  // 2.41 السقف اليومي الإجمالي: المالك يحدد عدد طلبات الذكاء للمحطة كلها في اليوم، ونسبة يقف بعدها العملاء ويكمل الأخصائيون
+  function aiCapHtml(g) {
+    if (!g) return '<p class="small muted">السقف اليومي يظهر لما وصلة المحطة تكون مربوطة.</p>';
+    const pct = g.cap ? Math.round(g.used / g.cap * 100) : 0;
+    return '<div class="aicap"><p><b>السقف اليومي للمحطة كلها:</b> ' + (g.cap ? n(g.used) + ' من ' + n(g.cap) + ' طلب ' + bar(pct) : n(g.used) + ' طلب النهارده • <span class="muted">من غير سقف</span>') + '</p>'
+      + '<div class="aicapf"><label>السقف (طلب في اليوم، 0 = من غير سقف) <input id="aicapN" type="number" min="0" max="1000000" inputmode="numeric" value="' + (g.cap || 0) + '"></label>'
+      + '<label>العملاء يقفوا عند (٪) <input id="aicapP" type="number" min="10" max="100" inputmode="numeric" value="' + (g.pri || 80) + '"></label>'
+      + '<button class="btn" data-a="aiCap">' + ic('checkCircle') + 'احفظ</button></div>'
+      + '<p class="small muted">لما الاستهلاك يوصل النسبة دي، طلبات العملاء تقف ويكمل الأخصائيون لحد السقف. ولما يوصل السقف، الكل يشوف «المساعد مشغول النهارده، جرّب بكرة». بيتصفّر كل يوم.</p></div>';
+  }
   document.addEventListener('click', async (e) => {
     const go = e.target.closest('[data-go]'); if (go) { location.hash = '#/' + go.dataset.go; return; }
     const f = e.target.closest('[data-f]'); if (f) { S.f = f.dataset.f; render(); return; }
@@ -241,6 +251,7 @@
     if (a.dataset.a === 'install') { doInstall(); return; }
     if (['unlock', 'spNew', 'spAdd', 'sub', 'trial7', 'toggle', 'saveWa', 'devFree', 'spDel', 'spOpen'].indexOf(a.dataset.a) >= 0) { e.preventDefault(); try { if (a.dataset.a === 'spOpen') drawer(a.dataset.e); else await act(a.dataset.a, a); } catch (x) { toast(x.message); } return; }
     try {
+      if (a.dataset.a === 'aiCap') { const cap = parseInt(document.getElementById('aicapN').value, 10), pri = parseInt(document.getElementById('aicapP').value, 10); const j = await api('POST', '/api/aicap', { cap, pri }); toast(j.cap ? 'اتحفظ: السقف ' + j.cap + ' طلب، والعملاء يقفوا عند ' + j.pri + '٪' : 'اتحفظ: من غير سقف'); S.res = null; await load(); }
       if (a.dataset.a === 'bkNow') { const j = await api('POST', '/api/backup'); toast(j.r2 ? 'أُخذت نسخة وحُفظت خارج القاعدة' : 'أُخذت نسخة داخل القاعدة'); S.bk = null; S.ov = null; await load(); }
       if (a.dataset.a === 'dl') await getFile(k ? '/api/backups/r2?key=' + encodeURIComponent(k) : '/api/backups/' + i);
       if (a.dataset.a === 'res') {
