@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.58';      // 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
+const VER = '1.59';      // 2.38 «احفظ عندي»: نسخة الأخصائي الدائمة من الفحص (doc/keep)؛ 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
 //      // 2.29 اسأل عن وجبتك (mealqa) وصوّر التلاجة (fridge)
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -23,7 +23,7 @@ const SW_JS = /*HISSATI_SW*/''/*END*/;
 const QURAN_TXT = /*QURAN_TXT*/''/*END*/;                      // 0.58: نص المصحف (Tanzil، بلا تعديل) وخط Amiri Quran؛ يُطلبان عند فتح القارئ فقط ويُحفظان على الجوال
 const QURAN_FONT = /*QURAN_FONT*/''/*END*/;
 const ICONS = /*HISSATI_ICONS*/{}/*END*/;                          // أيقونات التثبيت من المتصفح: icon-192 / icon-512 / maskable-512 / apple-180
-const LIM = { remind: 24, chunk: 900000, chunks: 40, keep: 7, xfer: 1500000, xferTtl: 900, body: 1600000, box: 450000, cat: 300000, label: 80, invitesActive: 300, perHour: 400, inbox: 100, skew: 300, groups: 60, gbox: 12000, gperHour: 600, gpoll: 100, gimg: 330000, gTtl: 30 * 86400, gimgTtl: 7 * 86400, vchunk: 610000, vparts: 10, vTtl: 7 * 86400, dTtl: 14 * 86400, vperHour: 120 };
+const LIM = { remind: 24, chunk: 900000, chunks: 40, keep: 7, xfer: 1500000, xferTtl: 900, body: 1600000, box: 450000, cat: 300000, label: 80, invitesActive: 300, perHour: 400, inbox: 100, skew: 300, groups: 60, gbox: 12000, gperHour: 600, gpoll: 100, gimg: 330000, gTtl: 30 * 86400, gimgTtl: 7 * 86400, vchunk: 610000, vparts: 10, vTtl: 7 * 86400, dTtl: 14 * 86400, keepParts: 6000, vperHour: 120 };
 const enc = new TextEncoder();
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '86400' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
@@ -1119,9 +1119,10 @@ async function api(req, env, url, ctx) {
     }
     const c = String(J.c || ''); if (!c || !/^[A-Za-z0-9_-]+$/.test(c) || c.length > LIM.vchunk) return err(413, 'big', 'التسجيل أكبر من المسموح');
     let k = k0;
-    let ty = J.d ? 'doc/enc' : 'audio/enc';                         // 2.37 الفحص (d:1) يبقى 14 يوماً، والصوت 7
-    if (i === 0) { const n = await one(db, "SELECT COUNT(*) AS n FROM media WHERE did = ? AND type IN ('audio/enc', 'doc/enc') AND created > ?", me.id, now() - 3600); if (n && n.n >= LIM.vperHour) return err(429, 'rate', 'رسائل صوتية كثيرة خلال ساعة'); k = b64u(crypto.getRandomValues(new Uint8Array(18))); }
-    else { const f = await one(db, 'SELECT did, type FROM media WHERE key = ?', 'v.' + k + '.0'); if (!/^[A-Za-z0-9_-]{24}$/.test(k) || !f || f.did !== me.id) return err(403, 'key', 'لا صلاحية لهذا التسجيل'); ty = f.type === 'doc/enc' ? 'doc/enc' : 'audio/enc'; }
+    let ty = +J.d === 2 && me.role === 'd' ? 'doc/keep' : J.d ? 'doc/enc' : 'audio/enc';   // 2.37 الفحص (d:1) 14 يوماً والصوت 7؛ 2.38 نسخة الأخصائي (d:2) دائمة حتى يحذفها
+    if (i === 0) { const n = await one(db, "SELECT COUNT(*) AS n FROM media WHERE did = ? AND type IN ('audio/enc', 'doc/enc', 'doc/keep') AND created > ?", me.id, now() - 3600); if (n && n.n >= LIM.vperHour) return err(429, 'rate', 'رسائل صوتية كثيرة خلال ساعة');
+      if (ty === 'doc/keep') { const q = await one(db, "SELECT COUNT(*) AS n FROM media WHERE did = ? AND type = 'doc/keep'", me.id); if (q && q.n >= LIM.keepParts) return err(429, 'full', 'وصلت لحد الفحوص المحفوظة؛ احذف القديم منها'); } k = b64u(crypto.getRandomValues(new Uint8Array(18))); }
+    else { const f = await one(db, 'SELECT did, type FROM media WHERE key = ?', 'v.' + k + '.0'); if (!/^[A-Za-z0-9_-]{24}$/.test(k) || !f || f.did !== me.id) return err(403, 'key', 'لا صلاحية لهذا التسجيل'); ty = f.type === 'doc/enc' || f.type === 'doc/keep' ? f.type : 'audio/enc'; }
     const key = 'v.' + k + '.' + i; if (env.MEDIA) await env.MEDIA.put('vm/' + key, c);   // 2.37 في R2 (وD1 صف صغير بلا بيانات)، وبلا R2 كما كان
     await run(db, 'INSERT OR REPLACE INTO media (key, did, type, size, store, data, created) VALUES (?, ?, ?, ?, ?, ?, ?)', key, me.id, ty, Math.floor(c.length * 0.75), env.MEDIA ? 'r2' : 'd1', env.MEDIA ? null : c, now());
     return json({ ok: true, k });
@@ -1303,7 +1304,7 @@ export async function vMove(env, lim) {                             // نقل ت
   }
   return n;
 }
-const vmTtl = (ty) => ty === 'doc/enc' ? LIM.dTtl : LIM.vTtl;
+const vmTtl = (ty) => ty === 'doc/keep' ? Infinity : ty === 'doc/enc' ? LIM.dTtl : LIM.vTtl;
 async function gcGroups(env) {                                    // مجموعات التحدي: الرسائل 30 يوماً والصور 7 أيام
   const db = env.DB; if (!db) return 0; await init(db); const t = now();
   await run(db, 'DELETE FROM gmsgs WHERE ts < ?', t - LIM.gTtl); await run(db, "DELETE FROM media WHERE type = 'application/octet-stream' AND created < ?", t - LIM.gimgTtl); const old = (ty, ttl) => all(db, "SELECT key, store FROM media WHERE type = ? AND created < ? LIMIT 500", ty, t - ttl);

@@ -74,6 +74,9 @@ const r2 = (opt) => {
     const d2 = (await c3(D, 'POST', '/v1/vm/put', { i: 0, d: 1, c: 'X' })).j.k; assert.strictEqual((await c3(D, 'POST', '/v1/vm/del', { k: d2 })).s, 200); assert.strictEqual(e3.MEDIA.M.size, 0); assert(!md(d2, 0));
     const e4 = { DB: d1() }, c4 = mk(e4); W._test.reset(); await c4(D, 'POST', '/v1/register', { sigPub: D.sigPub, encPub: D.encPub, name: 'د' }); const k4 = (await c4(D, 'POST', '/v1/vm/put', { i: 0, d: 1, c: 'OLD' })).j.k;
     assert.strictEqual(e4.DB._raw.prepare('SELECT data FROM media').get().data, 'OLD', 'بلا R2 كما كان'); assert.strictEqual((await c4(D, 'POST', '/v1/vm/get', { k: k4, i: 0 })).j.c, 'OLD');
+    const kk = (await c3(D, 'POST', '/v1/vm/put', { i: 0, d: 2, c: 'KEEP' })).j.k; assert.strictEqual(md(kk, 0).type, 'doc/keep'); age(kk, 400); await W.default.scheduled({ scheduledTime: Date.now() }, e3, null);
+    assert.strictEqual((await c3(D, 'POST', '/v1/vm/get', { k: kk, i: 0 })).j.c, 'KEEP', '2.38 نسخة الأخصائي دائمة');
+    const Cl = await HXC.genIdentity(), cc = (await c3(Cl, 'POST', '/v1/vm/put', { i: 0, d: 2, c: 'Z' })); if (cc.s === 200) assert.notStrictEqual(md(cc.j.k, 0).type, 'doc/keep', 'العميل لا يصنع نسخة دائمة');
     ok('الفحوص والصوت في R2: الفحص 14 يوماً والصوت 7، والانتهاء والحذف يمسحان من R2 وD1، وبلا R2 كما كان');
   }
   console.log('\nكل اختبارات خزنة R2 نجحت:', n);

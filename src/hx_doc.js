@@ -7,7 +7,7 @@
   var b64u = function (buf) { var b = new Uint8Array(buf), s = ''; for (var i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   var unb64u = function (s) { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
   var nm = function (s) { return String(s || '').replace(/[<>"'`\\\/]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60); };
-  function upload(blob, name, post) {                  // post(path, obj) → Promise(json) موقّع من التطبيق
+  function upload(blob, name, post, keep) {            // post(path, obj) → Promise(json) موقّع من التطبيق؛ keep (2.38) نسخة الأخصائي الدائمة
     if (!SB) return Promise.reject(new Error('متصفحك لا يدعم التشفير'));
     if (!blob || !MIME.test(blob.type)) return Promise.reject(new Error('أرسل صورة أو ملف PDF فقط'));
     if (blob.size > MAX) return Promise.reject(new Error('الملف أكبر من 4 ميجابايت'));
@@ -16,8 +16,8 @@
       .then(function (buf) { return SB.encrypt({ name: 'AES-GCM', iv: iv }, key, buf); })
       .then(function (ct) {
         var s = b64u(ct), parts = []; for (var i = 0; i < s.length; i += CH) parts.push(s.slice(i, i + CH)); if (parts.length > 10) throw new Error('الملف أكبر من المسموح');
-        return post('/v1/vm/put', { i: 0, d: 1, c: parts[0] }).then(function (j) { var k = j.k, ch = Promise.resolve(); parts.slice(1).forEach(function (p, i) { ch = ch.then(function () { return post('/v1/vm/put', { k: k, i: i + 1, c: p }); }); }); return ch.then(function () { return { k: k, n: parts.length }; }); });
-      }).then(function (o) { return SB.exportKey('raw', key).then(function (raw) { var meta = { k: o.k, n: o.n, a: b64u(raw), iv: b64u(iv), m: blob.type, nm: nm(name), sz: blob.size, x: Date.now() + TTL }; urls[o.k] = blob; return meta; }); });
+        return post('/v1/vm/put', { i: 0, d: keep ? 2 : 1, c: parts[0] }).then(function (j) { var k = j.k, ch = Promise.resolve(); parts.slice(1).forEach(function (p, i) { ch = ch.then(function () { return post('/v1/vm/put', { k: k, i: i + 1, c: p }); }); }); return ch.then(function () { return { k: k, n: parts.length }; }); });
+      }).then(function (o) { return SB.exportKey('raw', key).then(function (raw) { var meta = { k: o.k, n: o.n, a: b64u(raw), iv: b64u(iv), m: blob.type, nm: nm(name), sz: blob.size, x: keep ? 8e15 : Date.now() + TTL }; if (keep) meta.keep = 1; urls[o.k] = blob; return meta; }); });
   }
   function clean(v) {                                  // تنقية بيانات الملف الوارد (من الطرف الآخر)
     if (!v || typeof v !== 'object' || !/^[A-Za-z0-9_-]{24}$/.test(String(v.k)) || !/^[A-Za-z0-9_-]{43}$/.test(String(v.a)) || !/^[A-Za-z0-9_-]{16}$/.test(String(v.iv)) || !MIME.test(String(v.m))) return null;

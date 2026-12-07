@@ -100,7 +100,7 @@ function zbN(x, d) { return ZB.fmt(x, d); }
 function zbSt(s) { return s === 'lo' ? 'أقل من المعدل' : s === 'hi' ? 'أعلى من المعدل' : s === 'ok' ? 'طبيعي' : ''; }
 function zbSrc(c) {
   var x = c.hx || {}, im = (x.wkimgs || []).filter(function (q) { return q.kind === 'inb'; }).slice(-6).reverse(), hb = (x.inb || []).slice(-1)[0];
-  var docs = []; (x.msgs || []).forEach(function (m) { if (m.from === 'c' && m.doc && window.HXD && !HXD.gone(m.doc) && /^(image\/|application\/pdf)/.test(m.doc.m || '')) docs.push(m); }); docs = docs.slice(-4).reverse();
+  var docs = []; (x.msgs || []).forEach(function (m) { if (m.from === 'c' && m.doc && window.HXD && !HXD.gone(lb7Doc(m)) && /^(image\/|application\/pdf)/.test(m.doc.m || '')) docs.push(m); }); docs = docs.slice(-4).reverse();
   var L = zbList(c);
   return '<div class="ucard zbsrc"><h3>' + IC('upload') + ' ابدأ تحليل InBody</h3><p class="small">الورقة بتتقري على جهازك، والاسم والهوية مابيخرجوش منه. بعدها بتراجع كل رقم قبل أي حفظ.</p>'
     + '<div class="zbsrcb"><label class="zbup"><input type="file" id="zbFile" accept="image/*,application/pdf" hidden>' + IC('image') + '<b>ارفع صورة أو PDF للورقة</b><small>InBody 270 / 570 / 770 / 970 وغيرها</small></label>'
@@ -310,7 +310,7 @@ Object.assign(A, {
   zbHinb: function () { var c = zbC(), h = c && ((c.hx || {}).inb || []).slice(-1)[0]; if (!h) return; var sc = zbBase(c); sc.date = new Date(h.ts).toISOString().slice(0, 10);
     [['w', 'w'], ['fat', 'pbf'], ['mus', 'smm'], ['visc', 'vfl'], ['bmr', 'bmr']].forEach(function (q) { if (h[q[0]] != null) sc.v[q[1]] = +h[q[0]]; }); if (h.water != null && sc.v.w) sc.v.tbw = ZB.r1(sc.v.w * h.water / 100); zbStart(c, sc, 'hinb'); main(); },
   zbImg: function (v) { var c = zbC(), q = c && ((c.hx || {}).wkimgs || []).filter(function (x) { return x.id === v; })[0]; if (!q) return; fetch(q.img).then(function (r) { return r.blob(); }).then(function (b) { zbRead(c, b); }); },
-  zbDoc: function (v) { var c = zbC(), f = lb7Find(+v); if (!c || !f) return; ZBS.st = 'جارٍ فك تشفير الملف…'; main(); HXD.blob(f.m.doc, lb7Post).then(function (b) { zbRead(c, b); }).catch(function (e) { ZBS.st = ''; ZBS.err = e.message; main(); }); },
+  zbDoc: function (v) { var c = zbC(), f = lb7Find(+v); if (!c || !f) return; ZBS.st = 'جارٍ فك تشفير الملف…'; main(); HXD.blob(lb7Doc(f.m), lb7Post).then(function (b) { zbRead(c, b); }).catch(function (e) { ZBS.st = ''; ZBS.err = e.message; main(); }); },
   zbOpen: function (v) { var c = zbC(), r = zbList(c).filter(function (x) { return x.id === v; })[0]; if (r) { zbLoad(c, r); ZBS.by = ''; main(); } },
   zbNew: function () { var c = zbC(); if (!c) return; if (ZBS.sc && !ZBS.saved && !confirm('الفحص الحالي مش محفوظ. تبدأ فحص جديد؟')) return; ZBS.sc = null; ZBS.saved = ''; ZBS.err = ''; main(); },
   zbVw: function (v) { ZBS.vw = v === 'cli' ? 'cli' : 'pro'; main(); },

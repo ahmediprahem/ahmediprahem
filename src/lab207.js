@@ -115,11 +115,33 @@ function lb7Points(c) {
 // ---------- الواجهة: نافذة فوق الشات
 function lb7Find(ts) { var o = null; (S.clients || []).forEach(function (c) { if (!o && c.hx) (c.hx.msgs || []).forEach(function (m) { if (!o && m.ts === ts && m.doc) o = { c: c, m: m }; }); }); return o; }
 function lb7Post(p, o) { return hxFetch('POST', p, o, true); }
+// 2.38 «احفظ عندي»: الأخصائي يرفع نسخة مشفّرة دائمة بمفتاح جديد (doc/keep)، ومفتاحها في ملف العميل فيدخل نسخته الاحتياطية (صغير)
+function lb7Doc(m) { return m.keep || m.doc; }
+function lb7Left(m) { return m && m.doc && !m.keep ? Math.ceil((m.doc.x - Date.now()) / 86400000) : 99; }
+function lb7KeepH(m) {
+  if (m.keep) return '<small class="ok">📌 محفوظ عندك</small>'; if (HXD.gone(m.doc)) return '';
+  return (lb7Left(m) <= 1 ? '<small class="warn">⏳ هيتمسح خلال يوم</small>' : '') + '<button class="sec sm" data-a="lb7Keep" data-v="' + esc(String(m.ts)) + '">📌 احفظ عندي</button>';
+}
+function lb7Keep(ts) {
+  var f = lb7Find(ts); if (!f || f.m.keep) return; if (!(typeof HX !== 'undefined' && HX.st && HX.st.ident)) { toast('اربط «زنها Pro» بالمحطة أولاً'); return; }
+  toast('جارٍ حفظ نسخة عندك…');
+  HXD.blob(f.m.doc, lb7Post).then(function (b) { return HXD.upload(b, f.m.doc.nm || 'فحص', lb7Post, true); }).then(function (meta) {
+    f.m.keep = meta; var md = medOf(f.c); md.docs = (md.docs || []).concat([{ ts: f.m.ts, at: Date.now(), keep: meta }]); persist(f.c);
+    try { main(); } catch (e) { } toast('✓ اتحفظ الفحص في ملف العميل، ومش هيتمسح');
+  }).catch(function (e) { toast('تعذّر الحفظ: ' + (e.message || '')); });
+}
+function lb7Expiring() { var n = 0; (S.clients || []).forEach(function (c) { if (c.hx) (c.hx.msgs || []).forEach(function (m) { if (m.from === 'c' && m.doc && !m.keep && !HXD.gone(m.doc) && lb7Left(m) <= 1) n++; }); }); return n; }
+function lb7Remind() {                               // تنبيه مرة في اليوم: فحوص هتتمسح خلال يوم ولسه ما اتحفظتش
+  if (!window.HXD || typeof S === 'undefined' || !S.clients) return; var n = lb7Expiring(), d = new Date().toISOString().slice(0, 10), k = 'lb7_remind';
+  try { if (!n || localStorage.getItem(k) === d) return; localStorage.setItem(k, d); } catch (e) { if (!n) return; }
+  toast('⏳ عندك ' + n + ' فحص هيتمسح خلال يوم — افتح محادثة العميل واضغط «📌 احفظ عندي»');
+}
+if (typeof window !== 'undefined') { setTimeout(lb7Remind, 9000); setInterval(lb7Remind, 3 * 3600000); }
 function lb7Btns(m) {
   if (!m || !m.doc || m.from !== 'c' || !window.HXD) return '';
-  var gone = HXD.gone(m.doc), saved = m.lb7 && m.lb7.saved;
-  if (m.pic || m.fl) return gone ? '' : '<span class="lb7b"><button class="sec sm" data-a="lb7Open" data-v="' + esc(String(m.ts)) + '">📂 ' + (m.fl ? 'فتح المستند' : 'فتح الصورة') + '</button></span>';   // 2.19 صورة عادية من «＋»: فتح فقط، بلا «اقرأ الفحص»
-  return '<span class="lb7b">' + (gone ? '' : '<button class="sec sm" data-a="lb7Open" data-v="' + esc(String(m.ts)) + '">📂 فتح</button>') + (gone ? '<small class="dim">انتهت صلاحية الملف على الخادم</small>' : '<button class="sm' + (saved ? ' sec' : '') + '" data-a="lb7Read" data-v="' + esc(String(m.ts)) + '">' + '✨ اقرأ الفحص' + '</button>') + (saved ? '<small class="ok">✓ حُفظ في الملف الطبي</small>' : '') + '</span>';
+  var gone = HXD.gone(lb7Doc(m)), saved = m.lb7 && m.lb7.saved, kp = lb7KeepH(m);
+  if (m.pic || m.fl) return gone ? kp && '<span class="lb7b">' + kp + '</span>' : '<span class="lb7b">' + kp + '<button class="sec sm" data-a="lb7Open" data-v="' + esc(String(m.ts)) + '">📂 ' + (m.fl ? 'فتح المستند' : 'فتح الصورة') + '</button></span>';   // 2.19 صورة عادية من «＋»: فتح فقط، بلا «اقرأ الفحص»
+  return '<span class="lb7b">' + (gone ? '' : '<button class="sec sm" data-a="lb7Open" data-v="' + esc(String(m.ts)) + '">📂 فتح</button>') + (gone ? '<small class="dim">انتهت صلاحية الملف على الخادم</small>' : '<button class="sm' + (saved ? ' sec' : '') + '" data-a="lb7Read" data-v="' + esc(String(m.ts)) + '">' + '✨ اقرأ الفحص' + '</button>') + (saved ? '<small class="ok">✓ حُفظ في الملف الطبي</small>' : '') + kp + '</span>';
 }
 function lb7Age() {                                  // عمر الفحص معلومة فقط (بلا حكم): يساعد الأخصائي ألّا يبني الخطة على فحص قديم دون أن ينتبه
   if (!LB7.date) return ' <small class="warn">لم أجد تاريخ الفحص في التقرير — اكتبه</small>';
@@ -160,7 +182,7 @@ function lb7Run(ts) {
   var f = lb7Find(ts); if (!f) { toast('لم أجد الفحص'); return; }
   lb7Close(); LB7.c = f.c; LB7.m = f.m; LB7.st = 'جارٍ فك تشفير الملف…'; lb7Draw();
   var pdf = f.m.doc.m === 'application/pdf';
-  HXD.blob(f.m.doc, lb7Post).then(function (b) {
+  HXD.blob(lb7Doc(f.m), lb7Post).then(function (b) {
     LB7.st = pdf ? 'جارٍ قراءة ملف PDF على جهازك…' : 'جارٍ قراءة الصورة على جهازك (OCR)… قد تأخذ ثوانٍ'; lb7Draw();
     return pdf ? lb7Pdf(b) : lb7ImgEl(b).then(function (im) { lb7Draw(); return lb7Ocr([lb7Prep(im), lb7Prep(im, 'gray')], true); }).then(function (t) { return t && t.t != null ? t : { t: t, by: 'ocr' }; });
   }).then(function (r) {
@@ -191,8 +213,9 @@ document.addEventListener('change', function (e) {
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('lb7')) lb7Close(); });
 Object.assign(A, {
   lb7Read: function (v) { if (!window.HXD) return; lb7Run(+v); },
-  lb7Open: function (v) { var f = lb7Find(+v); if (!f) return; toast('جارٍ فتح الملف…'); HXD.blob(f.m.doc, lb7Post).then(function (b) { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; if (b.type === 'application/pdf') a.download = (f.m.doc.nm || 'فحص') .replace(/\.pdf$/i, '') + '.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }).catch(function (e) { toast(e.message); }); },
+  lb7Open: function (v) { var f = lb7Find(+v); if (!f) return; toast('جارٍ فتح الملف…'); HXD.blob(lb7Doc(f.m), lb7Post).then(function (b) { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; if (b.type === 'application/pdf') a.download = (f.m.doc.nm || 'فحص') .replace(/\.pdf$/i, '') + '.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }).catch(function (e) { toast(e.message); }); },
+  lb7Keep: function (v) { lb7Keep(+v); },
   lb7X: function () { lb7Close(); },
   lb7Save: function () { lb7Save(); }
 });
-if (typeof window !== 'undefined') window.LB7API = { deid: lb7Deid, local: lb7Local, unitOk: lb7UnitOk, rows: lb7Rows, st: function () { return LB7; } };
+if (typeof window !== 'undefined') window.LB7API = { post: lb7Post, expiring: lb7Expiring, remind: lb7Remind, deid: lb7Deid, local: lb7Local, unitOk: lb7UnitOk, rows: lb7Rows, st: function () { return LB7; } };
