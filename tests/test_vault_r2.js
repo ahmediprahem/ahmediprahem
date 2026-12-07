@@ -58,5 +58,23 @@ const r2 = (opt) => {
   // 5) جزء مفقود من R2 يُبلَّغ 404 لا بيانات خاطئة
   env.MEDIA.M.clear(); assert.strictEqual((await c(null, 'POST', '/v1/vault/get', { vid, auth, ver: 9, idx: 0 })).s, 404);
   ok('جزء مفقود من R2 يعطي «جزء مفقود» لا بيانات خاطئة');
+  // 6) 2.37 الفحوص والصوت: في R2 مع صف صغير في D1، الفحص 14 يوماً والصوت 7، والحذف والانتهاء يحذفان من R2
+  {
+    const e3 = { DB: d1(), MEDIA: r2() }, c3 = mk(e3); W._test.reset(); await c3(D, 'POST', '/v1/register', { sigPub: D.sigPub, encPub: D.encPub, name: 'د' });
+    const doc = (await c3(D, 'POST', '/v1/vm/put', { i: 0, d: 1, c: 'DOC0' })).j.k; await c3(D, 'POST', '/v1/vm/put', { k: doc, i: 1, c: 'DOC1' });
+    const voc = (await c3(D, 'POST', '/v1/vm/put', { i: 0, c: 'VOICE' })).j.k;
+    const md = (k, i) => e3.DB._raw.prepare('SELECT type, store, data FROM media WHERE key = ?').get('v.' + k + '.' + i);
+    assert.deepStrictEqual([md(doc, 0).type, md(doc, 1).type, md(voc, 0).type], ['doc/enc', 'doc/enc', 'audio/enc'], 'الجزء التالي يرث نوع الفحص');
+    assert.deepStrictEqual([md(doc, 0).store, md(doc, 0).data], ['r2', null], 'D1 بلا بيانات'); assert.strictEqual(e3.MEDIA.M.get('vm/v.' + doc + '.1'), 'DOC1');
+    assert.strictEqual((await c3(D, 'POST', '/v1/vm/get', { k: doc, i: 1 })).j.c, 'DOC1');
+    const age = (k, d) => e3.DB._raw.prepare('UPDATE media SET created = created - ? WHERE key LIKE ?').run(d * 86400, 'v.' + k + '.%');
+    age(doc, 10); age(voc, 10); assert.strictEqual((await c3(D, 'POST', '/v1/vm/get', { k: doc, i: 0 })).j.c, 'DOC0', 'الفحص باقٍ بعد 10 أيام'); assert.strictEqual((await c3(D, 'POST', '/v1/vm/get', { k: voc, i: 0 })).s, 404, 'الصوت بعد 7 أيام ينتهي');
+    await W.default.scheduled({ scheduledTime: Date.now() }, e3, null); assert(!e3.MEDIA.M.has('vm/v.' + voc + '.0') && !md(voc, 0), 'الصوت المنتهي يُحذف من R2 وD1'); assert(e3.MEDIA.M.has('vm/v.' + doc + '.0'));
+    age(doc, 5); await W.default.scheduled({ scheduledTime: Date.now() }, e3, null); assert.strictEqual(e3.MEDIA.M.size, 0, 'الفحص بعد 15 يوماً يُحذف'); assert(!md(doc, 0));
+    const d2 = (await c3(D, 'POST', '/v1/vm/put', { i: 0, d: 1, c: 'X' })).j.k; assert.strictEqual((await c3(D, 'POST', '/v1/vm/del', { k: d2 })).s, 200); assert.strictEqual(e3.MEDIA.M.size, 0); assert(!md(d2, 0));
+    const e4 = { DB: d1() }, c4 = mk(e4); W._test.reset(); await c4(D, 'POST', '/v1/register', { sigPub: D.sigPub, encPub: D.encPub, name: 'د' }); const k4 = (await c4(D, 'POST', '/v1/vm/put', { i: 0, d: 1, c: 'OLD' })).j.k;
+    assert.strictEqual(e4.DB._raw.prepare('SELECT data FROM media').get().data, 'OLD', 'بلا R2 كما كان'); assert.strictEqual((await c4(D, 'POST', '/v1/vm/get', { k: k4, i: 0 })).j.c, 'OLD');
+    ok('الفحوص والصوت في R2: الفحص 14 يوماً والصوت 7، والانتهاء والحذف يمسحان من R2 وD1، وبلا R2 كما كان');
+  }
   console.log('\nكل اختبارات خزنة R2 نجحت:', n);
 })().catch((e) => { console.error('✘', e && e.stack || e); process.exit(1); });

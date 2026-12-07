@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.57';      // 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
+const VER = '1.58';      // 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
 //      // 2.29 اسأل عن وجبتك (mealqa) وصوّر التلاجة (fridge)
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -23,7 +23,7 @@ const SW_JS = /*HISSATI_SW*/''/*END*/;
 const QURAN_TXT = /*QURAN_TXT*/''/*END*/;                      // 0.58: نص المصحف (Tanzil، بلا تعديل) وخط Amiri Quran؛ يُطلبان عند فتح القارئ فقط ويُحفظان على الجوال
 const QURAN_FONT = /*QURAN_FONT*/''/*END*/;
 const ICONS = /*HISSATI_ICONS*/{}/*END*/;                          // أيقونات التثبيت من المتصفح: icon-192 / icon-512 / maskable-512 / apple-180
-const LIM = { remind: 24, chunk: 900000, chunks: 40, keep: 7, xfer: 1500000, xferTtl: 900, body: 1600000, box: 450000, cat: 300000, label: 80, invitesActive: 300, perHour: 400, inbox: 100, skew: 300, groups: 60, gbox: 12000, gperHour: 600, gpoll: 100, gimg: 330000, gTtl: 30 * 86400, gimgTtl: 7 * 86400, vchunk: 610000, vparts: 10, vTtl: 7 * 86400, vperHour: 120 };
+const LIM = { remind: 24, chunk: 900000, chunks: 40, keep: 7, xfer: 1500000, xferTtl: 900, body: 1600000, box: 450000, cat: 300000, label: 80, invitesActive: 300, perHour: 400, inbox: 100, skew: 300, groups: 60, gbox: 12000, gperHour: 600, gpoll: 100, gimg: 330000, gTtl: 30 * 86400, gimgTtl: 7 * 86400, vchunk: 610000, vparts: 10, vTtl: 7 * 86400, dTtl: 14 * 86400, vperHour: 120 };
 const enc = new TextEncoder();
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '86400' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
@@ -1105,21 +1105,25 @@ async function api(req, env, url, ctx) {
   }
   if (p === '/v1/vm/del' && method === 'POST') {                  // 1.09 حذف رسالة صوتية للجميع: المرسل فقط
     const k = String(J.k || ''); if (!/^[A-Za-z0-9_-]{24}$/.test(k)) return err(400, 'key', 'مفتاح غير صالح');
-    for (let i = 0; i < LIM.vparts; i++) await run(db, 'DELETE FROM media WHERE key = ? AND did = ?', 'v.' + k + '.' + i, me.id); return json({ ok: true });
+    for (let i = 0; i < LIM.vparts; i++) { const key = 'v.' + k + '.' + i, r = await one(db, 'SELECT store FROM media WHERE key = ? AND did = ?', key, me.id); if (!r) continue; if (r.store === 'r2' && env.MEDIA) await env.MEDIA.delete('vm/' + key).catch(() => { }); await run(db, 'DELETE FROM media WHERE key = ? AND did = ?', key, me.id); }
+    return json({ ok: true });
   }
   if (p === '/v1/vm/put' || p === '/v1/vm/get') {                 // 1.08 الرسائل الصوتية: نص مشفّر (المفتاح داخل الرسالة طرفاً لطرف)، يُحذف بعد 7 أيام
     if (method !== 'POST') return err(405, 'method', 'POST فقط'); const k0 = String(J.k || ''), i = parseInt(J.i, 10);
     if (!(i >= 0 && i < LIM.vparts)) return err(400, 'part', 'جزء غير صالح');
     if (p === '/v1/vm/get') {
       if (!/^[A-Za-z0-9_-]{24}$/.test(k0)) return err(400, 'key', 'مفتاح غير صالح');
-      const r = await one(db, 'SELECT data, created FROM media WHERE key = ?', 'v.' + k0 + '.' + i); if (!r || r.created < now() - LIM.vTtl) return err(404, 'gone', 'انتهت صلاحية الرسالة الصوتية');
+      const key = 'v.' + k0 + '.' + i, r = await one(db, 'SELECT type, store, data, created FROM media WHERE key = ?', key); if (!r || r.created < now() - vmTtl(r.type)) return err(404, 'gone', 'انتهت صلاحية الملف');
+      if (r.store === 'r2') { const o = env.MEDIA ? await env.MEDIA.get('vm/' + key) : null; if (!o) return err(404, 'gone', 'انتهت صلاحية الملف'); return json({ ok: true, c: await o.text() }); }
       return json({ ok: true, c: r.data });
     }
     const c = String(J.c || ''); if (!c || !/^[A-Za-z0-9_-]+$/.test(c) || c.length > LIM.vchunk) return err(413, 'big', 'التسجيل أكبر من المسموح');
     let k = k0;
-    if (i === 0) { const n = await one(db, "SELECT COUNT(*) AS n FROM media WHERE did = ? AND type = 'audio/enc' AND created > ?", me.id, now() - 3600); if (n && n.n >= LIM.vperHour) return err(429, 'rate', 'رسائل صوتية كثيرة خلال ساعة'); k = b64u(crypto.getRandomValues(new Uint8Array(18))); }
-    else { const f = await one(db, 'SELECT did FROM media WHERE key = ?', 'v.' + k + '.0'); if (!/^[A-Za-z0-9_-]{24}$/.test(k) || !f || f.did !== me.id) return err(403, 'key', 'لا صلاحية لهذا التسجيل'); }
-    await run(db, 'INSERT OR REPLACE INTO media (key, did, type, size, store, data, created) VALUES (?, ?, ?, ?, ?, ?, ?)', 'v.' + k + '.' + i, me.id, 'audio/enc', Math.floor(c.length * 0.75), 'd1', c, now());
+    let ty = J.d ? 'doc/enc' : 'audio/enc';                         // 2.37 الفحص (d:1) يبقى 14 يوماً، والصوت 7
+    if (i === 0) { const n = await one(db, "SELECT COUNT(*) AS n FROM media WHERE did = ? AND type IN ('audio/enc', 'doc/enc') AND created > ?", me.id, now() - 3600); if (n && n.n >= LIM.vperHour) return err(429, 'rate', 'رسائل صوتية كثيرة خلال ساعة'); k = b64u(crypto.getRandomValues(new Uint8Array(18))); }
+    else { const f = await one(db, 'SELECT did, type FROM media WHERE key = ?', 'v.' + k + '.0'); if (!/^[A-Za-z0-9_-]{24}$/.test(k) || !f || f.did !== me.id) return err(403, 'key', 'لا صلاحية لهذا التسجيل'); ty = f.type === 'doc/enc' ? 'doc/enc' : 'audio/enc'; }
+    const key = 'v.' + k + '.' + i; if (env.MEDIA) await env.MEDIA.put('vm/' + key, c);   // 2.37 في R2 (وD1 صف صغير بلا بيانات)، وبلا R2 كما كان
+    await run(db, 'INSERT OR REPLACE INTO media (key, did, type, size, store, data, created) VALUES (?, ?, ?, ?, ?, ?, ?)', key, me.id, ty, Math.floor(c.length * 0.75), env.MEDIA ? 'r2' : 'd1', env.MEDIA ? null : c, now());
     return json({ ok: true, k });
   }
   if (p === '/v1/g/send' || p === '/v1/g/poll' || p === '/v1/g/media') {
@@ -1299,8 +1303,14 @@ export async function vMove(env, lim) {                             // نقل ت
   }
   return n;
 }
+const vmTtl = (ty) => ty === 'doc/enc' ? LIM.dTtl : LIM.vTtl;
 async function gcGroups(env) {                                    // مجموعات التحدي: الرسائل 30 يوماً والصور 7 أيام
   const db = env.DB; if (!db) return 0; await init(db); const t = now();
-  await run(db, 'DELETE FROM gmsgs WHERE ts < ?', t - LIM.gTtl); await run(db, "DELETE FROM media WHERE type = 'application/octet-stream' AND created < ?", t - LIM.gimgTtl); await run(db, "DELETE FROM media WHERE type = 'audio/enc' AND created < ?", t - LIM.vTtl); return 1;
+  await run(db, 'DELETE FROM gmsgs WHERE ts < ?', t - LIM.gTtl); await run(db, "DELETE FROM media WHERE type = 'application/octet-stream' AND created < ?", t - LIM.gimgTtl); const old = (ty, ttl) => all(db, "SELECT key, store FROM media WHERE type = ? AND created < ? LIMIT 500", ty, t - ttl);
+  for (const [ty, ttl] of [['audio/enc', LIM.vTtl], ['doc/enc', LIM.dTtl]]) {      // 2.37 المنتهي يُحذف من R2 ثم من D1 (500 لكل دورة)
+    const rs = await old(ty, ttl), r2k = rs.filter((r) => r.store === 'r2').map((r) => 'vm/' + r.key); if (env.MEDIA && r2k.length) await env.MEDIA.delete(r2k).catch(() => { });
+    for (const r of rs) await run(db, 'DELETE FROM media WHERE key = ?', r.key);
+  }
+  return 1;
 }
 export const _test = { reset: () => { ready = null; vapidC = null; jwtC.clear(); } };
