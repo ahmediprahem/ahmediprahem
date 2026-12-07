@@ -1999,3 +1999,9 @@
   • /v1/admin/aicap (نفس الوصلة الداخلية ومفتاح ADMIN_STATS_KEY)، و/v1/admin/stats فيها aiAll.
   • الإدارة (zenha-admin): «الموارد والحدود» ← «الذكاء الاصطناعي اليوم»: الاستهلاك من السقف، وخانة السقف والنسبة وزر احفظ (صلاحية الإعدادات، ويتسجّل في سجل التدقيق).
   • اختبار: tests/test_aicap241.js (3).
+
+الإصدار 2.42 — zenhapro.com يفتح على الصفحة التعريفية (2026-12-07، بطلب المالك)
+  • zenhapro.com وwww ← صفحة الاستقبال (Worker zenha-pro). أزرار الدخول فيها ← https://login.zenhapro.com/ (برنامج الأخصائي hessanu).
+  • zenhapro.com/login يحوّل (301) لـ login.zenhapro.com. العنوان القديم hessanu.ah6171317.workers.dev وzenha-pro.ah6171317.workers.dev شغّالين زي ما هم.
+  • tools/landing/build.py: الدخول الافتراضي login.zenhapro.com ويكتب _redirects. e2e_landing محدَّث.
+  • على المالك: إضافة https://login.zenhapro.com في Google Cloud ← Authorized JavaScript origins (بدل zenhapro.com).
