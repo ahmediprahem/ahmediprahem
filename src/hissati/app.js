@@ -79,7 +79,7 @@ const fresh = () => ({
   p: { name: '', phone: '', sex: '', age: '', weight: '', height: '', act: 2, goal: 1, cond: [], allg: [], meds: '', notes: '',
        like: { B: [], L: [], D: [], S: [] }, nope: { B: [], L: [], D: [], S: [] }, food: {}, wake: '07:00', sleep: '23:00', nmeals: 5, wdays: [], bf: '', sport: '', gphase: '', supp: '', sched: null, cq: {} },
   consent: false, req: 'none', reqMsg: '', code: '', plan: null, pm: null, pv: 0, log: {}, weights: [], prefLog: [], pending: [], msgs: [], unreadC: 0, chat: false, ctx: '',
-  photos: [], wh: null, chal: null, chLogo: {}, ach: [], rem: { water: false, meals: false }, remSig: '', ident: null, tok: '', fp: '', did: '', cid: '', dEnc: null, dname: '', cat: {}, after: 0, outbox: [], removed: false
+  photos: [], wh: null, chal: null, chLogo: {}, ach: [], rem: { water: false, meals: false }, remSig: '', ident: null, tok: '', fp: '', did: '', cid: '', dEnc: null, dname: '', dpf: null, cat: {}, after: 0, outbox: [], removed: false
 });
 let S = null, K = null, SALT = null, DATA = {}, CUPS = 10;
 const V = { screen: 'boot', err: '', pin: '', pin1: '', busy: false, tries: 0, until: 0, online: true, polling: false, timer: 0 };
@@ -279,7 +279,7 @@ function handle(p) {
     if (cert) { const c = { id: 'r' + now().toString(36), pid: 'pts', w: 98, title: 'جمع ' + (+p.p || 0) + ' نقطة التزام ' + (p.per === 'm' ? 'هذا الشهر' : 'هذا الأسبوع'), lines: [], at: now(), name: String(S.p.name || '').trim(), sex: S.p.sex, dname: S.dname, clinic: '', phrase: PHRASES[now() % PHRASES.length] }; S.ach = (S.ach || []).concat([c]); setTimeout(() => celebrateAch(c), 80); }
     notify('🏅 مكافأة جديدة من أخصائيك', n); return true; }
   if (p.t === 'supp' && Array.isArray(p.list)) { S.supps = p.list.slice(0, 20).map((x) => ({ n: String(x.n || '').slice(0, 60), k: x.k === 'h' ? 'h' : 's', dose: String(x.dose || '').slice(0, 120), note: String(x.note || '').slice(0, 120), warn: String(x.warn || '').slice(0, 160) })); notify('💊 رشّح لك أخصائيك مكملات', S.supps.map((x) => x.n).join('، ')); return true; }
-  if (p.t === 'prof') { if (p.dname) S.dname = String(p.dname).slice(0, 60); S.dph = okPh(p.dph); return true; }      // صورة الأخصائي (زنها Pro 1.42)
+  if (p.t === 'prof') { if (p.dname) S.dname = String(p.dname).slice(0, 60); S.dph = okPh(p.dph); if (p.pf !== undefined) S.dpf = okPf(p.pf); return true; }      // 2.35: ملف الأخصائي (تخصص، متابعة، مكان، نبذة، صفحات، وجوال لو اختار)      // صورة الأخصائي (زنها Pro 1.42)
   if (p.t === 'gate') { setGate(p.on ? { on: 1, hour: p.hour } : null); return true; }
   if (p.t === 'read') { S.msgs.forEach((m) => { if (m.from === 'c' && m.ts <= p.upTo) m.read = true; }); return true; }
   if (p.t === 'msgdel') { const m = S.msgs.find((x) => x.from === 'd' && x.ts === p.ts); if (m) { m.del = 1; m.t = ''; delete m.vo; delete m.doc; } return true; }   // 1.09 حذف الأخصائي لرسالته
@@ -561,9 +561,27 @@ const dl = (dow) => { const k = dateFor(dow); return (S.log[k] = S.log[k] || { c
 const lineT = (l) => l[2];
 function itemsOfDay(d) { let n = 0, done = 0; const L = S.log[dateFor(d)] || { ck: {} }; dayPlan(d).slots.forEach((s, si) => s.lines.forEach((l, li) => { n++; if (L.ck[si + '_' + li]) done++; })); return [done, n]; }
 function adhBack(back) { const dt = new Date(now() - back * 86400000), L = S.log[dkey(dt)]; if (!L || !S.plan) return null; let n = 0, done = 0; dayPlan(dt.getDay()).slots.forEach((s, si) => s.lines.forEach((l, li) => { n++; if (L.ck[si + '_' + li]) done++; })); return n ? done / n : null; }
+// 2.35 ملف الأخصائي كما يصل من «زنها Pro»: نص منقّى، وروابط https لمواقع التواصل الأربعة فقط، والجوال بصيغة دولية
+const PF_SO = { ig: ['Instagram', /^(www\.)?instagram\.com$/], fb: ['Facebook', /^(www\.|m\.)?(facebook|fb)\.com$/], tt: ['TikTok', /^(www\.)?tiktok\.com$/], yt: ['YouTube', /^(www\.|m\.)?(youtube\.com|youtu\.be)$/] };
+const pfT = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const okPf = (o) => {
+  if (!o || typeof o !== 'object') return null; const so = {};
+  Object.keys(PF_SO).forEach((k) => { try { const u = new URL(String((o.so || {})[k] || '')); if (u.protocol === 'https:' && PF_SO[k][1].test(u.hostname.toLowerCase()) && !u.username) so[k] = u.href.slice(0, 160); } catch (e) { } });
+  const wa = /^\+[1-9]\d{7,14}$/.test(String(o.wa || '')) ? String(o.wa) : '';
+  return { tt: pfT(o.tt, 20), sp: pfT(o.sp, 80), md: ['on', 'cl', 'mx'].indexOf(o.md) >= 0 ? o.md : '', gov: pfT(o.gov, 40), cln: pfT(o.cln, 60), bio: pfT(o.bio, 300), so, wa };
+};
+const drCard = () => {
+  const p = S.dpf || {}, md = { on: 'متابعة أونلاين', cl: 'متابعة في العيادة', mx: 'أونلاين + عيادة' }[p.md] || '';
+  return '<div class="drp"><div class="av"' + (S.dph ? ' style="padding:0;overflow:hidden"' : '') + '>' + drAv() + '</div><div><b>' + esc(S.dname) + '</b>' + (p.sp ? '<div class="drsp">' + esc(p.sp) + '</div>' : '') + '</div></div>'
+    + '<div class="drtg">' + (p.gov ? '<span>📍 ' + esc(p.gov) + (p.cln ? ' — ' + esc(p.cln) : '') + '</span>' : '') + (md ? '<span>💻 ' + md + '</span>' : '') + '</div>'
+    + (p.bio ? '<p class="drbio">' + esc(p.bio) + '</p>' : '')
+    + (Object.keys(p.so || {}).length ? '<div class="drso">' + Object.keys(p.so).map((k) => '<a href="' + esc(p.so[k]) + '" target="_blank" rel="noopener noreferrer">' + PF_SO[k][0] + '</a>').join('') + '</div>' : '')
+    + (p.wa ? '<a class="btn ghost drwa" href="https://wa.me/' + p.wa.slice(1) + '" target="_blank" rel="noopener noreferrer">📞 واتساب <bdi dir="ltr">' + esc(p.wa) + '</bdi></a>' : '')
+    + '<button class="btn" data-act="chat">' + I('msg') + ' راسل أخصائيك هنا</button>';
+};
 const okPh = (v) => typeof v === 'string' && v.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) ? v : '';
 const drAv = () => S.dph ? '<img src="' + S.dph + '" alt="' + esc(S.dname || 'الأخصائي') + '" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">' : esc(drInit());
-const drInit = () => String(S.dname || 'أ').replace(/^(د\.?|دكتور[ة]?|أ\.)\s*/, '').trim().charAt(0) || 'أ';
+const drInit = () => { let n = String(S.dname || 'أ'); const t = S.dpf && S.dpf.tt; if (t && n.indexOf(t + ' ') === 0) n = n.slice(t.length + 1); return n.replace(/^(د\.?|دكتور[ة]?|أ\.|كابتن)\s*/, '').trim().charAt(0) || 'أ'; };      // 2.35: يتشال اللقب المكتوب يدوي
 
 // ---------- الشاشات قبل الحساب
 // ---------- 1.35 واجهة الدخول الجديدة (تصميم المالك): بداية كحلية بالنجوم وزيزو على الكثبان، ترحيب «غيّر أسلوب حياتك»، دخول على ورقة بيضاء، ورمز الدخول بنفس الهوية
@@ -2452,6 +2470,8 @@ function sheetHtml() {
     const L = waitItems(), x = sheet.k ? L.filter((q) => q.k === sheet.k) : L.slice(2); h = sheet.k && x.length ? esc(x[0].t) : 'ينتظرك'; b = x.map((q) => q.html).join('') || '<p class="dim">لا شيء ينتظرك الآن.</p>';
   } else if (sheet.t === 'hb') {
     const ls = hList().filter((id) => id !== 'water'); h = 'عاداتي'; b = qkCard() + (hList().indexOf('water') >= 0 ? '<p class="dim">💧 الماء في بطاقة الالتزام أعلى «اليوم».</p>' : '') + ls.map(hCard).join('') + '<button class="btn sec" data-act="habits">' + I('plus') + ' العادات</button>';
+  } else if (sheet.t === 'dr') {
+    h = 'أخصائيك'; b = drCard();
   } else if (sheet.t === 'wipe') {
     h = 'حذف بياناتي من هذا الجوال'; b = wipeSheet();
   } else if (sheet.t === 'forgot') {
@@ -2510,7 +2530,7 @@ document.addEventListener('click', (e) => { if ((PTT || Date.now() - (window.__p
 document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('[data-act="vrec"]')) e.preventDefault(); });
 function scrChat() {
   const empty = S.msgs.length ? '' : '<div class="empty" style="padding:20px 6px">' + emptyArt('chat') + '<h3>ابدأ الحديث</h3><p class="mut">اكتب لأخصائيك أي سؤال عن خطتك أو يومك. يصله إشعار.</p></div>';
-  return '<div class="scr"><div class="chat"><div class="who"><button class="back" data-act="chatClose" aria-label="رجوع" style="width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line)">' + I('back') + '</button><div class="av sm"' + (S.dph ? ' style="padding:0;overflow:hidden"' : '') + '>' + drAv() + '</div><div style="flex:1;min-width:0"><b>' + esc(S.dname) + '</b><div class="dim">يرد عادة خلال ساعات العمل</div></div></div>'
+  return '<div class="scr"><div class="chat"><div class="who"><button class="back" data-act="chatClose" aria-label="رجوع" style="width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line)">' + I('back') + '</button><button class="drwho" data-act="drCard" aria-label="ملف أخصائيك"><div class="av sm"' + (S.dph ? ' style="padding:0;overflow:hidden"' : '') + '>' + drAv() + '</div><div style="flex:1;min-width:0"><b>' + esc(S.dname) + '</b><div class="dim">' + (S.dpf && S.dpf.sp ? esc(S.dpf.sp) : 'يرد عادة خلال ساعات العمل') + '</div></div></button></div>'
     + (S.replyAt ? '<div class="replyb">' + I('clock') + ' يرد أخصائيك على الرسائل يومياً الساعة ' + esc(hm12(S.replyAt)) + ' — اكتب متى شئت.</div>' : '') + '<div class="thread" id="thread">' + empty + bubbles() + '</div>'
     + (S.msgs.length ? '' : '<div class="qr">' + CLIENT_Q.map((q) => '<button data-act="qmsg" data-v="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>')
     + (S.ctx ? '<div class="ctxbar">' + I('utensils') + '<span>بخصوص: ' + esc(S.ctx) + '</span><button class="link" data-act="ctxClear" aria-label="إزالة">' + I('x') + '</button></div>' : '')
@@ -2787,6 +2807,7 @@ document.addEventListener('click', (e) => {
     case 'rqRestart': S.rq = { a: {}, i: 0 }; break;
     case 'rqPick': rqSend(v); break;
     case 'chatClose': S.chat = false; break;
+    case 'drCard': sheet = { t: 'dr' }; break;
     case 'ask': { const sl = dayPlan(TODAY).slots[+v]; S.ctx = sl.name + (sl.meal ? ' (' + sl.meal + ')' : ''); S.chat = true; focusChat = true; break; }
     case 'ctxClear': S.ctx = ''; break;
     case 'qmsg': sendMsg(v); break;

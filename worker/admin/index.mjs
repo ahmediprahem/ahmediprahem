@@ -25,7 +25,7 @@ const SCHEMA = [
   // أجهزة كل أخصائي (يسجّلها موقع الأخصائيين عند الدخول؛ الحد devmax يحدده المدير، 0 = بلا حد)
   'CREATE TABLE IF NOT EXISTS spdevices (email TEXT NOT NULL, dev TEXT NOT NULL, label TEXT, first INTEGER, last INTEGER, PRIMARY KEY (email, dev))'
 ];
-const MIGRATE = ['ALTER TABLE specialists ADD COLUMN devmax INTEGER DEFAULT 2', 'ALTER TABLE specialists ADD COLUMN wa TEXT'];      // wa: واتساب الأخصائي (1.88)   // لقواعد أُنشئت قبل العمود؛ الخطأ «موجود» يُتجاهل
+const MIGRATE = ['ALTER TABLE specialists ADD COLUMN devmax INTEGER DEFAULT 2', 'ALTER TABLE specialists ADD COLUMN wa TEXT', 'ALTER TABLE specialists ADD COLUMN prof TEXT'];      // prof: ملف الأخصائي أول دخول (2.35)      // wa: واتساب الأخصائي (1.88)   // لقواعد أُنشئت قبل العمود؛ الخطأ «موجود» يُتجاهل
 const now = () => Math.floor(Date.now() / 1000);
 const normWa = (v) => { let t = String(v || '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s\-().]/g, ''); if (t.startsWith('00')) t = '+' + t.slice(2); return /^\+[1-9]\d{7,14}$/.test(t) ? t : ''; };      // 0.4: نفس توحيد موقع الأخصائيين
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
@@ -154,7 +154,8 @@ async function api(req, env, url) {
     await run(db, 'DELETE FROM members WHERE email = ?', email); await audit(db, me.email, 'member.del', email); return json({ ok: true });
   }
   // ---- الأخصائيون بالبريد (صلاحية «users»): القائمة والإضافة/التعديل والحذف. الرخصة تأتي موقّعة من متصفح المدير
-  if (p === '/api/specialists' && method === 'GET') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const rows = await all(db, 'SELECT email, name, exp, status, created, updated, updated_by, last_seen, note, devmax, wa FROM specialists ORDER BY created DESC'), devs = await all(db, 'SELECT email, dev, label, first, last FROM spdevices ORDER BY last DESC'); const rs = await relayStats(env), byEm = {}; ((rs && rs.dietitians) || []).forEach((d) => { if (d.em) byEm[d.em] = d; });
+  if (p === '/api/specialists' && method === 'GET') { if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); const rows = await all(db, 'SELECT email, name, exp, status, created, updated, updated_by, last_seen, note, devmax, wa, prof FROM specialists ORDER BY created DESC'), devs = await all(db, 'SELECT email, dev, label, first, last FROM spdevices ORDER BY last DESC'); const rs = await relayStats(env), byEm = {}; ((rs && rs.dietitians) || []).forEach((d) => { if (d.em) byEm[d.em] = d; });
+    rows.forEach((r) => { try { r.prof = r.prof ? JSON.parse(r.prof) : null; } catch (e) { r.prof = null; } });      // 2.35
     rows.forEach((r) => { r.devices = devs.filter((d) => d.email === r.email).map((d) => ({ dev: d.dev, label: d.label, first: d.first, last: d.last })); const x = byEm[r.email]; r.clients = x ? { total: x.cnt, active: x.act, linked: x.linked, at: x.rep } : null; }); return json({ ok: true, specialists: rows, relayOk: !!rs }); }
   if (p === '/api/specialists' && method === 'POST') {
     if (!can(me, 'users')) return err(403, 'perm', 'لا تملك صلاحية الأخصائيين'); if (J.lic && !can(me, 'lic')) return err(403, 'perm', 'إصدار الرخص يحتاج صلاحية «lic»');
@@ -226,7 +227,7 @@ async function api(req, env, url) {
     snap.store.forEach((r) => st.push(db.prepare('INSERT INTO store (k, v, ver, updated, updated_by) VALUES (?, ?, ?, ?, ?)').bind(String(r.k), String(r.v), (+r.ver || 0) + 1000, now(), me.email)));     // +1000: كل متصفح مفتوح على إصدار قديم يُرفض 409 فيعيد التحميل بدل أن يكتب فوق المسترجَع
     st.push(db.prepare("DELETE FROM members WHERE role != 'owner'"));
     snap.members.filter((m) => m && m.role !== 'owner' && emailOk(normEmail(m.email))).forEach((m) => st.push(db.prepare('INSERT OR IGNORE INTO members (email, role, perms, added_by, created, disabled) VALUES (?, ?, ?, ?, ?, ?)').bind(normEmail(m.email), m.role === 'admin' ? 'admin' : 'member', typeof m.perms === 'string' ? m.perms : JSON.stringify(m.perms || []), m.added_by || 'restore', m.created || now(), m.disabled ? 1 : 0)));
-    if (Array.isArray(snap.specialists)) { st.push(db.prepare('DELETE FROM specialists')); snap.specialists.forEach((r) => st.push(db.prepare('INSERT INTO specialists (email, name, exp, status, lic, created, updated, updated_by, last_seen, note, devmax, wa) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(normEmail(r.email), r.name || '', r.exp || 0, r.status || 'active', r.lic || null, r.created || now(), now(), me.email, r.last_seen || null, r.note || '', r.devmax == null ? 2 : r.devmax, r.wa || null))); }
+    if (Array.isArray(snap.specialists)) { st.push(db.prepare('DELETE FROM specialists')); snap.specialists.forEach((r) => st.push(db.prepare('INSERT INTO specialists (email, name, exp, status, lic, created, updated, updated_by, last_seen, note, devmax, wa, prof) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(normEmail(r.email), r.name || '', r.exp || 0, r.status || 'active', r.lic || null, r.created || now(), now(), me.email, r.last_seen || null, r.note || '', r.devmax == null ? 2 : r.devmax, r.wa || null, typeof r.prof === 'string' ? r.prof : r.prof ? JSON.stringify(r.prof) : null))); }
     await db.batch(st); await audit(db, me.email, 'restore', src + ' (لقطة الأمان قبله #' + safety.id + ')');
     return json({ ok: true, safety: safety.id, store: snap.store.length, specialists: (snap.specialists || []).length });
   }

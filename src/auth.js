@@ -134,7 +134,8 @@
       var acct = await kvGet(db, 'kv', 'emacct:' + em), rs = acct ? null : await kvGet(db, 'kv', 'emreset:' + em), u = acct ? acct.u : rs ? rs.u : (p.lu ? String(p.lu) : 'em_' + em);      // 1.64 rs: بدء جديد بعد «نسيت كلمة السر» (قاعدة بيانات جديدة، والقديمة تبقى)
       var P = function (a) { return { u: a.u, n: p.n, exp: p.exp, sd: a.sd, it: a.it }; };
       var keep = async function (a) { EMCUR = { a: a, em: em, x: x }; a.at = Date.now(); await kvPut(db, 'kv', a); await kvPut(db, 'kv', { key: 'token:' + a.u.toLowerCase(), token: x.lic, u: a.u, em: 1 }); };
-      var st = await REM.staying(); if (acct && st && !x.needWa && st.u.toLowerCase() === acct.u.toLowerCase()) { var pw0 = await REM.pw(st); if (pw0 && await H.checkPw(pw0, acct)) { await keep(acct); await REM.save(acct.u, pw0, { stay: true, fill: st.fill }); return enter(P(acct), pw0, true); } await REM.clear(st.u); }
+      var st = await REM.staying(); if (x.needProf) x.needWa = 0;      // 2.35: شاشة «ملفك» بعد الدخول بتطلب الجوال، فمفيش خانة واتساب منفصلة
+      if (acct && st && !x.needWa && st.u.toLowerCase() === acct.u.toLowerCase()) { var pw0 = await REM.pw(st); if (pw0 && await H.checkPw(pw0, acct)) { await keep(acct); await REM.save(acct.u, pw0, { stay: true, fill: st.fill }); return enter(P(acct), pw0, true); } await REM.clear(st.u); }
       var pr = await REM.prefs(), hello = '<h2>' + (x.needPw && !acct ? 'أكمل حسابك يا ' : 'مرحباً ') + esc(p.n || '') + '</h2><p class="small">دخلت بالبريد <b dir="ltr">' + esc(em) + '</b>' + (x.offline ? ' (بلا اتصال — تُستعمل آخر رخصة محفوظة)' : '') + '.</p>' + (p.trial ? '<div class="gok">🎁 تجربتك المجانية: باقٍ <b>' + Math.max(0, Math.ceil((p.exp * 1000 - Date.now()) / 864e5)) + '</b> يوماً</div>' : '');
       var old = !acct && !rs && p.lu ? await kvGet(db, 'kv', 'token:' + String(p.lu).toLowerCase()) : null, po = null; if (old && !old.em) { try { po = await H.verify(window.ADMIN_PUB, old.token); } catch (e) { po = null; } }
       if (x.pw && !x.needWa && (acct ? await H.checkPw(x.pw, acct) : !old)) { var a0 = acct || Object.assign({ key: 'emacct:' + em, em: em, u: u }, await H.makeVerifier(x.pw)); await keep(a0); if (rs) await kvDel(db, 'kv', 'emreset:' + em); var pr0 = await REM.prefs(); if (pr0.stay || pr0.fill) await REM.save(a0.u, x.pw, { stay: pr0.stay, fill: pr0.fill }); return enter(P(a0), x.pw, pr0.stay); }      // 1.65 كلمة سر الحساب = كلمة سر الجهاز
@@ -173,6 +174,7 @@
     // ---------- 1.66 تغيير كلمة السر من الإعدادات: يعيد تشفير بيانات الجهاز بالمفتاح الجديد، ويحدّث كلمة سر الحساب على الخادم
     var EMCUR = null;
     window.HK.acct = function () { return EMCUR ? { email: EMCUR.em, google: !!window.GOOGLE_CID } : null; };
+    window.HK.emx = function () { return EMCUR ? EMCUR.x : null; };      // 2.35 ملف الأخصائي (needProf/prof من /api/lic)
     window.HK.changePw = async function (oldPw, newPw) {
       if (!EMCUR) throw new Error('تغيير كلمة السر متاح لحسابات البريد فقط'); if (String(newPw).length < 8) throw new Error('كلمة السر الجديدة 8 أحرف على الأقل');
       if (!(await H.checkPw(oldPw, EMCUR.a))) throw new Error('كلمة السر الحالية غير صحيحة');

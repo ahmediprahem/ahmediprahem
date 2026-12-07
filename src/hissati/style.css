@@ -1221,3 +1221,9 @@ html body .alm.alm-appt .btn.sec{background:rgba(255,255,255,.55)!important;colo
 .apseg button.on{background:var(--glass);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .apwhy .chip.on{background:var(--mint);color:#0B1A43;border-color:var(--mint)}
 .banner.apst.err{background:rgba(255,120,120,.12);border:1px solid rgba(255,120,120,.4);color:var(--text)}
+/* 2.35 ملف الأخصائي */
+.chat .who .drwho{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.drp{display:flex;align-items:center;gap:12px}.drp .av{width:64px;height:64px;font-size:24px}.drp b{font-size:18px}.drsp{color:var(--accent,var(--a,#0f9f73));font-size:14px;margin-top:2px}
+.drtg{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.drtg span{background:var(--glass);border:1px solid var(--line);border-radius:9px;padding:4px 10px;font-size:13px}
+.drbio{line-height:1.8;margin:0 0 10px}.drso{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.drso a{border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13px;text-decoration:none;color:inherit}
+.drwa{display:block;text-align:center;margin-bottom:8px;text-decoration:none}

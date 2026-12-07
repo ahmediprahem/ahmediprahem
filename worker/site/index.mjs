@@ -29,9 +29,30 @@ async function verifyAccess(req, env) {
 let waReady = null; const ensureWa = (db) => waReady || (waReady = db.prepare('ALTER TABLE specialists ADD COLUMN wa TEXT').run().catch(() => { }));
 const AR_DIG = '٠١٢٣٤٥٦٧٨٩', FA_DIG = '۰۱۲۳۴۵۶۷۸۹';
 export function normWa(v) { let t = String(v || '').replace(/[٠-٩۰-۹]/g, (d) => String(AR_DIG.indexOf(d) >= 0 ? AR_DIG.indexOf(d) : FA_DIG.indexOf(d))).replace(/[\s\-().]/g, ''); if (t.startsWith('00')) t = '+' + t.slice(2); return /^\+[1-9]\d{7,14}$/.test(t) ? t : ''; }
+// 2.35 ملف الأخصائي أول دخول (موافقة المالك 2026-12-07): عمود prof (JSON منقّى) يُضاف مرة بأمان، ويصل لوحة الإدارة.
+// الجوال يُحفظ أيضاً في wa (نفس عمود 1.88). الشهادة نفسها لا تُرفع، فقط علامة «مرفوعة على جهازه».
+let pfReady = null; const ensurePf = (db) => pfReady || (pfReady = db.prepare('ALTER TABLE specialists ADD COLUMN prof TEXT').run().catch(() => { }));
+const ptxt = (v, n) => String(v == null ? '' : v).replace(/<[^>]*>/g, ' ').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/https?:\/\/\S*|www\.\S*/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const SOC = { ig: /^(www\.)?instagram\.com$/, fb: /^(www\.|m\.)?(facebook|fb)\.com$/, tt: /^(www\.)?tiktok\.com$/, yt: /^(www\.|m\.)?(youtube\.com|youtu\.be)$/ };
+const surl = (k, v) => { let u = String(v || '').trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; try { const x = new URL(u); return x.protocol === 'https:' && SOC[k].test(x.hostname.toLowerCase()) && !x.username && !x.password ? ('https://' + x.hostname.toLowerCase() + x.pathname + x.search).slice(0, 160) : ''; } catch (e) { return ''; } };
+export function normProf(o) {
+  o = o && typeof o === 'object' ? o : {}; const so = o.so && typeof o.so === 'object' ? o.so : {}, p = {
+    tt: ptxt(o.tt, 20), nm: ptxt(o.nm, 60), sx: o.sx === 'f' ? 'f' : o.sx === 'm' ? 'm' : '', nat: ptxt(o.nat, 40), ph: normWa(o.ph), phs: o.phs ? 1 : 0,
+    sp: ptxt(o.sp, 80), md: ['on', 'cl', 'mx'].indexOf(o.md) >= 0 ? o.md : '', gov: ptxt(o.gov, 40), cln: ptxt(o.cln, 60), ncl: ['0', '1', '2', '3'].indexOf(String(o.ncl)) >= 0 ? String(o.ncl) : '',
+    bio: ptxt(o.bio, 300), so: {}, lic: o.lic ? 1 : 0 };
+  for (const k of Object.keys(SOC)) { const u = surl(k, so[k]); if (u) p.so[k] = u; }
+  const miss = ['nm', 'sx', 'nat', 'ph', 'sp', 'md', 'gov', 'ncl'].filter((k) => !p[k]); return { p, miss };
+}
 async function profile(req, env) {
   const who = (await verifyAccess(req, env)) || (await session(req, env)); if (!who) return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401);
-  if (req.method !== 'POST') return json({ ok: false, code: 'method' }, 405); let J = {}; try { J = JSON.parse((await req.text()).slice(0, 2000) || '{}'); } catch (e) { return json({ ok: false, code: 'json' }, 400); }
+  if (req.method !== 'POST') return json({ ok: false, code: 'method' }, 405); let J = {}; try { J = JSON.parse((await req.text()).slice(0, 6000) || '{}'); } catch (e) { return json({ ok: false, code: 'json' }, 400); }
+  if (J.prof) {
+    const { p, miss } = normProf(J.prof); if (miss.length) return json({ ok: false, code: 'prof', miss, error: miss.indexOf('ph') >= 0 ? 'اكتب رقم الجوال صحيحاً بمفتاح الدولة' : 'كمّل الخانات المطلوبة' }, 400);
+    p.at = now(); await ensureWa(env.ADB); await ensurePf(env.ADB);
+    const r = await env.ADB.prepare('UPDATE specialists SET prof = ?, wa = ?, updated = ? WHERE email = ?').bind(JSON.stringify(p), p.ph, now(), who.email).run();
+    if (!r.meta || !r.meta.changes) return json({ ok: false, code: 'none', error: 'بريدك غير مضاف إلى «زنها Pro» بعد' }, 403);
+    return json({ ok: true, prof: p });
+  }
   const wa = normWa(J.wa); if (!wa) return json({ ok: false, code: 'wa', error: 'اكتب رقم واتساب صحيحاً بمفتاح الدولة، مثل ‎+201001234567' }, 400);
   await ensureWa(env.ADB); const r = await env.ADB.prepare('UPDATE specialists SET wa = ?, updated = ? WHERE email = ?').bind(wa, now(), who.email).run();
   if (!r.meta || !r.meta.changes) return json({ ok: false, code: 'none', error: 'بريدك غير مضاف إلى «زنها Pro» بعد' }, 403);
@@ -54,8 +75,9 @@ async function lic(req, env) {
     await env.ADB.prepare('INSERT INTO spdevices (email, dev, label, first, last) VALUES (?, ?, ?, ?, ?)').bind(who.email, dev, label, now(), now()).run();
   } else await env.ADB.prepare('UPDATE spdevices SET last = ?, label = COALESCE(NULLIF(?, \'\'), label) WHERE email = ? AND dev = ?').bind(now(), label, who.email, dev).run().catch(() => { });
   await env.ADB.prepare('UPDATE specialists SET last_seen = ? WHERE email = ?').bind(now(), who.email).run().catch(() => { });
-  await ensureWa(env.ADB); const w = await env.ADB.prepare('SELECT wa FROM specialists WHERE email = ?').bind(who.email).first().catch(() => null);
-  return json({ ok: true, email: who.email, name: s.name, lic: s.lic, trial: s.status === 'trial' ? 1 : 0, exp: s.exp || 0, needWa: w && w.wa ? 0 : 1 });
+  await ensureWa(env.ADB); await ensurePf(env.ADB); const w = await env.ADB.prepare('SELECT wa, prof FROM specialists WHERE email = ?').bind(who.email).first().catch(() => null);
+  let prof = null; try { prof = w && w.prof ? JSON.parse(w.prof) : null; } catch (e) { prof = null; }
+  return json({ ok: true, email: who.email, name: s.name, lic: s.lic, trial: s.status === 'trial' ? 1 : 0, exp: s.exp || 0, needWa: w && w.wa ? 0 : 1, needProf: prof ? 0 : 1, prof });
 }
 
 // ================= 1.65 دخول Google + كلمة سر الحساب + التجربة المجانية (خطة «زنها السحابي» المرحلة 1)
@@ -150,4 +172,4 @@ export default {
     return env.ASSETS.fetch(req);
   }
 };
-export const _test = { reset: () => { certs = { at: 0, keys: null }; gcerts = { at: 0, keys: null }; authInit = null; }, setVerifier: (f) => { verifierOverride = f; }, setGoogle: (f) => { gOverride = f; } };
+export const _test = { reset: () => { certs = { at: 0, keys: null }; gcerts = { at: 0, keys: null }; authInit = null; waReady = null; pfReady = null; }, setVerifier: (f) => { verifierOverride = f; }, setGoogle: (f) => { gOverride = f; } };

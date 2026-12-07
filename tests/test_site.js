@@ -29,5 +29,16 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   const ok1 = await pw('٠٠٢٠ ١٠٠ ١٢٣ ٤٥٦٧'); assert.strictEqual(ok1.j.wa, '+201001234567'); assert.strictEqual((await db.prepare("SELECT wa FROM specialists WHERE email = 'ok@x.com'").first()).wa, '+201001234567');
   W._test.setVerifier(() => ({ email: 'ok@x.com' })); assert.strictEqual((await (await W.default.fetch(new Request('https://hessanu.example/api/lic?d=device-c1'), env)).json()).needWa, 0);
   ok('رقم الواتساب: الرخصة تطلبه (needWa) حتى يُحفظ، ويُوحَّد بمفتاح الدولة (الأرقام العربية و00 تُقبل)، والرقم الناقص يُرفض، وبلا دخول 401، وغير المسجّل 403');
+  // 2.35 ملف الأخصائي أول دخول
+  const L2 = await (await W.default.fetch(new Request('https://hessanu.example/api/lic?d=device-c1'), env)).json(); assert.strictEqual(L2.needProf, 1); assert.strictEqual(L2.prof, null);
+  const pp = async (prof, em = 'ok@x.com') => { W._test.setVerifier(() => (em ? { email: em } : null)); const r = await W.default.fetch(new Request('https://hessanu.example/api/profile', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prof }) }), env); return { s: r.status, j: await r.json() }; };
+  const P0 = { tt: 'استشاري', nm: 'أحمد <b>حامد</b> https://evil.x', sx: 'm', nat: 'مصري', ph: '٠١٠٠١٢٣٤٥٦٧'.replace(/^٠/, '+٢٠'), phs: 1, sp: 'تغذية علاجية', md: 'mx', gov: 'القاهرة', ncl: '1', bio: 'نبذة', lic: 1, so: { ig: 'instagram.com/ahmed', fb: 'https://evil.com/x', yt: 'javascript:alert(1)', zz: 'https://x' } };
+  const m1 = await pp(Object.assign({}, P0, { sp: '', ph: '123' })); assert.strictEqual(m1.s, 400); assert.deepStrictEqual(m1.j.miss.sort(), ['ph', 'sp']);
+  assert.strictEqual((await pp(P0, null)).s, 401); assert.strictEqual((await pp(P0, 'nobody@x.com')).s, 403);
+  const gp = await pp(P0); assert.strictEqual(gp.s, 200, JSON.stringify(gp.j)); const sp1 = gp.j.prof;
+  assert.strictEqual(sp1.nm, 'أحمد حامد'); assert(!/[<>]|evil/.test(JSON.stringify(sp1)), JSON.stringify(sp1)); assert.deepStrictEqual(sp1.so, { ig: 'https://instagram.com/ahmed' }); assert.strictEqual(sp1.ph, '+201001234567');
+  const row = await db.prepare("SELECT wa, prof FROM specialists WHERE email = 'ok@x.com'").first(); assert.strictEqual(row.wa, '+201001234567'); assert.strictEqual(JSON.parse(row.prof).gov, 'القاهرة');
+  W._test.setVerifier(() => ({ email: 'ok@x.com' })); const L3 = await (await W.default.fetch(new Request('https://hessanu.example/api/lic?d=device-c1'), env)).json(); assert.strictEqual(L3.needProf, 0); assert.strictEqual(L3.prof.tt, 'استشاري'); assert(L3.prof.at > 0);
+  ok('ملف الأخصائي (2.35): الخانات الإجبارية تُرفض ناقصة بأسمائها، والنص يُنقّى (بلا وسوم ولا روابط)، والتواصل لمواقعه الأربعة بـhttps فقط، والجوال يُحفظ في wa، والرخصة ترجّع الملف لأي جهاز جديد');
   console.log('\nنجح ' + n + ' اختباراً');
 })().catch((e) => { console.error('✘', String(e && e.stack || e).slice(0, 800)); process.exit(1); });

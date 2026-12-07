@@ -241,7 +241,7 @@ themePage = (function (f) { return function () { return meCard() + f.apply(this,
 function meThumb() { return (S.settings.me || {}).thumb || ''; }
 function meShare() {
   if (typeof hxOn !== 'function' || !hxOn()) return; var L = S.clients.filter(function (c) { return c.hx && c.hx.cid && !c.hx.gone; });
-  L.reduce(function (q, c) { return q.then(function () { return hxSend(c, { t: 'prof', dname: HX.st.name || '', dph: meThumb() }).catch(function () { }); }); }, Promise.resolve());
+  L.reduce(function (q, c) { return q.then(function () { return hxSend(c, { t: 'prof', dname: HX.st.name || '', dph: meThumb(), pf: typeof onbPub === 'function' ? onbPub() : undefined }).catch(function () { }); }); }, Promise.resolve());
 }
 // ================= 1.42 أزرار تنقّل عائمة شفافة (طلب المالك): السابق | أعلى الصفحة | التالي
 // سجلّ داخلي لكل شاشة تُعرض (الصفحة، العميل، التبويب، صفحة القياس، تبويب الإعدادات)؛ لا يمس البيانات ولا رابط المتصفح.
