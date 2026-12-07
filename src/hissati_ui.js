@@ -59,7 +59,7 @@ function hxAuto() {            // ربط تلقائي: إن حمل التصدي�
   var d = hxDef(), r = String(d.relay || '').trim().replace(/\/+$/, ''); if (hxOn() || HX.autoTried || HX.loaded !== true || !hxUrlOk(r)) return null; HX.autoTried = 1;
   return Promise.resolve(CFG.aiToken ? CFG.aiToken() : null).then(function (lic) { return hxRegister(r, d.regKey || '', String(HX.st.name || BR().specialist || firstName() || 'الأخصائي').slice(0, 60), lic || ''); }).then(function () { main(); hxRail(); toast('✓ رُبط جهازك بمحطة «زنها» تلقائياً'); }).catch(function (e) { HX.err = (e && e.message) || 'تعذّر الربط التلقائي'; });
 }
-if (window.DPApp) window.DPApp.HXA = { auto: hxAuto, st: function () { return HX; }, on: function () { return hxOn(); } };
+if (window.DPApp) window.DPApp.HXA = { auto: hxAuto, pub: function () { return hxPub(); }, st: function () { return HX; }, on: function () { return hxOn(); } };
 function hxRegister(relay, regKey, name, lic) {
   HX.st.relay = relay; HX.st.name = name;
   return (HX.st.ident ? Promise.resolve(HX.st.ident) : HXC0.genIdentity()).then(function (id) {
@@ -85,8 +85,10 @@ function hxCat(sys, path) {
   };
 }
 function hxPhone(p) { p = String(p || '').replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 0x660; }).replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 0x6F0; }).replace(/[^\d+]/g, ''); if (!p) return ''; if (p.charAt(0) === '+') return p.slice(1); if (p.slice(0, 2) === '00') return p.slice(2); var cc = String(HX.st.cc || '966').replace(/\D/g, ''); return p.charAt(0) === '0' ? cc + p.slice(1) : (p.indexOf(cc) === 0 ? p : cc + p); }
-function hxLink(inv) { return hxRelay() + '/#t=' + inv.tok + '.' + inv.fp; }
-function hxWaText(inv) { if (inv.cu) return 'مرحباً ' + inv.label + '،\nأرسل لك ' + (HX.st.name || 'أخصائي التغذية') + ' بيانات دخولك إلى تطبيق «زنها» لتسجيل بياناتك واستلام خطتك:\n\nنزّل التطبيق على جوالك بضغطة واحدة: ' + hxRelay() + '/?i=1&u=' + encodeURIComponent(inv.cu) + '\n(أو افتح ' + hxRelay() + ' ثم اختر «لديّ اسم مستخدم وكلمة سر»)\nاسم المستخدم: ' + inv.cu + '\nكلمة السر: ' + inv.cp + '\n\nشخصية ولا تشاركها، وصالحة حتى ' + new Date(inv.exp * 1000).toLocaleDateString('ar') + '.'; return 'مرحباً ' + inv.label + '،\nأرسل لك ' + (HX.st.name || 'أخصائي التغذية') + ' رابط تطبيق «زنها» لتسجيل بياناتك واستلام خطتك الغذائية على جوالك:\n' + hxLink(inv) + '\n\nالرابط شخصي ويُستعمل مرة واحدة، وصالح حتى ' + new Date(inv.exp * 1000).toLocaleDateString('ar') + '.'; }
+// 2.39 عنوان الروابط اللي بتوصل للعميل: الدومين الخاص (pub من site.json) لما الأخصائي على المحطة الافتراضية؛ وإلا عنوان المحطة نفسه. الطلبات نفسها تفضل على hxRelay()
+function hxPub() { var r = hxRelay(), d = hxDef(), p = String(d.pub || '').trim().replace(/\/+$/, ''); return p && hxUrlOk(p) && r === String(d.relay || '').trim().replace(/\/+$/, '') ? p : r; }
+function hxLink(inv) { return hxPub() + '/#t=' + inv.tok + '.' + inv.fp; }
+function hxWaText(inv) { if (inv.cu) return 'مرحباً ' + inv.label + '،\nأرسل لك ' + (HX.st.name || 'أخصائي التغذية') + ' بيانات دخولك إلى تطبيق «زنها» لتسجيل بياناتك واستلام خطتك:\n\nنزّل التطبيق على جوالك بضغطة واحدة: ' + hxPub() + '/?i=1&u=' + encodeURIComponent(inv.cu) + '\n(أو افتح ' + hxPub() + ' ثم اختر «لديّ اسم مستخدم وكلمة سر»)\nاسم المستخدم: ' + inv.cu + '\nكلمة السر: ' + inv.cp + '\n\nشخصية ولا تشاركها، وصالحة حتى ' + new Date(inv.exp * 1000).toLocaleDateString('ar') + '.'; return 'مرحباً ' + inv.label + '،\nأرسل لك ' + (HX.st.name || 'أخصائي التغذية') + ' رابط تطبيق «زنها» لتسجيل بياناتك واستلام خطتك الغذائية على جوالك:\n' + hxLink(inv) + '\n\nالرابط شخصي ويُستعمل مرة واحدة، وصالح حتى ' + new Date(inv.exp * 1000).toLocaleDateString('ar') + '.'; }
 function hxWa(inv) { var p = hxPhone(inv.phone); return 'https://wa.me/' + (p || '') + '?text=' + encodeURIComponent(hxWaText(inv)); }
 var HX_PW = 'abcdefghjkmnpqrstuvwxyz23456789';
 function hxRnd(n) { var a = crypto.getRandomValues(new Uint8Array(n)), o = ''; for (var i = 0; i < n; i++) o += HX_PW[a[i] % HX_PW.length]; return o; }
@@ -482,7 +484,7 @@ Object.assign(A, {
   hxNotif: function () { hxPushSetup(true).then(function (st) { toast(st === 'on' ? 'فُعّلت إشعارات «زنها» على هذا المتصفح ✓' : st === 'denied' ? 'الإشعارات محظورة من إعدادات المتصفح' : 'تعذّر تفعيل الإشعارات'); main(); }); },
   hxUnlink: function () { if (!confirm('فصل هذا الجهاز عن «زنها»؟ لن تصل رسائل العملاء المرتبطين إلى هذا الجهاز بعد الآن.')) return; if (HX.st.pushEp) hxFetch('POST', '/v1/push/unsub', { ep: HX.st.pushEp }, true).catch(function () { }); HX.st = { key: 'hx', relay: HX.st.relay, name: HX.st.name, cc: HX.st.cc, after: 0, inv: {}, reqs: {} }; clearInterval(HX.timer); hxSave(); main(); },
   hxCheck: function () { toast('جارٍ التحقق…'); hxPoll().then(function (n) { toast(HX.err ? '⚠ ' + HX.err : n ? 'وصل ' + n + ' جديد' : 'لا جديد'); main(); }); },
-  hxCopyTr: function (h) { var v = HX.st.inv[h]; if (!v) return; var u = hxRelay() + '/?tr=1#t=' + v.tok + '.' + v.fp; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('نُسخ رابط التجربة السريعة'); }).catch(function () { prompt('انسخ رابط التجربة:', u); }); },      // 1.16 وضع التجربة
+  hxCopyTr: function (h) { var v = HX.st.inv[h]; if (!v) return; var u = hxPub() + '/?tr=1#t=' + v.tok + '.' + v.fp; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('نُسخ رابط التجربة السريعة'); }).catch(function () { prompt('انسخ رابط التجربة:', u); }); },      // 1.16 وضع التجربة
   hxInvForm: function () { HX.form = !HX.form; if (!HX.form) HX.pre = null; HX.made = null; main(); var i = $('#hxi_l'); if (i) i.focus(); },
   hxInvC: function () { var c = cur(); if (!c) return; HX.cform = HX.cform === c.code && !HX.made ? null : c.code; HX.made = null; HX.madeFor = null; S.tab = 'link'; main(); var i = $('#hxi_p'); if (i && !i.value) i.focus(); },
   hxSendOrInvite: function () { var c = cur(); if (!c) return; if (c.hx) { A.hxSendPlan(); return; } HX.cform = c.code; HX.made = null; HX.madeFor = null; S.tab = 'link'; main(); window.scrollTo(0, 0); toast('«' + (c.name || 'العميل') + '» لم يتصل بـ«زنها» بعد — أرسل له الدعوة أولاً'); },
