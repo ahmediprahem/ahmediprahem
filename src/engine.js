@@ -1362,7 +1362,7 @@ E.ctx = function (client, D) {
       var dy = { day: d, name: D.days[d], solver: { counts: cn.slice(), manual: true }, counts: cn.slice(), short: [], slots: slots, eqv: true, eqvDay: k0 };
       E.syncCounts(dy); days.push(E.dayStats(dy, T, D));
     }
-    var plan = { client: client, targets: T, days: days, meals: meals, version: 1, generated: new Date().toISOString(), method: 'eqv', eqv: { days: defs.length, dist: defs[0].md.map(function (r) { return r.slice(); }), counts: defs[0].cn.slice() },
+    var plan = { client: client, targets: T, days: days, meals: meals, version: 1, generated: new Date().toISOString(), method: 'eqv', eqvV: 247, eqv: { days: defs.length, dist: defs[0].md.map(function (r) { return r.slice(); }), counts: defs[0].cn.slice() },
       base: { counts: defs[0].cn.slice(), manual: true, auto: E.baseSuggestion(client, D).counts }, phr: E.pickPhrases(D.phrases || [], D.tips || [], 9, seed) };
     if (client.v2) { var cult = E.cultOf(client, D), fit = { hard: 0, soft: 0, sched: sched }; days.forEach(function (dy) { dy.slots.forEach(function (sl0) { E.mealConflicts(sl0.lines, D, cult).forEach(function (x) { fit[x.sev === 'hard' ? 'hard' : 'soft']++; }); }); }); plan.fit = fit; }
     if (FV) plan.favInfo = { src: FV.src, total: FV.total, target: FV.target, fav: FV.fav, bank: FV.bank, why: FV.why, excluded: FV.excluded, cfg: FV.cfg };

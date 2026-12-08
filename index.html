@@ -5487,7 +5487,7 @@ E.ctx = function (client, D) {
       var dy = { day: d, name: D.days[d], solver: { counts: cn.slice(), manual: true }, counts: cn.slice(), short: [], slots: slots, eqv: true, eqvDay: k0 };
       E.syncCounts(dy); days.push(E.dayStats(dy, T, D));
     }
-    var plan = { client: client, targets: T, days: days, meals: meals, version: 1, generated: new Date().toISOString(), method: 'eqv', eqv: { days: defs.length, dist: defs[0].md.map(function (r) { return r.slice(); }), counts: defs[0].cn.slice() },
+    var plan = { client: client, targets: T, days: days, meals: meals, version: 1, generated: new Date().toISOString(), method: 'eqv', eqvV: 247, eqv: { days: defs.length, dist: defs[0].md.map(function (r) { return r.slice(); }), counts: defs[0].cn.slice() },
       base: { counts: defs[0].cn.slice(), manual: true, auto: E.baseSuggestion(client, D).counts }, phr: E.pickPhrases(D.phrases || [], D.tips || [], 9, seed) };
     if (client.v2) { var cult = E.cultOf(client, D), fit = { hard: 0, soft: 0, sched: sched }; days.forEach(function (dy) { dy.slots.forEach(function (sl0) { E.mealConflicts(sl0.lines, D, cult).forEach(function (x) { fit[x.sev === 'hard' ? 'hard' : 'soft']++; }); }); }); plan.fit = fit; }
     if (FV) plan.favInfo = { src: FV.src, total: FV.total, target: FV.target, fav: FV.fav, bank: FV.bank, why: FV.why, excluded: FV.excluded, cfg: FV.cfg };
@@ -17587,7 +17587,8 @@ genSetup = (function (f) { return function (c) {
 genSend = (function (f) { return function (c) { var h = f.apply(this, arguments); return c && !planOf(c).has ? h.replace('<p class="small">ولّد الخطة أولاً.</p>', '') : h; }; })(genSend);
 // ---------- «متى تُستعمل» لكل معادلة في ① (كان في خطوة «الطاقة» المحذوفة)، وتنبيه «الخطة أقدم من آخر تعديل» في «الوجبات»
 function f246Sig(c) { try { return JSON.stringify([c.eqvDays || [], c.eqvPicks || {}, c.eqvWeek || [], genCounts(c).cn, genDist(c)]); } catch (e) { return ''; } }      // بصمة القائمة كلها: الحصص والتوزيع والأصناف والأيام وأيام الأسبوع
-function f246Stale(c) { try { if (typeof genStale === 'function' && genStale(c)) return true; var p = c.plan; return !!(p && p.method === 'eqv' && p.f246sig && p.f246sig !== f246Sig(c)); } catch (e) { return false; } }
+function f246Old(c) { var p = c && c.plan; return !!(p && p.method === 'eqv' && !p.blank && !p.eqvV && p.days && p.days.length); }      // وُلّدت قبل «الخطة = التوزيع» (2.47): قد تجمع أنواع اللحوم وتعوّض الدهون فلا تطابق الحصص
+function f246Stale(c) { try { if (typeof genStale === 'function' && genStale(c)) return true; if (f246Old(c)) return true; var p = c.plan; return !!(p && p.method === 'eqv' && p.f246sig && p.f246sig !== f246Sig(c)); } catch (e) { return false; } }
 
 // ---------- 2.47 (طلب المالك): ① الاحتياج = «الطاقة» + «نوع النظام» + «توزيع الماكروز» في شاشة واحدة، بدل شبكة الأرقام
 function f246Pc(c, T) {      // النسب المعروضة: اليدوية كما هي، وإلا المحسوبة فعلاً من الأهداف (لا تتغير الأرقام بمجرد الفتح)
@@ -17635,7 +17636,7 @@ function f246Pages(c) {
   var h = typeof planEdit === 'function' ? planEdit(c) : ''; if (!h) return '';
   h = h.replace('<div class="ucard genedit"><h3>✎ عدّل الخطة هنا</h3>', '<div class="ucard genedit f246pages"><h3>مراجعة الخطة كما يراها العميل</h3>')
     .replace('اختر اليوم وعدّل الأصناف والكميات في مكانها، ثم انتقل إلى الإرسال.', 'هذه صفحات الخطة كما ستصل إلى العميل، بالحصص نفسها التي وزّعتها. اختر اليوم وعدّل الأصناف والكميات في مكانها، ثم أرسلها من أسفل الصفحة.');
-  return (f246Stale(c) ? '<div class="chkb st-warn f246st5">⚠ عدّلت الحصص أو قائمة الطعام بعد توليد هذه الخطة. <button data-a="f246Regen">↻ أعد توليدها من القائمة الحالية</button></div>' : '') + h;
+  return (f246Stale(c) ? '<div class="chkb st-warn f246st5">⚠ ' + (f246Old(c) ? 'وُلّدت هذه الخطة بإصدار سابق، فقد لا تطابق الحصص التي وزّعتها (مثلاً «متوسط الخطة» أقل من «حسب الحصص»).' : 'عدّلت الحصص أو قائمة الطعام بعد توليد هذه الخطة.') + ' <button data-a="f246Regen">↻ أعد توليدها من القائمة الحالية</button></div>' : '') + h;
 }
 A.f246Regen = function () { var c = cur(); if (!c) return; if (c.plan && !confirm('تُعاد الخطة من قائمة الطعام الحالية، وتُستبدل تعديلاتك في صفحات الأيام. متابعة؟')) return; A.genEqBuild(); };
 A.f246Go = (function (f) { return function (i) {      // من «الوجبات» إلى ⑤ = «انتهيت»: تُولَّد الخطة إن لم تكن، أو إن كانت أقدم من القائمة
