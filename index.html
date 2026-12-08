@@ -2955,8 +2955,23 @@ html:not(#mxz):not(#mxy) .g5ib:hover{border-color:#13897A;color:#13897A}
 .g153 .g5body{padding:14px 18px;display:grid;gap:10px}
 .g153 .g5body .eqlines{display:grid;gap:10px}
 /* سطر الصنف: مقبض | أيقونة | النص | الاختيار | النقل */
-.g153 .g5body .eqli{display:grid;grid-template-columns:auto auto minmax(0,1fr) minmax(0,240px) minmax(0,150px);align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--g5-line);border-radius:12px;background:var(--g5-card)}
-.g153 .g5body .eqli:not(.g5dr){grid-template-columns:auto minmax(0,1fr) minmax(0,240px)}
+/* 2.46: التخطيط يتبع عرض بطاقة الوجبة (container query) لا عرض الشاشة — كان عمود الاسم ينضغط حتى 0 بكسل بجوار «تحليل اليوم» فتنكسر كل كلمة في سطر.
+   البطاقة الضيقة: الاسم بعرض كامل في الصف الأول، والاختيار والنقل جنباً إلى جنب تحته. العريضة (≥ 640): صف واحد. الأضيق (< 420): كل عنصر في صف. */
+.g153 .g5body{container-type:inline-size}
+.g153 .g5body .eqli{display:grid;grid-template-columns:auto auto minmax(0,1fr) minmax(0,1fr);grid-template-areas:"gr gi tx tx" "gr gi sl mv";align-items:center;column-gap:12px;row-gap:8px;padding:10px 12px;border:1px solid var(--g5-line);border-radius:12px;background:var(--g5-card)}
+.g153 .g5body .eqli:not(.g5dr){grid-template-columns:auto minmax(0,1fr);grid-template-areas:"gi tx" "gi sl"}
+.g153 .g5body .eqli>.g5grip{grid-area:gr}.g153 .g5body .eqli>.eqgi{grid-area:gi;align-self:start}.g153 .g5body .eqli>.eqlt{grid-area:tx;min-width:0}.g153 .g5body .eqli>select[data-gp]{grid-area:sl}.g153 .g5body .eqli>select.g5mv{grid-area:mv}
+.g153 .g5body .eqli .eqlt b{display:block;line-height:1.45;overflow-wrap:normal;word-break:normal}
+.g153 .g5body .eqli .eqlt small{display:block}
+@container (min-width:640px){
+  .g153 .g5body .eqli{grid-template-columns:auto auto minmax(0,1fr) minmax(0,220px) minmax(0,150px);grid-template-areas:"gr gi tx sl mv"}
+  .g153 .g5body .eqli:not(.g5dr){grid-template-columns:auto minmax(0,1fr) minmax(0,240px);grid-template-areas:"gi tx sl"}
+  .g153 .g5body .eqli>.eqgi{align-self:center}
+}
+@container (max-width:419px){
+  .g153 .g5body .eqli,.g153 .g5body .eqli:not(.g5dr){grid-template-columns:auto minmax(0,1fr);grid-template-areas:"gi tx" "sl sl" "mv mv"}
+  .g153 .g5body .eqli>.g5grip{display:none}
+}
 .g153 .g5body .eqli select{margin:0;width:100%}
 .g5grip{display:grid;grid-template-columns:repeat(2,4px);gap:3px;padding:8px 7px;border-radius:8px;background:var(--g5-soft,#F4F8F8);cursor:grab;flex:none}
 .g5grip i{width:4px;height:4px;border-radius:50%;background:var(--g5-mut,#62747C)}
@@ -2986,12 +3001,10 @@ html[data-dw="dark"] .athed .mcard,html[data-theme="glass"]:not([data-tone="ligh
 .athed .mcard .madd{padding:0 16px 14px}
 .athed .mcard.shut table.at,.athed .mcard.shut .madd,.athed .mcard.shut .g5drop{display:none!important}
 .athed .mcard.shut .mh{border-bottom:0}
-@media (max-width:900px){.g153 .g5body .eqli{grid-template-columns:auto auto minmax(0,1fr)}.g153 .g5body .eqli select{grid-column:1/-1}.g153 .g5body .eqli:not(.g5dr){grid-template-columns:auto minmax(0,1fr)}}
-@media (max-width:640px){.g153 .g5body{padding:12px}.g153 .g5mh{padding:12px!important}.g5grip{display:none}.g153 .g5body .eqli{grid-template-columns:auto minmax(0,1fr)}}
+@media (max-width:640px){.g153 .g5body{padding:12px}.g153 .g5mh{padding:12px!important}.g5grip{display:none}}
 @media (prefers-reduced-motion:reduce){.g5fold svg,.g5drop{transition:none}}
 html:not(#mxz):not(#mxy) .g5acts .g5ib,html:not(#mxz):not(#mxy) .athed .mh .g5ib{background:var(--g5-card,#fff)!important;color:var(--g5-mut,#62747C)!important;border:1px solid var(--g5-line,#E3EAEA)!important;box-shadow:none!important;padding:0!important;min-width:0!important;min-height:0!important;width:36px!important;height:36px!important;border-radius:10px!important}
 html:not(#mxz):not(#mxy) .g5acts .g5ib:hover,html:not(#mxz):not(#mxy) .athed .mh .g5ib:hover{color:#13897A!important;border-color:#13897A!important}
-@media (min-width:901px){.g153 .g5body .eqli{grid-template-columns:auto auto minmax(0,1fr) minmax(0,210px) minmax(0,128px)}}
 html:not(#mxz) .athed td.in select.g5mv{width:auto!important;max-width:170px;flex:none;min-height:32px;padding-block:2px;margin:0}
 /* ================= 1.63 صفحة «اليوم» بنظام زنها البصري (صفحة الاستقبال وشاشة الدخول): نفس البيانات والأزرار، شكل فقط. يعمل حيث html.zt162 */
 html.zt162[data-tone="light"]{--zh-bg:#F5FAF9;--zh-card:#FFFFFF;--zh-tint:#E4F7F0;--zh-ink:#16324A;--zh-navy:#16324A;--zh-mut:#7B8C9B;--zh-line:rgba(22,50,74,.09);--zh-mint:#12A88E;--zh-mint2:#4FE3A4;--zh-mintd:#0E7F72;--zh-r:22px;--zh-r2:14px;--zh-sh:0 8px 22px rgba(22,50,74,.07)}
