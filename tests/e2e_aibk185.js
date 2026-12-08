@@ -3,7 +3,7 @@ const assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEklEQVR4nGP4z8CAB+GTG8HSALfKY52fTcuYAAAAAElFTkSuQmCC';
 (async () => {
-  const { d, C, close } = await linked('aibk185', errs); let sent = null;
+  const { d, C, close } = await linked('aibk185', errs); let sent = null; await d.evaluate(() => new MutationObserver(() => document.querySelectorAll('details.f246add:not([open])').forEach((x) => { x.open = true; })).observe(document.body, { childList: true, subtree: true }));      // 2.47: «＋ وجبة جاهزة» قائمة مطوية؛ تُفتح للاختبار
   await d.route('**/v1/ai/food', async (rt) => { sent = JSON.parse(rt.request().postData() || '{}'); await rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, prov: 'gl', title: 'شوفان بالموز', ingredients: ['4 ملعقة كبيرة شوفان جاف', '1 كوب حليب قليل الدسم', '1 موزة موز', 'رشة قرفة'], steps: ['سخّن الحليب', 'أضف الشوفان', 'زيّنه بالموز'], minutes: 10, img: 'oatmeal with banana' }) }); });
   await d.route('**/v1/ai/recipe-img', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, src: 'flux', mime: 'image/png', img: PNG }) }));
   await d.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur) || DPApp.S.clients[0]; DPApp.S.cur = c.code; c.gen = c.gen || {}; c.gen.step = 4; c.gen.rev = 1; DPApp.A.tab('gen'); DPApp.A.genEs(4); DPApp.A.genEdAdd(); DPApp.A.genEd(0); });

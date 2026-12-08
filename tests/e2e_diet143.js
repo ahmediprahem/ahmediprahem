@@ -8,15 +8,15 @@ const client = async (p, nm, extra) => {
   await p.evaluate(() => DPApp.A.genNew()); await p.fill('[data-f="name"]', nm); await p.selectOption('[data-f="sex"]', 'أنثى'); await p.fill('[data-f="age"]', '34'); await p.fill('[data-f="weight"]', '82'); await p.fill('[data-f="height"]', '163'); await p.press('[data-f="height"]', 'Tab');
   await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 2 }); await p.waitForTimeout(100);
   if (extra) await p.evaluate(extra);
-  await p.evaluate(() => { DPApp.A.genStep(3); DPApp.A.genRevOk(); DPApp.A.genOpen(4); DPApp.A.genEs(1); }); await p.waitForSelector('#gdx_sel');
+  await p.evaluate(() => { DPApp.A.genStep(3); DPApp.A.genRevOk(); DPApp.A.genStep(1); }); await p.waitForSelector('#gdx_sel');      // 2.47: «نوع النظام» في ① الاحتياج
 };
 const C = (p) => p.evaluate(() => JSON.parse(JSON.stringify(DPApp.S.clients.find((x) => x.code === DPApp.S.cur))));
-const counts = (p) => p.evaluate(() => { DPApp.A.genEs(3); return [...document.querySelectorAll('.eqtbl tr[data-g]')].map((r) => +(r.querySelector('input') || {}).value || 0); });
+const counts = (p) => p.evaluate(() => { DPApp.A.genOpen(4); DPApp.A.genEs(3); return [...document.querySelectorAll('.eqtbl tr[data-g]')].map((r) => +(r.querySelector('input') || {}).value || 0); });
 (async () => {
   const br = await chromium.launch(), p = await (await br.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })).newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('dialog', (d) => d.accept());
   await p.goto(URL); await login(p);
   await client(p, 'منى أحمد');
-  const sel = await p.evaluate(() => { const s = document.querySelector('#gdx_sel'), box = s.closest('.geneqv'), big = box.querySelector('.eqbig'); return { opts: [...s.options].map((o) => [o.value, o.textContent]), after: !!(big.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING), cards: document.querySelectorAll('.dxsc').length }; });
+  const sel = await p.evaluate(() => { const s = document.querySelector('#gdx_sel'), box = s.closest('.f246need'), big = box.querySelector('.eqbig'); return { opts: [...s.options].map((o) => [o.value, o.textContent]), after: !!(big.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING), cards: document.querySelectorAll('.dxsc').length }; });
   assert(sel.opts.length >= 15, sel.opts.length); assert(sel.after, 'القائمة ليست بعد حساب الطاقة'); assert.strictEqual(sel.cards, 0, 'بطاقات بدل القائمة');
   for (const id of ['keto', 'dash', 'med', 'mind', 'veg', 'vegan', 'flex', 'gf', 'if', 'lowcarb', 'highpro']) assert(sel.opts.some((o) => o[0] === id), id);
   assert(/MIND/.test(sel.opts.find((o) => o[0] === 'mind')[1]) && /Vegan/.test(sel.opts.find((o) => o[0] === 'vegan')[1]));
@@ -32,14 +32,14 @@ const counts = (p) => p.evaluate(() => { DPApp.A.genEs(3); return [...document.q
   await p.fill('.dxsps [data-gdp="carb"]', '30'); await p.press('.dxsps [data-gdp="carb"]', 'Tab'); await p.waitForTimeout(150); c = await C(p); assert.strictEqual(c.diet.P.carb, 30, 'تعديل المعامل لا يعمل');
   let cn = await counts(p); assert.deepStrictEqual([cn[0], cn[1], cn[12]], [0, 0, 0], 'نشويات/بقوليات/حلويات في الكيتو ' + cn); assert(cn[10] <= 1 && cn[7] <= 1, cn);
   ok('الكيتو: لا يُطبَّق قبل تأكيد الموانع، والسعرات من «الطاقة» كما هي، والنسب مجموعها 100%، وتعديل الكارب إلى 30 يُطبَّق، والجدول بلا نشويات ولا بقوليات ولا حلويات');
-  await p.evaluate(() => { DPApp.A.genEqBuild(); DPApp.A.genEs(3); }); await p.waitForSelector('.genqual');
+  await p.evaluate(() => { DPApp.A.genEqBuild(); DPApp.A.genOpen(5); }); await p.waitForSelector('.genqual');
   const q = await p.evaluate(() => [...document.querySelectorAll('.genqual .gq')].map((t) => t.querySelector('small').textContent + '=' + t.querySelector('b').textContent));
   assert(q.some((t) => /الكارب \(متوسط اليوم\)=\d+ جم من 30/.test(t)), q.join(' | ')); assert(q.some((t) => /أصناف مخالفة للنظام=لا شيء/.test(t)), q.join(' | '));
   c = await C(p); assert.strictEqual(c.plan.diet.id, 'keto'); assert.strictEqual(c.plan.diet.en, 'Ketogenic');
   ok('بعد التوليد: لوحة الجودة تعرض «الكارب (متوسط اليوم) … من 30» و«أصناف مخالفة للنظام: لا شيء»، واسم النظام محفوظ في الخطة');
   await client(p, 'سارة نباتية'); await p.selectOption('#gdx_sel', 'vegan'); c = await C(p); assert.strictEqual(c.diet.id, 'vegan');
   cn = await counts(p); assert.deepStrictEqual([cn[2], cn[3], cn[5], cn[8]], [0, 0, 0, 0], 'لحوم في النباتي الصرف ' + cn); assert(cn[1] >= 2, cn);
-  await p.evaluate(() => { DPApp.A.genEqBuild(); DPApp.A.genEs(3); }); await p.waitForSelector('.genqual');
+  await p.evaluate(() => { DPApp.A.genEqBuild(); DPApp.A.genOpen(5); }); await p.waitForSelector('.genqual');
   const bad = await p.evaluate(() => [...document.querySelectorAll('.genqual .gq')].map((t) => t.querySelector('small').textContent + '=' + t.querySelector('b').textContent).join(' | '));
   assert(/أصناف مخالفة للنظام=لا شيء/.test(bad), bad); assert(/فيتامين B12/.test(bad), bad);
   ok('النباتي الصرف: حصص اللحوم والحليب كامل الدسم صفر وتحولت إلى بقوليات، وبلا أصناف مخالفة، وتنبيه B12 في لوحة الجودة');

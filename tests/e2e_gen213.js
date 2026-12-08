@@ -24,7 +24,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   // الحصص
   await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', 'منى'); await p.press('[data-f="name"]', 'Tab');
   await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); Object.assign(c, { sex: 'أنثى', age: 30, weight: 75, height: 165, goal: DATA.settings.goals[2][0], activity: DATA.settings.activity[2][0] }); DPApp.A.gen(); });
-  await p.waitForFunction(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return c.plan && c.plan.phr; }); await p.evaluate(() => DPApp.A.genOpen(4)); await p.waitForSelector('.genedit [data-le]');
+  await p.waitForFunction(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return c.plan && c.plan.phr; }); await p.evaluate(() => { DPApp.A.genOpen(4); DPApp.A.genEs(5); }); await p.waitForSelector('.genedit [data-le]');      // 2.47: «الوجبات»
   assert.strictEqual(await p.locator('main [data-a="tab"][data-v="plan"]').count(), 0); assert.strictEqual(await p.locator('.genedit .genpnav button').count(), 8);
   const le = await p.getAttribute('.genedit [data-le]', 'data-le'), v0 = +(await p.inputValue('.genedit [data-le="' + le + '"]')), v1 = v0 + 1;
   await p.fill('.genedit [data-le="' + le + '"]', String(v1)); await p.press('.genedit [data-le="' + le + '"]', 'Tab'); await p.waitForFunction(([s, v]) => document.querySelector(s) && +document.querySelector(s).value === v, ['.genedit [data-le="' + le + '"]', v1]);

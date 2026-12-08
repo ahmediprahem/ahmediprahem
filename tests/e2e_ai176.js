@@ -9,7 +9,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.waitForFunction(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return c.plan && c.plan.days; });
   const C = () => p.evaluate(() => JSON.parse(JSON.stringify(DPApp.S.clients.find((x) => x.code === DPApp.S.cur))));
   const plan0 = JSON.stringify((await C()).plan.days);
-  await p.evaluate(() => DPApp.A.genOpen(4)); await p.waitForSelector('.ai176bar'); await p.click('.ai176bar [data-a="ai176"]'); await p.waitForSelector('.ai176');
+  await p.evaluate(() => { DPApp.A.genOpen(4); DPApp.A.genEs(5); }); await p.waitForSelector('.ai176bar'); await p.click('.ai176bar [data-a="ai176"]'); await p.waitForSelector('.ai176');      // 2.47: «المساعد الذكي» في خطوة «الوجبات» وحدها
   assert.strictEqual(await p.locator('.ai176g').count(), 1); assert.strictEqual(await p.locator('.ai176m').count(), 4); ok('«✦ المساعد الذكي» في خطوة الوجبات: اليوم الأساسي بوجبات العميل الأربع ومواعيدها');
   await p.fill('.ai176m >> nth=0 >> textarea', 'أريد أن تتنوع يومياً بين الجبن والبيض والزبادي والحليب واللبن مع الخبز'); await p.press('.ai176m >> nth=0 >> textarea', 'Tab');
   await p.click('.ai176m >> nth=2 >> [data-a="ai176Chip"] >> nth=2'); assert.strictEqual(await p.locator('.ai176m >> nth=0 >> .ai176q').isVisible(), false, 'الاقتراحات مخفية لوجبة لها وصف');
