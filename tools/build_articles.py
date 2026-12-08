@@ -91,6 +91,9 @@ def figure(img, eager=False):
     """img: {file, alt, w, h, credit, license, license_url, source_url} — صورة بترخيص مفتوح مع نسبتها لصاحبها."""
     if not img:
         return ''
+    if not img.get('license'):  # رسم أصلي من تصميم زنها Pro
+        return ('<figure><img src="/img/foods/%s" alt="%s" width="%d" height="%d" %s decoding="async"><figcaption>%s — %s</figcaption></figure>') % (
+            img['file'], esc(img['alt']), img['w'], img['h'], 'fetchpriority="high"' if eager else 'loading="lazy"', esc(img['alt']), esc(img.get('credit', 'رسم: زنها Pro')))
     return ('<figure><img src="/img/foods/%s" alt="%s" width="%d" height="%d" %s decoding="async">'
             '<figcaption>%s — الصورة: <a href="%s" rel="nofollow noopener" target="_blank">%s</a>، بترخيص <a href="%s" rel="nofollow noopener license" target="_blank">%s</a></figcaption></figure>') % (
         img['file'], esc(img['alt']), img['w'], img['h'], 'fetchpriority="high"' if eager else 'loading="lazy"',
@@ -110,7 +113,7 @@ def page(a, style, header, arts):
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "@id": a['url'] + '#article', "headline": a['title'].split(' | ')[0], "description": a['description'],
          "inLanguage": "ar", "url": a['url'], "mainEntityOfPage": a['url'],
-         "image": [SITE + '/img/' + a['og']] + [{"@type": "ImageObject", "contentUrl": SITE + '/img/foods/' + i['file'], "creditText": i['credit'], "license": i['license_url'], "acquireLicensePage": i['source_url']} for i in a.get('images', [])], "datePublished": a['published'], "dateModified": a['modified'],
+         "image": [SITE + '/img/' + a['og']] + [dict({"@type": "ImageObject", "contentUrl": SITE + '/img/foods/' + i['file'], "caption": i['alt'], "creditText": 'زنها Pro'}, **({"license": i['license_url'], "acquireLicensePage": i['source_url']} if i.get('license') else {"copyrightHolder": {"@id": SITE + "/#org"}})) for i in a.get('images', [])], "datePublished": a['published'], "dateModified": a['modified'],
          "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"},
          "about": {"@type": "Thing", "name": a['about']}, "citation": [re.sub('<[^>]+>', '', r) for r in a['refs']]},
         {"@type": "BreadcrumbList", "itemListElement": [
@@ -128,7 +131,9 @@ def page(a, style, header, arts):
 
 
 def hub(arts, style, header):
-    cards = ''.join('<a href="/foods/%s/"><b>%s</b><span>%s</span></a>' % (b['slug'], esc(b['h1']), esc(b['card'])) for b in arts)
+    cards = ''.join('<a href="/foods/%s/">%s<b>%s</b><span>%s</span></a>' % (
+        b['slug'], ('<img src="/img/foods/%s" alt="" width="1200" height="675" loading="lazy" decoding="async" style="width:100%%;height:auto;border-radius:14px;margin-bottom:12px">' % b['images'][0]['file']) if b.get('images') else '',
+        esc(b['h1']), esc(b['card'])) for b in arts)
     url = SITE + '/foods/'
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": "فوائد الأطعمة", "url": url, "inLanguage": "ar", "publisher": {"@id": SITE + "/#org"},
