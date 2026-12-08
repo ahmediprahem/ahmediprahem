@@ -1,0 +1,84 @@
+# نشر موقع الأخصائيين «زنها Pro» (Worker ‏hessanu) — يعمل فقط عند دفع فرع إلى deploy/hessanu (أو يدوياً من Actions).
+# مثال: git push origin claude/g5-meal-rows:deploy/hessanu
+# يبني الفرع المختار (build_web.py يكتب worker/site/public) ثم ينشر بـ wrangler من worker/site، فيبقى برنامج الدخول
+# (index.mjs) وقاعدة D1 والمتغيرات من wrangler.toml، والمفاتيح السرية (SESSION_KEY وTRIAL_PRIV) كما هي على Cloudflare.
+# «both»: التجريبي hessanu-preview أولاً ويُفحص، ثم الأصلي hessanu ويُفحص. يحتاج سر المستودع HESSANU_CF_TOKEN.
+name: Deploy hessanu
+
+on:
+  push:
+    branches: [deploy/hessanu]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: الفرع المراد نشره (خط المنتج 2.x)
+        default: deploy/hessanu
+        required: false
+      target:
+        description: أين ينشر
+        type: choice
+        options: [preview, both, production]
+        default: both
+
+concurrency:
+  group: deploy-hessanu
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.HESSANU_CF_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 3e7b8bedf393239f1f760889b3bcb758
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: فحص الفرع والسر
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::سر المستودع HESSANU_CF_TOKEN غير موجود"; exit 1; }
+          test -f worker/site/index.mjs && test -f worker/site/wrangler.toml && test -f worker/site/site.json || { echo "::error::الفرع ليس من خط المنتج 2.x (لا يوجد worker/site)"; exit 1; }
+          echo "الإصدار: $(node -p 'require("./package.json").version')"
+
+      - name: البناء
+        run: |
+          python3 build_web.py
+          test -s worker/site/public/index.html
+          grep -q 'window.ADMIN_PUB={' worker/site/public/index.html || { echo "::error::مفتاح المدير لم يُحقن في الصفحة"; exit 1; }
+          sha256sum worker/site/public/index.html | cut -d' ' -f1 > /tmp/built.sha
+
+      - name: النشر على التجريبي hessanu-preview
+        if: (inputs.target || 'both') != 'production'
+        working-directory: worker/site
+        run: npx -y wrangler@4 deploy -c wrangler.preview.toml
+
+      - name: فحص التجريبي
+        if: (inputs.target || 'both') != 'production'
+        run: |
+          for i in 1 2 3 4 5 6; do
+            got=$(curl -fsS https://hessanu-preview.ah6171317.workers.dev/ | sha256sum | cut -d' ' -f1) || got=
+            [ "$got" = "$(cat /tmp/built.sha)" ] && { echo "التجريبي يعرض النسخة الجديدة"; exit 0; }
+            sleep 10
+          done
+          echo "::error::التجريبي لا يعرض الصفحة المبنية"; exit 1
+
+      - name: النشر على الأصلي hessanu
+        if: (inputs.target || 'both') != 'preview'
+        working-directory: worker/site
+        run: npx -y wrangler@4 deploy
+
+      - name: فحص الأصلي
+        if: (inputs.target || 'both') != 'preview'
+        run: |
+          for i in 1 2 3 4 5 6; do
+            got=$(curl -fsS https://hessanu.ah6171317.workers.dev/ | sha256sum | cut -d' ' -f1) || got=
+            [ "$got" = "$(cat /tmp/built.sha)" ] && { echo "الأصلي يعرض النسخة الجديدة"; exit 0; }
+            sleep 10
+          done
+          echo "::error::الأصلي لا يعرض الصفحة المبنية"; exit 1
