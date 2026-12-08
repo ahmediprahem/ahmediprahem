@@ -48,4 +48,5 @@ One pillar page («المكملات الغذائية: محتاجها ولا لأ
 - `references/keywords-supplements-eg.md` — Egypt Arabic supplement keyword data (Dec 2026) and the SERP gap.
 - `references/article-template.md` — health/supplement article template and pre-publish checklist.
 - `references/technical-checklist.md` — technical SEO and measurement checklist.
-- `references/free-tools.md` — free tools and what each is for.
+- `references/free-tools.md` — free SEO tools and what each is for.
+- `references/keywords-tools-eg.md` — demand for on-site calculators and the food-calories database (Egypt).
