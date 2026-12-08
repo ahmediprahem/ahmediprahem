@@ -35,7 +35,7 @@ function f246Bar(c, g) {
   var v = null, lab = 'حسب الحصص';
   if (g.step >= 5 && c.plan && c.plan.days && c.plan.method === 'eqv' && typeof genAvg === 'function') { var a = genAvg(c.plan); if (a) { v = { k: a[0], c: a[1], p: a[2], f: a[3] }; lab = 'متوسط الخطة'; } }
   if (!v) { try { var x = E.countsVals(genCounts(c).cn, D); v = { k: x.k, c: x.c, p: x.p, f: x.f }; } catch (e) { return ''; } }
-  var act = null; try { if (typeof a175Day === 'function' && c.plan && c.plan.days && c.plan.days.length && c.plan.targets) { var s0 = [0, 0, 0], n0 = 0; c.plan.days.forEach(function (d) { var x0 = a175Day(d, c.plan.targets); s0[0] += x0.a[0]; s0[1] += x0.a[1]; s0[2] += x0.a[2]; n0++; }); if (n0) { var ca = s0[0] / n0, pa = s0[1] / n0, fa = s0[2] / n0; act = [ca * 4 + pa * 4 + fa * 9, ca, pa, fa]; } } } catch (e) { act = null; }      // «فعلي» من الأصناف المختارة (كان في عدّاد 1.75)
+  var act = null;      // 2.47 (قرار المالك): «فعلي» لا يُعرض؛ المهم ما تحويه الحصة (الاسمي)
   var ci = 0, cell = function (l, got, tgt, u) { var a0 = E.adequacy(got, tgt), w = Math.max(0, Math.min(100, Math.round(a0.pct))), av = act && act[ci++], ar = av != null && tgt > 0 ? Math.abs(av - tgt) / tgt : 0; return '<div class="f246c st-' + a0.st + '"><small>' + l + '</small><b>' + Math.round(got) + '<span> / ' + Math.round(tgt) + u + '</span></b>' + (av != null ? '<small class="a175act ' + (ar <= 0.05 ? 'ok' : ar <= 0.1 ? 'warn' : 'bad') + '" title="الفعلي من الأصناف المختارة (متوسط الأيام)">فعلي ' + Math.round(av) + '</small>' : '') + '<i style="--w:' + w + '%;--wn:' + (w / 100) + '" aria-hidden="true"></i></div>'; };
   return '<div class="f246bar" role="status" aria-live="polite" aria-label="المخطط مقابل الهدف"><span class="f246l">' + lab + '<br><button class="link" data-a="f246Go" data-v="0">الهدف ✎</button></span>'
     + cell('السعرات', v.k, T.kcal, '') + cell('كربوهيدرات', v.c, T.cho, ' جم') + cell('بروتين', v.p, T.pro, ' جم') + cell('دهون', v.f, T.fat, ' جم') + '</div>';
@@ -81,10 +81,10 @@ function f246Menu(c, h) {
   var all = a.querySelector('[data-a="genAutoAll"]'); if (all) { all.textContent = '↻ أصناف أخرى لكل الوجبات'; all.title = 'يختار أصنافاً مقترحة لكل وجبات اليوم ويثبّتها'; }
   var bt = a.querySelector('[data-a="genEqBuild"]'), bp = bt && bt.closest('p'); if (bp) f246Rm(bp);
   var has = c.plan && c.plan.method === 'eqv' && planOf(c).has;
-  var bar = '<div class="f246act" role="toolbar" aria-label="توليد الأسبوع"><button data-a="genEqBuild">' + (has ? '↻ أعد توليد الأسبوع' : '⚙ ولّد خطة الأسبوع') + '</button><button class="sec" data-a="genBlank">✍ ابدأ من الصفر</button>'
-    + (has ? (f246Stale(c) ? '<span class="f246stale">⚠ الخطة أقدم من آخر تعديل في الحصص أو التوزيع: أعد توليد الأسبوع</span>' : '<span class="f246ok">✔ خطة الأسبوع جاهزة</span>') + ' <button data-a="f246Go" data-v="4">التالي: المراجعة والإرسال ‹</button>' : '<small>يولّد 7 أيام من هذا التوزيع، و«تلقائي» يتنوّع كل يوم.</small>') + '</div>';
+  var st = has && f246Stale(c), bar = '<div class="f246act" role="toolbar" aria-label="إنهاء قائمة الطعام"><button data-a="f246Go" data-v="4">' + (has && !st ? 'راجع الخطة كما يراها العميل ‹' : '✔ انتهيت: ولّد الخطة وراجعها كما يراها العميل ‹') + '</button><button class="sec" data-a="genBlank">✍ اكتب الخطة يدوياً من الصفر</button>'
+    + (has ? (st ? '<span class="f246stale">⚠ عدّلت بعد آخر توليد: تُعاد الخطة من هذه القائمة عند المتابعة</span>' : '<span class="f246ok">✔ الخطة مولّدة من هذه القائمة</span>') : '<small>لا تُولَّد الخطة إلا عند انتهائك من هذه الخطوة؛ أيامها السبعة تتبع هذا التوزيع بالحصص نفسها.</small>') + '</div>';
   var h3 = a.querySelector('h3'); if (h3) h3.insertAdjacentHTML('afterend', bar); else a.insertAdjacentHTML('afterbegin', bar);
-  a.classList.add('f246m'); a.insertAdjacentHTML('beforeend', f246Foot(2, 4, 'المراجعة والإرسال'));
+  a.classList.add('f246m'); a.insertAdjacentHTML('beforeend', f246Foot(2, 4, 'مراجعة الخطة'));
   return t.innerHTML;
 }
 genEqv = (function (f) { return function (c, g, T) {
@@ -103,17 +103,19 @@ genBkHead = (function (f) { return function (c, q) {
 genPlanStep = (function (f) { return function (c, g) {
   var h = f.apply(this, arguments); if (!f246On(c)) return h;
   var t = f246Dom(h), es = (g && g.es) || 3; f246Rm(t.querySelector('.genqual'));
-  if (es !== 5) { [].slice.call(t.children).forEach(function (x) { if (!x.classList.contains('geneqv') && !x.querySelector('.geneqv')) f246Rm(x); }); }
-  else { var ai = t.querySelector('.ai176bar'); if (ai) ai.classList.add('f246ai'); }
+  var keepAi = es === 5;      // 2.47 (قرار المالك): «الوجبات» لبناء القائمة فقط؛ صفحات الخطة كما يراها العميل في ⑤
+  [].slice.call(t.children).forEach(function (x) { if (x.classList.contains('geneqv') || x.querySelector('.geneqv') || (keepAi && (x.classList.contains('ai176bar') || x.classList.contains('ai176')))) return; f246Rm(x); });
+  var ai = t.querySelector('.ai176bar'); if (ai) ai.classList.add('f246ai');
   return t.innerHTML;
 }; })(genPlanStep);
 // ---------- ⑤ المراجعة والإرسال
 genSend = (function (f) { return function (c) {
   var h = f.apply(this, arguments); if (!c) return h; var has = planOf(c).has;
-  if (!has) h = h.replace(/<div class="ucard gensend gen-st-ok" data-st="ok"><h3>[^<]*<\/h3>/, '<div class="ucard gensend gen-st-none" data-st="none"><h3>لم تُولَّد الخطة بعد</h3><p><button data-a="' + (f246On(c) ? 'f246Go" data-v="3' : 'genStep" data-v="4') + '">اذهب إلى «الوجبات» وولّد الأسبوع ‹</button></p>');
+  if (!has) h = h.replace(/<div class="ucard gensend gen-st-ok" data-st="ok"><h3>[^<]*<\/h3>/, '<div class="ucard gensend gen-st-none" data-st="none"><h3>لم تُولَّد الخطة بعد</h3><p><button data-a="' + (f246On(c) ? 'f246Go" data-v="3' : 'genStep" data-v="4') + '">اذهب إلى «الوجبات» ‹</button></p><p class="small">تُولَّد الخطة حين تضغط «انتهيت» في «الوجبات»، فتظهر هنا كما يراها العميل.</p>');
   if (!f246On(c) || !has) return h;
-  var q = ''; try { q = genQual(c); } catch (e) { } var alt = ''; try { alt = '<details class="fold f246alt"><summary>جدول البدائل للعميل (كل بديل = حصة واحدة)</summary>' + genAltStep(c).replace(/<h3>6\. جدول البدائل[\s\S]*?<\/h3>/, '') + '</details>'; } catch (e) { }
-  return q + h + alt;
+  var q = ''; try { q = genQual(c); } catch (e) { } var pe = ''; try { pe = f246Pages(c); } catch (e) { } var alt = ''; try { alt = '<details class="fold f246alt"><summary>جدول البدائل للعميل (كل بديل = حصة واحدة)</summary>' + genAltStep(c).replace(/<h3>6\. جدول البدائل[\s\S]*?<\/h3>/, '') + '</details>'; } catch (e) { }
+  h = h.replace(/<button class="sec" data-a="tab" data-v="plan">[^<]*<\/button>\s*/g, '');      // 2.47: الصفحات معروضة هنا فعلاً؛ لا خروج من المسار للمعاينة
+  return pe + q + h + alt;
 }; })(genSend);
 // ---------- تنظيف تكرارات صغيرة: سطر الشرح مرتين في ①، وترقيم «2. اختر النظام»، ووصف بطاقة الحصص، و«ولّد الخطة أولاً» في المراجعة
 genSetup = (function (f) { return function (c) {
@@ -122,7 +124,8 @@ genSetup = (function (f) { return function (c) {
 }; })(genSetup);
 genSend = (function (f) { return function (c) { var h = f.apply(this, arguments); return c && !planOf(c).has ? h.replace('<p class="small">ولّد الخطة أولاً.</p>', '') : h; }; })(genSend);
 // ---------- «متى تُستعمل» لكل معادلة في ① (كان في خطوة «الطاقة» المحذوفة)، وتنبيه «الخطة أقدم من آخر تعديل» في «الوجبات»
-function f246Stale(c) { try { return typeof genStale === 'function' && genStale(c); } catch (e) { return false; } }
+function f246Sig(c) { try { return JSON.stringify([c.eqvDays || [], c.eqvPicks || {}, c.eqvWeek || [], genCounts(c).cn, genDist(c)]); } catch (e) { return ''; } }      // بصمة القائمة كلها: الحصص والتوزيع والأصناف والأيام وأيام الأسبوع
+function f246Stale(c) { try { if (typeof genStale === 'function' && genStale(c)) return true; var p = c.plan; return !!(p && p.method === 'eqv' && p.f246sig && p.f246sig !== f246Sig(c)); } catch (e) { return false; } }
 
 // ---------- 2.47 (طلب المالك): ① الاحتياج = «الطاقة» + «نوع النظام» + «توزيع الماكروز» في شاشة واحدة، بدل شبكة الأرقام
 function f246Pc(c, T) {      // النسب المعروضة: اليدوية كما هي، وإلا المحسوبة فعلاً من الأهداف (لا تتغير الأرقام بمجرد الفتح)
@@ -136,7 +139,7 @@ g171Need = (function (f) { return function (c) {
   var P = f246Pc(c, T), cp = P[0], pp = P[1], fp = P[2], wt = +c.weight;
   var row = function (k, l, p, div) { return '<tr class="f246r-' + k + '"><td><b><i class="f246dot" aria-hidden="true"></i>' + l + '</b></td><td><input type="range" class="gsl gsl-' + k + '" min="0" max="80" step="1" data-gm="' + k + '" value="' + p + '" aria-label="' + l + ' %"><input type="number" class="n" min="0" max="100" step="1" data-gm="' + k + '" value="' + p + '" aria-label="' + l + ' % رقم"> %</td><td>' + Math.round(T.kcal * p / 100) + '</td><td><b>' + Math.round(T.kcal * p / 100 / div) + '</b> جم' + (wt ? '<small class="f246gk">' + (T.kcal * p / 100 / div / wt).toFixed(1) + ' /كجم</small>' : '') + '</td><td>' + (wt ? (T.kcal * p / 100 / div / wt).toFixed(1) : '—') + '</td></tr>'; };
   var mm = '<div class="row">' + sel('macroMode', 'طريقة الماكروز', ['auto_pf', 'auto_pc', 'manual'], function (o) { return [o, E.MODES[o]]; }) + fld('proGkg', 'بروتين g/kg', 'number', 'step="0.1"') + fld('proGkgOb', 'بروتين السمنة g/kg معدّل', 'number', 'step="0.1" placeholder="1.3"') + fld('bf', 'نسبة الدهون % (اختياري)', 'number', 'step="0.1"') + '</div><label class="chk"><input type="checkbox" data-bf="proActual" ' + (c.proRef === 'actual' ? 'checked' : '') + '>البروتين على الوزن الفعلي حتى مع السمنة</label>';
-  return '<div class="ucard g171need f246need"><h3>① الاحتياج</h3><p class="small">هنا تُحسب السعرات وتوزيع الماكروز مرة واحدة، وتُستعمل في كل الخطوات التالية.</p>'
+  return '<div class="ucard g171need f246need"><h3>① الاحتياج</h3><p class="small">هنا تُحسب السعرات وتوزيع الماكروز مرة واحدة، وتُستعمل في كل الخطوات التالية.</p>' + (typeof genImportBtn === 'function' ? genImportBtn(c) : '')
     + '<section class="f246blk"><h4>الطاقة</h4><div class="row"><div><label for="f246_bmrF">المعادلة</label><select id="f246_bmrF" data-f="bmrF">' + E.BMRF.map(function (q) { return '<option value="' + q[0] + '"' + (fid === q[0] ? ' selected' : '') + '>' + q[1] + '</option>'; }).join('') + '</select><small class="eqwhen f246when"' + (q0[3] ? ' title="المرجع: ' + esc(q0[3]) + '"' : '') + '>' + esc(q0[2] || '') + (q0[3] ? ' <abbr class="f246ref" title="' + esc(q0[3]) + '">المرجع</abbr>' : '') + '</small></div>'
     + sel('goal', 'الهدف', D.settings.goals.map(function (a) { return a[0]; })) + fld('kcalManual', 'سعرات يدوية (اختياري)', 'number')
     + '<div><label class="chk"><input type="checkbox" data-bf="eta"' + (c.eta ? ' checked' : '') + '> تأثير الهضم 10%</label><small class="eqwhen">معطّل افتراضياً: معاملات النشاط تشمله، فلا يُحسب مرتين.</small></div></div>'
@@ -156,9 +159,29 @@ g171Need = (function (f) { return function (c) {
 })();
 
 genSetup = (function (f) { return function (c) { var h = f.apply(this, arguments); return f246On(c) ? h.replace('<h3>نوع النظام الغذائي</h3>', '<h3>الوجبات اليومية</h3>') : h; }; })(genSetup);
-// ---------- بعد «ولّد» من «الحصص»: تُعرض النتيجة في «الوجبات» (كانت الخطة تتولّد والشاشة لا تتغير)
+// ---------- بعد التوليد من ④: تُعرض الخطة في ⑤ «مراجعة الخطة كما يراها العميل»
 setTimeout(function () { A.genEqBuild = (function (f) { return function () {      // بعد تعريف genEqBuild في gen_ui (كما في diets_ui)
   var c = cur(), before = c && c.plan, r = f.apply(this, arguments); c = cur();
-  try { if (f246On(c) && c.plan && c.plan !== before) { var g = genOf(c); if (g.step === 4 && (g.es || 3) < 5) { g.es = 5; save(); main(); } } } catch (e) { }
+  try { if (c && c.plan && c.plan !== before && c.plan.method === 'eqv') { c.plan.f246sig = f246Sig(c); save(); } } catch (e) { }      // تُحفظ بصمة القائمة وقت التوليد
+  try { if (f246On(c) && c.plan && c.plan !== before) { var g = genOf(c); if (g.step === 4 && (g.es || 3) >= 5) { g.step = 5; save(); main(); window.scrollTo(0, 0); } } } catch (e) { }
   return r;
 }; })(A.genEqBuild); }, 0);
+
+// ---------- 2.47 (قرار المالك): ⑤ «مراجعة الخطة كما يراها العميل» — تُولَّد الخطة فقط عند الانتهاء من «الوجبات»
+F246.V[4] = 'مراجعة الخطة كما يراها العميل';
+function f246Pages(c) {
+  var h = typeof planEdit === 'function' ? planEdit(c) : ''; if (!h) return '';
+  h = h.replace('<div class="ucard genedit"><h3>✎ عدّل الخطة هنا</h3>', '<div class="ucard genedit f246pages"><h3>مراجعة الخطة كما يراها العميل</h3>')
+    .replace('اختر اليوم وعدّل الأصناف والكميات في مكانها، ثم انتقل إلى الإرسال.', 'هذه صفحات الخطة كما ستصل إلى العميل، بالحصص نفسها التي وزّعتها. اختر اليوم وعدّل الأصناف والكميات في مكانها، ثم أرسلها من أسفل الصفحة.');
+  return (f246Stale(c) ? '<div class="chkb st-warn f246st5">⚠ عدّلت الحصص أو قائمة الطعام بعد توليد هذه الخطة. <button data-a="f246Regen">↻ أعد توليدها من القائمة الحالية</button></div>' : '') + h;
+}
+A.f246Regen = function () { var c = cur(); if (!c) return; if (c.plan && !confirm('تُعاد الخطة من قائمة الطعام الحالية، وتُستبدل تعديلاتك في صفحات الأيام. متابعة؟')) return; A.genEqBuild(); };
+A.f246Go = (function (f) { return function (i) {      // من «الوجبات» إلى ⑤ = «انتهيت»: تُولَّد الخطة إن لم تكن، أو إن كانت أقدم من القائمة
+  var c = cur(); if (!c || +i !== 4 || !f246On(c)) return f(i); var g = genOf(c);
+  if (g.step === 4 && (g.es || 3) >= 5 && !(c.plan && c.plan.blank)) {      // من «الوجبات» فقط (لا من «الحصص» ولا من شريط الخطوات في خطوة سابقة)
+    var has = c.plan && c.plan.method === 'eqv' && planOf(c).has, st = has && f246Stale(c);
+    if (!has || st) { if (st && !confirm('عدّلت بعد آخر توليد: تُعاد الخطة من قائمة الطعام الحالية، وتُستبدل تعديلاتك في صفحات الأيام. متابعة؟')) return; var old = c.plan; A.genEqBuild(); c = cur(); if (!c.plan || c.plan === old) return; }
+  }
+  return f(i);
+}; })(A.f246Go);
+setTimeout(function () { A.genBlank = (function (f) { return function () { var r = f.apply(this, arguments), c = cur(); try { if (f246On(c) && c.plan && c.plan.blank) { var g = genOf(c); g.step = 5; save(); main(); window.scrollTo(0, 0); } } catch (e) { } return r; }; })(A.genBlank); }, 0);      // «من الصفر» يُكتب في صفحات ⑤
