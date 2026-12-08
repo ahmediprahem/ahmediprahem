@@ -353,7 +353,35 @@ document.addEventListener('input', function (e) {
   var w = t.parentNode, lb = w && w.querySelector('label'), on = !(+t.value > 0); if (!w || !lb) return;
   w.classList.toggle('need', on); var b = lb.querySelector('.needb'); if (on && !b) lb.insertAdjacentHTML('beforeend', ' <b class="needb">مطلوب</b>'); if (!on && b) b.remove();
 });
-['gen', 'genBank', 'dxApply', 'probApply'].forEach(function (k) { var f = A[k]; if (f) A[k] = function () { var c = k === 'gen' || k === 'genBank' ? cur() : (typeof dxClient === 'function' ? dxClient() : cur()); if (bodyStop(c) || gaStop(c)) return; return f.apply(this, arguments); }; });
+// ---- 0.63: الجنس بلا اختيار مسبق (كان «ذكر» افتراضياً فتُحسب احتياجات المرأة كرجل إن نُسي) — لا حساب ولا توليد قبل اختياره
+function needSex(c) { return !!c && !c.sex; }
+function sexStop(c) {
+  if (!needSex(c)) return false;
+  toastWhy('حدّد الجنس أولاً — معادلة الاحتياج تختلف بين الرجل والمرأة', function () { return needSex(cur()); }); S.view = 'client'; S.tab = 'client'; render();
+  var f = document.querySelector('main [data-f="sex"]'); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); }
+  return true;
+}
+var NEEDS = '<div class="warn needw nsex">حدّد الجنس لتظهر السعرات والماكروز</div>';
+(function (tb) { targetsBox = function (c) { return !needBody(c) && needSex(c) ? NEEDS : tb(c); }; })(targetsBox);
+(function (tb) { athTargetsBox = function (c) { return !needBody(c) && needSex(c) ? NEEDS : tb(c); }; })(athTargetsBox);
+document.addEventListener('change', function (e) {                    // اختيار الجنس يزيل شارة «مطلوب» وخيار «— اختر —»
+  var t = e.target; if (!t || !t.dataset || t.dataset.f !== 'sex' || !t.value) return;
+  var w = t.parentNode, b = w && w.querySelector('.needb'), o = t.querySelector('option[value=""]'); if (w) w.classList.remove('need'); if (b) b.remove(); if (o) o.remove();
+});
+['gen', 'genBank', 'dxApply', 'probApply'].forEach(function (k) { var f = A[k]; if (f) A[k] = function () { var c = k === 'gen' || k === 'genBank' ? cur() : (typeof dxClient === 'function' ? dxClient() : cur()); if (bodyStop(c) || sexStop(c) || gaStop(c)) return; return f.apply(this, arguments); }; });
+// ---- 0.63: إعادة التوليد لا تمسح تعديلات الأخصائية بصمت — تأكيد عند وجود تعديلات يدوية، وحفظ الخطة السابقة في «الإصدارات» تلقائياً
+function planSig(p) { if (!p) return ''; try { var q = {}; Object.keys(p).forEach(function (k) { if (k !== '_sig' && k !== 'generated' && k !== 'quality') q[k] = p[k]; }); return JSON.stringify(q); } catch (e) { return ''; } }
+function planEdited(c) { var p = c && c.plan; if (!p) return false; return !p._sig || p._sig !== planSig(p); }
+(function (save0) {                                                     // كل خطة وُلّدت للتو تُختم ببصمتها؛ أي تعديل بعد ذلك يغيّر البصمة
+  save = function () { var c = cur(), p = c && c.plan; if (p && !p._sig && p.generated && Math.abs(Date.now() - Date.parse(p.generated)) < 120000) p._sig = planSig(p); return save0.apply(this, arguments); };
+})(save);
+function guardRegen(c, go) {
+  if (!c || !c.plan || !planEdited(c)) return go();
+  if (!confirm('في الخطة الحالية تعديلات يدوية (تبديلات أو كميات أو أسماء).\nإعادة التوليد تستبدلها بخطة جديدة.\n\nستُحفظ الخطة الحالية تلقائياً في «الإصدارات» ويمكنك استرجاعها منها.\n\nمتابعة؟')) return;
+  return dbPut('versions', { code: c.code, at: Date.now(), note: 'نسخة تلقائية قبل إعادة التوليد', plan: JSON.parse(JSON.stringify(c.plan)), client: ec(c) }).then(loadVersions).then(go).then(function () { toast('حُفظت الخطة السابقة في «الإصدارات»'); });
+}
+['gen', 'applyBase'].forEach(function (k) { var f = A[k]; if (f) A[k] = function () { var c = cur(), self = this, args = arguments; if (k === 'gen' && (needBody(c) || needSex(c) || needGA(c))) return f.apply(self, args); return guardRegen(c, function () { return f.apply(self, args); }); }; });
+
 (function (tb) { targetsBox = function (c) { return (needGA(c) ? '<div class="warn needw">⚠ لم يُحدَّد ' + [!c.goal ? 'الهدف' : '', !c.activity ? 'مستوى النشاط' : ''].filter(Boolean).join(' و') + ' — الأرقام أدناه مبدئية ولن تُولَّد خطة قبل تحديدهما.</div>' : '') + tb(c); }; })(targetsBox);
 // ---- إصدارات خطة البنك (0.45): «حفظ إصدار» يحفظ الخطة المعروضة (بنك أو محرك)، والاسترجاع يعيدها كما كانت
 (function (ver0, vopen0, vt0) {

@@ -86,7 +86,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.click('[data-a="tab"][data-v="client"]'); await p.selectOption('[data-f="cuisine"]', 'sa'); await p.waitForTimeout(150); await p.click('main [data-a="genBank"]'); await p.waitForSelector('.rdbank');
   const san = await p.locator('.rdopt .rdot small').allTextContents(); assert(san.every((t) => /سعودية/.test(t)), san.join('|'));
   ok('«المطبخ» في بيانات العميل يرجّح خطط البنك تلقائياً: مصري ← الملفات المصرية أولاً، سعودي ← السعودية (ومختلط يجمعهما)');
-  await p.click('.rail [data-a="new"][data-v="ath"]'); await p.fill('[data-f="name"]', 'سامر'); await p.fill('[data-f="weight"]', '85'); await p.fill('[data-f="height"]', '180'); await p.fill('[data-f="age"]', '28'); await p.press('[data-f="age"]', 'Tab'); await p.waitForTimeout(200);
+  await p.click('.rail [data-a="new"][data-v="ath"]'); await p.fill('[data-f="name"]', 'سامر'); await p.selectOption('[data-f="sex"]', 'ذكر'); await p.fill('[data-f="weight"]', '85'); await p.fill('[data-f="height"]', '180'); await p.fill('[data-f="age"]', '28'); await p.press('[data-f="age"]', 'Tab'); await p.waitForTimeout(200);
   const ha = await p.evaluate(() => document.querySelector('main').scrollHeight); assert(ha < 1300, 'ارتفاع صفحة الجرامات ' + ha);
   await p.click('main [data-a="genBank"]'); await p.waitForSelector('.rdbank'); const sys = await p.locator('.rdopt .rdot small').allTextContents(); assert(sys.length >= 5 && sys.every((s) => /بالجرامات/.test(s)), sys.join('|'));
   ok('عميل الجرامات: صفحته أقصر بالثلث، والبنك يعرض خطط الجرامات فقط (تنشيف/كارب سايكل للرياضيين)');

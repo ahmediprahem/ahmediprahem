@@ -1078,7 +1078,7 @@ window.ASSETS={light:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABLAAAAFUCAYA
         ov = cho * 4 - cMax; if (ov > 0) { var p2 = Math.max(0, Math.min(ov, pMax - pro * 4)), f2 = Math.max(0, Math.min(ov - p2, fMax - fat * 9)); pro += p2 / 4; fat += f2 / 9; cho -= (p2 + f2) / 4; }
       } }
     var warn = [];
-    if (kcal < bmr) warn.push('السعرات المستهدفة أقل من BMR');
+    if (kcal < bmr && +c.kcalManual > 0) warn.push('السعرات المستهدفة أقل من BMR');      // 0.63: في الحساب التلقائي العجز محكوم بـmax_def والحد الأدنى الآمن (لهما تحذيراهما)، فلا يتكرر التحذير في الحالات العادية؛ يبقى للسعرات اليدوية
     if (kcal < S.min_kcal) warn.push('السعرات أقل من الحد الأدنى المُعد (' + S.min_kcal + ')');
     if (tdee > 0 && (tdee - kcal) / tdee > S.max_def) warn.push('عجز مخطط مفرط');
     if (floored) warn.push('رُفعت السعرات إلى الحد الأدنى الآمن (' + floor + ')');
@@ -3673,7 +3673,7 @@ function toast(m){var t=document.createElement('div');t.className='toast';t.setA
 // 0.60: إشعار مربوط بسببه (مثل «حدّد الهدف»): يُزال عند أي إعادة رسم حين يزول السبب، فلا يبقى قديماً بجانب «المساعد»
 function toastWhy(m,still){var t=toast(m);t._still=still;return t}
 function toastSweep(){[].forEach.call(document.querySelectorAll('.toast'),function(t){try{if(t._still&&!t._still())t.remove()}catch(e){t.remove()}})}
-function newClient(kind){var n=S.clients.reduce(function(a,c){return Math.max(a,parseInt(c.code.slice(1))||0)},0)+1;var c0={code:'C'+String(n).padStart(4,'0'),name:'',phone:'',sex:'ذكر',age:'',weight:'',height:'',activity:kind==='ath'?D.settings.activity[2][0]:'',goal:kind==='ath'?D.settings.goals[2][0]:'',kcalManual:'',macroMode:'auto_pf',proGkg:1.8,fatPct:0.3,choPct:0.45,proPct:0.25,meals:5,conditions:[],allergens:[],keywords:'',love:[],avoid:[],favMeals:[],excludedMeals:[],noBank:{},notes:'',plan:null,created:Date.now()};if(kind==='ath')Object.assign(c0,Ath.newAthlete(AD),{keywords:'',love:[],avoid:[]});return c0}
+function newClient(kind){var n=S.clients.reduce(function(a,c){return Math.max(a,parseInt(c.code.slice(1))||0)},0)+1;var c0={code:'C'+String(n).padStart(4,'0'),name:'',phone:'',sex:'',age:'',weight:'',height:'',activity:kind==='ath'?D.settings.activity[2][0]:'',goal:kind==='ath'?D.settings.goals[2][0]:'',kcalManual:'',macroMode:'auto_pf',proGkg:1.8,fatPct:0.3,choPct:0.45,proPct:0.25,meals:5,conditions:[],allergens:[],keywords:'',love:[],avoid:[],favMeals:[],excludedMeals:[],noBank:{},notes:'',plan:null,created:Date.now()};if(kind==='ath')Object.assign(c0,Ath.newAthlete(AD),{keywords:'',love:[],avoid:[]});c0.sex='';return c0}
 function cur(){var c=S.clients.filter(function(c){return c.code===S.cur})[0];if(c)return c;if(S.draft&&S.draft.code===S.cur)return S.draft;S.draft=null}
 // 0.60: العميل الجديد مسودة في الذاكرة حتى يُكتب اسمه، فلا يبقى عملاء فارغون في القائمة أو قاعدة البيانات
 function promote(c){if(c&&c===S.draft&&String(c.name||'').trim()){S.clients.push(c);S.draft=null;return true}return false}
@@ -3692,7 +3692,7 @@ function targetsBox(c){var T=E.targets(ec(c),D);return'<div class="t"><div><smal
 // 0.60: كل عنوان مربوط بحقله (for/id)، ويُضاف رقم إن تكرر المفتاح في الصفحة نفسها؛ والعمر والوزن والطول الفارغة «مطلوب»
 var FID={},BODYK=['age','weight','height'];function fid(k){var n=FID[k]=(FID[k]||0)+1;return'f-'+k+(n>1?'-'+n:'')}
 function fld(k,l,t,extra){var c=cur(),id=fid(k),nd=BODYK.indexOf(k)>=0&&!(+c[k]>0);return'<div'+(nd?' class="need"':'')+'><label for="'+id+'">'+l+(nd?' <b class="needb">مطلوب</b>':'')+'</label><input id="'+id+'" data-f="'+k+'" type="'+(t||'text')+'" value="'+esc(c[k])+'" '+(extra||'')+'></div>'}
-function sel(k,l,opts,get){var c=cur(),need=(k==='activity'||k==='goal')&&!c[k],id=fid(k);return'<div'+(need?' class="need"':'')+'><label for="'+id+'">'+l+(need?' <b class="needb">مطلوب</b>':'')+'</label><select id="'+id+'" data-f="'+k+'">'+(need?'<option value="" selected>— اختر —</option>':'')+opts.map(function(o){var v=get?get(o)[0]:o,t=get?get(o)[1]:o;return'<option value="'+esc(v)+'" '+(String(c[k])===String(v)?'selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select></div>'}
+function sel(k,l,opts,get){var c=cur(),need=(k==='activity'||k==='goal'||k==='sex')&&!c[k],id=fid(k);return'<div'+(need?' class="need"':'')+'><label for="'+id+'">'+l+(need?' <b class="needb">مطلوب</b>':'')+'</label><select id="'+id+'" data-f="'+k+'">'+(need?'<option value="" selected>— اختر —</option>':'')+opts.map(function(o){var v=get?get(o)[0]:o,t=get?get(o)[1]:o;return'<option value="'+esc(v)+'" '+(String(c[k])===String(v)?'selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select></div>'}
 function clientTab(c){return dxClientBox(c)+panBox(c)+clientTab1(c)}function clientTab1(c){if(c.kind==='athlete')return athClientTab(c);var foods=D.foods.map(function(f){return'<option value="'+esc(f.n)+'">'}).join(''),meals=D.bank.map(function(b){return'<option value="'+esc(b.n)+'">'}).join('');
 return'<datalist id="dl_f">'+foods+'</datalist><datalist id="dl_m">'+meals+'</datalist><div class="row">'+fld('name','الاسم')+fld('phone','الجوال')+sel('sex','الجنس',['ذكر','أنثى'])+fld('age','العمر','number','placeholder="مثال: 30"')+fld('weight','الوزن (كجم)','number','step="0.1" placeholder="مثال: 80"')+fld('height','الطول (سم)','number','placeholder="مثال: 170"')+sel('activity','مستوى النشاط',D.settings.activity.map(function(a){return a[0]}))+sel('goal','الهدف',D.settings.goals.map(function(a){return a[0]}))+fld('kcalManual','سعرات يدوية (اختياري)','number')+sel('meals','عدد الوجبات',[3,4,5,6])+'</div>'
 +'<div id="tg">'+targetsBox(c)+'</div><details class="fold"'+(S.mxOpen?' open':'')+' data-fold="mxOpen"><summary>⚙ طريقة الماكروز ونسبها — '+esc(E.MODES[c.macroMode]||'')+'</summary><div class="row">'+sel('macroMode','الطريقة',['auto_pf','auto_pc','manual'],function(o){return[o,E.MODES[o]]})+fld('proGkg','بروتين g/kg','number','step="0.1"')+fld('proGkgOb','بروتين السمنة g/kg معدّل','number','step="0.1" placeholder="1.3"')+fld('fatPct','دهون %','number','step="0.01"')+fld('choPct','كربوهيدرات %','number','step="0.01"')+fld('proPct','بروتين % (يدوي)','number','step="0.01"')+'</div></details>'
@@ -6429,7 +6429,35 @@ document.addEventListener('input', function (e) {
   var w = t.parentNode, lb = w && w.querySelector('label'), on = !(+t.value > 0); if (!w || !lb) return;
   w.classList.toggle('need', on); var b = lb.querySelector('.needb'); if (on && !b) lb.insertAdjacentHTML('beforeend', ' <b class="needb">مطلوب</b>'); if (!on && b) b.remove();
 });
-['gen', 'genBank', 'dxApply', 'probApply'].forEach(function (k) { var f = A[k]; if (f) A[k] = function () { var c = k === 'gen' || k === 'genBank' ? cur() : (typeof dxClient === 'function' ? dxClient() : cur()); if (bodyStop(c) || gaStop(c)) return; return f.apply(this, arguments); }; });
+// ---- 0.63: الجنس بلا اختيار مسبق (كان «ذكر» افتراضياً فتُحسب احتياجات المرأة كرجل إن نُسي) — لا حساب ولا توليد قبل اختياره
+function needSex(c) { return !!c && !c.sex; }
+function sexStop(c) {
+  if (!needSex(c)) return false;
+  toastWhy('حدّد الجنس أولاً — معادلة الاحتياج تختلف بين الرجل والمرأة', function () { return needSex(cur()); }); S.view = 'client'; S.tab = 'client'; render();
+  var f = document.querySelector('main [data-f="sex"]'); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); }
+  return true;
+}
+var NEEDS = '<div class="warn needw nsex">حدّد الجنس لتظهر السعرات والماكروز</div>';
+(function (tb) { targetsBox = function (c) { return !needBody(c) && needSex(c) ? NEEDS : tb(c); }; })(targetsBox);
+(function (tb) { athTargetsBox = function (c) { return !needBody(c) && needSex(c) ? NEEDS : tb(c); }; })(athTargetsBox);
+document.addEventListener('change', function (e) {                    // اختيار الجنس يزيل شارة «مطلوب» وخيار «— اختر —»
+  var t = e.target; if (!t || !t.dataset || t.dataset.f !== 'sex' || !t.value) return;
+  var w = t.parentNode, b = w && w.querySelector('.needb'), o = t.querySelector('option[value=""]'); if (w) w.classList.remove('need'); if (b) b.remove(); if (o) o.remove();
+});
+['gen', 'genBank', 'dxApply', 'probApply'].forEach(function (k) { var f = A[k]; if (f) A[k] = function () { var c = k === 'gen' || k === 'genBank' ? cur() : (typeof dxClient === 'function' ? dxClient() : cur()); if (bodyStop(c) || sexStop(c) || gaStop(c)) return; return f.apply(this, arguments); }; });
+// ---- 0.63: إعادة التوليد لا تمسح تعديلات الأخصائية بصمت — تأكيد عند وجود تعديلات يدوية، وحفظ الخطة السابقة في «الإصدارات» تلقائياً
+function planSig(p) { if (!p) return ''; try { var q = {}; Object.keys(p).forEach(function (k) { if (k !== '_sig' && k !== 'generated' && k !== 'quality') q[k] = p[k]; }); return JSON.stringify(q); } catch (e) { return ''; } }
+function planEdited(c) { var p = c && c.plan; if (!p) return false; return !p._sig || p._sig !== planSig(p); }
+(function (save0) {                                                     // كل خطة وُلّدت للتو تُختم ببصمتها؛ أي تعديل بعد ذلك يغيّر البصمة
+  save = function () { var c = cur(), p = c && c.plan; if (p && !p._sig && p.generated && Math.abs(Date.now() - Date.parse(p.generated)) < 120000) p._sig = planSig(p); return save0.apply(this, arguments); };
+})(save);
+function guardRegen(c, go) {
+  if (!c || !c.plan || !planEdited(c)) return go();
+  if (!confirm('في الخطة الحالية تعديلات يدوية (تبديلات أو كميات أو أسماء).\nإعادة التوليد تستبدلها بخطة جديدة.\n\nستُحفظ الخطة الحالية تلقائياً في «الإصدارات» ويمكنك استرجاعها منها.\n\nمتابعة؟')) return;
+  return dbPut('versions', { code: c.code, at: Date.now(), note: 'نسخة تلقائية قبل إعادة التوليد', plan: JSON.parse(JSON.stringify(c.plan)), client: ec(c) }).then(loadVersions).then(go).then(function () { toast('حُفظت الخطة السابقة في «الإصدارات»'); });
+}
+['gen', 'applyBase'].forEach(function (k) { var f = A[k]; if (f) A[k] = function () { var c = cur(), self = this, args = arguments; if (k === 'gen' && (needBody(c) || needSex(c) || needGA(c))) return f.apply(self, args); return guardRegen(c, function () { return f.apply(self, args); }); }; });
+
 (function (tb) { targetsBox = function (c) { return (needGA(c) ? '<div class="warn needw">⚠ لم يُحدَّد ' + [!c.goal ? 'الهدف' : '', !c.activity ? 'مستوى النشاط' : ''].filter(Boolean).join(' و') + ' — الأرقام أدناه مبدئية ولن تُولَّد خطة قبل تحديدهما.</div>' : '') + tb(c); }; })(targetsBox);
 // ---- إصدارات خطة البنك (0.45): «حفظ إصدار» يحفظ الخطة المعروضة (بنك أو محرك)، والاسترجاع يعيدها كما كانت
 (function (ver0, vopen0, vt0) {

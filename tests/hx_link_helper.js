@@ -30,7 +30,7 @@ module.exports = async function linked(tag, errs, opts) {
   for (let i = 0; i < 14 && !(await m.isVisible('#consent')); i++) { await pickSex(); if (await m.isDisabled('.foot .btn')) await m.waitForTimeout(400); if (await m.isDisabled('.foot .btn')) { const t = await m.textContent('.scr h2'); throw new Error('خطوة لا تكتمل: ' + t); } await m.click('.foot .btn'); await m.waitForTimeout(150); }
   await m.check('#consent'); await m.click('[data-act="submit"]'); await m.waitForSelector('text=وصل طلبك إلى أخصائيك'); await cPoll();
   await hxCheck(); await d.waitForSelector('.hxreq:not(.wait)'); await d.click('[data-a="hxOk"]'); await d.waitForSelector('main [data-a="gen"]');
-  await d.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); c.goal = c.goal || DATA.settings.goals[2][0]; c.activity = c.activity || DATA.settings.activity[2][0]; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  await d.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); c.sex = c.sex || 'ذكر'; c.goal = c.goal || DATA.settings.goals[2][0]; c.activity = c.activity || DATA.settings.activity[2][0]; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
   await d.click('main [data-a="gen"]'); await d.waitForSelector('.pnav');
   await d.click('main .tabs [data-v="hx"]'); await d.click('main [data-a="hxSendPlan"]'); await d.waitForFunction(() => (DPApp.S.clients[0].hx || {}).planV >= 1, null, { timeout: 15000 });
   await cPoll(); await m.waitForSelector('.tabbar', { timeout: 10000 });

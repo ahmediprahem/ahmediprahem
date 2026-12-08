@@ -28,7 +28,7 @@
         ov = cho * 4 - cMax; if (ov > 0) { var p2 = Math.max(0, Math.min(ov, pMax - pro * 4)), f2 = Math.max(0, Math.min(ov - p2, fMax - fat * 9)); pro += p2 / 4; fat += f2 / 9; cho -= (p2 + f2) / 4; }
       } }
     var warn = [];
-    if (kcal < bmr) warn.push('السعرات المستهدفة أقل من BMR');
+    if (kcal < bmr && +c.kcalManual > 0) warn.push('السعرات المستهدفة أقل من BMR');      // 0.63: في الحساب التلقائي العجز محكوم بـmax_def والحد الأدنى الآمن (لهما تحذيراهما)، فلا يتكرر التحذير في الحالات العادية؛ يبقى للسعرات اليدوية
     if (kcal < S.min_kcal) warn.push('السعرات أقل من الحد الأدنى المُعد (' + S.min_kcal + ')');
     if (tdee > 0 && (tdee - kcal) / tdee > S.max_def) warn.push('عجز مخطط مفرط');
     if (floored) warn.push('رُفعت السعرات إلى الحد الأدنى الآمن (' + floor + ')');

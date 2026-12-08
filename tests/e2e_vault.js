@@ -17,7 +17,7 @@ const ADMIN = fileUrl(path.resolve(__dirname, '../admin.html')), PW = 'نسخ-آ
   const dev = async (tag) => { const c = await b.newContext({ viewport: { width: 1400, height: 900 } }), p = await c.newPage(); p.on('pageerror', (e) => errs.push(tag + ': ' + e)); p.on('dialog', (x) => x.accept()); await p.goto(ADMIN); await login(p); return p; };
   const openSet = async (p) => { if (!(await p.isVisible('[data-a="setTab"][data-v="vault"]'))) await p.click('.rail [data-a="settings"]'); };
   const connect = async (p) => { await openSet(p); await p.click('[data-a="setTab"][data-v="hx"]'); await p.fill('#hx_relay', RELAY); await p.fill('#hx_key', 'k'); await p.fill('#hx_name', 'د. أحمد'); await p.click('[data-a="hxReg"]'); await p.waitForSelector('main .ok'); };
-  const newClient = async (p, name) => { await p.click('.rail [data-a="new"][data-v="ex"]'); await p.fill('[data-f="name"]', name); await p.press('[data-f="name"]', 'Tab'); await p.waitForTimeout(400); };
+  const newClient = async (p, name) => { await p.click('.rail [data-a="new"][data-v="ex"]'); await p.fill('[data-f="name"]', name); await p.selectOption('[data-f="sex"]', 'ذكر'); await p.press('[data-f="name"]', 'Tab'); await p.waitForTimeout(400); };
   const pick = async (p, name) => { if (!(await p.isVisible('aside .clients'))) await p.click('.rail [data-a="clToggle"], .rail [data-a="home"]'); await p.click(`aside .cl:has-text("${name}")`); await p.waitForSelector('[data-f="name"]'); };
   const vault = async (p) => { await openSet(p); await p.click('[data-a="setTab"][data-v="vault"]'); };
   const enable = async (p, devName) => { await vault(p); await p.fill('#vt_i', 'clinic-hamed'); await p.fill('#vt_d', devName); await p.fill('#vt_p', PW); await p.fill('#vt_p2', PW); await p.click('[data-a="vtOn"]'); await p.waitForSelector('main .ok:has-text("النسخ التلقائي مفعّل")', { timeout: 20000 }); };
@@ -38,7 +38,7 @@ const ADMIN = fileUrl(path.resolve(__dirname, '../admin.html')), PW = 'نسخ-آ
   ok('جهاز جديد: بطاقة «جهاز جديد؟» في الرئيسية، كلمة السر الخاطئة لا تجد شيئاً، والصحيحة تعرض النسخ وتسترجع العملاء');
   // ---- 3) B يفعّل النسخ بنفس المعرّف ثم تعديلات على الجهازين
   await connect(B); await enable(B, 'جوال المساء');
-  await pick(B, 'سارة'); await B.fill('[data-f="name"]', 'سارة أحمد'); await B.press('[data-f="name"]', 'Tab'); await B.waitForTimeout(400); await newClient(B, 'منى'); await vault(B); await B.click('[data-a="vtNow"]'); await toastWait(B, /أُخذت نسخة/);
+  await pick(B, 'سارة'); await B.fill('[data-f="name"]', 'سارة أحمد'); await B.selectOption('[data-f="sex"]', 'ذكر'); await B.press('[data-f="name"]', 'Tab'); await B.waitForTimeout(400); await newClient(B, 'منى'); await vault(B); await B.click('[data-a="vtNow"]'); await toastWait(B, /أُخذت نسخة/);
   await newClient(A, 'هند'); await pick(A, 'خالد'); await A.click('.ctabs .cmore summary'); await A.click('[data-a="del"]'); await A.waitForTimeout(300);
   await vault(A); await A.click('[data-a="vtSyncNow"]'); await toastWait(A, /مزامنة من «جوال المساء»/); assert.deepStrictEqual(await names(A), ['سارة أحمد', 'منى', 'هند']);
   const codesA = await A.evaluate(() => DPApp.S.clients.map((c) => c.code)); assert.strictEqual(new Set(codesA).size, 3, 'أكواد مكررة: ' + codesA);
