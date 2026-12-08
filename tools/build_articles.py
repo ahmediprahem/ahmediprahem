@@ -142,7 +142,7 @@ def hub(arts, style, header):
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "زنها Pro", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": "فوائد الأطعمة", "item": url}]}]}
-    desc = 'فوائد الأطعمة بالدليل العلمي: ماذا تقول الدراسات فعلاً عن الرمان والشاي الأخضر والكركم وغيرها، مع القيمة الغذائية والكمية المناسبة ومن يجب أن يحذر.'
+    desc = 'فوائد الأطعمة بالدليل العلمي: ماذا تقول الدراسات فعلاً عن الرمان والشاي الأخضر وبذور الشيا والحلبة والقرفة وزيت الزيتون وغيرها، مع القيمة الغذائية والكمية المناسبة ومن يجب أن يحذر.'
     return HUB.format(style=style, header=header, cards=cards, ld=json.dumps(ld, ensure_ascii=False), desc=esc(desc), url=url)
 
 
@@ -225,7 +225,7 @@ TEMPLATE = (HEAD.replace('{ogtype}', 'article') + """<main class="wrap">
 </main>
 """ + FOOT)
 
-HUB = (HEAD.replace('{title}', 'فوائد الأطعمة بالدليل العلمي — الرمان والشاي الأخضر والكركم | زنها')
+HUB = (HEAD.replace('{title}', 'فوائد الأطعمة بالدليل العلمي — الرمان والشيا والحلبة والقرفة وزيت الزيتون | زنها')
        .replace('{ogtype}', 'website').replace('{og}', 'og.jpg').replace('{ogt}', 'فوائد الأطعمة بالدليل العلمي') + """<main class="wrap">
 <nav class="crumbs" aria-label="مسار الصفحة"><a href="/">زنها Pro</a> ‹ فوائد الأطعمة</nav>
 <h1><span class="hl">فوائد الأطعمة</span> بالدليل العلمي</h1>
