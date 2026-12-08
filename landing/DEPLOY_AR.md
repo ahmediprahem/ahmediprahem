@@ -14,9 +14,9 @@ npx wrangler deploy
 - لو في Cloudflare «Managed robots.txt» مفعّل (Security ← Bots)، اقفله علشان ملفنا هو اللي يظهر.
 - اختبر المشاركة: https://developers.facebook.com/tools/debug/ و https://search.google.com/test/rich-results
 
-## إعداد مرة واحدة في Cloudflare
-- Rules ← Redirect Rules ← قاعدة: Hostname يساوي `zenhapro.com` ← تحويل 301 إلى
-  `concat("https://www.zenhapro.com", http.request.uri.path)` مع الحفاظ على query string.
+## إعداد Cloudflare (اتعمل 2026-12-08)
+- Redirect Rule: `zenhapro.com` ← 301 إلى `https://www.zenhapro.com` مع المسار والـ query string.
+- الدومينين `www.zenhapro.com` و`zenhapro.com` مثبّتين كـ Custom Domains في `wrangler.toml`.
 
 ## ملفات SEO
 - `robots.txt` و `sitemap.xml` (حدّث `lastmod` وأضف أي صفحة جديدة).
