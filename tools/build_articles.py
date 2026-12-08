@@ -37,6 +37,7 @@ EXTRA_CSS = """
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0}
 .grid a{display:block;background:#fff;border-radius:18px;padding:18px;text-decoration:none;color:var(--ink);box-shadow:0 8px 24px rgba(22,50,74,.07)}.grid a b{font-family:var(--fh);font-size:20px;display:block}.grid a span{color:var(--ink2);font-size:15px}
 .related{margin-top:26px}
+figure{margin:0 0 24px}figure img{display:block;width:100%;height:auto;border-radius:var(--r);background:var(--bg2)}figcaption{font-size:13px;color:var(--mut);margin-top:6px}figcaption a{color:var(--mut)}
 .refs{direction:ltr;padding:0 0 0 30px}.refs li{overflow-wrap:anywhere}
 """
 
@@ -86,16 +87,30 @@ def nutrition(n):
             '<thead><tr><th>العنصر</th><th>%s</th></tr></thead><tbody>%s</tbody></table>') % (n['source'], esc(n['per']), rows)
 
 
+def figure(img, eager=False):
+    """img: {file, alt, w, h, credit, license, license_url, source_url} — صورة بترخيص مفتوح مع نسبتها لصاحبها."""
+    if not img:
+        return ''
+    return ('<figure><img src="/img/foods/%s" alt="%s" width="%d" height="%d" %s decoding="async">'
+            '<figcaption>%s — الصورة: <a href="%s" rel="nofollow noopener" target="_blank">%s</a>، بترخيص <a href="%s" rel="nofollow noopener license" target="_blank">%s</a></figcaption></figure>') % (
+        img['file'], esc(img['alt']), img['w'], img['h'], 'fetchpriority="high"' if eager else 'loading="lazy"',
+        esc(img['alt']), esc(img['source_url']), esc(img['credit']), esc(img['license_url']), esc(img['license']))
+
+
 def page(a, style, header, arts):
     faq_html = ''.join('<details><summary>%s</summary><p>%s</p></details>' % (esc(q), x) for q, x in a['faq'])
     refs = ''.join('<li>%s</li>' % r for r in a['refs'])
     related = [b for b in arts if b['slug'] != a['slug']]
     rel = ''.join('<a href="/foods/%s/"><b>%s</b><span>%s</span></a>' % (b['slug'], esc(b['h1']), esc(b['card'])) for b in related)
     body = render_body(a['body']).replace('{{NUTRITION}}', nutrition(a['nutrition']))
+    for i, img in enumerate(a.get('images', [])[1:], 1):
+        body = body.replace('{{IMG%d}}' % i, figure(img))
+    body = re.sub(r'\{\{IMG\d+\}\}', '', body)
+    hero = figure((a.get('images') or [None])[0], eager=True)
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "@id": a['url'] + '#article', "headline": a['title'].split(' | ')[0], "description": a['description'],
          "inLanguage": "ar", "url": a['url'], "mainEntityOfPage": a['url'],
-         "image": SITE + '/img/' + a['og'], "datePublished": a['published'], "dateModified": a['modified'],
+         "image": [SITE + '/img/' + a['og']] + [{"@type": "ImageObject", "contentUrl": SITE + '/img/foods/' + i['file'], "creditText": i['credit'], "license": i['license_url'], "acquireLicensePage": i['source_url']} for i in a.get('images', [])], "datePublished": a['published'], "dateModified": a['modified'],
          "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"},
          "about": {"@type": "Thing", "name": a['about']}, "citation": [re.sub('<[^>]+>', '', r) for r in a['refs']]},
         {"@type": "BreadcrumbList", "itemListElement": [
@@ -107,7 +122,7 @@ def page(a, style, header, arts):
     ]}
     return TEMPLATE.format(
         title=esc(a['title']), desc=esc(a['description']), url=a['url'], og=a['og'], ogt=esc(a['h1']),
-        ld=json.dumps(ld, ensure_ascii=False), style=style, header=header, h1=a['h1_html'], lead=a['lead'],
+        ld=json.dumps(ld, ensure_ascii=False), style=style, header=header, h1=a['h1_html'], lead=a['lead'], hero=hero,
         meta='آخر تحديث: %s · إعداد: فريق زنها Pro' % a['modified_ar'], toc=toc(a['body']), body=body,
         faq=faq_html, refs=refs, related=rel, crumb=esc(a['h1']))
 
@@ -189,6 +204,7 @@ TEMPLATE = (HEAD.replace('{ogtype}', 'article') + """<main class="wrap">
 <h1>{h1}</h1>
 <p class="meta">{meta}</p>
 <p class="lead">{lead}</p>
+{hero}
 {toc}
 {body}
 <h2 id="faq">أسئلة شائعة</h2>
