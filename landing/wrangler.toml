@@ -1,0 +1,6 @@
+# الصفحة التعريفية www.zenhapro.com — Worker أصول ثابتة اسمه zenha-pro
+name = "zenha-pro"
+compatibility_date = "2026-11-27"
+
+[assets]
+directory = "."
