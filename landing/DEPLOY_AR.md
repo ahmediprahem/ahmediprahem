@@ -2,7 +2,10 @@
 
 المجلد ده هو مصدر الصفحة المنشورة على Worker اسمه `zenha-pro` (ملفات ثابتة).
 
-## النشر
+## النشر التلقائي
+أي تعديل داخل `landing/` يُرفع على الفرع الرئيسي يُنشر تلقائياً عبر GitHub Actions (`.github/workflows/deploy-landing.yml`)، بشرط وجود السر `CLOUDFLARE_API_TOKEN` في إعدادات المستودع.
+
+## النشر اليدوي (بديل)
 ```
 cd landing
 npx wrangler deploy

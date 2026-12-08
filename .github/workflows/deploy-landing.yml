@@ -1,0 +1,57 @@
+# نشر الصفحة التعريفية www.zenhapro.com (Worker: zenha-pro) تلقائياً
+# يشتغل عند أي تعديل داخل مجلد landing/ على الفرع الرئيسي، أو يدوياً من تبويب Actions.
+# يحتاج سرّاً واحداً في المستودع: CLOUDFLARE_API_TOKEN
+name: Deploy landing (zenhapro.com)
+
+on:
+  push:
+    branches: [claude/hissa-ui-redesign-qosn8a]
+    paths: ['landing/**', '!landing/DEPLOY_AR.md']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-landing
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: فحص الملفات قبل النشر
+        working-directory: landing
+        run: |
+          test -f index.html && test -f robots.txt && test -f sitemap.xml && test -f wrangler.toml
+          python3 - <<'PY'
+          import json, re, glob
+          for f in glob.glob('**/index.html', recursive=True):
+              s = open(f, encoding='utf-8').read()
+              for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S):
+                  json.loads(m)
+              assert '<link rel="canonical"' in s, f + ': canonical مفقود'
+              print('OK', f)
+          PY
+
+      - name: النشر على Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 3e7b8bedf393239f1f760889b3bcb758
+          workingDirectory: landing
+          command: deploy
+
+      - name: مسح الكاش
+        run: |
+          curl -sS -X POST "https://api.cloudflare.com/client/v4/zones/d0bb258d55d695ecde8e2691935eb2b2/purge_cache" \
+            -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}' | grep -q '"success":true' || echo "::warning::تعذّر مسح الكاش (تأكد من صلاحية Cache Purge)"
+
+      - name: التأكد إن الموقع شغّال
+        run: |
+          sleep 5
+          for u in / /robots.txt /sitemap.xml; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://www.zenhapro.com$u")
+            echo "$u -> $code"; test "$code" = 200
+          done
