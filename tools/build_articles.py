@@ -115,6 +115,7 @@ def page(a, style, header, arts):
          "inLanguage": "ar", "url": a['url'], "mainEntityOfPage": a['url'],
          "image": [SITE + '/img/' + a['og']] + [dict({"@type": "ImageObject", "contentUrl": SITE + '/img/foods/' + i['file'], "caption": i['alt'], "creditText": 'زنها Pro'}, **({"license": i['license_url'], "acquireLicensePage": i['source_url']} if i.get('license') else {"copyrightHolder": {"@id": SITE + "/#org"}})) for i in a.get('images', [])], "datePublished": a['published'], "dateModified": a['modified'],
          "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"},
+         "editor": {"@type": "Person", "name": "أحمد حامد", "jobTitle": "أخصائي تغذية", "worksFor": {"@id": SITE + "/#org"}},
          "about": {"@type": "Thing", "name": a['about']}, "citation": [re.sub('<[^>]+>', '', r) for r in a['refs']]},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "زنها Pro", "item": SITE + "/"},
@@ -126,7 +127,7 @@ def page(a, style, header, arts):
     return TEMPLATE.format(
         title=esc(a['title']), desc=esc(a['description']), url=a['url'], og=a['og'], ogt=esc(a['h1']),
         ld=json.dumps(ld, ensure_ascii=False), style=style, header=header, h1=a['h1_html'], lead=a['lead'], hero=hero,
-        meta='آخر تحديث: %s · إعداد: فريق زنها Pro' % a['modified_ar'], toc=toc(a['body']), body=body,
+        meta='آخر تحديث: %s · إعداد: فريق زنها Pro · مراجعة: أحمد حامد، أخصائي تغذية' % a['modified_ar'], toc=toc(a['body']), body=body,
         faq=faq_html, refs=refs, related=rel, crumb=esc(a['h1']))
 
 
