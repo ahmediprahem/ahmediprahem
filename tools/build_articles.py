@@ -192,7 +192,7 @@ HEAD = """<!doctype html>
 {header}
 """
 
-FOOT = """<footer><div class="wrap">© <span id="yr">2026</span> زنها Pro — <a href="/">نظام أخصائي التغذية</a> · <a href="/about/">عن زنها</a> · <a href="/foods/">فوائد الأطعمة</a> · <a href="/calories/">حاسبة السعرات</a> · <a href="/calories/table/">جدول السعرات الحرارية</a></div></footer>
+FOOT = """<footer><div class="wrap">© <span id="yr">2026</span> زنها Pro — <a href="/">نظام أخصائي التغذية</a> · <a href="/about/">عن زنها</a> · <a href="/foods/">فوائد الأطعمة</a> · <a href="/supplements/">المكملات الغذائية</a> · <a href="/calories/">حاسبة السعرات</a> · <a href="/calories/table/">جدول السعرات الحرارية</a></div></footer>
 <script>document.getElementById('yr').textContent=new Date().getFullYear()</script>
 </body>
 </html>
