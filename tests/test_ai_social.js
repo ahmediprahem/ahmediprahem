@@ -29,5 +29,10 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   // 4) «اقتراح تاني» (alt) طلب مختلف مش من الذاكرة المؤقتة
   out = { ok: true, fields: { p0_a: 'عنوان أول', p0_b: 'خطوة', p0_c: 'خطوة', p0_d: 'خطوة' } }; const a = await call({ topic: 'فطار سريع', fields, alt: 1 }); out.fields.p0_a = 'عنوان تاني'; const b = await call({ topic: 'فطار سريع', fields, alt: 2 });
   assert.strictEqual(a.j.fields.p0_a, 'عنوان أول'); assert.strictEqual(b.j.fields.p0_a, 'عنوان تاني'); assert(!b.j.cached); ok('«اقتراح تاني» بيبعت طلب جديد مش من الذاكرة المؤقتة');
+  // 5) المصفوفة: نماذج المفاتيح الموجودة بس، وحدود Groq المستقلة بتاخد الطلب لما Qwen يكون مشغول
+  assert.deepStrictEqual(W.AI_ORD.social, ['gl', 'groq', 'goss', 'gql3', 'zai', 'cf', 'nv', 'or']); assert(W.AI_ORD.social.every((p) => W.AI_PV[p] && !/ANTHROPIC/.test(W.AI_PV[p].key || '')));
+  const f0 = globalThis.fetch; let busy = {}; globalThis.fetch = async (u, o) => { const m = o && o.body ? (JSON.parse(o.body).model || '') : ''; calls.push({ p: /generativelanguage/.test(String(u)) ? 'gl' : m, o }); if (/generativelanguage/.test(String(u)) ? busy.gl : busy[m]) return new Response('{}', { status: 429 }); return f0(u, o); };
+  busy = { gl: 1, 'qwen/qwen3.8-27b': 1 }; calls = []; r = await call({ topic: 'مصفوفة السوشيال', fields }); assert.strictEqual(r.s, 200); assert.strictEqual(r.j.prov, 'goss');
+  globalThis.fetch = f0; ok('مصفوفة السوشيال: Gemini ← Groq Qwen ← gpt-oss-120b ← Llama 3.3 ← Z.ai ← Cloudflare ← NVIDIA ← OpenRouter، والمشغول بيتعدّى');
   console.log('\nنجح', n, 'اختبارات «اكتب موضوعك» في المحطة');
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1400)); process.exit(1); });

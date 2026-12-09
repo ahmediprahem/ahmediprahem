@@ -1,4 +1,4 @@
-// 2.59 مولّد QR في محرر التصميم: إضافة من اللوحة، كل أشكال النقط والعيون والإطارات والتدرّج بتتقري فعلًا (قارئ ZXing)، واتساب ورقم مصري، تحذير التباين، الحفظ والتراجع والتصدير.
+// 2.60 مولّد QR في محرر التصميم: إضافة من اللوحة، كل أشكال النقط والعيون والإطارات والتدرّج بتتقري فعلًا (قارئ ZXing)، واتساب ورقم مصري، تحذير التباين، الحفظ والتراجع والتصدير.
 const { fileUrl } = require('./_tmp.js');
 const { chromium } = require('playwright'); const assert = require('assert'), path = require('path'), fs = require('fs'), login = require('./auth_helper'), Z = require('@zxing/library');
 // قارئ ZXing (نفس مكتبة قراءة QR في أندرويد) بوضع TRY_HARDER

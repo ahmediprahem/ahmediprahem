@@ -187,7 +187,7 @@
     else { var a = st === 'arrow' || st === 'arrow2', ah = t * 3.2; g.moveTo(st === 'arrow2' ? ah : s0, 0); g.lineTo(a ? len - ah : len - s0, 0); g.stroke(); g.setLineDash([]);
       if (a) { g.beginPath(); g.moveTo(len, 0); g.lineTo(len - ah * 1.2, -ah * 0.8); g.lineTo(len - ah * 1.2, ah * 0.8); g.fill(); } if (st === 'arrow2') { g.beginPath(); g.moveTo(0, 0); g.lineTo(ah * 1.2, -ah * 0.8); g.lineTo(ah * 1.2, ah * 0.8); g.fill(); } }
     g.restore(); }
-  // ================= 2.59 QR: مصفوفة الكود من مكتبة qrcode-generator (MIT)، والرسم هنا بأشكال وألوان الهوية
+  // ================= 2.60 QR: مصفوفة الكود من مكتبة qrcode-generator (MIT)، والرسم هنا بأشكال وألوان الهوية
   // الطبقة {k:'qr', q:النص، dot:شكل النقط، eye/eyi:شكل العين من برّه وجوّه، c/c2:اللون وتدرّجه، ce:لون العيون، bg:الخلفية أو 'none'، frm:الإطار، fc/ft:لون الإطار ونصّه، lab:نص الإطار، lg:شعار العيادة في النص}
   var QRM = {};
   SOC.qrMat = function (q, ec) { var key = (ec || 'M') + '|' + q, M = QRM[key]; if (M) return M; if (typeof qrcode !== 'function' || !q) return null;

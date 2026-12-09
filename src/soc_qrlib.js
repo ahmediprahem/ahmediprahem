@@ -1,4 +1,4 @@
-// 2.59 مولّد QR: مكتبة qrcode-generator 2.0.4 لـ Kazuhiko Arase (رخصة MIT) كما هي، من غير غلاف UMD، والنص بـ UTF-8.
+// 2.60 مولّد QR: مكتبة qrcode-generator 2.0.4 لـ Kazuhiko Arase (رخصة MIT) كما هي، من غير غلاف UMD، والنص بـ UTF-8.
 //---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
