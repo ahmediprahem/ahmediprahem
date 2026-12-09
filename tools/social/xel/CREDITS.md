@@ -57,3 +57,9 @@ Tabler Icons 3.56.0 — رخصة MIT — https://tabler.io/icons — نص الر
 ## الخطوط العربية الإضافية
 من حزم Fontsource 5.3.1 (ملفات Google Fonts) — كلها SIL Open Font License 1.1 — الملفات في worker/site/static/social/fonts/ والرخصة OFL.txt جنبها:
 Cairo, Tajawal, Almarai, Noto Kufi Arabic, Noto Sans Arabic, Readex Pro, Changa, Mada, Rubik, Vazirmatn, Zain, Baloo Bhaijaan 2, Harmattan, Lemonada, Kufam, Rakkas, Jomhuria, Katibeh, Mirza, Scheherazade New, Lateef, Markazi Text, Aref Ruqaa.
+
+## «مكتبة زنها» (2.56، من المالك)
+المصدر: ملف zenha-media-library.zip اللي أرسله المالك (المرجع في tools/social/zmedia/manifest.json).
+- ١٣٠ أيقونة: Lucide — رخصة ISC — assets/licenses/lucide-zenha-media-LICENSE.txt
+- ٤٠ شكل: رسومات زنها الأصلية (Zenha original SVG)
+- ٥٨ صورة: رسوم توضيحية مولّدة بالذكاء الاصطناعي (AI-generated illustration)، لا تمثّل عميلًا ولا نتيجة علاج ولا حصة مقاسة. الملفات في worker/site/static/social/media/photos/

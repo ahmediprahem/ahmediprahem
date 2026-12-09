@@ -51,6 +51,8 @@
   // ---------- الصور: رسومات SVG بألوان الهوية، وصور الأخصائي
   // 2.55 عناصر إضافية (src/soc_xel_data.js) بمفتاح نصي 'x:<id>' بدل رقم في lib.svgs
   SOC.XEL = {}; if (typeof SOC_XEL_DATA !== 'undefined') ['sh', 'ic', 'orn'].forEach(function (k) { SOC_XEL_DATA[k].forEach(function (e) { SOC.XEL[e[0]] = e[2]; }); });
+  // 2.56 «مكتبة زنها» (src/soc_zmedia_data.js): أيقونات وأشكال بمفتاح 'x:z-<id>'
+  if (typeof SOC_ZMEDIA !== 'undefined') ['zi', 'zs'].forEach(function (k) { SOC_ZMEDIA[k].forEach(function (e) { SOC.XEL['z-' + e[0]] = e[4]; }); });
   SOC.svgSrc = function (i, pal) { var s = (typeof i === 'string' ? SOC.XEL[i.slice(2)] : SOC.lib.svgs[i]) || ''; return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.replace(/\{([a-z0-9]+)\}/g, function (m, k) { return tok(pal, k) || '#000'; })); };
   SOC.image = function (src) { var im = SOC.imgs[src]; if (im) return im; im = new Image(); im.decoding = 'async'; im.onload = function () { im._ok = 1; if (SOC.onImg) SOC.onImg(); }; im.onerror = function () { im._bad = 1; }; im.src = src; SOC.imgs[src] = im; var ks = Object.keys(SOC.imgs); if (ks.length > 600) delete SOC.imgs[ks[0]]; return im; };
   // ---------- النص: أجزاء → كلمات → أسطر (التفاف عربي يطابق المتصفح)
