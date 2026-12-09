@@ -23,5 +23,7 @@ npx wrangler deploy
 
 ## ملفات SEO
 - `robots.txt` و `sitemap.xml` (حدّث `lastmod` وأضف أي صفحة جديدة).
+- `llms.txt` ملخص الموقع لأدوات الذكاء الاصطناعي: بعد إضافة أي صفحة للـ sitemap شغّل `python3 tools/build_llms_txt.py`.
+- اللوجو: كلمة «زنها» في اللوجو مرسومة كـ path (مش نص) علشان جوجل ما يقراش «زنهازٮها». لو اتغيّر اللوجو، حافظ على كده.
 - `img/og.jpg` صورة المشاركة 1200×630، `favicon.ico` و`img/icon-*.png` و`site.webmanifest`.
 - في `index.html`: canonical و Open Graph و Twitter و JSON-LD (Organization + WebSite + SoftwareApplication).
