@@ -673,3 +673,9 @@ html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czin .czsk{colo
 body:has(.chwrap) #dtfab,body:has(.chwrap) #navfab{display:none!important}
 /* 2.22: الضغط المطوّل على الميكروفون لا يفتح قائمة النظام ولا يحدّد نصاً */
 .chcomp .czmic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* 2.49 إظهار كلمة السر */
+.pwwrap{position:relative;display:block}.pwwrap>input{width:100%;padding-left:44px!important;box-sizing:border-box}
+html:not(#pw1):not(#pw2):not(#pw3) .pwwrap>button.pweye{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:#6b7a90!important;cursor:pointer}
+html:not(#pw1):not(#pw2):not(#pw3) .pwwrap>button.pweye:hover,html:not(#pw1):not(#pw2):not(#pw3) .pwwrap>button.pweye:focus-visible{background:#0000000d!important;color:#1f2d3d!important}
+.pweye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
