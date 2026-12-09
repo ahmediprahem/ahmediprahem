@@ -1,4 +1,4 @@
-// ================= «عُدّة الأخصائي»: رسّام مشترك بين «زنها Pro» و«زنها» (ES5، بلا مكتبات)
+// ================= «أدوات الإبداع والسوشيال ميديا»: رسّام مشترك بين «زنها Pro» و«زنها» (ES5، بلا مكتبات)
 // شعار متولد من اسم العيادة، وشهادة تقدير (3 تصميمات)، وكارت إنجاز للمشاركة (1080×1350)، وPDF بصفحة واحدة من صورة JPEG.
 // الملف نفسه يُضمَّن في الجهتين (build_web.py يضمّنه في الجهتين) فتطابق الشهادة على جوال العميل ما رآه الأخصائي في المعاينة.
 (function (root) {
@@ -99,7 +99,7 @@
       g.fillStyle = '#5b6680'; fit(g, 'أخصائي التغذية' + (d.clinic ? ' — ' + d.clinic : ''), 400, 24, 420, 16); g.fillText('أخصائي التغذية' + (d.clinic ? ' — ' + d.clinic : ''), sx, by + 60);
       var dt = new Date(d.date || Date.now()).toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric' });
       g.fillStyle = '#12305e'; g.font = F(700, 30); g.fillText(dt, dx, by); g.beginPath(); g.moveTo(dx - 180, by + 22); g.lineTo(dx + 180, by + 22); g.stroke(); g.fillStyle = '#5b6680'; g.font = F(400, 24); g.fillText('التاريخ', dx, by + 60);
-      g.fillStyle = '#9aa6c0'; g.font = F(400, 20); g.fillText('زنها • عُدّة الأخصائي', cx, H - (tpl === 'classic' ? 88 : 96));
+      g.fillStyle = '#9aa6c0'; g.font = F(400, 20); g.fillText('زنها • أدوات الإبداع', cx, H - (tpl === 'classic' ? 88 : 96));
       return cv;
     });
   }

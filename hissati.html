@@ -698,7 +698,7 @@ body{font-size:var(--t15);line-height:1.6}
 .qklist{display:grid;gap:6px}
 .qksr{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--line);color:var(--text);font:inherit;text-align:right;cursor:pointer}
 .qksr b{font-size:calc(16px*var(--fs,1))}.qkn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(111,227,169,.14);color:var(--mint);font-weight:700;font-size:13px}
-/* 0.64 عُدّة الأخصائي: شهادات وكروت الإنجاز من الأخصائي */
+/* 0.64 أدوات الإبداع والسوشيال ميديا: شهادات وكروت الإنجاز من الأخصائي */
 .kzh{margin:4px 0 8px}.kzcard{max-width:360px;margin:0 auto;display:block}
 .kzstars{display:flex;gap:6px;justify-content:center;direction:ltr}.kzs{font-size:34px;line-height:1;background:none;border:0;color:rgba(255,255,255,.28);cursor:pointer;padding:4px}.kzs.on{color:#f5c542}
 .kzrev textarea{min-height:84px}
@@ -1839,7 +1839,7 @@ html.hx-theming,html.hx-theming *,html.hx-theming *::before,html.hx-theming *::a
   function answered(q, v) { return !(v == null || v === '' || (Array.isArray(v) && !v.length)); }
   return { TYPES: TYPES, defaults: function (sys) { return DEF[sys === 'g' ? 'g' : 'ex'](); }, normalize: normalize, visibleSteps: visibleSteps, uid: uid, answerText: answerText, answered: answered };
 });
-</script><script>// ================= «عُدّة الأخصائي»: رسّام مشترك بين «زنها Pro» و«زنها» (ES5، بلا مكتبات)
+</script><script>// ================= «أدوات الإبداع والسوشيال ميديا»: رسّام مشترك بين «زنها Pro» و«زنها» (ES5، بلا مكتبات)
 // شعار متولد من اسم العيادة، وشهادة تقدير (3 تصميمات)، وكارت إنجاز للمشاركة (1080×1350)، وPDF بصفحة واحدة من صورة JPEG.
 // الملف نفسه يُضمَّن في الجهتين (build_web.py يضمّنه في الجهتين) فتطابق الشهادة على جوال العميل ما رآه الأخصائي في المعاينة.
 (function (root) {
@@ -1940,7 +1940,7 @@ html.hx-theming,html.hx-theming *,html.hx-theming *::before,html.hx-theming *::a
       g.fillStyle = '#5b6680'; fit(g, 'أخصائي التغذية' + (d.clinic ? ' — ' + d.clinic : ''), 400, 24, 420, 16); g.fillText('أخصائي التغذية' + (d.clinic ? ' — ' + d.clinic : ''), sx, by + 60);
       var dt = new Date(d.date || Date.now()).toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric' });
       g.fillStyle = '#12305e'; g.font = F(700, 30); g.fillText(dt, dx, by); g.beginPath(); g.moveTo(dx - 180, by + 22); g.lineTo(dx + 180, by + 22); g.stroke(); g.fillStyle = '#5b6680'; g.font = F(400, 24); g.fillText('التاريخ', dx, by + 60);
-      g.fillStyle = '#9aa6c0'; g.font = F(400, 20); g.fillText('زنها • عُدّة الأخصائي', cx, H - (tpl === 'classic' ? 88 : 96));
+      g.fillStyle = '#9aa6c0'; g.font = F(400, 20); g.fillText('زنها • أدوات الإبداع', cx, H - (tpl === 'classic' ? 88 : 96));
       return cv;
     });
   }
@@ -4788,7 +4788,7 @@ document.addEventListener('input', (e) => {
 });
 window.addEventListener('online', () => { V.online = true; poll(); });
 window.addEventListener('offline', () => { V.online = false; render(); });
-// ---------- 0.64 «عُدّة الأخصائي» على «زنها»: شهادات التقدير وكروت الإنجاز من الأخصائي (يُدمج داخل app.js لـ«زنها»)
+// ---------- 0.64 «أدوات الإبداع والسوشيال ميديا» على «زنها»: شهادات التقدير وكروت الإنجاز من الأخصائي (يُدمج داخل app.js لـ«زنها»)
 // الشهادة: معاينة وتنزيل صورة أو PDF ومشاركة. الكارت: يقيّم العميل (نجوم + رأي)، ويختار ظهور اسمه كاملاً أو حروفه،
 // ويوافق (أو لا) على أن يستخدم أخصائيه رأيه، ثم يشارك صورة الكارت على مواقع التواصل. الرسم من kit_art.js المشترك.
 const KZ = {};                                                    // صور مرسومة مؤقتاً حسب المفتاح

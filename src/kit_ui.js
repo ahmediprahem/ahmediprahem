@@ -1,4 +1,4 @@
-// ================= «عُدّة الأخصائي» (يُدمج داخل app.js عند /*KITUI*/) — 0.64
+// ================= «أدوات الإبداع والسوشيال ميديا» (يُدمج داخل app.js عند /*KITUI*/) — 0.64
 // ثلاث أدوات في قسم واحد: هوية العيادة (اسم + شعار متولد أو مرفوع + ألوان تُطبَّق على كل الأدوات)، وشهادة تقدير
 // (PDF أو طباعة أو صورة أو إرسال للعميل على «زنها»)، وكارت إنجاز يصل العميل على «زنها» فيقيّم ويكتب رأيه ويختار
 // ظهور اسمه كاملاً أو حروفه، ويشاركه على مواقع التواصل. الرسم في src/kit_art.js المشترك مع «زنها».
@@ -33,7 +33,7 @@ function kitOpts(list, sel, all) {
 // ---------- الصفحة
 function kitPage() {
   var tabs = [['id', '🎨 هوية العيادة'], ['cert', '📜 شهادة تقدير'], ['card', '🌟 كارت إنجاز'], ['rev', '⭐ آراء العملاء' + (kitRevs().length ? ' (' + kitRevs().length + ')' : '')]];
-  return '<div class="kit"><div class="kithd"><h2>🧰 عُدّة الأخصائي</h2><p class="small">أدوات تميّز شغلك: هوية لعيادتك تظهر على كل ما تصدره، وشهادات وكروت إنجاز تحفّز عملاءك ويشاركونها فتعرّف الناس بك.</p></div>'
+  return '<div class="kit"><div class="kithd"><h2>🎨 أدوات الإبداع والسوشيال ميديا</h2><p class="small">أدوات تميّز شغلك: هوية لعيادتك تظهر على كل ما تصدره، وشهادات وكروت إنجاز تحفّز عملاءك ويشاركونها فتعرّف الناس بك.</p></div>'
     + '<div class="tabs kittabs">' + tabs.map(function (t) { return '<button class="' + (KIT.tab === t[0] ? 'on' : '') + '" data-a="kitTab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'
     + (KIT.tab === 'cert' ? kitCertPage() : KIT.tab === 'card' ? kitCardPage() : KIT.tab === 'rev' ? kitRevPage() : kitIdPage()) + '</div>';
 }
@@ -168,4 +168,4 @@ document.addEventListener('change', function (e) {
 HX_PUSH.push('kit');
 (function (f) { main0 = function () { if (S.view === 'kit') { $('main').innerHTML = kitPage(); kitHydrate(); return; } return f.apply(this, arguments); }; })(main0);
 // اختصار من تبويب «زنها» في ملف العميل
-(function (f) { hxTab = function (c) { var h = f.apply(this, arguments); return h.replace('<div class="hxgrid">', '<div class="ucard kitq"><b>🧰 عُدّة الأخصائي</b> <button class="sm" data-a="kitFor" data-v="cert|' + esc(c.code) + '">📜 شهادة تقدير</button> <button class="sec sm" data-a="kitFor" data-v="card|' + esc(c.code) + '">🌟 كارت إنجاز</button></div><div class="hxgrid">'); }; })(hxTab);
+(function (f) { hxTab = function (c) { var h = f.apply(this, arguments); return h.replace('<div class="hxgrid">', '<div class="ucard kitq"><b>🎨 أدوات الإبداع والسوشيال ميديا</b> <button class="sm" data-a="kitFor" data-v="cert|' + esc(c.code) + '">📜 شهادة تقدير</button> <button class="sec sm" data-a="kitFor" data-v="card|' + esc(c.code) + '">🌟 كارت إنجاز</button></div><div class="hxgrid">'); }; })(hxTab);

@@ -1,4 +1,4 @@
-// 0.64 «عُدّة الأخصائي»: هوية العيادة (اسم + شعار متولد + ألوان)، شهادة تقدير (PDF + إرسال لـ«زنها»)، وكارت إنجاز
+// 0.64 «أدوات الإبداع والسوشيال ميديا»: هوية العيادة (اسم + شعار متولد + ألوان)، شهادة تقدير (PDF + إرسال لـ«زنها»)، وكارت إنجاز
 // يقيّمه العميل على «زنها» ويختار ظهور اسمه بالحروف ويوافق على النشر، فيصل رأيه للأخصائي في «آراء العملاء».
 const assert = require('assert'), fs = require('fs'), path = require('path'), linked = require('./hx_link_helper');
 const SHOTS = process.env.KIT_SHOTS || '';
@@ -63,5 +63,5 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await d.evaluate((c) => DPApp.A.pick(c), code); await d.waitForTimeout(200); await d.click('main .tabs [data-v="hx"]'); await d.click('.kitq [data-a="kitFor"][data-v^="cert"]');
   await d.waitForSelector('[data-kitc="cert|code"]'); assert.strictEqual(await d.inputValue('[data-kitc="cert|code"]'), code);
   ok('من تبويب «زنها» في ملف العميل: «📜 شهادة تقدير» يفتح العُدّة على العميل نفسه');
-  assert.deepStrictEqual(errs, []); await L.close(); console.log('\nنجح ' + n + ' اختبارات «عُدّة الأخصائي»');
+  assert.deepStrictEqual(errs, []); await L.close(); console.log('\nنجح ' + n + ' اختبارات «أدوات الإبداع والسوشيال ميديا»');
 })().catch((e) => { console.error('✘', e, errs); process.exit(1); });
