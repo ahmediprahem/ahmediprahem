@@ -13,7 +13,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
     const src = await p.getAttribute('img[data-k2prev]', 'src'); if (SHOTS) fs.writeFileSync(path.join(SHOTS, f + '.jpg'), Buffer.from(src.split(',')[1], 'base64')); return p.evaluate(() => document.querySelector('img[data-k2prev]').naturalHeight); };
   const dl = async (sel) => { const [d] = await Promise.all([p.waitForEvent('download'), p.click(sel)]); return d.suggestedFilename(); };
   // ---- الهوية
-  await p.click('.rail [data-a="kit"]'); await p.waitForSelector('.kit .kithd');
+  await p.click('.rail [data-a="kit"]'); await p.click('#kx [data-a="kxOpen"][data-v="id"]'); await p.waitForSelector('.kit .kithd');
   await p.fill('#kit_clinic', 'عيادة نبض للتغذية'); await p.fill('#kit_dname', 'د. سارة أحمد'); await p.fill('#kit_link', 'zenha.pro/nabd'); await p.press('#kit_link', 'Tab'); await p.click('[data-a="kitPal"][data-v="ocean"]');
   await p.waitForFunction(() => [...document.querySelectorAll('img[data-kitlogo]')].length === 4); await p.click('[data-a="kitUseLogo"][data-v="mark"]');
   // ---- 1) عميل من خارج النظام
