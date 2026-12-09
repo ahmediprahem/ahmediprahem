@@ -24,7 +24,7 @@ REVIEWER = 'أحمد حامد'
 
 EXTRA = """
 .facts td:first-child{font-weight:700;width:42%}
-.warn{background:#FDECEC;border-radius:14px;padding:14px 18px;margin:14px 0}
+.warn{background:#FDECEC;border-radius:14px;padding:14px 18px;margin:14px 0;display:block}
 """
 
 

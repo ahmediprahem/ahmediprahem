@@ -22,6 +22,12 @@
   <url><loc>https://www.zenhapro.com/foods/cinnamon/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://www.zenhapro.com/foods/olive-oil/</loc><lastmod>2026-12-08</lastmod></url>
   <url>
+    <loc>https://www.zenhapro.com/bmi/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url><loc>https://www.zenhapro.com/dietitian/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.zenhapro.com/dietitian-software/</loc><lastmod>2026-12-09</lastmod></url>
+  <url>
     <loc>https://www.zenhapro.com/supplements/</loc>
     <lastmod>2026-12-08</lastmod>
   </url>
@@ -92,9 +98,5 @@
   <url>
     <loc>https://www.zenhapro.com/supplements/coq10/</loc>
     <lastmod>2026-12-08</lastmod>
-  </url>
-  <url>
-    <loc>https://www.zenhapro.com/bmi/</loc>
-    <lastmod>2026-12-09</lastmod>
   </url>
 </urlset>

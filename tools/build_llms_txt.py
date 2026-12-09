@@ -27,6 +27,7 @@ Zenha (Arabic: زنها) is an Arabic clinical-nutrition platform for dietitians
 
 SECTIONS = [
     ('عن زنها', lambda p: p in ('/', '/about/')),
+    ('أدلة لاختيار أخصائي التغذية وبرنامجه', lambda p: p.startswith('/dietitian')),
     ('أدوات مجانية', lambda p: p.startswith(('/calories/', '/bmi/'))),
     ('فوائد الأطعمة بالدليل العلمي', lambda p: p.startswith('/foods/')),
     ('المكملات الغذائية', lambda p: p.startswith('/supplements/')),
