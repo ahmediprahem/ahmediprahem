@@ -7,6 +7,7 @@ var SOC_FONT_GROUPS = [
   ['خطوط زنها', [['Alexandria', 'Alexandria (عناوين زنها)'], ['Plex', 'IBM Plex (متن زنها)']]],
   ['عصرية للمتن والعناوين', [['Cairo', 'Cairo (القاهرة)'], ['Tajawal', 'Tajawal (تجوّل)'], ['Almarai', 'Almarai (المراعي)'], ['Noto Kufi', 'Noto Kufi (نوتو كوفي)'], ['Noto Sans', 'Noto Sans (نوتو سانس)'], ['Readex Pro', 'Readex Pro (ريدكس)'], ['Changa', 'Changa (تشانجا)'], ['Mada', 'Mada (مدى)'], ['Rubik', 'Rubik (روبيك)'], ['Vazirmatn', 'Vazirmatn (وزيرمتن)'], ['Zain', 'Zain (زين)'], ['Baloo Bhaijaan', 'Baloo Bhaijaan (بالو)'], ['Harmattan', 'Harmattan (هرمتان)']]],
   ['عناوين مميزة', [['Lalezar', 'لاله‌زار'], ['Reem Kufi', 'ريم كوفي'], ['El Messiri', 'المسيري'], ['Marhey', 'مرحي'], ['Lemonada', 'Lemonada (ليموناضة)'], ['Kufam', 'Kufam (كوفام)'], ['Rakkas', 'Rakkas (رقّاص)'], ['Jomhuria', 'Jomhuria (جمهورية)'], ['Katibeh', 'Katibeh (كتيبة)'], ['Mirza', 'Mirza (ميرزا)']]],
+  ['خط يد وبوستر', [['Playpen', 'Playpen (خط يد رفيع)'], ['Blaka', 'Blaka (بلاكا بوستر)']]],
   ['نسخ ورقعة', [['Amiri', 'أميري'], ['Naskh', 'نوتو نسخ'], ['Scheherazade', 'Scheherazade (شهرزاد)'], ['Lateef', 'Lateef (لطيف)'], ['Markazi', 'Markazi (مركزي)'], ['Aref Ruqaa', 'Aref Ruqaa (عارف رقعة)']]]];
 var SOC_FONTS = [].concat.apply([], SOC_FONT_GROUPS.map(function (g) { return g[1]; }));
 var SOC_TOOLS = [['text', 'نص', 'M4 6V4h16v2 M12 4v16 M9 20h6'], ['el', 'العناصر', 'M4 4h7v7H4z M17.5 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z M4 20l3.5-6 3.5 6z M14 14h7v7h-7z'], ['img', 'صور', 'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15 9h.1'], ['zlib', 'مكتبة زنها', 'M4 4h6v16H4z M10 4h4v16h-4z M15 5l4-1 3 15-4 1z'], ['col', 'الألوان', 'M20 13q-5-2-5 2t-4 6A9 9 0 1 1 21 11q0 2-1 2z M7 10h.1m4-4h.1m5 2h.1'], ['brand', 'الهوية', 'M12 3l7 4v5c0 4-3 7.5-7 9-4-1.5-7-5-7-9V7z'], ['pages', 'الصفحات', 'M8 3h11v15H8z M5 6v15h11'], ['ai', 'اكتب موضوعك', 'm12 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2z']];
@@ -334,6 +335,6 @@ Object.assign(A, {
   sedAiUndo: function (v) { var r = ED.ai.res[v], L = sedL2(v); if (!r || !L || !r.applied) return; L.runs = r.prevRuns; r.applied = 0; r.over = 0; sedChanged(1); ED.tool = 'ai'; sedPanel(); }
 });
 document.addEventListener('change', function (e) { var t = e.target; if (!ED || !t.getAttribute || !t.getAttribute('data-sedpin')) return; ED.ai.pins[t.getAttribute('data-sedpin')] = t.checked ? 1 : 0; t.closest('.sedaif').classList.toggle('pin', t.checked); });
-window.SOC_TP = SOC_TP;
+window.SOC_TP = SOC_TP; window.SOCFONTS = SOC_FONTS;   // 2.58 للاختبارات
 // للاختبارات الآلية: قراءة حالة المحرر فقط
 window.SOCED = { st: function () { return ED; }, box: sedBox, page: sedPage, layout: function (L) { return SOC.layout(L, sedCtx(1)); }, k2: { meals: function () { return k2Meals(); }, rcp: function (m) { return k2Rcp(m); }, ppl: function () { return k2Ppl(); } } };
