@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الصفحة غير موجودة — زنها</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5FAF9">
+<link rel="icon" href="/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
+<link rel="icon" href="/img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<style>
+@font-face{font-family:'Zenha Plex';src:url(/fonts/plex-ar-400.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:'Zenha Plex';src:url(/fonts/plex-ar-700.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:'Zenha Plex';src:url(/fonts/plex-lat-400.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Zenha Plex';src:url(/fonts/plex-lat-700.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Zenha Head';src:url(/fonts/head-ar.woff2) format('woff2');font-weight:500 800;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+:root{--bg:#F5FAF9;--bg2:#E9F6F2;--card:#fff;--ink:#16324A;--ink2:#4A5E70;--mut:#7B8C9B;--line:rgba(22,50,74,.10);--mint:#4FE3A4;--teal:#12A88E;--deep:#0E7F72;--hl:rgba(79,227,164,.32);--navy:#14243A;--r:22px;--sh:0 18px 48px rgba(22,50,74,.12);--f:'Zenha Plex','IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;--fh:'Zenha Head','Zenha Plex','IBM Plex Sans Arabic',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:var(--bg);color:var(--ink);line-height:1.8}
+a{color:var(--deep)}
+.wrap{width:min(900px,100% - 32px);margin-inline:auto}
+h1,h2,h3{font-family:var(--fh);font-weight:800;line-height:1.35}
+.hl{background:linear-gradient(transparent 12%,var(--hl) 12%,var(--hl) 92%,transparent 92%);padding-inline:.12em;border-radius:6px}
+header{background:#fff;box-shadow:0 4px 18px rgba(22,50,74,.06)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;width:min(1180px,100% - 32px)}
+.logo svg{height:44px;width:auto;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;font:inherit;font-weight:700;font-size:16px;background:linear-gradient(135deg,var(--teal),var(--deep));color:#fff;text-decoration:none;cursor:pointer;box-shadow:0 10px 24px rgba(14,127,114,.28)}
+.btn.ghost{background:#fff;color:var(--deep);box-shadow:inset 0 0 0 1.5px rgba(14,127,114,.35)}
+.crumbs{font-size:14px;color:var(--mut);margin:26px 0 8px}.crumbs a{color:var(--mut)}
+h1{font-size:clamp(30px,5vw,44px);margin-bottom:10px}
+.lead{color:var(--ink2);font-size:17px;margin-bottom:26px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:clamp(20px,4vw,34px);margin-bottom:34px}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 18px}
+label{display:flex;flex-direction:column;gap:6px;min-width:0;font-weight:700;font-size:15px}
+.full{grid-column:1/-1}
+input,select{width:100%;min-width:0;font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus,select:focus{outline:3px solid rgba(18,168,142,.35);border-color:var(--teal)}
+.seg{display:flex;gap:8px}.seg label{flex:1;flex-direction:row;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.seg label{position:relative}.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.seg label:has(input:checked){background:rgba(79,227,164,.2);border-color:var(--teal);color:var(--deep)}
+.err{color:#B3261E;font-size:14px;min-height:1em}
+#res{display:none;margin-top:26px;border-top:1px dashed var(--line);padding-top:22px}#res.on{display:block}
+.big{background:linear-gradient(135deg,var(--teal),var(--deep));color:#fff;border-radius:18px;padding:20px;text-align:center;margin-bottom:16px}
+.big b{display:block;font-family:var(--fh);font-size:clamp(38px,8vw,54px);line-height:1.2}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--bg);border-radius:16px;padding:14px 16px}.tile small{color:var(--mut);display:block;font-size:13px}.tile b{font-size:22px}
+.warn{background:#FFF6E5;border-radius:14px;padding:12px 16px;margin-top:14px;font-size:15px;display:none}.warn.on{display:block}
+article h2{font-size:clamp(22px,3.4vw,28px);margin:34px 0 10px}article h3{font-size:19px;margin:20px 0 6px}
+article p,article li{color:var(--ink2);font-size:17px}article ul,article ol{padding-inline-start:22px;margin:8px 0}
+.eq{direction:ltr;text-align:left;background:#fff;border-radius:14px;padding:12px 16px;font-family:ui-monospace,Consolas,monospace;font-size:15px;margin:8px 0;overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:10px 0}th,td{padding:10px 14px;text-align:start;border-bottom:1px solid var(--line)}th{background:var(--bg2)}
+details{background:#fff;border-radius:14px;padding:14px 18px;margin:10px 0}summary{font-weight:700;cursor:pointer}details p{margin-top:8px}
+.cta{background:var(--navy);color:#fff;border-radius:var(--r);padding:clamp(22px,4vw,36px);margin:40px 0;display:grid;gap:14px}.cta h2{color:#fff;margin:0}.cta p{color:#C9D6E2}.cta .row{display:flex;flex-wrap:wrap;gap:10px}
+.refs li{font-size:14px;direction:ltr;text-align:left}
+.note{font-size:14px;color:var(--mut)}
+footer{background:var(--navy);color:#C9D6E2;padding:26px 0;margin-top:40px;font-size:14px}footer a{color:#fff}
+@media (max-width:620px){form{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/" aria-label="زنها Pro — الصفحة الرئيسية"><svg style="color:#16324A" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 124" role="img" aria-label="زنها Pro — نظام أخصائي التغذية"><g transform="translate(316 6) scale(1.12)"><g class="hx-mark"><defs>
+    <linearGradient id="pzg" x1="0.15" y1="0.1" x2="0.9" y2="0.95"><stop offset="0" stop-color="#86F7AE"/><stop offset="0.55" stop-color="#4FE3A4"/><stop offset="1" stop-color="#12C8A6"/></linearGradient>
+    <linearGradient id="pzs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E9F86" stop-opacity="0"/><stop offset="1" stop-color="#0E9F86" stop-opacity=".28"/></linearGradient>
+  </defs>
+  <path fill="url(#pzg)" d="M27 18H72C80 18 83 26 77.5 31.5L47 61H76.5C81.5 61 83 65.5 80.5 70.5C76.5 78 69.5 82 60 82H25C17.5 82 15.5 74 21 68.5L51.5 39H27C20.5 39 17.5 34 18.5 28.5C19.5 22 22.5 18 27 18Z"/>
+  <path fill="url(#pzs)" d="M51.5 39L77.5 31.5L47 61L21 68.5Z" opacity=".9"/>
+  <g stroke="#5FEAA7" stroke-width="4.2" stroke-linecap="round"><path d="M84.5 15.5L89 8"/><path d="M87.5 22L95 18.6"/></g></g></g><g class="hx-word" aria-hidden="true"><path fill="#5FEAA7" d="M205.5 74Q198.4 74 195 70.6Q191.6 67.3 191.6 59.7V22.2H200V58.3Q200 61.5 201.2 62.5Q202.5 63.5 205.6 63.5H207.7V71.9L205.6 74ZM219.5 92.9Q218 90.7 216.8 89Q215.7 87.2 214.9 85.8Q214.1 84.3 213.7 83Q213.3 81.7 213.3 80.3Q213.3 77.4 214.4 75.1Q215.5 72.9 216.5 71.7L216.1 71.3Q215.5 72 214.6 72.5Q213.8 73 212.6 73.3Q211.3 73.7 209.6 73.8Q208 74 205.6 74V65.6L207.7 63.5H209.1Q212.4 63.5 214.1 62.7Q215.8 61.9 216.8 59.9L219.5 54.2L226.4 57.5L223.6 63.3Q222.8 65 222.2 66.3Q221.7 67.5 221.4 68.5Q221.1 69.5 220.9 70.3Q220.8 71.2 220.8 72.2Q220.8 74.5 222 77.2Q223.3 79.8 225.3 83.2L231.4 68.9Q232 67.3 232.7 66.3Q233.3 65.2 234 64.6Q234.7 64 235.6 63.7Q236.5 63.5 237.7 63.5H243.5V71.9L241.4 74H236.7L229 92.9ZM241.4 65.6 243.5 63.5H245.6Q248.1 63.5 249.7 63.3Q251.4 63.1 252.4 62.6Q253.4 62 253.8 61.2Q254.2 60.4 254.2 59.2Q254.2 58.2 254 56.5Q253.8 54.9 253.3 52.2L252.1 45.7L259.8 44.5L260.8 51Q261.2 52.9 261.4 55.2Q261.6 57.5 261.6 59.2Q261.6 66.9 257.8 70.4Q254.1 74 245.6 74H241.4ZM254.2 38.9Q252.3 38.9 251.2 37.7Q250 36.6 250 34.2Q250 31.7 251.2 30.6Q252.3 29.5 254.2 29.5H255.6Q257.4 29.5 258.5 30.6Q259.7 31.7 259.7 34.2Q259.7 36.6 258.5 37.7Q257.4 38.9 255.6 38.9ZM259.5 80.3H262.3Q268.7 80.3 271.6 77.7Q274.6 75.1 274.5 69.1Q274.5 67.5 274.3 65.7Q274.1 63.9 273.8 61.9L272.3 52.6L279.9 51.4L281 57.9Q281.5 61.3 281.9 64.1Q282.2 66.9 282.2 68.8Q282.2 73.8 280.9 77.8Q279.6 81.9 277.1 84.8Q274.6 87.7 270.9 89.3Q267.2 90.8 262.4 90.8H259.5ZM274.5 45.8Q272.6 45.8 271.5 44.7Q270.3 43.5 270.3 41.1Q270.3 38.6 271.5 37.5Q272.6 36.4 274.5 36.4H275.9Q277.7 36.4 278.8 37.5Q280 38.6 280 41.1Q280 43.5 278.8 44.7Q277.7 45.8 275.9 45.8Z"/><path fill="currentColor" d="M205.5 74Q198.4 74 195 70.6Q191.6 67.3 191.6 59.7V22.2H200V58.3Q200 61.5 201.2 62.5Q202.5 63.5 205.6 63.5H207.7V71.9L205.6 74ZM219.5 92.9Q218 90.7 216.8 89Q215.7 87.2 214.9 85.8Q214.1 84.3 213.7 83Q213.3 81.7 213.3 80.3Q213.3 77.4 214.4 75.1Q215.5 72.9 216.5 71.7L216.1 71.3Q215.5 72 214.6 72.5Q213.8 73 212.6 73.3Q211.3 73.7 209.6 73.8Q208 74 205.6 74V65.6L207.7 63.5H209.1Q212.4 63.5 214.1 62.7Q215.8 61.9 216.8 59.9L219.5 54.2L226.4 57.5L223.6 63.3Q222.8 65 222.2 66.3Q221.7 67.5 221.4 68.5Q221.1 69.5 220.9 70.3Q220.8 71.2 220.8 72.2Q220.8 74.5 222 77.2Q223.3 79.8 225.3 83.2L231.4 68.9Q232 67.3 232.7 66.3Q233.3 65.2 234 64.6Q234.7 64 235.6 63.7Q236.5 63.5 237.7 63.5H243.5V71.9L241.4 74H236.7L229 92.9ZM241.4 65.6 243.5 63.5H245.6Q248.1 63.5 249.7 63.3Q251.4 63.1 252.4 62.6Q253.4 62 253.8 61.2Q254.2 60.4 254.2 59.2Q254.2 58.2 254 56.5Q253.8 54.9 253.3 52.2L252.1 45.7L259.8 44.5L260.8 51Q261.2 52.9 261.4 55.2Q261.6 57.5 261.6 59.2Q261.6 66.9 257.8 70.4Q254.1 74 245.6 74H241.4ZM259.5 80.3H262.3Q268.7 80.3 271.6 77.7Q274.6 75.1 274.5 69.1Q274.5 67.5 274.3 65.7Q274.1 63.9 273.8 61.9L272.3 52.6L279.9 51.4L281 57.9Q281.5 61.3 281.9 64.1Q282.2 66.9 282.2 68.8Q282.2 73.8 280.9 77.8Q279.6 81.9 277.1 84.8Q274.6 87.7 270.9 89.3Q267.2 90.8 262.4 90.8H259.5ZM274.5 45.8Q272.6 45.8 271.5 44.7Q270.3 43.5 270.3 41.1Q270.3 38.6 271.5 37.5Q272.6 36.4 274.5 36.4H275.9Q277.7 36.4 278.8 37.5Q280 38.6 280 41.1Q280 43.5 278.8 44.7Q277.7 45.8 275.9 45.8Z"/></g><g class="hx-tag" font-family="'Hissa Plex','IBM Plex Sans Arabic',sans-serif"><rect x="70" y="30" width="88" height="44" rx="22" fill="none" stroke="currentColor" stroke-width="3"/><text x="114" y="61" font-size="26" font-weight="700" text-anchor="middle" fill="currentColor" direction="ltr">Pro</text><text x="236" y="117" font-size="20" font-weight="400" text-anchor="middle" fill="currentColor" direction="rtl" opacity=".8">نظام أخصائي التغذية</text></g></svg></a><a class="btn ghost" href="/">للأخصائيين</a></div></header>
+<main class="wrap" style="padding-top:28px">
+<article>
+<h1>الصفحة دي <span class="hl">مش موجودة</span></h1>
+<p class="lead">ممكن يكون الرابط اتكتب غلط أو الصفحة اتنقلت. جرّب واحدة من دول:</p>
+<ul>
+<li><a href="/">الصفحة الرئيسية: زنها Pro، برنامج أخصائي التغذية</a></li>
+<li><a href="/calories/">حاسبة السعرات الحرارية</a></li>
+<li><a href="/calories/table/">جدول السعرات الحرارية للأطعمة</a></li>
+<li><a href="/bmi/">حاسبة BMI والوزن المثالي</a></li>
+<li><a href="/foods/">فوائد الأطعمة بالدليل العلمي</a></li>
+<li><a href="/supplements/">المكملات الغذائية</a></li>
+<li><a href="/about/">عن زنها</a></li>
+</ul>
+</article>
+</main>
+<footer><div class="wrap">© <span id="yr">2026</span> زنها Pro — <a href="/">نظام أخصائي التغذية</a> · <a href="/about/">عن زنها</a> · <a href="/foods/">فوائد الأطعمة</a> · <a href="/supplements/">المكملات الغذائية</a> · <a href="/calories/">حاسبة السعرات</a> · <a href="/bmi/">حاسبة BMI</a></div></footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear()</script>
+</body>
+</html>

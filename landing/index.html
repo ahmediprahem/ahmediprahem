@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>زنها Pro — برنامج أخصائي التغذية وتطبيق متابعة العملاء</title>
-<meta name="description" content="زنها Pro برنامج عربي لأخصائي التغذية: خطة غذائية علاجية بالحصص أو بالجرامات في دقائق، وتطبيق «زنها» لمتابعة العميل يومياً برسائل مشفّرة ومساعد طعام بالذكاء الاصطناعي.">
+<meta name="description" content="زنها Pro برنامج عربي لأخصائي التغذية: خطة غذائية علاجية بالحصص أو بالجرامات في دقائق، وتطبيق «زنها» يتابع به عميلك وجباته ووزنه يومياً برسائل مشفّرة.">
 <link rel="canonical" href="https://www.zenhapro.com/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
@@ -74,10 +74,10 @@ h1,h2,h3{font-family:var(--fh);font-weight:800;line-height:1.3;letter-spacing:no
 /* ===== الواجهة الأولى */
 .hero{position:relative;padding:112px 0 0;overflow:hidden}
 .hero .grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:40px;align-items:center}
-.hero h1{font-size:clamp(32px,4.4vw,54px);margin:16px 0 14px}
+.hero h1{font-size:clamp(32px,4.4vw,54px);margin:0 0 14px}.hero h1 .kick{display:flex;width:fit-content;font-family:var(--f);line-height:1.7}.hero h1 .h1t{display:block;margin-top:16px}
 .hero .lead{font-size:18px}
 .login{margin-top:26px;max-width:460px;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--sh)}
-.login h2{font-size:20px}
+.login .lt{font-family:var(--fh);font-weight:800;line-height:1.3;font-size:20px;color:var(--ink);margin-top:0}
 .login p{color:var(--ink2);font-size:14.5px;margin-top:4px}
 .steps{display:flex;gap:8px;margin:14px 0 16px;flex-wrap:wrap}
 .steps span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink2);background:var(--bg2);border-radius:999px;padding:5px 11px}
@@ -276,11 +276,10 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
   <div class="doodles" data-dz="hero"></div>
   <div class="wrap grid">
     <div class="rv">
-      <span class="kick"><i></i> نظام أخصائي التغذية</span>
-      <h1>تغذية علاجية <span class="hl">أقرب</span> لعميلك… كل يوم</h1>
+      <h1><span class="kick"><i></i> زنها Pro: برنامج أخصائي التغذية</span><span class="h1t">تغذية علاجية <span class="hl">أقرب</span> لعميلك… كل يوم</span></h1>
       <p class="lead">«زنها Pro» يبني الخطة الغذائية في دقائق، وتطبيق «زنها» يرافق عميلك في يومه حتى يصل إلى هدفه.</p>
       <div class="login" id="login">
-        <h2>أهلاً بعودتك</h2>
+        <p class="lt">أهلاً بعودتك</p>
         <p>ادخل بالبريد المسجّل في اشتراكك، بلا كلمة مرور.</p>
         <div class="steps" aria-label="خطوات الدخول"><span><b>١</b>بريدك</span><span><b>٢</b>رمز يصلك</span><span><b>٣</b>عملاؤك</span></div>
         <a class="btn" href="https://login.zenhapro.com/">ادخل إلى زنها Pro <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
