@@ -62,6 +62,10 @@ const P = {
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'
 };
+Object.assign(P, {                                  // 2.50: أيقونات الرئيسية الجديدة
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  aup:'<path d="M6 15l6-6 6 6"/>', adn:'<path d="M6 9l6 6 6-6"/>', minus:'<path d="M5 12h14"/>'
+});
 const I = (n, c) => '<svg class="ico' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>';
 const MEALS = [['B', 'الفطور', 'sun'], ['L', 'الغداء', 'utensils'], ['D', 'العشاء', 'moon'], ['S', 'السناك', 'apple']];
 const CATS = [['نشويات', [0]], ['بقوليات', [1]], ['لحوم ودواجن وأسماك', [2, 3, 4, 5]], ['ألبان', [6, 7, 8]], ['خضار', [9]], ['فاكهة', [10]], ['دهون ومكسرات', [11]], ['أخرى', [12]]];
@@ -1040,15 +1044,16 @@ function scrSent() {
 
 // ---------- التطبيق بعد وصول الخطة
 // ---- 0.80: خمسة تبويبات (اليوم، رحلتي، استكشف، نسختي، أنا). التبويبات الداخلية القديمة تبقى كما هي وتُجمَّع في مجموعات
-const TGRP = [['today', 'user', 'صفحتي', ['today', 'progress', 'file', 'prefs']], ['plan', 'cal', 'خطتي', ['plan']], ['feed', 'news', 'تثقيف', ['feed', 'lib']], ['me', 'heart', 'الإعدادات', ['me']]];
-const TSUB = { today: [['today', 'الرئيسية'], ['progress', 'تقدّمي'], ['file', 'ملفي الصحي'], ['prefs', 'تفضيلاتي']], feed: [['feed', 'التثقيف'], ['lib', 'مكتبة التمارين']] };
+// 2.50: الرئيسية بلا تبويبات علوية؛ «أنا» يجمع تقدّمي وملفي الصحي وتفضيلاتي والإعدادات
+const TGRP = [['today', 'home', 'الرئيسية', ['today']], ['plan', 'cal', 'خطتي', ['plan']], ['feed', 'news', 'تثقيف', ['feed', 'lib']], ['me', 'user', 'أنا', ['me', 'progress', 'file', 'prefs']]];
+const TSUB = { me: [['progress', 'تقدّمي'], ['file', 'ملفي الصحي'], ['prefs', 'تفضيلاتي'], ['me', 'الإعدادات']], feed: [['feed', 'التثقيف'], ['lib', 'مكتبة التمارين']] };
 function scrApp() {
   if (!{ today: 1, plan: 1, prefs: 1, progress: 1, feed: 1, file: 1, lib: 1, me: 1 }[S.tab]) S.tab = 'today';
   const T = { today: T2() ? tabToday2 : tabToday, plan: tabPlan, prefs: tabPrefs, progress: tabProgress, feed: tabFeed, me: tabMe, file: tabFile, lib: tabLib }, g = TGRP.find((x) => x[3].includes(S.tab)), sub = g && TSUB[g[0]];
   const segHtml = sub ? '<div class="segc ptseg subseg" role="tablist" aria-label="أقسام ' + g[2] + '">' + sub.map((x) => '<button role="tab" class="' + (S.tab === x[0] ? 'on' : '') + '" aria-selected="' + (S.tab === x[0]) + '" data-act="sub" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' : '';
   const body = (T[S.tab] ? segHtml + T[S.tab]() : tabToday());
   const tb = TGRP.map((t) => { const on = t[3].includes(S.tab); return '<button class="' + (on ? 'on' : '') + (on && V.tp === t[0] ? ' pop' : '') + '" data-act="tab" data-v="' + t[0] + '"' + (on ? ' aria-current="page"' : '') + '>' + I(t[1]) + '<span>' + t[2] + '</span>' + (t[0] === 'feed' && fdNew() ? '<span class="nb" aria-label="' + fdNew() + ' جديد">' + fdNew() + '</span>' : '') + '</button>'; }); const tbH = (typeof aiTabFab === 'function' ? aiTabFab(tb) : tb).join('');      // 1.55: زر مساعد الطعام في منتصف الشريط
-  const lb = (S.tab === 'today' || S.tab === 'plan') && gateOpen() ? logBar() : '';
+  const lb = S.tab === 'plan' && gateOpen() ? logBar() : '';           // 2.50: في الرئيسية صار جزءاً من «مهمتك الآن»
   const wm = S.wm && (S.tab === 'today' || S.tab === 'plan') ? '<div class="wmk" aria-hidden="true">' + Array(18).fill('<span>' + esc(S.wm) + '</span>').join('') + '</div>' : '';   // 0.51: علامة مائية باسم العميل على الجدول
   return '<div class="scr hasTabs' + (lb ? ' hasLog' : '') + (T2() ? ' t2' : '') + '">' + wm + '<div class="scroll"><div class="stack">' + (S.removed ? '<div class="banner warn">' + I('alert') + '<span>أوقف أخصائيك ربط حسابك؛ خطتك الحالية تبقى معروضة لكن لا تصله متابعتك.</span></div>' : '') + body + '</div></div>' + lb + '<nav class="tabbar" aria-label="التنقل">' + tbH + '</nav></div>';
 }
@@ -1140,7 +1145,7 @@ function actMaybe() {
 function mcLeft(t, cm) {
   const m = hm2m(t); if (m == null) return ''; if (cm == null) { const d = new Date(); cm = d.getHours() * 60 + d.getMinutes(); } const diff = m - cm;
   const h = (n) => n === 1 ? 'ساعة' : n === 2 ? 'ساعتان' : n + ' ساعات', mn = (n) => n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتان' : n <= 10 ? n + ' دقائق' : n + ' دقيقة', span = (x) => { const H = Math.floor(x / 60), R = x % 60; return (H ? h(H) : '') + (H && R ? ' و' : '') + (R ? mn(R) : ''); };
-  return diff > 0 ? 'بعد ' + span(diff) : diff >= -30 ? 'حان وقتها الآن' : 'فاتت منذ ' + span(-diff);
+  return diff > 0 ? 'بعد ' + span(diff) : diff >= -30 ? 'حان وقتها الآن' : 'متأخرة ' + (-diff >= 60 ? Math.floor(-diff / 60) + ' س' : -diff + ' د');   // 2.50: أقصر وبلون التنبيه
 }
 function badgeSync() {
   if (!S || !navigator.setAppBadge) return; let n = 0;
@@ -1148,16 +1153,21 @@ function badgeSync() {
   n += zcN(); if (V.badge === n) return; V.badge = n;
   try { (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => { }); } catch (e) { }
 }
-setInterval(() => { document.querySelectorAll('.mcd[data-t]').forEach((e) => { e.textContent = mcLeft(e.dataset.t); }); }, 30000);
+setInterval(() => { document.querySelectorAll('.mcd[data-t]').forEach((e) => { e.textContent = mcLeft(e.dataset.t); e.classList.toggle('late', /^متأخرة/.test(e.textContent)); }); }, 30000);
 function missionCard(d) {                                  // أول وجبة لم تُسجَّل، ثم الماء؛ وبعدهما رسالة إنجاز
   if (!gateOpen()) return '';
   const L = dl(d), dp = dayPlan(d), slots = dp.slots; let si = -1;
   for (let i = 0; i < slots.length; i++) { if (!L.skip[i] && slots[i].lines.length && !slots[i].lines.every((l, li) => L.ck[i + '_' + li])) { si = i; break; } }
   if (si >= 0) { const s = slots[si], first = s.lines[0] ? lineT(s.lines[0]) : '';
-    return '<section class="card msn"><div class="mis"><span class="mic">' + I('check') + '</span><div style="flex:1;min-width:0"><small>مهمتك الآن</small><h3>سجّل ' + esc(s.name) + '</h3>' + (s.time ? '<span class="mcd" data-t="' + esc(hm12(s.time)) + '">' + mcLeft(s.time) + '</span>' : '') + '<p class="dim">' + esc(s.time || '') + (s.kcal ? ' • ' + s.kcal + ' سعرة' : '') + (first ? ' • ' + esc(first) : '') + '</p></div></div><button class="btn full" data-act="whole" data-v="' + si + '">' + I('check') + ' أكلتها كاملة</button></section>'; }
+    return '<section class="card msn"><div class="mis"><span class="mic">' + I('check') + '</span><div style="flex:1;min-width:0"><small>مهمتك الآن</small><h3>سجّل ' + esc(s.name) + '</h3>' + (s.time ? '<span class="mcd' + (/^متأخرة/.test(mcLeft(s.time)) ? ' late' : '') + '" data-t="' + esc(hm12(s.time)) + '">' + mcLeft(s.time) + '</span>' : '') + '<p class="dim">' + esc(s.time || '') + (s.kcal ? ' • ' + s.kcal + ' سعرة' : '') + (first ? ' • ' + esc(first) : '') + '</p></div></div><div class="msbtns"><button class="btn" data-act="whole" data-v="' + si + '">' + I('check') + ' أكلتها كاملة</button><button class="btn sec" data-act="swapGo">' + I('swap') + ' بدّلت صنف</button></div>' + msLog() + '</section>'; }
   const g = hWaterGoal(), w = L.water || 0;
-  if (w < g) return '<section class="card msn"><div class="mis"><span class="mic">' + I('glass') + '</span><div style="flex:1;min-width:0"><small>مهمتك الآن</small><h3>اشرب كوباً من الماء</h3><p class="dim">' + w + ' من ' + g + ' أكواب</p></div></div><button class="btn full" data-act="water" data-v="' + (w + 1) + '">' + I('drop') + ' شربت كوباً</button></section>';
-  return '<section class="card msn done"><div class="mis"><span class="mic">' + I('check') + '</span><div style="flex:1;min-width:0"><small>مهمتك الآن</small><h3>أحسنت، أنجزت مهام اليوم</h3><p class="dim">وجباتك وماؤك كاملة. استرح، وغداً نكمل.</p></div></div></section>';
+  if (w < g) return '<section class="card msn"><div class="mis"><span class="mic">' + I('glass') + '</span><div style="flex:1;min-width:0"><small>مهمتك الآن</small><h3>اشرب كوباً من الماء</h3><p class="dim">' + w + ' من ' + g + ' أكواب</p></div></div><button class="btn full" data-act="water" data-v="' + (w + 1) + '">' + I('drop') + ' شربت كوباً</button>' + msLog() + '</section>';
+  return '<section class="card msn done"><div class="mis"><span class="mic">' + I('check') + '</span><div style="flex:1;min-width:0"><small>مهمتك الآن</small><h3>أحسنت، أنجزت مهام اليوم</h3><p class="dim">وجباتك وماؤك كاملة. استرح، وغداً نكمل.</p></div></div>' + msLog() + '</section>';
+}
+function msLog() {                                         // 2.50: «سجّل يومك» داخل «مهمتك الآن» بعد 6 م أو بعد نصف الأصناف (نفس قرار logBar)، و«أُرسل اليوم — عدّل» بعد الإرسال
+  if (!S.plan) return ''; const L = dl(TODAY), [done, n] = itemsOfDay(TODAY), pct = n ? done / n * 100 : 0, hr = new Date(now()).getHours();
+  if (L.sub) return '<button class="btn sm sec full mslog" data-act="logOpen">' + I('check') + ' أُرسل اليوم — عدّل</button>';
+  return hr >= 18 || pct >= 50 ? '<button class="btn sec full mslog" data-act="logOpen">' + I('send') + ' سجّل يومك وأرسله لأخصائيك</button>' : '';
 }
 
 // ---------- 1.34 «زيزو» شخصية زنها (الاجتماع 10، م1): تحية الرأس، الانتظار، الاستبيان، الحالات الفارغة، الاحتفالات، تسجيل الوجبة والماء. يُخفى من «أنا»
@@ -1480,18 +1490,88 @@ function adhCard() {
     + (weak && tier !== 'start' ? '<p class="cmtip">' + I('sparkle') + ' ' + ADH_TIP[weak] + '</p>' : '') + '<button class="btn sm sec cmgo" data-act="adhOpen">' + I('cal') + ' افتح وجبتك الآن</button></section>';
 }
 
+// ================= 2.50: الرئيسية الجديدة (مراجعة UX): الأساسيات فقط — «مهمتك الآن» وملخص اليوم والماء وسطر «ينتظرك»،
+// وكل الباقي «ويدجت» يختارها العميل من مكتبة مقسمة (ديني، عادات، أكلي ونشاطي، تحديات، تقدّمي، هدوء). البطاقات القديمة كما هي وتُفتح من الويدجت.
 function tabToday() {
-  const d = TODAY, L = dl(d), [done, n] = itemsOfDay(d), pct = n ? Math.round(done / n * 100) : 0, C = 2 * Math.PI * 40;
-  const first = (S.p.name || '').trim().split(/\s+/)[0] || '';
-  let out = renameCard() + sceneHeader(first, d) + missionCard(d) + sndInvite() + radioCard() + whChip() + chalCar() + (S.fw === 'pending' ? firstWinCard() : installState() === 'done' || installState() === 'desktop' ? notifCard(true) : installCard('today')) + chalCard() + prCard() + apCard() + wkCard() + bdCard() + panCard() + pfCard();
-  out += adhCard() + plCard();
-  const dp = dayPlan(d), kc = dp.kcal || DATA.kcal, pr = dp.p || DATA.pro, wt = +(dp.water || DATA.water), cups = Math.max(4, Math.min(16, Math.round(wt / CUP)));
-  if (dp.type) out += '<div class="banner info">' + I('dumbbell') + '<span><b>' + esc(dp.type) + '</b> • كارب ' + dp.c + ' جم • دهون ' + dp.f + ' جم</span></div>';
-  out += '<div class="stats3"><div class="st"><b>' + kc + '</b><small>سعرة هدفك' + (dp.type ? ' اليوم' : '') + '</small></div><div class="st"><b>' + pr + ' جم</b><small>بروتين</small></div><div class="st"><b>' + (L.water * CUP).toFixed(2).replace(/\.?0+$/, '') + ' / ' + wt.toFixed(1) + '</b><small>لتر ماء</small></div></div>';
-  out += habitsHome() + (!gateOpen() ? gateCard() : '') + '<button class="card mvc stack" data-act="tab" data-v="plan"><b class="mvt">🍽 ماء اليوم ووجباتي</b><span class="dim">سجّل الماء وعلّم ما أكلته من «خطتي»</span></button>';
+  const d = TODAY, first = (S.p.name || '').trim().split(/\s+/)[0] || '';
+  let out = homeHd(first, d) + missionCard(d);
+  if (gateOpen()) out += homeSum(d) + '<section class="card hmw">' + waterRow() + '</section>'; else out += gateCard();
+  out += homeWait() + wdgHome();
   return out + syncLine();
 }
-function syncLine() { return '<p class="sync">' + (!V.online ? '◷ ستُرسل عند عودة الإنترنت' + (S.outbox.length ? ' (' + S.outbox.length + ')' : '') : S.outbox.length ? 'بانتظار الإنترنت لإرسال ' + S.outbox.length + ' تحديث إلى أخصائيك' : 'متابعتك تصل أخصائيك تلقائياً') + ' • الخطة الإصدار ' + S.pv + '</p>'; }
+function homeHd(first, d) {
+  const tod = todOf(new Date().getHours());
+  return '<div class="hmhd"><button class="av hmav" data-act="sub" data-v="progress" aria-label="أنا: تقدّمي">' + esc(first.charAt(0) || '؟') + '</button><div class="hmt"><div class="dim">' + esc(DATA.dayNames[d] || '') + '</div><h2>' + TOD[tod].g + (first ? '، ' + esc(first) : '') + '</h2></div>'
+    + zzMini() + sndBtn() + '<button class="chatbtn hmchat" data-act="chat" aria-label="' + (S.grp && Object.keys(S.grp).length ? 'شات زنها' : 'راسل الأخصائي') + '">' + I('msg') + (zcN() ? '<span class="nb" aria-label="' + zcN() + ' رسائل جديدة">' + zcN() + '</span>' : '') + '</button></div>';
+}
+function homeSum(d) {
+  const [done, n] = itemsOfDay(d), pct = n ? Math.round(done / n * 100) : 0, dp = dayPlan(d), kc = dp.kcal || DATA.kcal, pr = dp.p || DATA.pro, st = dayStreak();
+  return '<section class="card hmsum"><div class="hmring" style="--p:' + pct + '" role="img" aria-label="التزام اليوم ' + pct + '% (' + done + ' من ' + n + ' أصناف)"><b>' + pct + '%</b></div><div class="hmk"><div><b>' + kc + '</b><small>سعرة هدفك' + (dp.type ? ' اليوم' : '') + '</small></div><div><b>' + pr + ' جم</b><small>بروتين</small></div>'
+    + (st ? '<div class="stk" aria-label="' + st + (st === 1 ? ' يوم متتالٍ' : ' أيام متتالية') + '">' + I('flame') + '<b>' + st + '</b><small>' + (st === 1 ? 'يوم' : 'أيام') + ' متتالية</small></div>' : '') + '</div>'
+    + (dp.type ? '<p class="dim hmtype">' + I('dumbbell') + ' ' + esc(dp.type) + ' • كارب ' + dp.c + ' جم • دهون ' + dp.f + ' جم</p>' : '') + '</section>';
+}
+function homeWait() {                                       // «ينتظرك» في سطر واحد: أهم بند، و«+N» يفتح الباقي
+  const L = waitItems(); if (!L.length) return ''; const x = L[0];
+  return '<div class="hmwait" aria-label="ينتظرك"><button class="hmwl" data-act="waitOpen" data-v="' + esc(x.k) + '"><span class="wic" aria-hidden="true">' + x.ic + '</span><span>ينتظرك: ' + esc(x.t) + '</span></button>'
+    + (L.length > 1 ? '<button class="hmwn" data-act="waitAll" data-v="all" aria-label="كل ما ينتظرك (' + L.length + ')">+' + (L.length - 1) + '</button>' : '') + '</div>';
+}
+// ---- سجل الويدجت: c القسم، ok متاح لهذا العميل، tile البلاطة في الرئيسية، full ما يفتح في الورقة (البطاقات القديمة نفسها)
+const WCAT = [['all', 'الكل'], ['din', 'ديني'], ['hab', 'عادات'], ['nut', 'أكلي ونشاطي'], ['ch', 'تحديات'], ['pr', 'تقدّمي'], ['calm', 'هدوء']], WMAX = 8;
+
+const W = {
+  quran: { c: 'din', n: 'إذاعة القرآن الكريم', d: 'بث مباشر بلمسة', ok: () => !DEMO && isMus(), full: radioCard },
+  prayer: { c: 'din', n: 'مواقيت الصلاة', d: 'الصلاة الجاية والوقت الباقي', ok: () => isMus(), full: () => prCard() || '<p class="mut">اختر مدينتك من «أنا ← الإعدادات ← التذكيرات» لتظهر المواقيت.</p><button class="btn sec" data-act="tab" data-v="me">افتح الإعدادات</button>',
+    s: () => { const P = prNow(); if (!P) return 'اختر مدينتك'; const n = new Date(), cm = n.getHours() * 60 + n.getMinutes(), k = Object.keys(PRN).find((x) => P[x] > cm) || 'fajr'; return PRN[k] + ' ' + hm12(m2hm(P[k])); } },
+  adhkar: { c: 'din', n: 'الأذكار', d: 'أذكار الصباح والمساء في وقتها', ok: () => isMus(), act: () => ['adhkar', new Date().getHours() >= 15 ? 'adhkarPm' : 'adhkar'], s: () => new Date().getHours() >= 15 ? 'أذكار المساء' : 'أذكار الصباح' },
+  khams: { c: 'din', n: 'تحدي الخمس', d: 'الصلاة في وقتها وختم القرآن', ok: () => typeof khCard === 'function', act: () => [S.kh && S.kh.on ? 'khOpen' : 'khStart', ''], s: () => S.kh && S.kh.on ? 'اليوم ' + Math.min(KH_DAYS, khDayNo(khT())) + ' من ' + KH_DAYS : 'ابدأ التحدي' },
+  habits: { c: 'hab', n: 'عاداتي', d: 'عادات اليوم وتعليمها', ok: () => true, act: () => ['hbSheet', ''], s: () => { const ls = hList(); return ls.length ? ls.filter((id) => hOkDay(id)).length + ' من ' + ls.length + ' اليوم' : 'اختر عاداتك'; },
+    bar: () => { const ls = hList(); return ls.length ? ls.filter((id) => hOkDay(id)).length / ls.length : 0; } },
+  sd: { c: 'hab', n: 'العادات السبع', d: 'عادة لتطوير نفسك كل يوم', ok: () => !!sdCard(), full: sdCard },
+  plan: { c: 'nut', n: 'تخطيط اليوم', d: 'أهداف يومك', ok: () => !!S.plan, act: () => ['plOpen', ''], s: () => { const k = dkey(new Date(now())), st = plStat(k); return st && st.n ? st.d + ' من ' + st.n + ' أهداف' : 'اكتب أهداف يومك'; } },
+  z9: { c: 'nut', n: 'لحظة صعبة؟', d: 'نفسك في حاجة؟ أو صوّر التلاجة', ok: () => typeof z9Belt === 'function' && !!z9Belt(), full: () => z9Belt() },
+  adh: { c: 'nut', n: 'التزام اليوم', d: 'الماء والأكل والحركة', ok: () => !!adhCard(), full: adhCard },
+  move: { c: 'ch', n: 'تحدي الحركة', d: '٧ أيام بفيديو', ok: () => true, act: () => ['mvOpen', ''], s: () => { const m = mvSt(); return m ? (m.fin ? 'أتممته 🏅' : mvN() + ' من ٧') : 'التفاصيل والانضمام'; } },
+  wheel: { c: 'ch', n: 'رسالة اليوم', d: 'عجلة الرسائل اليومية', ok: () => !!whx(), act: () => ['whOpen', ''], s: () => { const w = whs(); return w.day === dkey(new Date()) && w.cat >= 0 ? 'رسالتك جاهزة' : 'لف العجلة'; } },
+  weight: { c: 'pr', n: 'وزني وقياساتي', d: 'تقدّمك ومنحنى الوزن', ok: () => true, act: () => ['tab', 'progress'], s: () => { const w = S.weights && S.weights[S.weights.length - 1]; return w ? w[1] + ' كجم' : 'سجّل أول وزن'; } },
+  file: { c: 'pr', n: 'ملفي الصحي', d: 'القياسات والفحوصات والصور', ok: () => true, act: () => ['tab', 'file'], s: () => 'افتح ملفك' },
+  sound: { c: 'calm', n: 'خلفية صوتية هادئة', d: 'أصوات بشرية بلا آلات', ok: () => sndAvail(), full: sndCard }
+};
+const WDEF = () => (isMus() ? ['quran', 'prayer', 'habits', 'move'] : ['habits', 'move', 'plan', 'wheel']).filter((id) => W[id] && W[id].ok());
+function wdgList() { return (Array.isArray(S.hw) ? S.hw : WDEF()).filter((id) => W[id] && W[id].ok()).slice(0, WMAX); }
+function wdgTog(id) { if (!W[id]) return; const L = wdgList(), i = L.indexOf(id); if (i >= 0) L.splice(i, 1); else { if (L.length >= WMAX) { toast('الحد ' + WMAX + ' ويدجت. شِل واحدة الأول.'); return; } L.push(id); } S.hw = L; }
+function wdgMove(id, dir) { const L = wdgList(), i = L.indexOf(id), j = i + dir; if (i < 0 || j < 0 || j >= L.length) return; L.splice(j, 0, L.splice(i, 1)[0]); S.hw = L; }
+const wcName = (c) => (WCAT.find((x) => x[0] === c) || [])[1] || '';
+function wdgTile(id) {
+  const w = W[id], cat = '<small class="wtc">' + wcName(w.c) + '</small>';
+  if (id === 'quran') return '<div class="card wtile wq">' + cat + '<b>إذاعة القرآن</b><span class="dim">' + (RAD.busy ? 'جارٍ الاتصال…' : RAD.on ? 'بث مباشر الآن' : 'بث مباشر') + '</span><button class="radbtn wplay' + (RAD.on ? ' on' : '') + '" data-act="radio" aria-pressed="' + !!RAD.on + '" aria-label="' + (RAD.on ? 'إيقاف إذاعة القرآن الكريم' : 'تشغيل إذاعة القرآن الكريم') + '">' + I(RAD.on ? 'pause' : 'play') + '</button></div>';
+  const ac = w.act ? w.act() : ['wdg', id], bar = w.bar ? '<span class="wbar"><i style="width:' + Math.round(w.bar() * 100) + '%"></i></span>' : '';
+  return '<button class="card wtile" data-w="' + id + '" data-act="' + ac[0] + '" data-v="' + esc(ac[1]) + '">' + cat + '<b>' + esc(w.n) + '</b><span class="dim">' + esc(w.s ? w.s() : w.d) + '</span>' + bar + '</button>';
+}
+function wdgHome() {
+  const L = wdgList();
+  return '<div class="row hmwh"><h2>ويدجتاتي</h2><button class="btn sm sec" data-act="wdgEdit">تعديل</button></div>'
+    + (L.length ? '<div class="wgrid">' + L.map(wdgTile).join('') + '</div>' : '<p class="dim">مفيش ويدجت. أضف اللي يهمك بس.</p>')
+    + '<button class="wadd" data-act="wdgLib">' + I('plus') + ' أضف ويدجت</button>';
+}
+function wdgSheet() {
+  if (sheet.t === 'wdg') { const w = W[sheet.k]; return w ? [esc(w.n), (w.full ? w.full() : '') || '<p class="dim">لا شيء الآن.</p>'] : ['', '']; }
+  const L = wdgList();
+  if (sheet.t === 'wdgLib') {
+    const c = sheet.c || 'all', ids = Object.keys(W).filter((id) => W[id].ok() && (c === 'all' || W[id].c === c));
+    return ['أضف ويدجت للرئيسية', '<p class="dim">اختار اللي يهمك بس، وتقدر تشيله أو ترتّبه في أي وقت. مضاف الآن: ' + L.length + ' من ' + WMAX + '</p>'
+      + '<div class="chips wcats" role="tablist" aria-label="أقسام الويدجت">' + WCAT.filter((x) => x[0] === 'all' || Object.keys(W).some((id) => W[id].c === x[0] && W[id].ok())).map((x) => '<button role="tab" class="chip' + (c === x[0] ? ' on' : '') + '" aria-selected="' + (c === x[0]) + '" data-act="wdgCat" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>'
+      + '<div class="wlib">' + ids.map((id) => { const on = L.includes(id), w = W[id]; return '<div class="wrowl"><span class="wdot c-' + w.c + '" aria-hidden="true">' + esc(w.n.replace(/^ال/, '').charAt(0)) + '</span><span class="wtx"><b>' + esc(w.n) + '</b><small class="dim">' + wcName(w.c) + ' • ' + esc(w.d) + '</small></span><button class="btn sm ' + (on ? 'won' : 'sec') + '" data-act="wdgTog" data-v="' + id + '" aria-pressed="' + on + '" aria-label="' + (on ? 'شيل ' : 'أضف ') + esc(w.n) + '">' + (on ? 'مضاف ✓' : '+ أضف') + '</button></div>'; }).join('') + '</div>'
+      + '<button class="btn full" data-act="close">تم</button>'];
+  }
+  const fx = (t) => '<div class="wrowl wfix">' + I('lock') + '<span class="wtx"><b>' + t + '</b></span></div>';
+  return ['رتّب رئيسيتك', '<p class="dim">استخدم الأسهم لتغيير الترتيب، و⊖ للإزالة. الأساسيات ثابتة.</p><h3 class="wsec">ثابت دائماً</h3>' + fx('مهمتك الآن') + fx('ملخص اليوم والماء')
+    + '<h3 class="wsec">ويدجتاتي (' + L.length + ' من ' + WMAX + ')</h3>' + (L.length ? L.map((id, i) => '<div class="wrowl"><button class="wrm" data-act="wdgTog" data-v="' + id + '" aria-label="إزالة ' + esc(W[id].n) + '">' + I('minus') + '</button><span class="wtx"><b>' + esc(W[id].n) + '</b><small class="dim">' + wcName(W[id].c) + '</small></span>'
+      + '<button class="wmv" data-act="wdgUp" data-v="' + id + '" aria-label="لفوق: ' + esc(W[id].n) + '"' + (i ? '' : ' disabled') + '>' + I('aup') + '</button><button class="wmv" data-act="wdgDn" data-v="' + id + '" aria-label="لتحت: ' + esc(W[id].n) + '"' + (i < L.length - 1 ? '' : ' disabled') + '>' + I('adn') + '</button></div>').join('') : '<p class="dim">مفيش ويدجت.</p>')
+    + '<button class="wadd" data-act="wdgLib">' + I('plus') + ' أضف ويدجت من المكتبة</button>'
+    + (!Array.isArray(S.hw) && isMus() ? '<p class="wtip"><b>مقترح لك:</b> حسب ملفك أضفنا إذاعة القرآن ومواقيت الصلاة. تقدر تشيلهم.</p>' : '')
+    + '<button class="btn sec full" data-act="wdgReset">ارجع للترتيب الافتراضي</button><button class="btn full" data-act="close">تم</button>'];
+}
+function syncLine() { if (V.online && !S.outbox.length) return ''; return '<p class="sync">' + (!V.online ? '◷ ستُرسل عند عودة الإنترنت' + (S.outbox.length ? ' (' + S.outbox.length + ')' : '') : S.outbox.length ? 'بانتظار الإنترنت لإرسال ' + S.outbox.length + ' تحديث إلى أخصائيك' : 'متابعتك تصل أخصائيك تلقائياً') + ' • الخطة الإصدار ' + S.pv + '</p>'; }
 // ---- 0.60: «اليوم» الجديد خلف المفتاح S.ui.today2 (افتراضي للحساب الجديد والزائر؛ العميل الحالي يرى بطاقة «جرّب»)، و«أنا»، وزر «سجّل يومك» الثابت
 const T2 = () => false;                                      // 0.85: «اليوم» الجديد من زنها هو الأساس الآن (الرئيسية)
 function t2Offer() { const u = S.ui; return !u || (!u.today2 && !u.t2Off && !!u.t2Later && now() - u.t2Later >= 7 * 864e5); }
@@ -1555,18 +1635,19 @@ function tabToday2() {
 function waitItems() {
   const L = [], add = (k, html, ic, t, act, v, lbl) => { if (html) L.push({ k, html, ic, t, act, v: v || '', lbl }); };
   const fw = S.fw === 'pending', inst = !fw && !(installState() === 'done' || installState() === 'desktop') ? installCard('today') : '', notif = !fw && (installState() === 'done' || installState() === 'desktop') ? notifCard(true) : '';
-  const ap = apNext(), tdy = dkey(new Date()), tmr = dkey(new Date(now() + 864e5)), wk = wkCard(), bd = bdCard(), kh = khCard();
+  const ap = apNext(), tdy = dkey(new Date()), tmr = dkey(new Date(now() + 864e5)), wk = wkCard(), bd = bdCard();
+  add('zb', typeof zbBan === 'function' ? zbBan() : '', '🧍', 'وصلك «زنها بودي» من أخصائيك', 'zbOpen', '', 'شوفه');
+  add('zren', renameCard(), '✨', '«زنها» صار «زِنها»', 'waitOpen', 'zren', 'التفاصيل');
   add('fw', fw ? firstWinCard() : '', '💧', 'ابدأ يومك: اشرب أول كوب ماء', 'firstWin', '', 'شربت');
+  add('snd', sndInvite(), '🎵', 'تحب خلفية صوتية هادئة؟', 'waitOpen', 'snd', 'جرّب');
   add('ap', apCard(), '📅', ap ? (ap.d === tdy ? 'موعد متابعتك اليوم' : ap.d === tmr ? 'غداً موعد متابعتك' : 'موعد متابعتك القادم') : '', 'waitOpen', 'ap', 'التفاصيل');
   add('wk', wk, '⚖', /wkGo/.test(wk) ? 'قياس الأسبوع' : 'غداً موعد قياسك الأسبوعي', /wkGo/.test(wk) ? 'wkGo' : 'waitOpen', 'wk', /wkGo/.test(wk) ? 'سجّل' : 'التفاصيل');
   add('pf', pfCard(), '📋', 'أكمل ملفك (دقيقتان)', 'pfGo', '', 'ابدأ');
   add('pan', panCard(), '🛒', S.pantry && S.pantry.at ? 'حدّث قائمة المتوفر' : 'ما المتوفر عندك من الأكل؟', 'panGo', '', 'ابدأ');
   add('chal', chalCard(), '🏆', 'تحدي الأسبوع من أخصائيك', 'waitOpen', 'chal', 'افتح');
-  add('kh', kh, '🌙', 'تحدي الخمس', S.kh && S.kh.on ? 'khOpen' : 'khStart', '', S.kh && S.kh.on ? 'افتح' : 'ابدأ');
   add('bd', bd, '📸', /صورة البداية/.test(bd) ? 'صورة البداية' : 'صورة التقدم', 'bdGo', '', 'التقط');
   add('inst', inst, '📲', 'ثبّت «زنها» على جوالك', 'tab', 'me', 'كيف؟');
   add('notif', notif, '🔔', 'فعّل الإشعارات', 'notif', '', 'تفعيل');
-  add('pr', prCard(), '🕌', 'مواقيت الصلاة' + (S.rem && S.rem.prCity ? ' • ' + S.rem.prCity : ''), 'waitOpen', 'pr', 'عرض');
   return L;
 }
 function waitStrip() {
@@ -2503,8 +2584,9 @@ function sheetHtml() {
     h = 'التعليقات'; b = cmSheet();
   } else if (sheet.t === 'daylog') {
     h = 'سجّل يومك'; b = dayLogCard(TODAY);
+  } else if (sheet.t === 'wdg' || sheet.t === 'wdgLib' || sheet.t === 'wdgEdit') { [h, b] = wdgSheet();
   } else if (sheet.t === 'wait') {
-    const L = waitItems(), x = sheet.k ? L.filter((q) => q.k === sheet.k) : L.slice(2); h = sheet.k && x.length ? esc(x[0].t) : 'ينتظرك'; b = x.map((q) => q.html).join('') || '<p class="dim">لا شيء ينتظرك الآن.</p>';
+    const L = waitItems(), x = sheet.k ? L.filter((q) => q.k === sheet.k) : sheet.all ? L : L.slice(2); h = sheet.k && x.length ? esc(x[0].t) : 'ينتظرك'; b = x.map((q) => q.html).join('') || '<p class="dim">لا شيء ينتظرك الآن.</p>';
   } else if (sheet.t === 'hb') {
     const ls = hList().filter((id) => id !== 'water'); h = 'عاداتي'; b = qkCard() + (hList().indexOf('water') >= 0 ? '<p class="dim">💧 الماء في بطاقة الالتزام أعلى «اليوم».</p>' : '') + ls.map(hCard).join('') + '<button class="btn sec" data-act="habits">' + I('plus') + ' العادات</button>';
   } else if (sheet.t === 'dr') {
@@ -2680,16 +2762,16 @@ async function onPin() {
 // ---------- البداية
 // ---- 0.83: رابط تنزيل التطبيق (?i=1) بضغطة واحدة، وجولة تعريفية بتظليل أول دخول، وشاشة «جاهز للبداية»
 const TD = {
-  eg: { ask: ['أهلاً بيك! 👋', 'من أنهي بلد؟ علشان نكلمك بلهجتك.'], chat: ['راسل أخصائيك', 'اضغط هنا واكتب لأخصائيك في أي وقت، وهيرد عليك.'], today: ['صفحتي', 'ده بيتك: مهمتك دلوقتي، وتحدياتك، وتقدمك وقياساتك وملفك الصحي.'], plan: ['خطتي', 'هنا هتلاقي خطة أكلك وتمرينك الأسبوعية، وتسجّل الماء وتعلّم الوجبات اللي أكلتها.'], feed: ['تثقيف', 'منشورات تثقيف من أخصائيك ومكتبة تمارين بالفيديو.'], me: ['نسختي', 'قياساتك وصور تقدمك وشهاداتك وملفك الصحي.'], you: ['الإعدادات', 'المظهر والتذكيرات وحسابك، وتقدر تعيد الجولة من هنا.'], next: 'التالي', skip: 'تخطّي', go: 'يلا نبدأ',
+  eg: { ask: ['أهلاً بيك! 👋', 'من أنهي بلد؟ علشان نكلمك بلهجتك.'], chat: ['راسل أخصائيك', 'اضغط هنا واكتب لأخصائيك في أي وقت، وهيرد عليك.'], today: ['الرئيسية', 'هنا مهمتك دلوقتي وملخص يومك والمية، وتحتهم «ويدجتاتي»: ضيف اللي يهمك بس.'], plan: ['خطتي', 'هنا هتلاقي خطة أكلك وتمرينك الأسبوعية، وتسجّل الماء وتعلّم الوجبات اللي أكلتها.'], feed: ['تثقيف', 'منشورات تثقيف من أخصائيك ومكتبة تمارين بالفيديو.'], me: ['نسختي', 'قياساتك وصور تقدمك وشهاداتك وملفك الصحي.'], you: ['أنا', 'تقدّمك وملفك الصحي وتفضيلاتك والإعدادات، وتقدر تعيد الجولة من هنا.'], next: 'التالي', skip: 'تخطّي', go: 'يلا نبدأ',
     rd: ['جاهز تبدأ 🎉', 'خلّي أول خطوة دلوقتي:'], r1: ['سجّل قياساتك دلوقتي', 'وزنك (والخصر لو حابب)، علشان نعرف نقطة البداية.'], r2: ['حدّد موعد قياسك الجاي', 'نذكّرك كل أسبوع في اليوم والساعة اللي تختارهم.'], r3: ['ابعت صورتك دلوقتي (اختياري)', 'علشان تقارنها بصورتك بعد كام أسبوع. تصل أخصائيك لوحده، وإنت اللي بتقرر لو توافق إنها تُستخدم بعد إخفاء وجهك، أو لأ.'], start: 'ابدأ استخدام التطبيق' },
-  gulf: { ask: ['حيّاك الله! 👋', 'من أي بلد أنت؟ نكلمك بلهجتك.'], chat: ['راسل أخصائيك', 'اضغط هنا واكتب لأخصائيك في أي وقت، وبيرد عليك.'], today: ['صفحتي', 'هذي صفحتك: مهمتك الحين، وتحدياتك، وتقدمك وقياساتك وملفك الصحي.'], plan: ['خطتي', 'هنا تلقى خطة أكلك وتمرينك الأسبوعية، وتسجّل الماء وتعلّم الوجبات اللي أكلتها.'], feed: ['تثقيف', 'منشورات تثقيف من أخصائيك ومكتبة تمارين بالفيديو.'], me: ['نسختي', 'قياساتك وصور تقدمك وشهاداتك وملفك الصحي.'], you: ['الإعدادات', 'المظهر والتذكيرات وحسابك، وتقدر تعيد الجولة من هنا.'], next: 'التالي', skip: 'تخطّي', go: 'يلا نبدأ',
+  gulf: { ask: ['حيّاك الله! 👋', 'من أي بلد أنت؟ نكلمك بلهجتك.'], chat: ['راسل أخصائيك', 'اضغط هنا واكتب لأخصائيك في أي وقت، وبيرد عليك.'], today: ['الرئيسية', 'هنا مهمتك الحين وملخص يومك والماء، وتحتهم «ويدجتاتي»: أضف اللي يهمك بس.'], plan: ['خطتي', 'هنا تلقى خطة أكلك وتمرينك الأسبوعية، وتسجّل الماء وتعلّم الوجبات اللي أكلتها.'], feed: ['تثقيف', 'منشورات تثقيف من أخصائيك ومكتبة تمارين بالفيديو.'], me: ['نسختي', 'قياساتك وصور تقدمك وشهاداتك وملفك الصحي.'], you: ['أنا', 'تقدّمك وملفك الصحي وتفضيلاتك والإعدادات، وتقدر تعيد الجولة من هنا.'], next: 'التالي', skip: 'تخطّي', go: 'يلا نبدأ',
     rd: ['جاهز للبداية 🎉', 'خل أول خطوة الحين:'], r1: ['سجّل قياساتك الحين', 'وزنك (والخصر إن حبيت)، عشان نعرف نقطة البداية.'], r2: ['حدّد موعد قياسك الجاي', 'نذكّرك كل أسبوع في اليوم والساعة اللي تختارهم.'], r3: ['أرسل صورتك الحين (اختياري)', 'عشان تقارنها بصورتك بعد كم أسبوع. تصل أخصائيك وحده، وأنت اللي تقرر توافق تُستخدم بعد إخفاء وجهك، أو لا.'], start: 'ابدأ استخدام التطبيق' },
-  msa: { ask: ['مرحباً بك 👋', 'من أي بلد أنت؟ لنخاطبك بلهجتك.'], chat: ['راسل أخصائيك', 'اضغط هنا واكتب لأخصائيك في أي وقت.'], today: ['صفحتي', 'هذه صفحتك: مهمتك الآن، وتحدياتك، وتقدمك وقياساتك وملفك الصحي.'], plan: ['خطتي', 'هنا تجد خطتك الغذائية والتمرينية الأسبوعية، وتسجّل الماء وتعلّم وجباتك.'], feed: ['تثقيف', 'منشورات تثقيف من أخصائيك ومكتبة تمارين بالفيديو.'], me: ['نسختي', 'قياساتك وصور تقدمك وشهاداتك وملفك الصحي.'], you: ['الإعدادات', 'المظهر والتذكيرات وحسابك، وتقدر تعيد الجولة من هنا.'], next: 'التالي', skip: 'تخطّي', go: 'هيّا نبدأ',
+  msa: { ask: ['مرحباً بك 👋', 'من أي بلد أنت؟ لنخاطبك بلهجتك.'], chat: ['راسل أخصائيك', 'اضغط هنا واكتب لأخصائيك في أي وقت.'], today: ['الرئيسية', 'هنا مهمتك الآن وملخص يومك والماء، وتحتها «ويدجتاتي»: أضف ما يهمك فقط.'], plan: ['خطتي', 'هنا تجد خطتك الغذائية والتمرينية الأسبوعية، وتسجّل الماء وتعلّم وجباتك.'], feed: ['تثقيف', 'منشورات تثقيف من أخصائيك ومكتبة تمارين بالفيديو.'], me: ['نسختي', 'قياساتك وصور تقدمك وشهاداتك وملفك الصحي.'], you: ['أنا', 'تقدّمك وملفك الصحي وتفضيلاتك والإعدادات، وتقدر تعيد الجولة من هنا.'], next: 'التالي', skip: 'تخطّي', go: 'هيّا نبدأ',
     rd: ['أنت جاهز للبداية 🎉', 'ابدأ بهذه الخطوات الآن:'], r1: ['سجّل قياساتك الآن', 'وزنك (والخصر إن رغبت) لنعرف نقطة البداية.'], r2: ['حدّد موعد قياسك القادم', 'نذكّرك كل أسبوع في اليوم والساعة اللذين تختارهما.'], r3: ['أرسل صورتك الآن (اختياري)', 'لمقارنتها بصورتك المستقبلية. تصل أخصائيك وحده، وأنت من يقرر الموافقة على استخدامها بعد إخفاء وجهك أو عدمها.'], start: 'ابدأ استخدام التطبيق' }
 };
 TD.lev = TD.msa;
 const tdx = () => TD[whDia()] || TD.msa;
-const TOUR = [['chat', '.chatbtn'], ['today', '.tabbar [data-v="today"]'], ['plan', '.tabbar [data-v="plan"]'], ['feed', '.tabbar [data-v="feed"]'], ['you', '.tabbar [data-v="me"]']];
+const TOUR = [['chat', '.hmchat, .chatbtn'], ['today', '.tabbar [data-v="today"]'], ['plan', '.tabbar [data-v="plan"]'], ['feed', '.tabbar [data-v="feed"]'], ['you', '.tabbar [data-v="me"]']];
 function tourAuto() { try { if (navigator.webdriver && !localStorage.getItem('hx_tour_e2e')) return false; } catch (e) { } return !!(S && S.screen === 'app' && S.plan && !S.tour && S.planAt && now() - S.planAt < 3 * 864e5 && V.screen === '' && !V.rd && !V.trSched && !document.getElementById('tour') && !document.getElementById('alm')); }
 function tourStart(force) { if (force) { S.tab = 'today'; render(); } V.tr = { i: whs().nat ? 0 : -1 }; tourDraw(); }
 function tourEnd(toReady) { const el = document.getElementById('tour'); if (el) el.remove(); V.tr = null; if (toReady) { V.rd = 1; V.mqE = V.mqE || (mqSet() ? Object.assign({}, S.mq) : { d: 5, t: '08:00' }); } else { S.tour = { done: now() }; save(); } render(); }
@@ -2773,7 +2855,10 @@ document.addEventListener('click', (e) => {
   if (a === 'toastX') { clearTimeout(toastT); toastMsg = ''; render(); return; }
   if (S && zcActs2(a, v)) return;
   // ورقة «ينتظرك» تُغلق قبل الانتقال إلى شاشة كاملة
-  if (sheet && sheet.t === 'wait' && /^(wkGo|pfGo|panGo|bdGo|khOpen|khStart|tab|firstWin|notif)$/.test(a)) sheet = null;
+  if (sheet && sheet.t === 'wait' && /^(wkGo|pfGo|panGo|bdGo|khOpen|khStart|tab|firstWin|notif|sndask|zbOpen|zRenOk)$/.test(a)) sheet = null;
+  if (sheet && sheet.t === 'wdg' && !/^(wdg|radio|close|snd)/.test(a)) sheet = null;
+  if (sheet && sheet.t === 'hb' && /^(qkRead|qkFree|qkFreeGo|adhkar|breathe|tab|sub|chat)$/.test(a)) sheet = null;          // 2.50: عاداتي تُفتح من ويدجت، وتُغلق قبل الشاشات الكاملة
+  if (sheet && /^wdg(Lib|Edit)$/.test(sheet.t) && /^(tab|sub|plOpen|mvOpen|adhkar|whOpen|khOpen|khStart|chat)$/.test(a)) sheet = null;   // 2.50: ورقة الويدجت تُغلق قبل الانتقال
   if (a === 'khgStartG') { V.khg = { i: 0, guest: true }; V.screen = 'khg'; render(); return; }
   if (a.slice(0, 2) === 'qk' && S) { if (qkAct(a, v, el)) render(); return; }
   if (a.slice(0, 2) === 'kh' && (V.khg || S)) { if (V.khg ? khGuideAct(a, v, el) : khAct(a, v)) render(); return; }
@@ -3022,7 +3107,15 @@ document.addEventListener('click', (e) => {
     case 'wEdit': { sheet = null; render(); const w = $('#wrow') || $('[data-hb="water"]'); if (w && w.scrollIntoView) w.scrollIntoView({ block: 'center' }); return; }
     case 'mealOpen': V.openMeal = V.openMeal === +v ? null : +v; V.mealMore = null; break;
     case 'mealMore': V.mealMore = V.mealMore === +v ? null : +v; break;
-    case 'waitAll': sheet = { t: 'wait' }; break;
+    case 'waitAll': sheet = { t: 'wait', all: v === 'all' }; break;
+    case 'swapGo': S.tab = 'plan'; break;                                          // «بدّلت صنف»: التبديل من «خطتي»
+    case 'wdg': sheet = { t: 'wdg', k: v }; break;                                  // 2.50: الويدجت
+    case 'wdgLib': sheet = { t: 'wdgLib', c: v || 'all' }; break;
+    case 'wdgCat': if (sheet && sheet.t === 'wdgLib') sheet.c = v; break;
+    case 'wdgEdit': sheet = { t: 'wdgEdit' }; break;
+    case 'wdgTog': wdgTog(v); save(); break;
+    case 'wdgUp': case 'wdgDn': wdgMove(v, a === 'wdgUp' ? -1 : 1); save(); break;
+    case 'wdgReset': delete S.hw; save(); toast('رجعت رئيسيتك للترتيب الافتراضي'); break;
     case 'waitOpen': sheet = { t: 'wait', k: v }; break;
     case 'hbSheet': sheet = { t: 'hb' }; break;
     case 'remG': { const O = V.remOpen || (V.remOpen = {}); O[v] = !O[v]; break; }

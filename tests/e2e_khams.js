@@ -1,6 +1,6 @@
 // «تحدي الخمس» (0.58): الورد بالآيات من بيانات Tanzil (جزء = 8 أرباع مقسّمة 2-2-2-1-1 على الصلوات)، البطاقة والشاشة،
 // قارئ المصحف (نص Tanzil بلا تعديل يُحمَّل من المحطة)، اكتمال اليوم، يوم صعب، أيام العذر للسيدات فقط، الاستكمال من حيث توقف، والصوت مع الإنترنت فقط.
-const assert = require('assert'), linked = require('./hx_link_helper');
+const W = require('./wdg_helper'), assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const { m, b, RELAY, close } = await linked('khams', errs);
@@ -12,7 +12,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   assert.strictEqual(u.all.length, 150); assert.strictEqual(u.all.reduce((a, p) => a + p.n, 0), 6236);
   assert(u.all.every((p, i) => i === 0 ? p.a === 0 : p.a === u.all[i - 1].e + 1), 'الأوراد متتالية بلا فجوة ولا تكرار'); assert.deepStrictEqual(u.last, [114, 6]);
   ok('الورد بالآيات: 30 يوماً × 5 أوراد = 6236 آية متتالية (يوم 1: الفاتحة 1 إلى البقرة 43 بعد الفجر)، و«بداية» ربع واحد، و«ثابت» 4 أرباع');
-  await m.waitForSelector('.khc'); await m.click('[data-act="khStart"]'); await m.waitForSelector('.khg');
+  await W.addW(m, 'khams'); await W.openW(m, 'khams'); await m.waitForSelector('.khg');
   const pages = []; for (let i = 0; i < 5; i++) { pages.push(await m.textContent('.khg > h2')); await m.click('[data-act="khgNext"]'); }
   assert.deepStrictEqual(pages, ['هدف التحدي', 'الأركان الخمسة', 'كيف يمشي يومك', 'مرونة لا تكسرك', 'خصوصيتك']); assert(!(await m.$('#khgN')), 'العميل المشترك لا يُسأل عن اسمه');
   await m.click('[data-act="khgSet"][data-k="lv"][data-v="k"]'); await m.click('[data-act="khGo"]');
@@ -90,7 +90,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   st = await m.evaluate(() => window.HissatiApp.khams.state(new Date())); assert(st[0] && st[1]); assert(/خارج الحساب/.test(await m.textContent('.khpil')));
   ok('«أيام العذر» للسيدات فقط: الصلاة والورد خارج حساب اليوم دون كسر السلسلة');
   const khWater = await m.evaluate(() => +document.querySelector('.khrow:nth-child(3) small').textContent.match(/^(\d+) من/)[1]);
-  await m.click('[data-act="khX"]'); await m.waitForSelector('.khmini'); assert(/تحدي الخمس • اليوم 1 من 30/.test(await m.textContent('.khmini')));
+  await m.click('[data-act="khX"]'); await m.waitForSelector('.wtile[data-w="khams"]'); assert(/تحدي الخمس/.test(await m.textContent('.wtile[data-w="khams"]')) && /اليوم 1 من 30/.test(await m.textContent('.wtile[data-w="khams"]')));
   const tdW = await m.evaluate(() => { const S = window.HissatiApp.state(), d = new Date(), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); return [S.log[k].water, document.querySelectorAll('#wrow .cups button.f').length]; });
   assert(khWater > 0 && tdW[0] === khWater && tdW[1] === khWater, JSON.stringify([khWater, tdW]));
   ok('الماء رقم واحد: ركن الماء في التحدي (' + khWater + ') هو نفسه سطر الماء في «اليوم» (نفس الحقل اليومي)');

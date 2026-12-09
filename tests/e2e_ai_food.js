@@ -42,7 +42,7 @@ const R = {
     await p.focus('.aiw[data-v="herb"]'); await p.keyboard.press('ArrowLeft'); await p.waitForSelector('.aiw.on[data-v="text"]');
     const ov = await p.evaluate(() => { const t = [...document.querySelectorAll('.aiwt')].map((e) => e.getBBox()), s = [...document.querySelectorAll('.aiws')].map((e) => e.getBBox()); return t.every((b) => b.width < 130) && new Set(t.map((b) => Math.round(b.height))).size === 1; }); assert(ov, 'أسماء الأقسام بسطر واحد وبارتفاع واحد');
     ok('1.59 الطبق عجلة: اللمس يدير القسم إلى الأعلى ويُظهر بطاقته (وصف، وسوم، «ابدأ»)، السحب يدير الطبق ويستقر على قسم، النص يبقى قائماً، المركز يعيد النظرة العامة، Enter والأسهم من لوحة المفاتيح'); }
-  assert.strictEqual(await p.locator('.hello .aibtn').count(), 0); const tabs = await p.$$eval('.tabbar > button', (x) => x.map((b) => b.classList.contains('aifab') ? 'AI' : b.textContent.trim())); assert.deepStrictEqual(tabs, ['صفحتي', 'خطتي', 'AI', 'تثقيف', 'الإعدادات']); ok('م1: أيقونة المالك زر بارز في منتصف الشريط السفلي (بين خطتي وتثقيف) يفتح 4 خيارات بهوية «زنها»');
+  assert.strictEqual(await p.locator('.hello .aibtn').count(), 0); const tabs = await p.$$eval('.tabbar > button', (x) => x.map((b) => b.classList.contains('aifab') ? 'AI' : b.textContent.trim())); assert.deepStrictEqual(tabs, ['الرئيسية', 'خطتي', 'AI', 'تثقيف', 'أنا']); ok('م1: أيقونة المالك زر بارز في منتصف الشريط السفلي (بين خطتي وتثقيف) يفتح 4 خيارات بهوية «زنها»');
   // م2 الوصف + التحميل + الإضافة
   await pick('text'); await p.fill('#aiTxt', 'برجر بجبنة شيدر وكولا دايت'); await p.click('[data-act="aiGo"]');
   await p.waitForSelector('.aiload'); assert(/نحلل وصف وجبتك/.test(await p.textContent('.aiload'))); await shot('2load');
@@ -121,7 +121,7 @@ const R = {
   ok('«طلبت ده — سجّله» يضيفه لتسجيل اليوم نفسه كـ«أكل من الخارج» بتقديره، فيوصل الأخصائي مع المتابعة');
 
   // 2.29 صوّر التلاجة (من شريط «لحظة صعبة؟» في «اليوم»)
-  await p.evaluate(() => { const A = window.HissatiApp, S = A.state(); S.tab = 'today'; A.render(); }); await p.waitForSelector('.z9belt');
+  await p.evaluate(() => { const A = window.HissatiApp, S = A.state(); S.hw = ['habits', 'z9']; S.tab = 'today'; A.render(); }); await p.click('.wtile[data-w="z9"]'); await p.waitForSelector('.z9belt');
   await p.click('.z9belt [data-act="z9Ai"][data-v="fridge"]'); await p.waitForSelector('.aish [data-act="aiPick"][data-v="lib"]');
   const [ff] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-act="aiPick"][data-v="lib"]')]); await ff.setFiles(IMG); await p.waitForSelector('.frm');
   const frc = calls[calls.length - 1]; assert.strictEqual(frc.mode, 'fridge'); assert(frc.meals.length >= 2 && frc.meals.every((x) => x.key && x.name && x.lines.length), JSON.stringify(frc.meals).slice(0, 200));

@@ -1,9 +1,9 @@
 // «تحدي العادات السبع» (0.64): ٧ أيام لتطوير الذات، عادة كل يوم بمهام وسؤال تأمل؛ تُفتح يوماً بيوم، وشهادة عند الإتمام تصل الأخصائي.
-const assert = require('assert'), linked = require('./hx_link_helper');
+const W = require('./wdg_helper'), assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const { d, m, hxCheck, cPoll, C, close } = await linked('selfdev', errs);
-  await m.click('[data-act="tab"][data-v="today"]'); await m.waitForSelector('.sdc'); assert(/تحدي العادات السبع/.test(await m.textContent('.sdc h3')) && await m.locator('[data-act="sdStart"]').count() === 1);
+  await W.addW(m, 'sd'); await W.openW(m, 'sd'); await m.waitForSelector('.sdc'); assert(/تحدي العادات السبع/.test(await m.textContent('.sdc h3')) && await m.locator('[data-act="sdStart"]').count() === 1);
   assert(!/غذاء|وجبة|سعرة/.test(await m.textContent('.sdc')), 'ليس مرتبطاً بالغذاء'); await m.click('[data-act="sdStart"]'); await m.waitForSelector('.sdday');
   assert(/كن مبادراً/.test(await m.textContent('.sdday h3'))); assert.strictEqual(await m.locator('.sdday .sdtk').count(), 3); assert.strictEqual(await m.locator('.sdday svg.sdcv').count(), 1); assert(await m.isDisabled('[data-act="sdDone"]'), 'لا إتمام قبل المهام');
   ok('الاقتراح على «اليوم»: بطاقة تطوير ذات (لا غذاء)، تبدأ باليوم ١ «كن مبادراً» بغلاف وثلاث مهام وزر إتمام مقفل');

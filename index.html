@@ -673,6 +673,12 @@ html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czin .czsk{colo
 body:has(.chwrap) #dtfab,body:has(.chwrap) #navfab{display:none!important}
 /* 2.22: الضغط المطوّل على الميكروفون لا يفتح قائمة النظام ولا يحدّد نصاً */
 .chcomp .czmic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* 2.49 إظهار كلمة السر */
+.pwwrap{position:relative;display:block}.pwwrap>input{width:100%;padding-left:44px!important;box-sizing:border-box}
+html:not(#pw1):not(#pw2):not(#pw3) .pwwrap>button.pweye{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:#6b7a90!important;cursor:pointer}
+html:not(#pw1):not(#pw2):not(#pw3) .pwwrap>button.pweye:hover,html:not(#pw1):not(#pw2):not(#pw3) .pwwrap>button.pweye:focus-visible{background:transparent!important;color:#1f2d3d!important}
+.pweye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style><style id="thm">/* ===== ثيم «Linear داكن» (وهو أيضاً أساس الثيم «الزجاجي» الذي يضيف فوقه theme_glass.css) — طبقة إضافية فقط، لا تُحذف قواعد القالب الكلاسيكي ولا تُعطَّل. يعمل عند html:is([data-theme="linear"],[data-theme="glass"]) وعلى الشاشة فقط (الطباعة والتصدير كما هما). ===== */
 @media screen{
 html:is([data-theme="linear"],[data-theme="glass"]){color-scheme:dark;--lbg:#0b1329;--lpanel:rgba(255,255,255,.045);--lpanel2:rgba(255,255,255,.08);--lline:rgba(255,255,255,.10);--lline2:rgba(255,255,255,.2);--ltext:#f4f6fc;--lmut:#a3b2d6;--lacc:#22c55e;--lacc-d:#052e16;--lglow:rgba(34,197,94,.22);--lerr:#fca5a5;--lwarn:#fde68a}
@@ -3888,6 +3894,22 @@ body:has(.f246steps) .gensend>ul>li.st-block{background:#FDEDEC;border-color:#F0
 html[data-dw="dark"] .f246c,html[data-dw="dark"] .f246kpi{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
 html[data-dw="dark"] body:has(.f246steps) .gensend>ul>li{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
 .f246c small.a175act{font-size:11.5px;font-weight:600;margin-top:-1px}
+/* 2.48: ① الاحتياج قرار صريح، الماكروز بالجرامات، التنويع بأصناف مختارة، يوم جديد بتوزيع مختلف */
+.f248row{align-items:end}
+.f248f.need select{border-color:var(--warn,#d99a1e)}
+.f248when{display:block;margin:-4px 0 10px}
+.f248wait{margin:14px 0 4px;padding:14px 16px;border-radius:14px;background:var(--g5-soft,rgba(18,168,142,.08));border:1px dashed var(--line,rgba(22,50,74,.18));font-size:15px}
+.f248mx input.f248g{width:84px}
+.f248hint{margin-top:6px}
+.f248v{margin:6px 0 2px;padding:8px 12px;border-radius:12px;background:var(--g5-soft,rgba(18,168,142,.06));grid-column:1/-1;width:100%}
+.f248v summary{cursor:pointer;font-weight:700;font-size:14px}
+.f248vl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;max-height:220px;overflow:auto}
+.f248vl label{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:400}
+.f248vl input{width:18px;height:18px;min-height:0}
+.f248add{display:inline-block;position:relative}
+.f248add>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
+.f248add>summary::-webkit-details-marker{display:none}
+.f248add[open]>span{display:flex;flex-direction:column;gap:6px;position:absolute;z-index:5;inset-inline-start:0;top:calc(100% + 6px);background:var(--card,#fff);padding:8px;border-radius:12px;box-shadow:0 10px 28px rgba(22,50,74,.16);min-width:230px}
 </style></head>
 <body class="gating"><header id="hd"></header><div id="gate" style="display:flex"><div class="gcard" style="text-align:center"><div style="font-weight:700;color:#253464">زنها Pro — جارٍ التحميل…</div></div></div><div id="app" style="display:none"><aside></aside><main></main></div>
 <noscript><div style="position:fixed;inset:0;background:#092061;color:#fff;padding:24px;text-align:center;font:16px Tahoma,Arial">هذا الملف يحتاج تفعيل JavaScript. افتحه مباشرة في Chrome أو Edge أو Safari (وليس من معاينة واتساب أو البريد).</div></noscript>
@@ -5448,7 +5470,7 @@ E.ctx = function (client, D) {
         if (bk && bk.ings && bk.ings.length) {      // 1.31: وجبة بنك اختارها الأخصائي في خطوة التوزيع لهذا اليوم: تُوضع كما هي بمكوناتها وكمياتها
           lines = bk.ings.map(function (q) { var f0 = cx.byName[q.n]; usedDay[q.n] = 1; return { g: q.g, name: q.n, e: q.e, text: f0 ? E.lineText(f0, q.e, al) : q.n, tier: f0 ? cx.tierOf(q.n) : 0, bank: true }; });
           slots.push({ si: s.i, name: s.name, type: s.type, pct: s.pct, kcal: Math.round(T.kcal * s.pct), target: row.slice(), meal: bk.n, bank: true, lines: lines, time: D.times ? D.times[s.i] : '' }); return; }
-        var rowF = row, fv = FV ? FV.tryPlace(d, s, row, Object.keys(picks || {}).some(function (k) { return k.indexOf(si + '_') === 0 && picks[k]; })) : null;      // 1.37: وجبة مفضلة (أو مكمّلة من البنك) ثم تكمل الأصناف ما بقي من حصص الخانة
+        var rowF = row, fv = FV ? FV.tryPlace(d, s, row, Object.keys(picks || {}).some(function (k) { return k.indexOf(si + '_') === 0 && (Array.isArray(picks[k]) ? picks[k].length : picks[k]); })) : null;      // 1.37: وجبة مفضلة (أو مكمّلة من البنك) ثم تكمل الأصناف ما بقي من حصص الخانة
         if (fv) { row = fv.rem; lines = fv.ings.map(function (q) { var f0 = cx.byName[q.n]; usedDay[q.n] = 1; return { g: q.g, name: q.n, e: q.e, text: f0 ? E.lineText(f0, q.e, al) : q.n, tier: f0 ? cx.tierOf(q.n) : 0, bank: true }; });
         }      // 2.47: ما بقي من حصص الخانة (واللحوم بأنواعها) تكمله الأصناف كما هو، بلا جمع ولا خصم دهون
         /* 2.47 (قرار المالك): الخطة = التوزيع — كل نوع لحوم في الوجبة بصنفه وحصصه، بلا جمع في صنف واحد ولا تعويض دهون مخفي (كان: بروتين حيواني واحد في الوجبة: حصص اللحوم كلها لصنف واحد من النوع الغالب */
@@ -5458,10 +5480,11 @@ E.ctx = function (client, D) {
           if (sched && s.type === 'L' && g >= 2 && g <= 5) { var want = sched[d], isW = function (f) { var k = E.protClass(f); return (k === 'shell' ? 'fish' : k) === want; }, cl = cands.filter(isW); if (cl.length) cands = cl; }      // 2.47: نوع البروتين اليومي من المجموعة نفسها فقط (لا تبديل نوع اللحوم)
           if (g >= 2 && g <= 5 && lines.some(function (l0) { return R_CHEESE.test(l0.name); })) { var nc2 = cands.filter(function (f) { return !R_CHEESE.test(f.n); }); if (nc2.length) cands = nc2; }      // 2.47: نوعا لحوم في وجبة: لا جبنتان
           if (g >= 6 && g <= 8 && lines.some(function (l0) { return R_CHEESE.test(l0.name); })) { var nc = cands.filter(function (f) { return !R_CHEESE.test(f.n); }); if (nc.length) cands = nc; }      
-          var pick = picks[key] && cands.filter(function (f) { return f.n === picks[key]; })[0];
+          var pv = picks[key], pl = Array.isArray(pv) ? pv.filter(function (n) { return cands.some(function (f) { return f.n === n; }); }) : null, pn = pl ? (pl.length ? pl[d % pl.length] : '') : pv;      // 2.48: قائمة أصناف يختارها الأخصائي = تناوب يومي بينها
+          var pick = pn && cands.filter(function (f) { return f.n === pn; })[0];
           if (!pick) { var fresh = cands.filter(function (f) { return !usedDay[f.n]; }), pan = cx.pan && cx.pan[s.type], pf = pan ? (fresh.length ? fresh : cands).filter(function (f) { return pan.f[f.n]; }) : [], pool = pf.length ? pf.slice(0, 4) : (fresh.length ? fresh : cands).slice(0, 4); pick = pool[(d + si + g + seed) % pool.length]; }
           var left = e, f = pick, guard = 0, mine = [], hc = function (x) { return Math.max(0.5, Math.floor(E.fmeta(x).mx * 1.5 / x.upe * 2 + 1e-9) / 2); };      // 1.28: لا تتجاوز كمية صنف سقفه المعقول؛ الفائض لصنف ثانٍ ثم يوزّع على الأسطر بقدر سعتها
-          if (!(picks[key] && pick.n === picks[key]) && hc(pick) < e) { var big = cands.filter(function (x) { return !usedDay[x.n] && hc(x) >= e; }); if (big.length) pick = big[(d + si + seed) % Math.min(3, big.length)]; f = pick; }      // الكمية كلها في صنف يتسعها إن وُجد (زيت بدل 30 حبة زيتون)
+          if (!(pn && pick.n === pn) && hc(pick) < e) { var big = cands.filter(function (x) { return !usedDay[x.n] && hc(x) >= e; }); if (big.length) pick = big[(d + si + seed) % Math.min(3, big.length)]; f = pick; }      // الكمية كلها في صنف يتسعها إن وُجد (زيت بدل 30 حبة زيتون)
           var nextF = function () { var c1 = cands.filter(function (x) { if (usedDay[x.n]) return false; if (g < 2 || g > 5) return true; var a = E.protClass(x), b = E.protClass(pick); return a === b ? E.fmeta(x).r !== E.fmeta(pick).r : (a === 'cheese' || a === 'egg') && (b === 'cheese' || b === 'egg'); }); if (g < 2 || g > 5) { var dr = c1.filter(function (x) { return E.fmeta(x).r !== E.fmeta(pick).r; }); if (dr.length || g === 0) return dr[0] || null; } return c1[0] || null; };      // صنف ثانٍ من دور مختلف (خبز مع الأرز لا أرزان)
           while (left > 1e-9 && f && guard++ < 3) {
             var take = Math.min(left, Math.max(0.5, Math.floor(E.lim(f, s.type, D).max * 2 + 1e-9) / 2));
@@ -17649,6 +17672,154 @@ A.f246Go = (function (f) { return function (i) {      // من «الوجبات»
 }; })(A.f246Go);
 setTimeout(function () { A.genBlank = (function (f) { return function () { var r = f.apply(this, arguments), c = cur(); try { if (f246On(c) && c.plan && c.plan.blank) { var g = genOf(c); g.step = 5; save(); main(); window.scrollTo(0, 0); } } catch (e) { } return r; }; })(A.genBlank); }, 0);      // «من الصفر» يُكتب في صفحات ⑤
 
+// ================= 2.48 (طلب المالك 2026-12-09): ① الاحتياج قرار صريح من الأخصائي، والماكروز بالنسبة أو بالجرامات، والتنويع بأصناف يختارها، ويوم جديد بتوزيع مختلف
+// - السعرات لا تُعرض (لا في ① ولا في شريط الأهداف) إلا بعد أن يختار الأخصائي بنفسه في ①: المعادلة ومعامل النشاط والهدف (العجز/الزيادة)، ثم «اعتمد الاحتياج».
+//   ولا تُفتح الخطوات ②–⑤ قبل الاعتماد (كان المحرك يحسب تلقائياً من بيانات الملف ويقفز إلى ②).
+// - معامل النشاط والهدف يُختاران في ① وحدها (حُذفا من نموذج بيانات العميل في هذا المسار، فلا يظهر العجز مرتين).
+// - حُذف خيار «تأثير الهضم 10%» (معاملات النشاط تشمله)، وأُخفي «نوع النظام الغذائي» مؤقتاً (كل نظام يُعدّ لاحقاً في خطة منفصلة).
+// - توزيع الماكروز: خانة النسبة وخانة الجرامات قابلتان للتعديل معاً، وكل واحدة تحدّث الأخرى.
+// - قائمة الطعام: خيار ثالث لكل سطر «أصناف أختارها للتنويع» (علامة ✓ أمام الأصناف) يتناوب بينها الأسبوع.
+// - «＋ يوم جديد»: نسخة بنفس التوزيع، أو يوم بتوزيع بدائل مختلف (يفتح ③ على اليوم الجديد).
+var F248 = { K: ['bmrF', 'activity', 'goal'], M: '__m' };
+function f248Legacy(c) { return !!((c.plan && c.plan.days && c.plan.days.length) || (c.eqvDays && c.eqvDays.length > 1)); }      // عملاء لديهم خطة قبل 2.48: الاحتياج معتمد ضمناً
+function f248Picked(c) { var n = c.n48 || {}; return F248.K.filter(function (k) { return n[k] && c[k]; }).length === F248.K.length; }
+function f248Ok(c) { return !f246On(c) || !!c.need48 || f248Legacy(c); }
+genBodyOk = (function (f) { return function (c) { if (c && f246On(c)) return !!(c.name && c.sex && +c.age > 0 && +c.weight > 0 && +c.height > 0); return f.apply(this, arguments); }; })(genBodyOk);
+
+// ---------- نموذج البيانات: بلا معامل النشاط والهدف (مكانهما ①)
+genClient = (function (f) { return function (c, g) {
+  var h = f.apply(this, arguments); if (!f246On(c)) return h;
+  var t = f246Dom(h), card = t.querySelector('.genclient'); if (!card) return h;
+  ['activity', 'goal'].forEach(function (k) { var s = card.querySelector('select[data-f="' + k + '"]'); if (s && s.parentNode) f246Rm(s.parentNode); });
+  [].forEach.call(card.querySelectorAll('.gchip'), function (x) { if (/^\s*(🏃|🎯)/.test(x.textContent)) f246Rm(x); });
+  return t.innerHTML;
+}; })(genClient);
+
+// ---------- ① الاحتياج
+function f248Sel(c, k, label, opts) {      // opts: [[value, text]]؛ بلا اختيار صريح تظهر «— اختر —»
+  var on = (c.n48 || {})[k] && c[k], v = on ? c[k] : '';
+  return '<div class="f248f' + (on ? '' : ' need') + '"><label for="f248_' + k + '">' + label + (on ? '' : ' <b class="needb">اختر</b>') + '</label><select id="f248_' + k + '" data-f="' + k + '" data-f248="' + k + '"><option value=""' + (v ? '' : ' selected') + '>— اختر —</option>'
+    + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>';
+}
+function f248Macros(c, T) {
+  var k = T.kcal || 1, wt = +c.weight, M = [['choPct', 'الكربوهيدرات', T.cho, 4], ['proPct', 'البروتين', T.pro, 4], ['fatPct', 'الدهون', T.fat, 9]], sum = 0;
+  var rows = M.map(function (m) {
+    var gr = Math.max(0, m[2]), pc = gr * m[3] / k * 100, pr = Math.round(pc); sum += pc;
+    return '<tr class="f246r-' + m[0] + '"><td><b><i class="f246dot" aria-hidden="true"></i>' + m[1] + '</b></td>'
+      + '<td><input type="range" class="gsl gsl-' + m[0] + '" min="0" max="80" step="1" data-gm="' + m[0] + '" value="' + pr + '" aria-label="' + m[1] + ' %"><input type="number" class="n" min="0" max="100" step="1" data-gm="' + m[0] + '" value="' + pr + '" aria-label="' + m[1] + ' % رقم"> %</td>'
+      + '<td><input type="number" class="n f248g" min="0" max="999" step="1" data-gg="' + m[0] + '" value="' + Math.round(gr) + '" aria-label="' + m[1] + ' بالجرام"> جم</td>'
+      + '<td>' + Math.round(gr * m[3]) + '</td><td>' + (wt ? (gr / wt).toFixed(1) : '—') + '</td></tr>';
+  }).join('');
+  var s = Math.round(sum * 10) / 10, okS = Math.abs(sum - 100) < 0.5;
+  return '<table class="st gentbl f246mx f248mx"><tr><th>الماكرو</th><th>النسبة</th><th>الجرامات</th><th>سعرات</th><th>جم/كجم</th></tr>' + rows
+    + '<tr><td>المجموع</td><td colspan="4">' + (okS ? '<span class="ad st-ok">✓ 100%</span>' : '<span class="ad st-block">' + s + '%: يجب أن يكون 100% (' + (sum < 100 ? 'ينقص ' : 'يزيد ') + Math.abs(Math.round(k * (100 - sum) / 100)) + ' سعرة)</span>') + '</td></tr></table>'
+;
+}
+g171Need = (function (f) { return function (c) {
+  if (!f246On(c) || !(+c.weight > 0)) return f.apply(this, arguments);
+  if (c.eta) { c.eta = false; try { save(); } catch (e) { } }      // 2.48: حُذف «تأثير الهضم» (معاملات النشاط تشمله)
+  var picked = f248Picked(c), T = g171T(c), h = f.apply(this, arguments), t = f246Dom(h), box = t.querySelector('.f246need'); if (!box) return h;
+  var eq = box.querySelector('select[data-f="bmrF"]'), row = eq && eq.closest('.row');
+  if (row) {
+    var fid = (c.n48 || {}).bmrF && c.bmrF, q0 = fid ? (E.BMRF.filter(function (q) { return q[0] === fid; })[0] || null) : null;
+    row.outerHTML = '<div class="row f248row">' + f248Sel(c, 'bmrF', 'المعادلة', E.BMRF.map(function (q) { return [q[0], q[1]]; }))
+      + f248Sel(c, 'activity', 'معامل النشاط', D.settings.activity.map(function (a) { return [a[0], a[0]]; }))
+      + f248Sel(c, 'goal', 'الهدف (العجز أو الزيادة)', D.settings.goals.map(function (a) { return [a[0], a[0]]; }))
+      + fld('kcalManual', 'سعرات يدوية (اختياري)', 'number') + '</div>'
+      + (q0 && q0[2] ? '<small class="eqwhen f246when f248when">' + esc(q0[2]) + (q0[3] ? ' <abbr class="f246ref" title="' + esc(q0[3]) + '">المرجع</abbr>' : '') + '</small>' : '');
+  }
+  f246Rm(box.querySelector('.f246diet'));
+  var mx = box.querySelector('.f246mx'); if (mx && T) mx.outerHTML = f248Macros(c, T);
+  var mw = box.querySelector('.f246mxw'); if (mw && T) mw.insertAdjacentHTML('afterend', '<p class="small f248hint">عدّل <b>النسبة</b> أو <b>الجرامات</b>: كل خانة تحدّث الأخرى على ' + Math.round(T.kcal) + ' سعرة.</p>');
+  var foot = box.querySelector('.genfoot');
+  if (!picked) {
+    [].forEach.call(box.querySelectorAll('.f246kpi, .f246notes, .f246need > .warn, section.f246blk + section.f246blk'), f246Rm);
+    var blk = box.querySelector('section.f246blk'); if (blk) blk.insertAdjacentHTML('beforeend', '<p class="f248wait" role="status">اختر <b>المعادلة</b> و<b>معامل النشاط</b> و<b>الهدف</b>، فتُحسب السعرات وتوزيع الماكروز هنا.</p>');
+    if (foot) foot.innerHTML = '<button disabled title="اختر المعادلة ومعامل النشاط والهدف أولاً">اعتمد الاحتياج — التالي: النظام والشكل ‹</button>';
+  } else if (foot) foot.innerHTML = '<button data-a="f248Ok">' + (c.need48 ? 'التالي: النظام والشكل ‹' : '✔ اعتمد الاحتياج — التالي: النظام والشكل ‹') + '</button>';
+  return t.innerHTML;
+}; })(g171Need);
+(function () {
+  window.addEventListener('change', function (e) {      // يسبق معالج التطبيق: يُسجَّل أن الأخصائي اختار بنفسه
+    var t = e.target; if (!t || !t.dataset || !t.dataset.f248) return; var c = cur(); if (!c) return;
+    c.n48 = c.n48 || {}; c.n48[t.dataset.f248] = t.value ? 1 : 0;
+  }, true);
+  window.addEventListener('change', function (e) {      // الجرامات ← النسبة
+    var t = e.target; if (!t || !t.dataset || !t.dataset.gg || !t.closest || !t.closest('.f246need')) return; e.stopImmediatePropagation();
+    var c = cur(); if (!c) return; var T = g171T(c); if (!T || !(T.kcal > 0)) return;
+    if (c.macroMode !== 'manual') { c.choPct = T.cho * 4 / T.kcal; c.proPct = T.pro * 4 / T.kcal; c.fatPct = T.fat * 9 / T.kcal; }
+    var k = t.dataset.gg, div = k === 'fatPct' ? 9 : 4, g = Math.max(0, +String(t.value).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }) || 0);
+    c[k] = Math.min(1, g * div / T.kcal); c.macroMode = 'manual'; save(); main();
+  }, true);
+})();
+A.f248Ok = function () {
+  var c = cur(); if (!c) return;
+  if (!f248Picked(c)) { toast('اختر المعادلة ومعامل النشاط والهدف أولاً'); return; }
+  var T = g171T(c); if (T && T.lowBlock) { toast('السعرات اليدوية أقل من الحد الآمن: أكّدها أولاً'); return; }
+  if (T && c.macroMode === 'manual' && T.kcal > 0 && Math.abs((T.cho * 4 + T.pro * 4 + T.fat * 9) / T.kcal - 1) >= 0.005) { toast('مجموع الماكروز يجب أن يكون 100% قبل الاعتماد'); return; }
+  c.need48 = 1; save(); A.genStep(2);
+};
+// ---------- لا قفز فوق ①
+setTimeout(function () {
+  var gate = function (c) { toast('ابدأ بـ«① الاحتياج»: اختر المعادلة ومعامل النشاط والهدف ثم اعتمده'); };
+  A.genStep = (function (f) { return function (v) { var c = cur(); if (c && f246On(c) && +v > 1 && !f248Ok(c)) { if (genBodyOk(c)) gate(c); return f(1); } return f.apply(this, arguments); }; })(A.genStep);
+  A.f246Go = (function (f) { return function (i) { var c = cur(); if (c && f246On(c) && +i >= 1 && !f248Ok(c)) { gate(c); return A.genStep(1); } return f.apply(this, arguments); }; })(A.f246Go);
+  if (A.genOpen) A.genOpen = (function (f) { return function (v) { var c = cur(); if (c && f246On(c) && +v > 1 && !f248Ok(c)) return f(1); return f.apply(this, arguments); }; })(A.genOpen);
+}, 0);
+genTab = (function (f) { return function (c) { try { if (c && f246On(c) && !f248Ok(c)) { var g = genOf(c); if ((g.step || 1) > 1) g.step = 1; } } catch (e) { } return f.apply(this, arguments); }; })(genTab);
+f246Bar = (function (f) { return function (c, g) { return f248Ok(c) ? f.apply(this, arguments) : ''; }; })(f246Bar);
+genStepper = (function (f) { return function (c, g) {
+  var h = f.apply(this, arguments); if (!c || !f246On(c) || f248Ok(c)) return h;
+  return h.replace(/<button class="sec sm" data-a="f246Go" data-v="([1-4])"/g, '<button class="sec sm" data-a="f246Go" data-v="$1" disabled title="اعتمد «الاحتياج» أولاً"').replace(/(<nav class="genstepm"[\s\S]*?data-v="1")(>)/, '$1 disabled$2');
+}; })(genStepper);
+
+// ---------- قائمة الطعام: «أصناف أختارها للتنويع»
+function f248Arr(v) { return Array.isArray(v) ? v : null; }
+g153Lines = (function (f) { return function (c, q, row, picks, cx) {
+  var out = f.apply(this, arguments); if (!f246On(c)) return out;
+  return out.map(function (ln) {
+    var key = ln.key, arr = f248Arr(picks[key]), cands = E.eqvCands(ec(c), ln.gi, q.type, D, cx, ln.e).slice(0, 40);
+    var html = ln.html.replace('<option value="">تلقائي (يتنوّع يومياً)</option>', '<option value="">تلقائي (يتنوّع يومياً)</option><option value="' + F248.M + '"' + (arr ? ' selected' : '') + '>☑ أصناف أختارها للتنويع…</option>');
+    if (arr) {
+      html = html.replace(/<option( selected)?>/g, '<option>');
+      var on = arr.filter(function (n) { return cands.some(function (f0) { return f0.n === n; }); }), f0 = on.length ? cands.filter(function (x) { return x.n === on[0]; })[0] : null;
+      html = html.replace(/<b>[^<]*<\/b>/, '<b>' + (on.length ? 'يتنوّع بين ' + on.length + ': ' + esc(on.join('، ')) : 'اختر الأصناف بعلامة ✓') + '</b>');
+      html += '<details class="f248v" open><summary>الأصناف التي يتنوّع بينها الأسبوع (' + on.length + ')</summary><div class="f248vl">' + cands.map(function (x) { return '<label><input type="checkbox" data-v48="' + key + '" value="' + esc(x.n) + '"' + (on.indexOf(x.n) >= 0 ? ' checked' : '') + '> ' + esc(x.n) + '</label>'; }).join('') + '</div><small>' + (on.length ? 'كل يوم صنف من المختار بالتناوب، بالحصص نفسها.' : 'حتى تختار، يبقى السطر تلقائياً.') + '</small></details>';
+    }
+    return Object.assign({}, ln, { html: html });
+  });
+}; })(g153Lines);
+(function () {
+  window.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.dataset) return; var c;
+    if (t.dataset.gp && t.value === F248.M) {      // اختيار «أصناف أختارها»: يبدأ بالصنف الظاهر الآن
+      e.stopImmediatePropagation(); c = cur(); if (!c) return; c.eqvPicks = c.eqvPicks || {}; var was = c.eqvPicks[t.dataset.gp];
+      c.eqvPicks[t.dataset.gp] = typeof was === 'string' && was ? [was] : []; save(); main(); return;
+    }
+    if (t.dataset.v48) {
+      e.stopImmediatePropagation(); c = cur(); if (!c) return; c.eqvPicks = c.eqvPicks || {}; var k = t.dataset.v48, a = (f248Arr(c.eqvPicks[k]) || []).slice(), i = a.indexOf(t.value);
+      if (t.checked && i < 0) a.push(t.value); if (!t.checked && i >= 0) a.splice(i, 1); c.eqvPicks[k] = a; save(); main();
+    }
+  }, true);
+})();
+
+// ---------- «＋ يوم جديد»: نسخة بنفس التوزيع أو بتوزيع بدائل مختلف
+eqDayBar = (function (f) { return function (c, g) {
+  var h = f.apply(this, arguments); if (!f246On(c)) return h;
+  return h.replace('<button class="sec sm" data-a="genEdAdd">＋ يوم جديد</button>', '<details class="f248add"><summary class="sec sm">＋ يوم جديد</summary><span><button class="sec sm" data-a="genEdAdd">نسخة من هذا اليوم (التوزيع نفسه)</button><button class="sec sm" data-a="f248AddDist">بتوزيع بدائل مختلف ‹</button></span></details>');
+}; })(eqDayBar);
+A.f248AddDist = function () {
+  var c = cur(); if (!c) return; A.genEdAdd(); c = cur(); if (!f246On(c)) return;
+  var g = genOf(c); g.step = 4; g.es = 3; save(); A.f246Go(2); window.scrollTo(0, 0);
+  toast('أُضيف ' + ((c.eqvDays || [])[(g.ed || 0)] || {}).n + ': عدّل حصصه وتوزيعه هنا، ثم انتقل إلى «الوجبات»');
+};
+genEqv = (function (f) { return function (c, g, T) {      // في «الوجبات»: رابط لتعديل حصص وتوزيع اليوم المعروض
+  var h = f.apply(this, arguments); if (!f246On(c) || !g || (g.es || 3) < 5 || !(c.eqvDays && c.eqvDays.length > 1)) return h;
+  return h.replace(/(<div class="eqdays">[\s\S]*?)(<\/div>)/, '$1<button class="link" data-a="f246Go" data-v="2">✎ حصص وتوزيع هذا اليوم</button>$2');
+}; })(genEqv);
+// «طبّق −500» وأمثالها من اقتراح الوزن المستهدف = اختيار صريح للهدف
+setTimeout(function () { ['g171Goal', 'g171Man'].forEach(function (k) { if (A[k]) A[k] = (function (f) { return function () { var c = cur(); if (c) { c.n48 = c.n48 || {}; c.n48.goal = 1; } return f.apply(this, arguments); }; })(A[k]); }); }, 0);
+
 // ================= 1.19 المرحلة 4: تبويب «توليد الخطة» — يُدمج داخل app.js عند /*GENUI*/
 // بند جانبي «توليد الخطة» يفتح قائمة العملاء مع «＋ عميل جديد»، واختيار العميل يفتح ملفه على قسم «توليد» (مجموعة «الخطة»).
 // الخطوات: 1 العميل • 2 المراجعة والاستبعاد (سبب كل استبعاد، ويعتمده الأخصائي) • 3 الإعداد (النظام، الوجبات، جاهز أو يدوي، شكل الأسبوع) • 4 الخطة • 5 المراجعة والإرسال.
@@ -18252,8 +18423,8 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
     + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard :is(p,small,.small,span){color:#4A5E70}'
     + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#F7FBFA!important;color:#16324A!important;border:1.5px solid rgba(22,50,74,.14)!important;border-radius:14px!important;min-height:50px;box-shadow:none!important}'
     + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard :is(input,select,textarea):focus{border-color:#12A88E!important;box-shadow:0 0 0 4px rgba(79,227,164,.22)!important;outline:none}'
-    + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard button:not(.link):not(.sec):not(.o){background:linear-gradient(135deg,#12A88E,#0E7F72)!important;color:#fff!important;border:0!important;border-radius:999px!important;min-height:52px;font-weight:700!important;box-shadow:0 10px 24px rgba(14,127,114,.28)!important;transition:transform .2s,box-shadow .2s}'
-    + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard button:not(.link):not(.sec):not(.o):hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(14,127,114,.34)!important}'
+    + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard button:not(.link):not(.sec):not(.o):not(.pweye){background:linear-gradient(135deg,#12A88E,#0E7F72)!important;color:#fff!important;border:0!important;border-radius:999px!important;min-height:52px;font-weight:700!important;box-shadow:0 10px 24px rgba(14,127,114,.28)!important;transition:transform .2s,box-shadow .2s}'
+    + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard button:not(.link):not(.sec):not(.o):not(.pweye):hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(14,127,114,.34)!important}'
     + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard :is(button.sec,button.o){background:#fff!important;color:#0E7F72!important;border:1.5px solid rgba(14,127,114,.35)!important;border-radius:999px!important}'
     + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard a,html:not(#mxz):not(#mxy) #gate.g161 .gcard button.link{color:#0E7F72!important}'
     + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard .rembox{background:#F5FAF9!important;border:1px solid rgba(22,50,74,.08)!important;border-radius:16px!important}'
@@ -18326,6 +18497,9 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
       v.addEventListener('error', swap);
     });
   }
+  // 2.49 زر «إظهار كلمة السر» لكل خانة كلمة سر (شاشة الدخول والإعدادات)
+  function pwEyes(root) { [].forEach.call((root || document).querySelectorAll('input[type="password"]:not([data-eye])'), function (i) { i.dataset.eye = 1; var w = document.createElement('span'); w.className = 'pwwrap'; i.parentNode.insertBefore(w, i); w.appendChild(i); var b = document.createElement('button'); b.type = 'button'; b.className = 'pweye'; b.setAttribute('aria-label', 'إظهار كلمة السر'); b.title = 'إظهار كلمة السر'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; b.onclick = function () { var sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.innerHTML = sh ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; b.title = sh ? 'إخفاء كلمة السر' : 'إظهار كلمة السر'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', sh); i.focus(); }; w.appendChild(b); }); }
+  if (window.MutationObserver) { var pwMo = new MutationObserver(function () { pwEyes(); }); var pwGo = function () { pwEyes(); pwMo.observe(document.body, { childList: true, subtree: true }); }; if (document.body) pwGo(); else document.addEventListener('DOMContentLoaded', pwGo); }
   function gate(inner, wide, back) {
     var g = $('#gate'), cfg = gateCfg(), sig = JSON.stringify([cfg.splash, cfg.video.length]); document.body.classList.add('gating'); g.style.display = 'flex'; g.style.background = bgCss(cfg);
     if (!g.querySelector('#gsp') || g.dataset.sig !== sig) { g.dataset.sig = sig; g.innerHTML = '<div id="gsp">' + splashHtml(cfg, 'gvid') + '</div><div class="gcard" id="gcard"></div>'; bindVideo(g); }
@@ -18363,7 +18537,11 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
       get: function (u) { return kvGet(db, 'kv', 'rem:' + String(u || '').toLowerCase()); },
       pw: async function (r) { try { return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: H.ub64(r.iv) }, await devKey(), H.ub64(r.ct))); } catch (e) { return null; } },
       clear: async function (u) { await kvDel(db, 'kv', 'rem:' + String(u || '').toLowerCase()); },
-      signOut: async function (u) { var r = await kvGet(db, 'kv', 'rem:' + String(u || '').toLowerCase()); if (!r) return; if (r.fill) { r.stay = false; await kvPut(db, 'kv', r); } else await kvDel(db, 'kv', 'rem:' + String(u).toLowerCase()); },
+      // 2.49 ثقة Google: بعد أول دخول بكلمة السر على هذا الجهاز تُحفظ مشفّرة بمفتاح الجهاز، فيكفي دخول Google بعدها (لا تُستعمل بلا اتصال، ويلغيها «قفل/خروج»)
+      gsave: async function (u, pw) { var k = await devKey(), iv = H.rand(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, enc.encode(pw))); await kvPut(db, 'kv', { key: 'gtrust:' + u.toLowerCase(), u: u, iv: H.b64(iv), ct: H.b64(ct), exp: Date.now() + 90 * 864e5 }); },
+      gget: async function (u) { var r = await kvGet(db, 'kv', 'gtrust:' + String(u || '').toLowerCase()); return r && r.exp > Date.now() ? r : null; },
+      gclear: function (u) { return kvDel(db, 'kv', 'gtrust:' + String(u || '').toLowerCase()); },
+      signOut: async function (u) { await kvDel(db, 'kv', 'gtrust:' + String(u || '').toLowerCase()); var r = await kvGet(db, 'kv', 'rem:' + String(u || '').toLowerCase()); if (!r) return; if (r.fill) { r.stay = false; await kvPut(db, 'kv', r); } else await kvDel(db, 'kv', 'rem:' + String(u).toLowerCase()); },
       prefs: async function () { return (await kvGet(db, 'kv', 'prefs')) || { stay: false, fill: false }; },
       setPrefs: function (stay, fill) { return kvPut(db, 'kv', { key: 'prefs', stay: !!stay, fill: !!fill }); },
       staying: async function () { var all = (await kvAll(db, 'kv')).filter(function (r) { return r.key.indexOf('rem:') === 0 && r.stay && r.exp > Date.now(); }); all.sort(function (a, b) { return b.last - a.last; }); return all[0] || null; }
@@ -18432,11 +18610,12 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
       var P = function (a) { return { u: a.u, n: p.n, exp: p.exp, sd: a.sd, it: a.it }; };
       var keep = async function (a) { EMCUR = { a: a, em: em, x: x }; a.at = Date.now(); await kvPut(db, 'kv', a); await kvPut(db, 'kv', { key: 'token:' + a.u.toLowerCase(), token: x.lic, u: a.u, em: 1 }); };
       var st = await REM.staying(); if (x.needProf) x.needWa = 0;      // 2.35: شاشة «ملفك» بعد الدخول بتطلب الجوال، فمفيش خانة واتساب منفصلة
-      if (acct && st && !x.needWa && st.u.toLowerCase() === acct.u.toLowerCase()) { var pw0 = await REM.pw(st); if (pw0 && await H.checkPw(pw0, acct)) { await keep(acct); await REM.save(acct.u, pw0, { stay: true, fill: st.fill }); return enter(P(acct), pw0, true); } await REM.clear(st.u); }
+      if (acct && st && !x.needWa && st.u.toLowerCase() === acct.u.toLowerCase()) { var pw0 = await REM.pw(st); if (pw0 && await H.checkPw(pw0, acct)) { await keep(acct); await REM.save(acct.u, pw0, { stay: true, fill: st.fill }); if (!x.offline) await REM.gsave(acct.u, pw0); return enter(P(acct), pw0, true); } await REM.clear(st.u); }
+      if (acct && !x.offline && !x.needWa) { var gt = await REM.gget(acct.u), pwg = gt ? await REM.pw(gt) : null; if (pwg && await H.checkPw(pwg, acct)) { await keep(acct); await REM.gsave(acct.u, pwg); if (x.needPw) apost('/api/auth/setpw', { h: await acctHash(em, pwg) }).catch(function () { }); return enter(P(acct), pwg, false); } if (gt) await REM.gclear(acct.u); }      // 2.49 دخول Google موثَّق: لا تُطلب كلمة سر الجهاز مرة أخرى
       var pr = await REM.prefs(), hello = '<h2>' + (x.needPw && !acct ? 'أكمل حسابك يا ' : 'مرحباً ') + esc(p.n || '') + '</h2><p class="small">دخلت بالبريد <b dir="ltr">' + esc(em) + '</b>' + (x.offline ? ' (بلا اتصال — تُستعمل آخر رخصة محفوظة)' : '') + '.</p>' + (p.trial ? '<div class="gok">🎁 تجربتك المجانية: باقٍ <b>' + Math.max(0, Math.ceil((p.exp * 1000 - Date.now()) / 864e5)) + '</b> يوماً</div>' : '');
       var old = !acct && !rs && p.lu ? await kvGet(db, 'kv', 'token:' + String(p.lu).toLowerCase()) : null, po = null; if (old && !old.em) { try { po = await H.verify(window.ADMIN_PUB, old.token); } catch (e) { po = null; } }
-      if (x.pw && !x.needWa && (acct ? await H.checkPw(x.pw, acct) : !old)) { var a0 = acct || Object.assign({ key: 'emacct:' + em, em: em, u: u }, await H.makeVerifier(x.pw)); await keep(a0); if (rs) await kvDel(db, 'kv', 'emreset:' + em); var pr0 = await REM.prefs(); if (pr0.stay || pr0.fill) await REM.save(a0.u, x.pw, { stay: pr0.stay, fill: pr0.fill }); return enter(P(a0), x.pw, pr0.stay); }      // 1.65 كلمة سر الحساب = كلمة سر الجهاز
-      if (acct) gate(hello + '<label for="ep">كلمة سر هذا الجهاز</label><input id="ep" type="password" autocomplete="current-password"><div id="eerr"></div>' + remBox(pr, false) + '<p><button id="ebtn">دخول</button></p><p class="small">كلمة السر هذه تفتح بياناتك المحفوظة على هذا الجهاز فقط. <button class="link" id="eforgot" type="button">نسيت كلمة السر؟</button></p>');
+      if (x.pw && !x.needWa && (acct ? await H.checkPw(x.pw, acct) : !old)) { var a0 = acct || Object.assign({ key: 'emacct:' + em, em: em, u: u }, await H.makeVerifier(x.pw)); await keep(a0); if (rs) await kvDel(db, 'kv', 'emreset:' + em); var pr0 = await REM.prefs(); if (pr0.stay || pr0.fill) await REM.save(a0.u, x.pw, { stay: pr0.stay, fill: pr0.fill }); if (!x.offline) await REM.gsave(a0.u, x.pw); return enter(P(a0), x.pw, pr0.stay); }      // 1.65 كلمة سر الحساب = كلمة سر الجهاز
+      if (acct) gate(hello + '<label for="ep">كلمة سر هذا الجهاز</label><input id="ep" type="password" autocomplete="current-password"><div id="eerr"></div>' + remBox(pr, false) + '<p><button id="ebtn">دخول</button></p><p class="small">كلمة السر هذه تفتح بياناتك المحفوظة على هذا الجهاز، وتُطلب مرة واحدة فقط: بعدها يكفي دخولك بحساب Google على هذا الجهاز. <button class="link" id="eforgot" type="button">نسيت كلمة السر؟</button></p>');
       else if (po) gate(hello + '<div class="gok">رُبط بريدك بحسابك السابق «' + esc(po.n || p.lu) + '». اكتب كلمة سرك المعتادة مرة واحدة لتبقى بياناتك كما هي، وبعدها تدخل ببريدك.</div><label for="ep">كلمة سرك الحالية في «زنها Pro»</label><input id="ep" type="password" autocomplete="current-password"><div id="eerr"></div>' + remBox(pr, false) + '<p><button id="ebtn">متابعة</button></p>');
       // 1.93 جهاز جديد بـ Google وللحساب كلمة سر على الخادم: تُطلب «كلمة سر حسابك» ويتحقق منها الخادم (كلمة سر واحدة على كل الأجهزة)، لا كلمة جديدة للجهاز
       var acctPw = !acct && !po && !x.needPw && !x.pw && !x.offline && !!window.GOOGLE_CID, M = { reset: 0 };
@@ -18455,6 +18634,7 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
         if (x.needWa && $('#ewa')) { var wa = waVal(); if (!wa) return bad('اكتب رقم واتساب صحيحاً (مثل 1001234567 بعد اختيار الدولة)', 1); var pf = await apost('/api/profile', { wa: wa }); if (!pf.ok && pf.code !== 'access') return bad(pf.error || 'تعذّر حفظ رقم الواتساب', 1); x.needWa = 0; }      // 1.88
         if (x.needPw) { var sp = await apost('/api/auth/setpw', { h: await acctHash(em, pw) }); if (!sp.ok) console.warn('setpw', sp.error); }      // 1.65
         await keep(a); if (rs) await kvDel(db, 'kv', 'emreset:' + em); var stay = $('#rmStay').checked, fl = $('#rmFill').checked; if (stay || fl) await REM.save(a.u, pw, { stay: stay, fill: fl }); else { await REM.clear(a.u); await REM.setPrefs(false, false); }
+        if (!x.offline) await REM.gsave(a.u, pw);
         await enter(P(a), pw, stay);
       };
       var afg = $('#eacctfg'); if (afg) afg.onclick = function () {      // 1.93 نسيت كلمة سر الحساب: دخولك بـ Google يكفي لتعيين كلمة جديدة لحسابك
@@ -18480,7 +18660,7 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
       var nv = await H.makeVerifier(newPw), key = await H.dataKey(newPw, nv.sd, nv.it); await window.HApp.reencrypt(key);
       var a2 = Object.assign({}, EMCUR.a, nv); await kvPut(db, 'kv', a2); EMCUR.a = a2;
       try { var vc2 = await vaultCred(a2.u, newPw); if (vc2 && window.HApp.vaultRekey) await window.HApp.vaultRekey(vc2); } catch (e) { console.warn('vault rekey', e); }      // 1.89: الخزنة تنتقل للمفتاح الجديد
-      var st = await REM.staying(), pr = await REM.prefs(); if ((st && st.u.toLowerCase() === a2.u.toLowerCase()) || pr.fill) await REM.save(a2.u, newPw, { stay: !!(st && st.u.toLowerCase() === a2.u.toLowerCase()), fill: pr.fill }); else await REM.clear(a2.u);
+      var st = await REM.staying(), pr = await REM.prefs(); if ((st && st.u.toLowerCase() === a2.u.toLowerCase()) || pr.fill) await REM.save(a2.u, newPw, { stay: !!(st && st.u.toLowerCase() === a2.u.toLowerCase()), fill: pr.fill }); else await REM.clear(a2.u); if (await REM.gget(a2.u)) await REM.gsave(a2.u, newPw);      // 2.49
       return { server: srv.ok };
     };
     // ---------- 1.65 الدخول بحساب Google أو بالبريد وكلمة السر (خطة «زنها السحابي» المرحلة 1). أول دخول بـ Google = تجربة مجانية 14 يوماً.
