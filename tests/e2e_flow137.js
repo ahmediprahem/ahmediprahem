@@ -18,7 +18,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   assert.strictEqual(await p.locator('main .cfhead, main .cftabs, main .cfseg').count(), 0, 'لا رأس ملف ولا تبويبات داخل المسار'); assert.strictEqual(await p.locator('main .genflowh').count(), 1);
   ok('الخطوات الخمس: العميل، النظام، الفحص، البناء، الإرسال؛ والمسار صفحة مستقلة برأس واحد (لا رأس الملف وتبويباته)');
   await p.fill('[data-f="name"]', 'منى أحمد'); await p.selectOption('[data-f="sex"]', 'أنثى'); await p.fill('[data-f="age"]', '32'); await p.fill('[data-f="weight"]', '82'); await p.fill('[data-f="height"]', '163'); await p.press('[data-f="height"]', 'Tab');
-  await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 2 }); await p.waitForTimeout(150);
+  await require('./need48_helper')(p, 'goal', 2); await require('./need48_helper')(p, 'activity', 2); await p.waitForTimeout(150);
   const nameCount = await p.evaluate(() => (document.querySelector('main').innerText.match(/منى أحمد/g) || []).length); assert(nameCount <= 1, 'الاسم يتكرر ' + nameCount);
   await p.click('.genclient [data-a="genStep"][data-v="2"]'); await p.waitForSelector('.gensetup'); assert(/منى أحمد/.test(await p.textContent('.genflowh')));
   assert.strictEqual(await p.locator('[data-gnk="path"]').count(), 0, 'لا «طريقة بناء»'); assert.strictEqual(await p.locator('.gensetup [data-a="genKind"]').count(), 2);
@@ -61,7 +61,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.evaluate(() => DPApp.A.tab('client')); await p.waitForSelector('main .cfhead'); assert.strictEqual(await p.locator('main [data-a="gen"], main [data-a="genBank"]').count(), 0); ok('لا مداخل توليد مكررة في «البيانات» (مدخل واحد: «أنشئ الخطة»)');
   // ٨ نظام الجرامات: الإطار نفسه
   await p.evaluate(() => DPApp.A.genNew()); await p.fill('[data-f="name"]', 'كابتن'); await p.selectOption('[data-f="sex"]', 'ذكر'); await p.fill('[data-f="age"]', '28'); await p.fill('[data-f="weight"]', '85'); await p.fill('[data-f="height"]', '180'); await p.press('[data-f="height"]', 'Tab');
-  await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 2 }); await p.waitForTimeout(150); await p.click('.genclient [data-a="genStep"][data-v="2"]'); await p.waitForSelector('.gensetup'); await p.click('[data-a="genKind"][data-v="ath"]'); await p.waitForSelector('.gkind.on[data-v="ath"]');
+  await require('./need48_helper')(p, 'goal', 2); await require('./need48_helper')(p, 'activity', 2); await p.waitForTimeout(150); await p.click('.genclient [data-a="genStep"][data-v="2"]'); await p.waitForSelector('.gensetup'); await p.click('[data-a="genKind"][data-v="ath"]'); await p.waitForSelector('.gkind.on[data-v="ath"]');
   await p.evaluate(() => { DPApp.A.genStep(3); DPApp.A.genRevOk(); }); await p.waitForSelector('.genathf'); assert.deepStrictEqual(await p.evaluate(() => [...document.querySelectorAll('.genathf .gafs h4')].map((h) => h.textContent.replace(/^\d\s*/, '').trim())), ['الطاقة', 'الماكروز', 'توزيع الوجبات', 'بناء الوجبات بالجرامات', 'التحليل الغذائي']);
   assert(/لا ينطبق/.test(await p.textContent('.genqual'))); await p.evaluate(() => DPApp.A.genBuild()); await p.waitForFunction(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return c && c.plan; }); await p.evaluate(() => DPApp.A.genOpen(4)); await p.waitForSelector('.genqual');
   const at = await p.evaluate(() => [...document.querySelectorAll('.genqual .gq b')].slice(0, 4).map((b) => b.textContent.trim())); assert(at.every((x) => x !== '—'), at.join());
@@ -69,7 +69,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   // ٩ الجوال
   const m = await (await br.newContext({ ...devices['iPhone 13'], reducedMotion: 'reduce' })).newPage(); m.on('pageerror', (e) => errs.push(String(e))); await m.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(m);
   await m.evaluate(() => DPApp.A.genNew()); await m.fill('[data-f="name"]', 'ريم'); await m.selectOption('[data-f="sex"]', 'أنثى'); await m.fill('[data-f="age"]', '28'); await m.fill('[data-f="weight"]', '70'); await m.fill('[data-f="height"]', '165'); await m.press('[data-f="height"]', 'Tab');
-  await m.selectOption('[data-f="goal"]', { index: 2 }); await m.selectOption('[data-f="activity"]', { index: 2 }); await m.waitForTimeout(150); await m.evaluate(() => { DPApp.A.genStep(3); DPApp.A.genRevOk(); DPApp.A.genEqBuild(); DPApp.A.genOpen(5); }); await m.waitForSelector('.genqual');
+  await require('./need48_helper')(m, 'goal', 2); await require('./need48_helper')(m, 'activity', 2); await m.waitForTimeout(150); await m.evaluate(() => { DPApp.A.genStep(3); DPApp.A.genRevOk(); DPApp.A.genEqBuild(); DPApp.A.genOpen(5); }); await m.waitForSelector('.genqual');
   for (const es of [4, 6]) { await m.evaluate((v) => DPApp.A.genEs(v), es); await m.waitForTimeout(150); assert(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'تمرير أفقي ' + es); }
   ok('الجوال: لوحة الجودة وجدول البدائل بلا تمرير أفقي');
   assert.deepStrictEqual(errs, [], errs.join('\n')); await br.close(); console.log('\nنجح ' + n + ' اختبارات المسار الموحد 1.37');

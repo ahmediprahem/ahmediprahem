@@ -8,7 +8,7 @@ const md = (p) => p.evaluate(() => JSON.stringify(DPApp.S.clients.find((x) => x.
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('dialog', (d) => d.accept());
   await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
   await p.evaluate(() => DPApp.A.genNew()); await p.fill('[data-f="name"]', 'م'); await p.selectOption('[data-f="sex"]', 'ذكر'); await p.fill('[data-f="age"]', '35'); await p.fill('[data-f="weight"]', '85'); await p.fill('[data-f="height"]', '175'); await p.press('[data-f="height"]', 'Tab');
-  await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 1 });
+  await require('./need48_helper')(p, 'goal', 2); await require('./need48_helper')(p, 'activity', 1);
   await p.evaluate(() => { DPApp.A.genStep(3); DPApp.A.genRevOk(); DPApp.A.genOpen(4); DPApp.A.genEs(5); }); await p.waitForSelector('.g153 .g5list');
   const slots = await p.$$eval('.g153 .g5meal', (x) => x.map((s) => s.dataset.g5slot)); assert(slots.length >= 4 && !(await p.$('.g153 .g5tabs'))); ok('كل الوجبات (' + slots.length + ') في صفحة واحدة بلا تبويبات');
   const tot = (s) => JSON.parse(s).reduce((a, r) => r.map((v, i) => (a[i] || 0) + v), []);

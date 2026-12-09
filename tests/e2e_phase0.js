@@ -6,7 +6,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1400, height: 1000 } })).newPage(); p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
   await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', 'نوال'); await p.selectOption('[data-f="sex"]', 'أنثى'); await p.fill('[data-f="age"]', '46'); await p.fill('[data-f="weight"]', '92'); await p.fill('[data-f="height"]', '160');
-  await p.selectOption('[data-f="activity"]', { index: 1 }); await p.selectOption('[data-f="goal"]', { index: 1 });
+  await require('./need48_helper')(p, 'activity', 1); await require('./need48_helper')(p, 'goal', 1);
   const C = () => DPApp.S.clients.find((x) => x.code === DPApp.S.cur);
   assert.strictEqual(await p.evaluate((c) => planOf(DPApp.S.clients.find((x) => x.code === DPApp.S.cur)).has, null), false); ok('عميل بلا خطة: planOf.has = false');
   await p.evaluate(() => DPApp.A.gen()); await p.waitForTimeout(500);

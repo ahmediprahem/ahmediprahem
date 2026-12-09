@@ -13,7 +13,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   assert(/معامل النشاط مطلوب/.test(await tgTxt()));
   await p.evaluate(() => DPApp.A.genBank()); await p.waitForTimeout(200); assert.strictEqual(await p.locator('.rdbank').count(), 0, 'لا بنك قبل الهدف'); assert(/حدّد الهدف ومستوى النشاط أولاً/.test(await p.textContent('.toast')));
   await p.evaluate(() => DPApp.A.gen()); await p.waitForTimeout(200); assert(!(await C()).plan, 'لا محرك قبل الهدف');
-  await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 3 }); await p.waitForTimeout(150); assert.strictEqual(await p.locator('main .need').count(), 0); assert(!/معامل النشاط مطلوب/.test(await tgTxt()));
+  await require('./need48_helper')(p, 'goal', 2); await require('./need48_helper')(p, 'activity', 3); await p.waitForTimeout(150); assert.strictEqual(await p.locator('main .need').count(), 0); assert(!/معامل النشاط مطلوب/.test(await tgTxt()));
   ok('سلامة الخطة: عميل حصص جديد بلا هدف ولا نشاط افتراضيين (مطلوب)، ولا توليد بالمحرك ولا من البنك قبل تحديدهما');
   assert(await p.isVisible('main [data-a="genOpen"]:has-text("أنشئ الخطة")')); assert.strictEqual(await p.locator('main [data-a="genBank"], main [data-a="gen"]').count(), 0, '1.37: مدخل واحد'); assert.strictEqual(await p.locator('main :text("ولّد الخطة ←")').count(), 0);
   assert.strictEqual(await p.locator('main .rdbox').count(), 0, 'لا صندوق أعلى الصفحة');

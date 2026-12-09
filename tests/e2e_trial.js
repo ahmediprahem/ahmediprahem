@@ -6,7 +6,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true }), p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
   await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', 'ريم'); await p.selectOption('[data-f="sex"]', 'أنثى'); await p.fill('[data-f="age"]', '41'); await p.fill('[data-f="weight"]', '86'); await p.fill('[data-f="height"]', '160');
-  await p.selectOption('[data-f="activity"]', { index: 1 }); await p.selectOption('[data-f="goal"]', { index: 1 }); await p.evaluate(() => { DPApp.S.goOpen = true; DPApp.A.genOpen(2); }); await p.waitForSelector('#mtailor');      /* 1.98: المحرك في ② النظام والشكل */
+  await require('./need48_helper')(p, 'activity', 1); await require('./need48_helper')(p, 'goal', 1); await p.evaluate(() => { DPApp.S.goOpen = true; DPApp.A.genOpen(2); }); await p.waitForSelector('#mtailor');      /* 1.98: المحرك في ② النظام والشكل */
   assert.strictEqual(await p.$('#trial'), null); ok('بلا v2 لا أدوات تجربة');
   await p.click('#mtailor summary').catch(() => { }); await p.check('[data-bf="v2"]'); await p.evaluate(() => DPApp.A.gen()); await p.waitForTimeout(800);
   await p.evaluate(() => { DPApp.S.goOpen = true; DPApp.A.genOpen(2); });      /* 1.98 */ await p.waitForSelector('#trial');

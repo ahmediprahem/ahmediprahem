@@ -29,7 +29,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [], SHOT = 
   ok('«الحصص والبدائل»: حقل 🔁 مجموعة التدوير لكل صنف يُحفظ في الإعدادات ويصل للمحرك، وبطاقة تشرح المجموعات');
   // 1.49ب: «قائمة الطعام» في توليد الخطة (الخطوة 5)
   await p.evaluate(() => DPApp.A.genNew()); await p.fill('[data-f="name"]', 'م'); await p.selectOption('[data-f="sex"]', 'ذكر'); await p.fill('[data-f="age"]', '35'); await p.fill('[data-f="weight"]', '85'); await p.fill('[data-f="height"]', '175'); await p.press('[data-f="height"]', 'Tab');
-  await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 1 });
+  await require('./need48_helper')(p, 'goal', 2); await require('./need48_helper')(p, 'activity', 1);
   await p.evaluate(() => { DPApp.A.genStep(3); DPApp.A.genRevOk(); DPApp.A.genOpen(4); DPApp.A.genEs(5); }); await p.waitForSelector('select[data-gp]');
   const ems = await p.$$eval('[data-a="genEm"]', (x) => x.map((e) => e.textContent)), lu = ems.findIndex((t) => /غداء/.test(t)); if (lu >= 0) await p.click('[data-a="genEm"][data-v="' + lu + '"]');
   const gp = await p.$$eval('select[data-gp]', (x) => x.map((s) => [s.dataset.gp, [...s.querySelectorAll('optgroup option')].map((o) => o.textContent)])).then((L) => L.find((x) => x[1].length));

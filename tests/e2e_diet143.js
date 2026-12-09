@@ -6,7 +6,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 const URL = fileUrl(path.resolve(__dirname, '../admin.html'));
 const client = async (p, nm, extra) => {
   await p.evaluate(() => DPApp.A.genNew()); await p.fill('[data-f="name"]', nm); await p.selectOption('[data-f="sex"]', 'أنثى'); await p.fill('[data-f="age"]', '34'); await p.fill('[data-f="weight"]', '82'); await p.fill('[data-f="height"]', '163'); await p.press('[data-f="height"]', 'Tab');
-  await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 2 }); await p.waitForTimeout(100);
+  await require('./need48_helper')(p, 'goal', 2); await require('./need48_helper')(p, 'activity', 2); await p.waitForTimeout(100);
   if (extra) await p.evaluate(extra);
   await p.evaluate(() => { DPApp.A.genStep(3); DPApp.A.genRevOk(); DPApp.A.genStep(1); }); await p.waitForSelector('#gdx_sel');      // 2.47: «نوع النظام» في ① الاحتياج
 };

@@ -32,7 +32,7 @@ const probe = (p) => p.evaluate(() => {
   await p.reload(); await login(p); await p.waitForSelector('#hd .dwbtn'); s = await probe(p); assert.strictEqual(s.dw, 'dark'); assert.deepStrictEqual(s.btn, ['☀', 'true']); ok('اختيار الأخصائي يُحفظ على الجهاز ويبقى بعد إعادة الفتح');
   // شاشة البناء في الليلي: لوحة الجودة والجدول والحقول
   await p.evaluate(() => DPApp.A.genNew()); await p.fill('[data-f="name"]', 'منى أحمد'); await p.selectOption('[data-f="sex"]', 'أنثى'); await p.fill('[data-f="age"]', '32'); await p.fill('[data-f="weight"]', '82'); await p.fill('[data-f="height"]', '163'); await p.press('[data-f="height"]', 'Tab');
-  await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 2 }); await p.waitForTimeout(150);
+  await require('./need48_helper')(p, 'goal', 2); await require('./need48_helper')(p, 'activity', 2); await p.waitForTimeout(150);
   await p.evaluate(() => { DPApp.A.genStep(3); DPApp.A.genRevOk(); DPApp.A.genEqBuild(); DPApp.A.genOpen(4); DPApp.A.genEs(3); }); await p.waitForSelector('.genqual'); s = await probe(p);
   assert.deepStrictEqual(s.low, [], JSON.stringify(s.low)); const inp = await p.evaluate(() => { const e = document.querySelector('.eqtbl input'); const c = getComputedStyle(e); return [c.backgroundColor, c.color]; }); assert.deepStrictEqual(inp, ['rgb(19, 38, 58)', 'rgb(234, 241, 245)']);
   ok('الليلي في «البناء»: لوحة الجودة والجدول التركيبي بنصوص مقروءة، والحقول بسطح #13263A ونص فاتح');

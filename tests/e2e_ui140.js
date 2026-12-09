@@ -4,7 +4,7 @@ const { chromium, devices } = require('playwright'); const assert = require('ass
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 const URL = fileUrl(path.resolve(__dirname, '../admin.html'));
 const gen = async (p) => { await p.evaluate(() => DPApp.A.genNew()); await p.fill('[data-f="name"]', 'منى أحمد'); await p.selectOption('[data-f="sex"]', 'أنثى'); await p.fill('[data-f="age"]', '32'); await p.fill('[data-f="weight"]', '82'); await p.fill('[data-f="height"]', '163'); await p.press('[data-f="height"]', 'Tab');
-  await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 2 }); await p.waitForTimeout(100); await p.evaluate(() => { DPApp.A.genStep(3); DPApp.A.genRevOk(); DPApp.A.genEqBuild(); DPApp.A.genOpen(5); }); await p.waitForSelector('.genqual'); };      // 2.47: ملخص الجودة في المراجعة
+  await require('./need48_helper')(p, 'goal', 2); await require('./need48_helper')(p, 'activity', 2); await p.waitForTimeout(100); await p.evaluate(() => { DPApp.A.genStep(3); DPApp.A.genRevOk(); DPApp.A.genEqBuild(); DPApp.A.genOpen(5); }); await p.waitForSelector('.genqual'); };      // 2.47: ملخص الجودة في المراجعة
 (async () => {
   // ١ الأيقونات
   const src = fs.readFileSync(path.resolve(__dirname, '../src/icons_lucide.js'), 'utf8'), html = fs.readFileSync(path.resolve(__dirname, '../admin.html'), 'utf8');

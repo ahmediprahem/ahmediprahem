@@ -1,0 +1,16 @@
+/* 2.48: ① الاحتياج قرار صريح، الماكروز بالجرامات، التنويع بأصناف مختارة، يوم جديد بتوزيع مختلف */
+.f248row{align-items:end}
+.f248f.need select{border-color:var(--warn,#d99a1e)}
+.f248when{display:block;margin:-4px 0 10px}
+.f248wait{margin:14px 0 4px;padding:14px 16px;border-radius:14px;background:var(--g5-soft,rgba(18,168,142,.08));border:1px dashed var(--line,rgba(22,50,74,.18));font-size:15px}
+.f248mx input.f248g{width:84px}
+.f248hint{margin-top:6px}
+.f248v{margin:6px 0 2px;padding:8px 12px;border-radius:12px;background:var(--g5-soft,rgba(18,168,142,.06));grid-column:1/-1;width:100%}
+.f248v summary{cursor:pointer;font-weight:700;font-size:14px}
+.f248vl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;max-height:220px;overflow:auto}
+.f248vl label{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:400}
+.f248vl input{width:18px;height:18px;min-height:0}
+.f248add{display:inline-block;position:relative}
+.f248add>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
+.f248add>summary::-webkit-details-marker{display:none}
+.f248add[open]>span{display:flex;flex-direction:column;gap:6px;position:absolute;z-index:5;inset-inline-start:0;top:calc(100% + 6px);background:var(--card,#fff);padding:8px;border-radius:12px;box-shadow:0 10px 28px rgba(22,50,74,.16);min-width:230px}

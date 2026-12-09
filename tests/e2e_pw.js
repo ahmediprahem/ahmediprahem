@@ -7,7 +7,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
   const C = () => p.evaluate(() => JSON.parse(JSON.stringify(DPApp.S.clients.find((x) => x.code === DPApp.S.cur))));
   await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', 'نوال'); await p.selectOption('[data-f="sex"]', 'أنثى'); await p.fill('[data-f="age"]', '46'); await p.fill('[data-f="weight"]', '92'); await p.fill('[data-f="height"]', '160');
-  await p.selectOption('[data-f="activity"]', { index: 1 }); await p.selectOption('[data-f="goal"]', { index: 1 });
+  await require('./need48_helper')(p, 'activity', 1); await require('./need48_helper')(p, 'goal', 1);
   await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); c.conditions = ['سكري النوع الثاني', 'أمراض الكلى']; c.cuisine = 'eg'; c.meals = 5; DPApp.A.tab('pw'); });
   await p.waitForSelector('.pwtiles .pwt', { timeout: 20000 });
   const know = await p.textContent('.pw .pwcard'); assert(/تعرّف على العميل/.test(know) && /سكري النوع الثاني/.test(know) && /بعد العجز/.test(know)); ok('١ تعرّف على العميل: البيانات والحالة والسعرات (الحرق، الاحتياج، بعد العجز)');
