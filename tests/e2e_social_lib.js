@@ -6,7 +6,7 @@ const LIB = path.resolve(__dirname, '../worker/site/static/social/lib.json'), EN
 let n = 0; const ok = (m) => { n++; console.log('✔', m); };
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e)));
-  await p.route('https://lib.test/**', (r) => (r.request().url().endsWith('/x') ? r.fulfill({ body: '<!doctype html><html><body></body></html>', contentType: 'text/html' }) : r.fulfill({ path: LIB, contentType: 'application/json' })));
+  await p.route('https://lib.test/**', (r) => (r.request().url().endsWith('/zn160.json') ? r.fulfill({ status: 404, body: '' }) : r.request().url().endsWith('/x') ? r.fulfill({ body: '<!doctype html><html><body></body></html>', contentType: 'text/html' }) : r.fulfill({ path: LIB, contentType: 'application/json' })));
   await p.goto('https://lib.test/x'); await p.addScriptTag({ content: fs.readFileSync(ENG, 'utf8') });
   await p.evaluate(() => { SOC.url = () => 'https://lib.test/lib.json'; return SOC.load(); });
   const brand = { name: 'د. سارة أحمد', clinic: 'عيادة نبض للتغذية', handle: 'zenha.pro/nabd', ini: 'س' };
