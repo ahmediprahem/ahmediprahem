@@ -128,7 +128,8 @@ def build():
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="جدول السعرات الحرارية لجميع الأطعمة + PDF">
 <meta name="twitter:description" content="السعرات والبروتين والكربوهيدرات والدهون لـ%(n)d صنف، لكل 100 جم وللحصة الشائعة."><meta name="twitter:image" content="%(URL)simg/og-calorie-table.jpg">
 <meta name="theme-color" content="#F5FAF9">
-<link rel="icon" href="/img/mark.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/img/icon-180.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="/img/mark.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
+<link rel="icon" href="/img/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/img/icon-180.png"><link rel="manifest" href="/site.webmanifest">
 <script type="application/ld+json">%(LD)s</script>
 <style>%(CSS)s
 .wrap{width:min(1080px,100%% - 32px)}

@@ -182,7 +182,8 @@ HEAD = """<!doctype html>
 <meta name="twitter:image" content="https://www.zenhapro.com/img/{og}">
 <meta name="theme-color" content="#F5FAF9">
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
+<link rel="icon" href="/img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
 <link rel="manifest" href="/site.webmanifest">
 <script type="application/ld+json">{ld}</script>
