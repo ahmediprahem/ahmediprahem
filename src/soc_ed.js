@@ -2,7 +2,13 @@
 // شريط أدوات (نص، عناصر، صور، ألوان، هوية، صفحات)، تراجع وإعادة، حفظ تلقائي للمسودة، وتصدير JPG/ZIP/PDF/مشاركة.
 // كل ده عام على طبقات القالب، فنفس الكود يشتغل على الـ١٠٠ قالب وعلى التصميم الفاضي.
 var ED = null;
-var SOC_FONTS = [['Alexandria', 'Alexandria (عناوين زنها)'], ['Plex', 'IBM Plex (متن زنها)'], ['Lalezar', 'لاله‌زار'], ['Reem Kufi', 'ريم كوفي'], ['El Messiri', 'المسيري'], ['Marhey', 'مرحي'], ['Amiri', 'أميري'], ['Naskh', 'نوتو نسخ']];
+// 2.55 أشهر الخطوط العربية المجانية (OFL) متقسّمة مجموعات؛ الإضافية بتتحمّل عند الاختيار بس (SOC.XF في المحرك)
+var SOC_FONT_GROUPS = [
+  ['خطوط زنها', [['Alexandria', 'Alexandria (عناوين زنها)'], ['Plex', 'IBM Plex (متن زنها)']]],
+  ['عصرية للمتن والعناوين', [['Cairo', 'Cairo (القاهرة)'], ['Tajawal', 'Tajawal (تجوّل)'], ['Almarai', 'Almarai (المراعي)'], ['Noto Kufi', 'Noto Kufi (نوتو كوفي)'], ['Noto Sans', 'Noto Sans (نوتو سانس)'], ['Readex Pro', 'Readex Pro (ريدكس)'], ['Changa', 'Changa (تشانجا)'], ['Mada', 'Mada (مدى)'], ['Rubik', 'Rubik (روبيك)'], ['Vazirmatn', 'Vazirmatn (وزيرمتن)'], ['Zain', 'Zain (زين)'], ['Baloo Bhaijaan', 'Baloo Bhaijaan (بالو)'], ['Harmattan', 'Harmattan (هرمتان)']]],
+  ['عناوين مميزة', [['Lalezar', 'لاله‌زار'], ['Reem Kufi', 'ريم كوفي'], ['El Messiri', 'المسيري'], ['Marhey', 'مرحي'], ['Lemonada', 'Lemonada (ليموناضة)'], ['Kufam', 'Kufam (كوفام)'], ['Rakkas', 'Rakkas (رقّاص)'], ['Jomhuria', 'Jomhuria (جمهورية)'], ['Katibeh', 'Katibeh (كتيبة)'], ['Mirza', 'Mirza (ميرزا)']]],
+  ['نسخ ورقعة', [['Amiri', 'أميري'], ['Naskh', 'نوتو نسخ'], ['Scheherazade', 'Scheherazade (شهرزاد)'], ['Lateef', 'Lateef (لطيف)'], ['Markazi', 'Markazi (مركزي)'], ['Aref Ruqaa', 'Aref Ruqaa (عارف رقعة)']]]];
+var SOC_FONTS = [].concat.apply([], SOC_FONT_GROUPS.map(function (g) { return g[1]; }));
 var SOC_TOOLS = [['text', 'نص', 'M4 6V4h16v2 M12 4v16 M9 20h6'], ['el', 'العناصر', 'M4 4h7v7H4z M17.5 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z M4 20l3.5-6 3.5 6z M14 14h7v7h-7z'], ['img', 'صور', 'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15 9h.1'], ['col', 'الألوان', 'M20 13q-5-2-5 2t-4 6A9 9 0 1 1 21 11q0 2-1 2z M7 10h.1m4-4h.1m5 2h.1'], ['brand', 'الهوية', 'M12 3l7 4v5c0 4-3 7.5-7 9-4-1.5-7-5-7-9V7z'], ['pages', 'الصفحات', 'M8 3h11v15H8z M5 6v15h11'], ['ai', 'اكتب موضوعك', 'm12 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2z']];
 function sedI(p, c) { return '<svg class="sedi' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"/></svg>'; }
 function sedMob() { return window.matchMedia && window.matchMedia('(max-width: 899px)').matches; }
@@ -82,7 +88,7 @@ function sedPanelText() { var L = ED.sel && sedL(ED.sel), pg = sedPage(), h = ''
       + (ro ? '<p class="sedhint">بيتملى من «الهوية». غيّره من تبويب الهوية.</p>' : '<textarea id="sedta" data-sedt="text" rows="3" aria-label="نص ' + esc(sedLabel(L)) + '">' + esc(sedPlain(L)) + '</textarea>'
         + '<label class="sedrow"><span>تمييز كلمة</span><input data-sedt="hl" value="' + esc(sedHl(L)) + '" placeholder="جزء من النص يتلوّن تحته" aria-label="الكلمة المميزة"></label>')
       + '<p class="sedwarn" id="sedover"' + (b.lo.over ? '' : ' hidden') + '>⚠ النص أطول من المساحة المحددة له (' + SOC.ar(L.lines || 1) + ' سطر). قصّره، أو <button type="button" class="soclink" data-a="sedFit">صغّر الخط ليناسب</button>.</p></div>'
-      + '<div class="sedf"><label class="sedrow"><span>الخط</span><select data-sedt="f">' + SOC_FONTS.map(function (f) { return '<option value="' + f[0] + '"' + (L.f === f[0] ? ' selected' : '') + '>' + f[1] + '</option>'; }).join('') + '</select></label>'
+      + '<div class="sedf"><label class="sedrow"><span>الخط</span><select data-sedt="f">' + SOC_FONT_GROUPS.map(function (g) { return '<optgroup label="' + g[0] + '">' + g[1].map(function (f) { return '<option value="' + f[0] + '"' + (L.f === f[0] ? ' selected' : '') + '>' + f[1] + '</option>'; }).join('') + '</optgroup>'; }).join('') + (SOC_FONTS.some(function (f) { return f[0] === L.f; }) ? '' : '<option value="' + esc(L.f || 'Plex') + '" selected>' + esc(L.f || 'Plex') + '</option>') + '</select></label>'
       + '<div class="sedrow"><span>الحجم</span><button type="button" class="sedib sm" data-a="sedSize" data-v="-1" aria-label="صغّر">−</button><input type="number" data-sedt="s" min="10" max="400" value="' + Math.round(L.s) + '" aria-label="حجم الخط"><button type="button" class="sedib sm" data-a="sedSize" data-v="1" aria-label="كبّر">+</button>'
       + '<button type="button" class="sedib sm' + (L.wt >= 700 ? ' on' : '') + '" data-a="sedBold" aria-pressed="' + (L.wt >= 700) + '" aria-label="عريض"><b>ع</b></button></div>'
       + '<div class="sedrow"><span>المحاذاة</span>' + [['right', 'يمين', 'M21 6H3 M21 12H9 M21 18H6'], ['center', 'وسط', 'M21 6H3 M17 12H7 M19 18H5'], ['left', 'شمال', 'M21 6H3 M15 12H3 M18 18H3']].map(function (a) { return '<button type="button" class="sedib sm' + (L.al === a[0] ? ' on' : '') + '" data-a="sedSet" data-v="al|' + a[0] + '" aria-pressed="' + (L.al === a[0]) + '" aria-label="' + a[1] + '">' + sedI(a[2]) + '</button>'; }).join('') + '</div>'
@@ -252,7 +258,8 @@ document.addEventListener('input', function (e) { if (!ED) return; var t = e.tar
 });
 document.addEventListener('change', function (e) { if (!ED) return; var t = e.target, L = ED.sel && sedL(ED.sel);
   if (t.getAttribute('data-sedc')) { var k = t.getAttribute('data-sedc'); if (k === 'pagebg') sedPage().bg = t.value; else if (L) L[k] = t.value; sedChanged(); sedPanel(); return; }
-  if (t.getAttribute('data-sedt') === 'f' && L) { L.f = t.value; (L.runs || []).forEach(function (r) { delete r.f; }); sedChanged(); sedPanel(); return; }
+  if (t.getAttribute('data-sedt') === 'f' && L) { var fam = t.value; L.f = fam; L.wt = SOC.nearWt(fam, L.wt || 400); (L.runs || []).forEach(function (r) { delete r.f; if (r.wt) r.wt = SOC.nearWt(fam, r.wt); }); sedChanged(); sedPanel();
+    if (SOC.XF[fam] && SOC.xf[fam] !== 2) { sedMsg('بيتحمّل خط ' + fam + '…'); SOC.useFont(fam).then(function (ok) { if (!ok) sedMsg('⚠ تعذّر تحميل الخط. اتأكد من الاتصال وجرّب تاني', 1); else if (ED) { var m = $('#sedmsg'); if (m && !m.classList.contains('bad')) m.hidden = true; sedDraw(); sedPagesDraw(); } }); } return; }
   if (t.getAttribute('data-sedb') === 'logo') { sedChanged(); return; }
   if (t.id === 'sedright') { socLSs('soc_rights', t.checked ? 1 : 0); return; }
   if (t.getAttribute('data-sedup') && t.files && t.files[0]) { if (!socLS('soc_rights', 0)) { sedMsg('أكّد الأول إن الصورة ملكك أو معاك حق استخدامها.', 1); t.value = ''; return; } sedImgFile(t.files[0], function (src, w, h) { var L2 = ED.sel && sedL(ED.sel);

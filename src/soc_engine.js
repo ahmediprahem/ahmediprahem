@@ -49,7 +49,9 @@
     if (k === 'lined') { g.fillStyle = 'rgba(0,0,0,.05)'; for (var ly = 75; ly < h; ly += 77) g.fillRect(x, y + ly, w, 2); }
   }
   // ---------- الصور: رسومات SVG بألوان الهوية، وصور الأخصائي
-  SOC.svgSrc = function (i, pal) { var s = SOC.lib.svgs[i] || ''; return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.replace(/\{([a-z0-9]+)\}/g, function (m, k) { return tok(pal, k) || '#000'; })); };
+  // 2.55 عناصر إضافية (src/soc_xel_data.js) بمفتاح نصي 'x:<id>' بدل رقم في lib.svgs
+  SOC.XEL = {}; if (typeof SOC_XEL_DATA !== 'undefined') ['sh', 'ic', 'orn'].forEach(function (k) { SOC_XEL_DATA[k].forEach(function (e) { SOC.XEL[e[0]] = e[2]; }); });
+  SOC.svgSrc = function (i, pal) { var s = (typeof i === 'string' ? SOC.XEL[i.slice(2)] : SOC.lib.svgs[i]) || ''; return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.replace(/\{([a-z0-9]+)\}/g, function (m, k) { return tok(pal, k) || '#000'; })); };
   SOC.image = function (src) { var im = SOC.imgs[src]; if (im) return im; im = new Image(); im.decoding = 'async'; im.onload = function () { im._ok = 1; if (SOC.onImg) SOC.onImg(); }; im.onerror = function () { im._bad = 1; }; im.src = src; SOC.imgs[src] = im; var ks = Object.keys(SOC.imgs); if (ks.length > 600) delete SOC.imgs[ks[0]]; return im; };
   // ---------- النص: أجزاء → كلمات → أسطر (التفاف عربي يطابق المتصفح)
   function font(L, r) { return (r.wt || L.wt || 400) + ' ' + (r.s || L.s) + 'px "' + (r.f || L.f || 'Plex') + '"'; }
@@ -59,6 +61,24 @@
   function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
   SOC.ar = ar;
   var MC = null; function mg() { return MC || (MC = document.createElement('canvas').getContext('2d')); }
+  // 2.55 خطوط عربية إضافية مجانية (رخصة OFL، الملفات في /social/fonts/ والرخصة OFL.txt جنبها): مش جوه lib.json،
+  // كل عائلة بتتحمّل لوحدها أول ما تتختار أو أول ما تصميم يستخدمها، بـ fetch ثم FontFace (السياسة font-src data: بس، فمفيش url())
+  SOC.XF = {"Cairo":{"v":[200,1000],"f":[["cairo-arabic-wght-normal.woff2","200 1000","a"],["cairo-latin-wght-normal.woff2","200 1000","l"]]},"Noto Kufi":{"v":[100,900],"f":[["noto-kufi-arabic-arabic-wght-normal.woff2","100 900","a"],["noto-kufi-arabic-latin-wght-normal.woff2","100 900","l"]]},"Readex Pro":{"v":[160,700],"f":[["readex-pro-arabic-wght-normal.woff2","160 700","a"],["readex-pro-latin-wght-normal.woff2","160 700","l"]]},"Noto Sans":{"v":[100,900],"f":[["noto-sans-arabic-arabic-wght-normal.woff2","100 900","a"],["noto-sans-arabic-latin-wght-normal.woff2","100 900","l"]]},"Changa":{"v":[200,800],"f":[["changa-arabic-wght-normal.woff2","200 800","a"],["changa-latin-wght-normal.woff2","200 800","l"]]},"Mada":{"v":[200,900],"f":[["mada-arabic-wght-normal.woff2","200 900","a"],["mada-latin-wght-normal.woff2","200 900","l"]]},"Rubik":{"v":[300,900],"f":[["rubik-arabic-wght-normal.woff2","300 900","a"],["rubik-latin-wght-normal.woff2","300 900","l"]]},"Baloo Bhaijaan":{"v":[400,800],"f":[["baloo-bhaijaan-2-arabic-wght-normal.woff2","400 800","a"],["baloo-bhaijaan-2-latin-wght-normal.woff2","400 800","l"]]},"Vazirmatn":{"v":[100,900],"f":[["vazirmatn-arabic-wght-normal.woff2","100 900","a"],["vazirmatn-latin-wght-normal.woff2","100 900","l"]]},"Kufam":{"v":[400,900],"f":[["kufam-arabic-wght-normal.woff2","400 900","a"],["kufam-latin-wght-normal.woff2","400 900","l"]]},"Lemonada":{"v":[300,700],"f":[["lemonada-arabic-wght-normal.woff2","300 700","a"],["lemonada-latin-wght-normal.woff2","300 700","l"]]},"Markazi":{"v":[400,700],"f":[["markazi-text-arabic-wght-normal.woff2","400 700","a"],["markazi-text-latin-wght-normal.woff2","400 700","l"]]},"Tajawal":{"w":[400,700,800],"f":[["tajawal-arabic-400-normal.woff2","400","a"],["tajawal-latin-400-normal.woff2","400","l"],["tajawal-arabic-700-normal.woff2","700","a"],["tajawal-latin-700-normal.woff2","700","l"],["tajawal-arabic-800-normal.woff2","800","a"],["tajawal-latin-800-normal.woff2","800","l"]]},"Almarai":{"w":[400,700,800],"f":[["almarai-arabic-400-normal.woff2","400","a"],["almarai-latin-400-normal.woff2","400","l"],["almarai-arabic-700-normal.woff2","700","a"],["almarai-latin-700-normal.woff2","700","l"],["almarai-arabic-800-normal.woff2","800","a"],["almarai-latin-800-normal.woff2","800","l"]]},"Zain":{"w":[400,700,800],"f":[["zain-arabic-400-normal.woff2","400","a"],["zain-latin-400-normal.woff2","400","l"],["zain-arabic-700-normal.woff2","700","a"],["zain-latin-700-normal.woff2","700","l"],["zain-arabic-800-normal.woff2","800","a"],["zain-latin-800-normal.woff2","800","l"]]},"Rakkas":{"w":[400],"f":[["rakkas-arabic-400-normal.woff2","400","a"],["rakkas-latin-400-normal.woff2","400","l"]]},"Jomhuria":{"w":[400],"f":[["jomhuria-arabic-400-normal.woff2","400","a"],["jomhuria-latin-400-normal.woff2","400","l"]]},"Katibeh":{"w":[400],"f":[["katibeh-arabic-400-normal.woff2","400","a"],["katibeh-latin-400-normal.woff2","400","l"]]},"Scheherazade":{"w":[400,700],"f":[["scheherazade-new-arabic-400-normal.woff2","400","a"],["scheherazade-new-latin-400-normal.woff2","400","l"],["scheherazade-new-arabic-700-normal.woff2","700","a"],["scheherazade-new-latin-700-normal.woff2","700","l"]]},"Lateef":{"w":[400,700],"f":[["lateef-arabic-400-normal.woff2","400","a"],["lateef-latin-400-normal.woff2","400","l"],["lateef-arabic-700-normal.woff2","700","a"],["lateef-latin-700-normal.woff2","700","l"]]},"Harmattan":{"w":[400,700],"f":[["harmattan-arabic-400-normal.woff2","400","a"],["harmattan-latin-400-normal.woff2","400","l"],["harmattan-arabic-700-normal.woff2","700","a"],["harmattan-latin-700-normal.woff2","700","l"]]},"Aref Ruqaa":{"w":[400,700],"f":[["aref-ruqaa-arabic-400-normal.woff2","400","a"],["aref-ruqaa-latin-400-normal.woff2","400","l"],["aref-ruqaa-arabic-700-normal.woff2","700","a"],["aref-ruqaa-latin-700-normal.woff2","700","l"]]},"Mirza":{"w":[400,700],"f":[["mirza-arabic-400-normal.woff2","400","a"],["mirza-latin-400-normal.woff2","400","l"],["mirza-arabic-700-normal.woff2","700","a"],["mirza-latin-700-normal.woff2","700","l"]]}};
+  var XR = { a: 'U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+0660-0669', l: 'U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212' };
+  SOC.xf = {}; var XP = {};
+  SOC.fontUrl = function (fn) { return SOC.url().replace(/[^/]*$/, '') + 'fonts/' + fn; };
+  SOC.useFont = function (fam) {
+    var X = SOC.XF[fam]; if (!X || SOC.xf[fam] === 2) return Promise.resolve(true); if (XP[fam]) return XP[fam]; SOC.xf[fam] = 1;
+    XP[fam] = Promise.all(X.f.map(function (f) { return fetch(SOC.fontUrl(f[0])).then(function (r) { if (!r.ok) throw new Error('font ' + r.status); return r.arrayBuffer(); }).then(function (buf) {
+      var ff = new FontFace(fam, buf, { weight: f[1], unicodeRange: XR[f[2]], display: 'block' }); document.fonts.add(ff); return ff.load(); }); }))
+      .then(function () { SOC.xf[fam] = 2; MW = {}; MT = {}; if (SOC.onImg) SOC.onImg(); return true; }, function () { SOC.xf[fam] = 3; XP[fam] = null; return false; });
+    return XP[fam];
+  };
+  // الخط جاهز للرسم؟ (لو لأ بيبدأ تحميله، والرسم بيتعاد لما يخلص)
+  SOC.fontOk = function (fam) { if (!SOC.XF[fam] || SOC.xf[fam] >= 2) return true; if (!SOC.xf[fam]) SOC.useFont(fam); return false; };
+  function layerFams(L) { var o = {}; if (L.k !== 'text') return []; o[L.f || 'Plex'] = 1; (L.runs || []).forEach(function (r) { if (r.f) o[r.f] = 1; }); return Object.keys(o); }
+  // أقرب وزن متاح للخطوط اللي أوزانها ثابتة (رقّاص وجمهورية وكتيبة وزن واحد)
+  SOC.nearWt = function (fam, wt) { var X = SOC.XF[fam]; if (!X) return wt; if (X.v) return Math.max(X.v[0], Math.min(X.v[1], wt)); return X.w.reduce(function (b, w) { return Math.abs(w - wt) < Math.abs(b - wt) ? w : b; }, X.w[0]); };
   var MW = {}; function mw(g, f, t) { var k = f + '|' + t, v = MW[k]; if (v == null) { g.font = f; v = MW[k] = g.measureText(t).width; } return v; }
   var MT = {}; function metr(f) { var m = MT[f]; if (m) return m; var g = mg(); g.font = f; var q = g.measureText('مثال'); return (MT[f] = { A: q.fontBoundingBoxAscent || 0.8 * parseFloat(f.split(' ')[1]), D: q.fontBoundingBoxDescent || 0.3 * parseFloat(f.split(' ')[1]) }); }
   SOC.layout = function (L, ctx) {
@@ -114,17 +134,61 @@
     else if (bd && bd.sides) { bd.sides.forEach(function (s, i) { if (!s) return; g.fillStyle = SOC.col(s[1], P) || '#000'; var t = s[0]; if (s[2]) { g.save(); g.strokeStyle = g.fillStyle; g.lineWidth = t; g.setLineDash([t * 3, t * 2]); g.beginPath(); if (i === 0 || i === 2) { var yy = i === 0 ? y + t / 2 : y + h - t / 2; g.moveTo(x, yy); g.lineTo(x + w, yy); } else { var xx = i === 1 ? x + w - t / 2 : x + t / 2; g.moveTo(xx, y); g.lineTo(xx, y + h); } g.stroke(); g.restore(); return; }
       if (i === 0) g.fillRect(x, y, w, t); if (i === 1) g.fillRect(x + w - t, y, t, h); if (i === 2) g.fillRect(x, y + h - t, w, t); if (i === 3) g.fillRect(x, y, t, h); }); }
   }
+  // ---------- 2.55 إطارات الصور (أشكال قص وإطارات جاهزة) والخطوط والفواصل
+  SOC.MASKS = { circle: 'M50 0a50 50 0 1 1 0 100a50 50 0 1 1 0-100z', arch: 'M0 100V50a50 50 0 0 1 100 0v50z', archin: 'M0 0h100v100H0V60a50 50 0 0 0 0 0z',
+    heart: 'M50 96L9 55C-6 39 3 8 27 8c11 0 18 6 23 13 5-7 12-13 23-13 24 0 33 31 18 47z', star: 'M50 2l14 31 34 4-25 23 7 34-30-17-30 17 7-34L2 37l34-4z',
+    hex: 'M25 3h50l25 47-25 47H25L0 50z', diamond: 'M50 0l50 50-50 50L0 50z', oct: 'M30 0h40l30 30v40l-30 30H30L0 70V30z', drop: 'M50 0C50 0 95 45 95 66a45 34 0 0 1-90 0C5 45 50 0 50 0z',
+    blob1: 'M78 18c12 11 18 30 12 47S66 94 47 95 9 84 5 63 12 22 30 11s36-4 48 7z', blob2: 'M70 8c16 6 27 24 25 42s-10 38-28 44-40 0-52-15S2 42 12 25 54 2 70 8z',
+    leaf: 'M0 100C0 40 40 0 100 0c0 60-40 100-100 100z', pill: 'M25 0h50a25 25 0 0 1 0 100H25A25 25 0 0 1 25 0z', tri: 'M50 0l50 100H0z', cloud: 'M25 90a24 24 0 0 1-4-48 30 30 0 0 1 58-6 26 26 0 0 1-3 54z' };
+  var FRM = { polaroid: [0.06, 0.06, 0.06, 0.22], phone: [0.05, 0.035, 0.05, 0.035], tablet: [0.06, 0.06, 0.06, 0.06], browser: [0, 0.1, 0, 0], film: [0.04, 0.16, 0.04, 0.16], stamp: [0.08, 0.08, 0.08, 0.08], card: [0.035, 0.035, 0.035, 0.035], tape: [0, 0, 0, 0], torn: [0, 0, 0, 0] };
+  function frameIn(L, x, y, w, h) { var f = FRM[L.frm]; if (!f) return { x: x, y: y, w: w, h: h }; var m = Math.min(w, h); return { x: x + f[0] * m, y: y + f[1] * (L.frm === 'browser' || L.frm === 'film' ? h : m), w: w - (f[0] + f[2]) * m, h: h - (L.frm === 'browser' || L.frm === 'film' ? (f[1] + f[3]) * h : (f[1] + f[3]) * m) }; }
+  function clipTo(g, L, x, y, w, h) { if (L.mask && SOC.MASKS[L.mask]) { var p = new Path2D(); p.addPath(new Path2D(SOC.MASKS[L.mask]), new DOMMatrix([w / 100, 0, 0, h / 100, x, y])); g.clip(p); return; }
+    if (L.frm === 'torn') { var q = new Path2D(), n = 26, j; q.moveTo(x, y + h * 0.02); for (j = 1; j <= n; j++) q.lineTo(x + w * j / n, y + h * (j % 2 ? 0.0 : 0.035)); for (j = 1; j <= n; j++) q.lineTo(x + w - w * j / n, y + h - h * (j % 2 ? 0.0 : 0.035)); q.closePath(); g.clip(q); return; }
+    rr(g, x, y, w, h, L.frm === 'phone' ? Math.min(w, h) * 0.09 : L.frm === 'browser' ? [0, 0, Math.min(w, h) * 0.03, Math.min(w, h) * 0.03] : L.rad || 0); g.clip(); }
+  function placeholder(g, x, y, w, h) { var gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#CFE6F7'); gr.addColorStop(1, '#EAF5FC'); g.fillStyle = gr; g.fillRect(x, y, w, h);
+    g.fillStyle = '#fff'; var cx = x + w * 0.62, cy = y + h * 0.26, r = Math.min(w, h) * 0.07; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.arc(cx + r * 1.1, cy + r * 0.2, r * 0.8, 0, 7); g.arc(cx - r * 1.1, cy + r * 0.3, r * 0.7, 0, 7); g.fill();
+    g.fillStyle = '#C9DB8E'; g.beginPath(); g.moveTo(x, y + h * 0.7); g.bezierCurveTo(x + w * 0.3, y + h * 0.55, x + w * 0.6, y + h * 0.75, x + w, y + h * 0.62); g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.fill();
+    g.fillStyle = '#8FA33B'; g.beginPath(); g.moveTo(x, y + h * 0.82); g.bezierCurveTo(x + w * 0.35, y + h * 0.7, x + w * 0.7, y + h * 0.9, x + w, y + h * 0.78); g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.fill(); }
+  function frameBack(g, L, P, x, y, w, h, fr, k) { var m = Math.min(w, h), f = L.frm; g.save();
+    if (f === 'polaroid' || f === 'card' || f === 'stamp') { g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = m * 0.04 * k; g.shadowOffsetY = m * 0.015 * k; g.fillStyle = SOC.col(L.fill, P) || '#fff';
+      if (f === 'stamp') { var p = new Path2D(), r = m * 0.022, st = r * 2.4, i, n; p.rect(x, y, w, h); g.fill(p); noShadow(g); g.globalCompositeOperation = 'destination-out'; n = Math.floor(w / st); for (i = 0; i <= n; i++) { g.beginPath(); g.arc(x + i * w / n, y, r, 0, 7); g.arc(x + i * w / n, y + h, r, 0, 7); g.fill(); } n = Math.floor(h / st); for (i = 0; i <= n; i++) { g.beginPath(); g.arc(x, y + i * h / n, r, 0, 7); g.arc(x + w, y + i * h / n, r, 0, 7); g.fill(); } }
+      else { rr(g, x, y, w, h, f === 'card' ? m * 0.03 : m * 0.01); g.fill(); } }
+    else if (f === 'phone' || f === 'tablet') { g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = m * 0.04 * k; g.fillStyle = SOC.col(L.fill, P) || '#111418'; rr(g, x, y, w, h, m * (f === 'phone' ? 0.13 : 0.07)); g.fill(); }
+    else if (f === 'browser') { g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = m * 0.04 * k; g.fillStyle = SOC.col(L.fill, P) || '#E9EDF2'; rr(g, x, y, w, h, m * 0.03); g.fill(); noShadow(g);
+      ['#FF5F57', '#FEBC2E', '#28C840'].forEach(function (c, i) { g.fillStyle = c; g.beginPath(); g.arc(x + h * 0.05 + i * h * 0.045, y + h * 0.05, h * 0.014, 0, 7); g.fill(); }); g.fillStyle = '#fff'; rr(g, x + w * 0.25, y + h * 0.025, w * 0.5, h * 0.05, h * 0.025); g.fill(); }
+    else if (f === 'film') { g.fillStyle = '#121212'; g.fillRect(x, y, w, h); g.fillStyle = '#F2EEE6'; var hw = h * 0.05, gap = hw * 1.9, n2 = Math.floor(w / gap); for (var j = 0; j < n2; j++) { rr(g, x + j * gap + gap * 0.3, y + h * 0.045, hw, h * 0.07, hw * 0.2); g.fill(); rr(g, x + j * gap + gap * 0.3, y + h * 0.885, hw, h * 0.07, hw * 0.2); g.fill(); } }
+    g.restore(); }
+  function frameFront(g, L, P, x, y, w, h, fr) { var m = Math.min(w, h);
+    if (L.frm === 'phone') { g.fillStyle = '#111418'; rr(g, x + w * 0.36, fr.y + h * 0.012, w * 0.28, h * 0.03, h * 0.015); g.fill(); }
+    if (L.frm === 'tape' || L.frm === 'polaroid') { g.save(); g.fillStyle = 'rgba(245,232,190,.82)'; [[x + w * 0.5, y, 0]].concat(L.frm === 'tape' ? [[x + w * 0.04, y + h * 0.04, -45], [x + w * 0.96, y + h * 0.96, -45]] : []).forEach(function (t) { g.save(); g.translate(t[0], t[1]); g.rotate((t[2] || -4) * Math.PI / 180); g.fillRect(-m * 0.14, -m * 0.035, m * 0.28, m * 0.07); g.restore(); }); g.restore(); } }
+  // خطوط وفواصل مرسومة بالمحرك نفسه (حادة في أي مقاس): أفقي لو العرض أكبر، رأسي لو الطول أكبر
+  SOC.LINES = ['solid', 'dash', 'dot', 'dashdot', 'double', 'wave', 'zig', 'arrow', 'arrow2', 'fade', 'round'];
+  function drawLine(g, L, P, x, y, w, h) { var hz = w >= h, len = hz ? w : h, t = L.lw || 8, c = SOC.col(L.c || '@a1', P) || '#000', st = L.ln || 'solid';
+    g.save(); if (hz) g.translate(x, y + h / 2); else { g.translate(x + w / 2, y); g.rotate(Math.PI / 2); }
+    g.strokeStyle = c; g.fillStyle = c; g.lineWidth = t; g.lineCap = st === 'dot' || st === 'round' ? 'round' : 'butt'; g.beginPath();
+    if (st === 'dash') g.setLineDash([t * 3, t * 2]); if (st === 'dot') g.setLineDash([0.01, t * 2.2]); if (st === 'dashdot') g.setLineDash([t * 4, t * 1.6, 0.01, t * 1.6]);
+    var s0 = st === 'dot' || st === 'round' ? t / 2 : 0;
+    if (st === 'double') { g.lineWidth = t / 2; g.moveTo(0, -t * 0.75); g.lineTo(len, -t * 0.75); g.moveTo(0, t * 0.75); g.lineTo(len, t * 0.75); g.stroke(); }
+    else if (st === 'wave' || st === 'zig') { var A = t * 1.6, P2 = t * 6, n = Math.max(1, Math.round(len / P2)), pw = len / n; g.lineJoin = 'round'; g.lineCap = 'round'; g.moveTo(t / 2, 0);
+      for (var i = 0; i < n; i++) { var x0 = i * pw; if (st === 'wave') g.bezierCurveTo(x0 + pw * 0.25, -A * 1.3, x0 + pw * 0.25, -A * 1.3, x0 + pw * 0.5, 0), g.bezierCurveTo(x0 + pw * 0.75, A * 1.3, x0 + pw * 0.75, A * 1.3, x0 + pw, 0); else g.lineTo(x0 + pw * 0.25, -A), g.lineTo(x0 + pw * 0.75, A), g.lineTo(x0 + pw, 0); } g.stroke(); }
+    else if (st === 'fade') { var gr = g.createLinearGradient(0, 0, len, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.strokeStyle = gr; g.moveTo(0, 0); g.lineTo(len, 0); g.stroke(); }
+    else { var a = st === 'arrow' || st === 'arrow2', ah = t * 3.2; g.moveTo(st === 'arrow2' ? ah : s0, 0); g.lineTo(a ? len - ah : len - s0, 0); g.stroke(); g.setLineDash([]);
+      if (a) { g.beginPath(); g.moveTo(len, 0); g.lineTo(len - ah * 1.2, -ah * 0.8); g.lineTo(len - ah * 1.2, ah * 0.8); g.fill(); } if (st === 'arrow2') { g.beginPath(); g.moveTo(0, 0); g.lineTo(ah * 1.2, -ah * 0.8); g.lineTo(ah * 1.2, ah * 0.8); g.fill(); } }
+    g.restore(); }
   SOC.drawLayer = function (g, L, ctx) {
-    if (L.hide || (L.guide && !ctx.guides)) return; var P = ctx.pal, k = ctx.k || 1, lo = L.k === 'text' ? SOC.layout(L, ctx) : null, x = lo ? lo.x : L.x, y = lo ? lo.y : L.y, w = lo ? lo.w : L.w, h = lo ? lo.h : L.h;
+    if (L.hide || (L.guide && !ctx.guides)) return; if (L.k === 'text' && !layerFams(L).every(SOC.fontOk)) ctx.pending = 1; var P = ctx.pal, k = ctx.k || 1, lo = L.k === 'text' ? SOC.layout(L, ctx) : null, x = lo ? lo.x : L.x, y = lo ? lo.y : L.y, w = lo ? lo.w : L.w, h = lo ? lo.h : L.h;
     g.save(); if (L.o != null && L.o < 1) g.globalAlpha *= L.o;
     if (L.r) { var cx = x + w / 2, cy = y + h / 2; g.translate(cx, cy); g.rotate(L.r * Math.PI / 180); g.translate(-cx, -cy); }
     if (L.flip) { g.translate(x + w / 2, 0); g.scale(-1, 1); g.translate(-(x + w / 2), 0); }
     if (L.k === 'box') boxPaint(g, L, P, x, y, w, h, k);
-    else if (L.k === 'svg') { var im = SOC.image(SOC.svgSrc(L.svg, P)); if (im._ok) g.drawImage(im, x, y, w, h); else ctx.pending = 1; }
-    else if (L.k === 'img') { var pic = SOC.image(L.src); if (L.fill || L.bd) boxPaint(g, { fill: L.fill, rad: L.rad }, P, x, y, w, h, k);
-      if (pic._ok) { g.save(); rr(g, x, y, w, h, L.rad || 0); g.clip(); var c = L.crop || { z: 1, ox: 0.5, oy: 0.5 }, iw = pic.naturalWidth, ih = pic.naturalHeight, s = (L.fit === 'contain' ? Math.min(w / iw, h / ih) : Math.max(w / iw, h / ih)) * (c.z || 1), dw = iw * s, dh = ih * s;
-        g.drawImage(pic, x + (w - dw) * (c.ox == null ? 0.5 : c.ox), y + (h - dh) * (c.oy == null ? 0.5 : c.oy), dw, dh); g.restore(); } else ctx.pending = 1;
-      if (L.bd) boxPaint(g, { bd: L.bd, rad: L.rad }, P, x, y, w, h, k); }
+    else if (L.k === 'svg') { var im = SOC.image(SOC.svgSrc(L.svg, L.c ? Object.assign({}, P, { a1: SOC.col(L.c, P) }) : P)); if (im._ok) g.drawImage(im, x, y, w, h); else ctx.pending = 1; }
+    else if (L.k === 'img') { var fr = frameIn(L, x, y, w, h); if (L.frm) frameBack(g, L, P, x, y, w, h, fr, k); else if (L.fill || L.bd) boxPaint(g, { fill: L.fill, rad: L.rad }, P, x, y, w, h, k);
+      var pic = L.src ? SOC.image(L.src) : null; g.save(); clipTo(g, L, fr.x, fr.y, fr.w, fr.h);
+      if (!pic) placeholder(g, fr.x, fr.y, fr.w, fr.h);
+      else if (pic._ok) { var c = L.crop || { z: 1, ox: 0.5, oy: 0.5 }, iw = pic.naturalWidth, ih = pic.naturalHeight, s = (L.fit === 'contain' ? Math.min(fr.w / iw, fr.h / ih) : Math.max(fr.w / iw, fr.h / ih)) * (c.z || 1), dw = iw * s, dh = ih * s;
+        g.drawImage(pic, fr.x + (fr.w - dw) * (c.ox == null ? 0.5 : c.ox), fr.y + (fr.h - dh) * (c.oy == null ? 0.5 : c.oy), dw, dh); } else ctx.pending = 1;
+      g.restore(); if (L.frm) frameFront(g, L, P, x, y, w, h, fr); if (L.bd) boxPaint(g, { bd: L.bd, rad: L.rad }, P, x, y, w, h, k); }
+    else if (L.k === 'line') drawLine(g, L, P, x, y, w, h);
     else if (L.k === 'text') {
       var logo = L.role === 'logo' && ctx.brand && ctx.brand.logo; if (L.fill || L.bd || L.sh || L.pat) boxPaint(g, L, P, x, y, w, h, k);
       if (logo) { var li = SOC.image(ctx.brand.logo); if (li._ok) { g.save(); rr(g, x, y, w, h, L.rad); g.clip(); g.fillStyle = '#fff'; g.fillRect(x, y, w, h); var s2 = Math.min(w / li.naturalWidth, h / li.naturalHeight) * 0.86; g.drawImage(li, x + (w - li.naturalWidth * s2) / 2, y + (h - li.naturalHeight * s2) / 2, li.naturalWidth * s2, li.naturalHeight * s2); g.restore(); } else { ctx.pending = 1; drawText(g, L, ctx, P, lo); } }
@@ -144,7 +208,8 @@
   SOC.renderPage = function (page, ctx, scale) {
     var c = document.createElement('canvas'); c.width = Math.round(page.w * scale); c.height = Math.round(page.h * scale); var g = c.getContext('2d'), tries = 0;
     var ctx2 = Object.assign({}, ctx, { k: scale });
-    return document.fonts.ready.then(function () { return new Promise(function (res) {
+    var fams = {}; (page.L || []).forEach(function (L) { layerFams(L).forEach(function (f) { fams[f] = 1; }); });
+    return Promise.all(Object.keys(fams).map(SOC.useFont)).then(function () { return document.fonts.ready; }).then(function () { return new Promise(function (res) {
       (function go() { var ok = SOC.drawPage(g, page, ctx2); if (ok || tries++ > 60) res(c); else setTimeout(go, 50); })();
     }); });
   };
