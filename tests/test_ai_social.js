@@ -29,16 +29,10 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   // 4) «اقتراح تاني» (alt) طلب مختلف مش من الذاكرة المؤقتة
   out = { ok: true, fields: { p0_a: 'عنوان أول', p0_b: 'خطوة', p0_c: 'خطوة', p0_d: 'خطوة' } }; const a = await call({ topic: 'فطار سريع', fields, alt: 1 }); out.fields.p0_a = 'عنوان تاني'; const b = await call({ topic: 'فطار سريع', fields, alt: 2 });
   assert.strictEqual(a.j.fields.p0_a, 'عنوان أول'); assert.strictEqual(b.j.fields.p0_a, 'عنوان تاني'); assert(!b.j.cached); ok('«اقتراح تاني» بيبعت طلب جديد مش من الذاكرة المؤقتة');
-  // 5) Claude (Anthropic) أولاً لو مفتاحه موجود، والرفض أو العطل ينقل للمزوّد التالي، ومن غير المفتاح ما يتطلبش
-  const f0 = globalThis.fetch; let ant = { status: 200, stop: 'end_turn' };
-  globalThis.fetch = async (u, o) => { if (/api\.anthropic\.com/.test(String(u))) { calls.push({ p: 'cl', o, u: String(u) }); return new Response(JSON.stringify({ content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: JSON.stringify(out) }], stop_reason: ant.stop }), { status: ant.status, headers: { 'content-type': 'application/json' } }); } return f0(u, o); };
-  env.ANTHROPIC_API_KEY = 'k'; out = { ok: true, fields: { p0_a: 'عنوان من كلود', p0_b: 'خطوة', p0_c: 'خطوة', p0_d: 'خطوة' } };
-  calls = []; r = await call({ topic: 'سناكس كلود', fields }); assert.strictEqual(r.s, 200); assert.strictEqual(r.j.prov, 'cl'); assert.strictEqual(r.j.fields.p0_a, 'عنوان من كلود'); assert.strictEqual(calls[0].p, 'cl');
-  const h = calls[0].o.headers, bd = JSON.parse(calls[0].o.body); assert.strictEqual(h['x-api-key'], 'k'); assert(h['anthropic-version']); assert.strictEqual(bd.model, 'claude-opus-5-5'); assert(bd.system && /p0_a/.test(bd.messages[0].content)); assert(!/سلوى/.test(calls[0].o.body));
-  ok('Claude هو الأول لما يكون مفتاحه موجود، والمفتاح بيتبعت في الهيدر من المحطة بس');
-  ant = { status: 200, stop: 'refusal' }; calls = []; r = await call({ topic: 'سناكس رفض', fields }); assert.strictEqual(r.s, 200); assert.notStrictEqual(r.j.prov, 'cl'); assert.strictEqual(calls[0].p, 'cl');
-  ant = { status: 529, stop: 'end_turn' }; calls = []; r = await call({ topic: 'سناكس زحمة', fields }); assert.strictEqual(r.s, 200); assert.notStrictEqual(r.j.prov, 'cl');
-  delete env.ANTHROPIC_API_KEY; ant = { status: 200, stop: 'end_turn' }; calls = []; r = await call({ topic: 'سناكس بلا مفتاح', fields }); assert(!calls.some((c) => c.p === 'cl')); assert.strictEqual(r.s, 200);
-  globalThis.fetch = f0; ok('رفض Claude أو زحمته بينقل لـ Gemini، ومن غير ANTHROPIC_API_KEY ما بيتطلبش أصلاً');
+  // 5) المصفوفة: نماذج المفاتيح الموجودة بس، وحدود Groq المستقلة بتاخد الطلب لما Qwen يكون مشغول
+  assert.deepStrictEqual(W.AI_ORD.social, ['gl', 'groq', 'goss', 'gql3', 'zai', 'cf', 'nv', 'or']); assert(W.AI_ORD.social.every((p) => W.AI_PV[p] && !/ANTHROPIC/.test(W.AI_PV[p].key || '')));
+  const f0 = globalThis.fetch; let busy = {}; globalThis.fetch = async (u, o) => { const m = o && o.body ? (JSON.parse(o.body).model || '') : ''; calls.push({ p: /generativelanguage/.test(String(u)) ? 'gl' : m, o }); if (/generativelanguage/.test(String(u)) ? busy.gl : busy[m]) return new Response('{}', { status: 429 }); return f0(u, o); };
+  busy = { gl: 1, 'qwen/qwen3.8-27b': 1 }; calls = []; r = await call({ topic: 'مصفوفة السوشيال', fields }); assert.strictEqual(r.s, 200); assert.strictEqual(r.j.prov, 'goss');
+  globalThis.fetch = f0; ok('مصفوفة السوشيال: Gemini ← Groq Qwen ← gpt-oss-120b ← Llama 3.3 ← Z.ai ← Cloudflare ← NVIDIA ← OpenRouter، والمشغول بيتعدّى');
   console.log('\nنجح', n, 'اختبارات «اكتب موضوعك» في المحطة');
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1400)); process.exit(1); });
