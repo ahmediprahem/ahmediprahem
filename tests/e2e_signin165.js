@@ -46,6 +46,7 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   await A.fill('#sem', 'mona@x.com'); await A.fill('#spw', 'Mona#New2027'); await A.click('#sgo'); await A.waitForSelector('#ep'); await A.fill('#ep', 'Mona#Pass2026'); await A.click('#ebtn'); await A.waitForSelector('aside .sidebtn', { state: 'attached', timeout: 30000 });      // كلمة سر الجهاز القديمة (الحل الثاني لم يُنفَّذ بعد)
   ok('1.94 زر «رجوع» أعلى كل خطوة: من «نسيت كلمة السر؟» يرجع للخطوة السابقة، ومن شاشة الجهاز يرجع لشاشة الدخول الأولى (ولا يظهر فيها)، ثم الدخول يعمل');
   // 1.98 كل خطوة دخول لها رابط، وزرّا الرجوع والتقدّم في المتصفح يتنقلان بينها، ورابط الصفحة المطلوب يُفتح بعد الدخول
+  await A.evaluate(() => DPApp.A.lock()).catch(() => { }); await A.waitForSelector('#ep');      // 2.49: «قفل» يلغي ثقة Google فتُطلب كلمة سر الجهاز
   await A.evaluate(() => fetch('/api/auth/logout', { method: 'POST' })); await A.goto(URL0 + '#/chat'); await A.reload(); await A.waitForSelector('#sem'); const HH = () => A.evaluate(() => location.hash);
   assert.strictEqual(await HH(), '#/login/signin'); await A.fill('#sem', 'mona@x.com'); await A.fill('#spw', 'Mona#New2027'); await A.click('#sgo'); await A.waitForSelector('#ep'); assert.strictEqual(await HH(), '#/login/account');
   await A.click('#eforgot'); await A.waitForSelector('#fgNew'); assert.strictEqual(await HH(), '#/login/forgot');
@@ -58,6 +59,14 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   await A.click('#emOut'); await A.waitForSelector('#gbtn'); ok('بعد 14 يوماً: «انتهت تجربتك المجانية… بياناتك محفوظة» ولا دخول، و«تسجيل الخروج» يعيد شاشة الدخول');
   // 6) الإدارة تمدّد: رخصة عادية موقّعة من المدير ← يعود الدخول (هنا نمدّد مدة التجربة نفسها للتجربة الآلية)
   await db.prepare("UPDATE specialists SET exp = ? WHERE email = 'mona@x.com'").bind(Math.floor(Date.now() / 1000) + 86400).run(); await A.evaluate(() => window.__zgCred({ credential: 'tok-mona' })); await A.waitForSelector('aside .sidebtn', { state: 'attached', timeout: 30000 }); ok('بعد تمديد الإدارة يعود الدخول (بـ Google مباشرة على جهاز سبق فتحه)');
+  // 2.49 زر Google لحساب بلا كلمة سر على الخادم (needPw) وبعد تسجيل الخروج من الجلسة: لا تُطلب كلمة سر الجهاز
+  await db.prepare("DELETE FROM spauth WHERE email = 'mona@x.com'").run(); await A.evaluate(() => fetch('/api/auth/logout', { method: 'POST' })); await A.reload(); await A.waitForSelector('#sem');
+  await A.evaluate(() => window.__zgCred({ credential: 'tok-mona' })); await A.waitForSelector('aside .sidebtn', { state: 'attached', timeout: 30000 }); assert.strictEqual(await A.locator('#ep').count(), 0);
+  await A.waitForFunction(() => true); await new Promise((r) => setTimeout(r, 1500)); assert(await db.prepare("SELECT email FROM spauth WHERE email = 'mona@x.com'").first(), 'لم تُحفظ كلمة سر الحساب على الخادم');
+  ok('2.49: زر Google لحساب بلا كلمة سر على الخادم يدخل مباشرة، وتُحفظ كلمة سر الحساب على الخادم في الخلفية');
+  // 2.49 الدخول بالبريد وكلمة سر الحساب (تختلف عن كلمة سر الجهاز) على جهاز سبق فتحه: لا تُطلب كلمة سر الجهاز
+  await A.evaluate(() => fetch('/api/auth/logout', { method: 'POST' })); await A.reload(); await A.waitForSelector('#sem'); await A.fill('#sem', 'mona@x.com'); await A.fill('#spw', 'Mona#Pass2026'); await A.click('#sgo'); await A.waitForSelector('aside .sidebtn', { state: 'attached', timeout: 30000 }); assert.strictEqual(await A.locator('#ep').count(), 0);
+  ok('2.49: الدخول بالبريد وكلمة السر على جهاز سبق فتحه يدخل مباشرة');
   assert.deepStrictEqual(errs, [], errs.join(' | ')); ok('لا أخطاء في وحدة التحكم');
   console.log('\nنجح', n, 'اختبارات الدخول الجديد 1.65–1.66'); await b.close(); srv.close();
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1500)); process.exit(1); });
