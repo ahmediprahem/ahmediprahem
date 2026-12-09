@@ -1,0 +1,4 @@
+body-m.v1.bin / body-f.v1.bin — «زنها بودي» anatomical asset (built by tools/zb_body_asset.js)
+- Open Anatomy 3D (github.com/MervinR07/open-anatomy-3d @ c050aa7b) — CC BY 4.0. Includes BodyParts3D © The Database Center for Life Science (CC BY 4.0), HuBMAP 3D Reference Organs (CC BY 4.0), MakeHuman (CC0).
+- Greater/lesser omentum: Z-Anatomy by Gauthier Kervyn (github.com/Z-Anatomy/Models-of-human-anatomy @ d999282f) — CC BY-SA 4.0; the modified omentum mesh is shared under CC BY-SA 4.0.
+Modifications: simplified (meshoptimizer), skin split into InBody segments, external genitalia and breast tissue removed, shorts/top covers generated, omentum aligned to the body; quantized ZBM1 format.
