@@ -33,9 +33,10 @@ function kitOpts(list, sel, all) {
 // ---------- الصفحة
 function kitPage() {
   var tabs = [['id', '🎨 هوية العيادة'], ['cert', '📜 شهادة تقدير'], ['card', '🌟 كارت إنجاز'], ['rev', '⭐ آراء العملاء' + (kitRevs().length ? ' (' + kitRevs().length + ')' : '')]];
+  var tb = function (L) { return L.map(function (t) { return '<button class="' + (KIT.tab === t[0] ? 'on' : '') + '" data-a="kitTab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join(''); }, k2 = { ba: k2BaPage, nsv: k2NsvPage, rcp: k2RcpPage, tst: k2TstPage, mon: k2MonPage, st: k2StPage, pp: k2PpPage }[KIT.tab];
   return '<div class="kit"><div class="kithd"><h2>' + IC('sparkles') + ' أدوات الإبداع والسوشيال ميديا</h2><p class="small">أدوات تميّز شغلك: هوية لعيادتك تظهر على كل ما تصدره، وشهادات وكروت إنجاز تحفّز عملاءك ويشاركونها فتعرّف الناس بك.</p></div>'
-    + '<div class="tabs kittabs">' + tabs.map(function (t) { return '<button class="' + (KIT.tab === t[0] ? 'on' : '') + '" data-a="kitTab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'
-    + (KIT.tab === 'cert' ? kitCertPage() : KIT.tab === 'card' ? kitCardPage() : KIT.tab === 'rev' ? kitRevPage() : kitIdPage()) + '</div>';
+    + '<div class="kittabs"><small class="k2grp">الهوية والتحفيز</small><div class="tabs">' + tb(tabs) + '</div><small class="k2grp">محتوى السوشيال</small><div class="tabs">' + tb(K2_TABS) + '</div></div>'
+    + (k2 ? k2() : KIT.tab === 'cert' ? kitCertPage() : KIT.tab === 'card' ? kitCardPage() : KIT.tab === 'rev' ? kitRevPage() : kitIdPage()) + '</div>';
 }
 function kitIdPage() {
   var b = BR(), k = kitCfg(), own = !!S.settings.logo;
