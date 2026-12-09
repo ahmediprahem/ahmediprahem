@@ -23,8 +23,7 @@ def wala(css):
     return css
 # 2.51 صفحة دخول «الإبداع والسوشيال»: خط Noto Sans Arabic محلي (رخصة OFL في assets/licenses) وصورة البانر، مضمّنان data:
 def kx_css():
-    ff = ''.join("@font-face{font-family:'Kx Noto';font-style:normal;font-display:swap;font-weight:%d;src:url(data:font/woff2;base64,%s) format('woff2')}\n" % (w, base64.b64encode(open(os.path.join(H, 'assets', 'fonts', 'noto-sans-arabic-%d.woff2' % w), 'rb').read()).decode()) for w in (400, 700))
-    return ff + kx_scope(R('kit_home.css'))
+    return kx_scope(R('kit_home.css'))
 def kx_scope(css):                              # قواعد القسم تغلب أنماط الثيم العامة (بعضها !important) بلا لمس بقية البرنامج
     P = 'html:not(#kq):not(#kw) '
     def sel(m):
@@ -36,8 +35,7 @@ def kx_scope(css):                              # قواعد القسم تغلب
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
     return re.sub(r'([^{}]+?)\{([^{}]*)\}', lambda m: m.group(0) if m.group(1).strip().startswith('@') else sel(m), css)
 def kx_js():
-    img = 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(H, 'assets', 'kit', 'studio.webp'), 'rb').read()).decode()
-    return 'window.KX_IMG = ' + json.dumps(img) + ';\n' + R('kit_home.js')
+    return R('kit_home.js')
 
 def wala_fonts():
     out = ''

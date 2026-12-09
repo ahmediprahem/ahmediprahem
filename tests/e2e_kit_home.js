@@ -1,74 +1,74 @@
-// 2.51 صفحة دخول «الإبداع والسوشيال»: الغلاف الخاص بالقسم، الاختصارات، المرشحات، نافذة الاختيار (تركيز وEscape)، كارت رأي،
-// الرجوع للمحررات القديمة، والجوال (درج القائمة، ورقة الاختيار من الأسفل، ولا تمرير أفقي من 360 إلى 1440).
+// 2.53 صفحة دخول «الإبداع والسوشيال» داخل غلاف البرنامج: العنوان والبحث، «متابعة التصميم»، «بدء التصميم» بالبلاطات الملونة،
+// نافذة «إنشاء تصميم» (تركيز وEscape وإرجاع)، كارت رأي، الرجوع للمحررات، الليلي، والجوال (ورقة من الأسفل، ولا تمرير أفقي من 360 إلى 1440).
 const { fileUrl } = require('./_tmp.js');
 const { chromium } = require('playwright'); const assert = require('assert'), path = require('path'), login = require('./auth_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('dialog', (d) => d.accept());
   await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
+  await p.evaluate(() => localStorage.removeItem('kx_recent'));
   const txt = (s) => p.$$eval(s, (L) => L.map((e) => e.textContent.trim()));
   const vis = (s) => p.locator(s).first().isVisible();
-  // ---- الدخول من الشريط العام
-  await p.click('.rail [data-a="kit"]'); await p.waitForSelector('#kx .kxhero');
-  assert(await p.evaluate(() => document.body.classList.contains('kx'))); assert(!(await vis('#hd'))); assert(!(await vis('#app>aside')));
   const box = (s) => p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); }, s);
-  assert.deepStrictEqual(await box('#kx .kxside'), [1224, 0, 216, 900]); assert.strictEqual((await box('#kx .kxhd'))[3], 72); assert.deepStrictEqual(await box('#kx .kxhero'), [36, 100, 1152, 226]);
-  assert.deepStrictEqual(await txt('#kx .kxnav button span'), ['الرئيسية', 'العملاء', 'بنك الوجبات', 'الخطط الجاهزة', 'طلبات زنها', 'المواعيد', 'المتابعات', 'التثقيف', 'الإبداع والسوشيال', 'إعدادات النظام']);
-  assert.strictEqual(await p.getAttribute('#kx .kxnav .on', 'aria-current'), 'page'); assert.strictEqual((await txt('#kx .kxnav .on span'))[0], 'الإبداع والسوشيال');
-  assert.strictEqual(await p.evaluate(() => document.fonts.check('700 16px "Kx Noto"')), true);
-  ok('الغلاف الخاص بالقسم: شريط 216 يمينًا ورأس 72 والبانر في مكانه، وقائمة التنقل بترتيب المرجع والقسم نشط، والخط المحلي محمّل');
-  // ---- الاختصارات والمكتبة
-  assert.deepStrictEqual(await txt('#kx .kxquick .kxq span:not(.kxsym)'), ['وصفة من البنك', 'كارت إنجاز', 'شهادة تقدير', 'كارت رأي']);
-  const counts = []; for (const i of [0, 1, 2, 3]) { await p.click('#kx .kxfil [data-v="' + i + '"]'); counts.push(await p.locator('#kx .kxcard').count()); assert.strictEqual(await p.getAttribute('#kx .kxfil [data-v="' + i + '"]', 'aria-pressed'), 'true'); }
-  assert.deepStrictEqual(counts, [10, 4, 5, 1]); assert.strictEqual(await p.locator('#kx .kxcard[disabled]').count(), 0);
-  await p.click('#kx .kxfil [data-v="0"]'); assert.deepStrictEqual((await txt('#kx .kxcard strong')).slice(0, 3), ['هوية العيادة', 'شهادة تقدير', 'كارت إنجاز']);
-  ok('الاختصارات الأربعة بالترتيب، والمرشحات تعرض 10 و4 و5 و1 بطاقة، وكل الأدوات لها محرر حقيقي (لا «قريبًا»)');
-  // ---- نافذة «إنشاء تصميم»: التركيز، الحبس، Escape، والإرجاع
-  await p.focus('#kx .kxmain'); await p.keyboard.press('Enter'); await p.waitForSelector('#kxov:not([hidden])');
-  assert.deepStrictEqual(await txt('#kxch .kxitem span:not(.kxsym)'), ['شهادة تقدير', 'كارت إنجاز', 'آراء العملاء', 'قبل وبعد', 'انتصار بعيد عن الميزان', 'وصفة من بنك الوجبات', 'حصاد الشهر', 'ستوري تفاعلي']);
-  assert.strictEqual(await p.evaluate(() => document.activeElement.className), 'kxclose');
-  for (let i = 0; i < 12; i++) await p.keyboard.press('Tab'); assert(await p.evaluate(() => !!document.activeElement.closest('.kxdlg')));
-  await p.keyboard.press('Shift+Tab'); assert(await p.evaluate(() => !!document.activeElement.closest('.kxdlg')));
-  const pk = await box('#kx .kxdlg'); assert.deepStrictEqual(pk, [495, 171, 450, 558]);
-  await p.keyboard.press('Escape'); assert(await p.locator('#kxov').isHidden()); assert.strictEqual(await p.evaluate(() => document.activeElement.className), 'kxmain');
-  await p.click('#kx .kxmain'); await p.mouse.click(30, 450); assert(await p.locator('#kxov').isHidden());
-  ok('«إنشاء تصميم» تفتح في المنتصف [495,171,450,558] بالترتيب المطلوب، التركيز محبوس داخلها، وEscape والنقر خارجها يغلقان ويرجعان التركيز للزر');
-  // ---- كل اختيار يفتح محرره، والرجوع
-  const want = { 'شهادة تقدير': 'cert', 'كارت إنجاز': 'card', 'آراء العملاء': 'rev', 'قبل وبعد': 'ba', 'انتصار بعيد عن الميزان': 'nsv', 'وصفة من بنك الوجبات': 'rcp', 'حصاد الشهر': 'mon', 'ستوري تفاعلي': 'st' };
-  for (const [name, tab] of Object.entries(want)) {
-    await p.click('#kx .kxmain'); await p.click('#kxch .kxitem:has-text("' + name + '")'); await p.waitForSelector('#kx .kit .kithd');
-    assert.strictEqual(await p.getAttribute('#kx', 'data-tool'), tab); assert.strictEqual((await txt('#kx .kxcrumb b'))[0], name);
-    assert.strictEqual(await p.locator('#kx .kittabs [data-a="kitTab"][data-v="' + tab + '"].on').count(), 1);
-    await p.click('#kx .kxbk'); await p.waitForSelector('#kx .kxhero');
+  // ---- الدخول من الشريط العام، والغلاف العام باقٍ
+  await p.click('.rail [data-a="kit"]'); await p.waitForSelector('#kx .kxtop');
+  assert(await vis('#hd')); assert(await vis('.rail [data-a="kit"]')); assert.strictEqual(await p.locator('#kx .kxside,#kx .kxhd').count(), 0);
+  assert.strictEqual(await p.textContent('#kx h1'), 'ماذا ستصمم اليوم؟');
+  assert.match(await p.evaluate(() => getComputedStyle(document.querySelector('#kx h1')).fontFamily), /Zenha Head/);
+  assert.match(await p.evaluate(() => getComputedStyle(document.querySelector('#kx')).fontFamily), /Hissa Plex/);
+  assert.strictEqual(await p.getAttribute('#kxq', 'placeholder'), 'ما الذي ترغب في إنشائه؟');
+  assert.strictEqual(await p.locator('#kx .kxrow').count(), 0);
+  ok('الصفحة داخل غلاف البرنامج (الرأس والقائمة)، بعنوان «ماذا ستصمم اليوم؟» بخط عناوين زنها، وبحث، ولا «متابعة التصميم» قبل أي استخدام');
+  // ---- بدء التصميم
+  const order = ['كارت إنجاز', 'شهادة تقدير', 'وصفة من البنك', 'كارت رأي', 'قبل وبعد', 'انتصار بعيد عن الميزان', 'حصاد الشهر', 'ستوري تفاعلي', 'آراء العملاء', 'عميل من خارج النظام', 'هوية العيادة'];
+  assert.deepStrictEqual(await txt('#kx .kxapp > span:not(.kxtile)'), order); assert.strictEqual(await p.locator('#kx .kxapp[disabled]').count(), 0);
+  const bgs = await p.$$eval('#kx .kxapp .kxtile', (L) => L.map((e) => getComputedStyle(e).backgroundImage)); assert(bgs.every((x) => x.includes('gradient'))); assert(new Set(bgs).size >= 5);
+  ok('«بدء التصميم»: 11 أداة بالترتيب، كلها لها محرر، وبلاطات ملونة بتدرّجات لوحة زنها');
+  // ---- البحث
+  await p.fill('#kxq', 'وصفة'); assert.deepStrictEqual(await txt('#kx .kxapp > span:not(.kxtile)'), ['وصفة من البنك']); assert.strictEqual(await p.textContent('#kxsh2'), 'نتائج البحث');
+  await p.fill('#kxq', 'زززز'); assert(await vis('#kx .kxnone')); await p.fill('#kxq', ''); assert.strictEqual(await p.locator('#kx .kxapp').count(), 11);
+  ok('البحث يصفّي الأدوات بالاسم والوصف، ويعرض رسالة لو مفيش نتيجة، ويرجع الكل عند المسح');
+  // ---- كل أداة تفتح محررها، وتظهر في «متابعة التصميم»
+  for (const t of ['card', 'cert', 'rcp', 'ba', 'nsv', 'mon', 'st', 'rev', 'pp', 'id']) {
+    await p.click('#kx .kxapp[data-v="' + t + '"]'); await p.waitForSelector('#kx[data-tool="' + t + '"] .kit');
+    assert(await vis('#hd')); await p.click('#kx .kxbk'); await p.waitForSelector('#kx .kxtop');
   }
-  ok('كل اختيار في النافذة يفتح محرره الحقيقي (مسار الصفحة يذكر اسمه)، و«كل أدوات الإبداع» ترجع لصفحة القسم');
-  // ---- الاختصارات تفتح وجهاتها، و«كارت رأي» يطلب رأيًا مأذونًا
-  for (const [v, tab] of [['rcp', 'rcp'], ['card', 'card'], ['cert', 'cert']]) { await p.click('#kx .kxq[data-v="' + v + '"]'); await p.waitForSelector('#kx .kithd'); assert.strictEqual(await p.getAttribute('#kx', 'data-tool'), tab); await p.click('#kx .kxbk'); }
-  await p.click('#kx .kxq[data-v="tst"]'); await p.waitForSelector('#kxov:not([hidden]) .kxempty'); assert(/مأذون/.test(await p.textContent('#kxch')));
-  await p.click('#kxch [data-v="rev"]'); await p.waitForSelector('#kx .kithd'); assert.strictEqual(await p.getAttribute('#kx', 'data-tool'), 'rev'); await p.click('#kx .kxbk');
-  await p.evaluate(() => { DPApp.S.settings.kitPeople = [{ id: 'kxt', name: 'عميل تجريبي', sex: 'أنثى', goal: '', start: '', photos: [], meas: [], reviews: [{ id: 'r1', text: 'الأكل بقى أسهل', stars: 5, who: 'ع. ت.' }] }]; });
-  await p.click('#kx .kxq[data-v="tst"]'); await p.waitForSelector('#kxch .kxrv'); assert.strictEqual(await p.locator('#kxch .kxrv').count(), 1);
-  await p.click('#kxch .kxrv'); await p.waitForSelector('[data-k2c="tst|key"]'); assert.strictEqual(await p.inputValue('[data-k2c="tst|key"]'), 'x:kxt:r1'); await p.waitForSelector('img[data-k2prev]');
-  await p.click('#kx .kxbk');
-  ok('الاختصارات تفتح الوصفة والكارت والشهادة، و«كارت رأي» بلا آراء يعرض رسالة وزرًا لصفحة الآراء، ومع رأي مأذون يفتح كارت الرأي عليه');
-  // ---- الرأس والتنقل الحقيقي
-  assert(/الإشعارات/.test(await p.getAttribute('#kx .kxbell', 'aria-label'))); assert(/حساب العيادة/.test(await p.getAttribute('#kx .kxava', 'aria-label')));
-  await p.click('#kx .kxnav [data-v="clients"]'); await p.waitForSelector('#lst'); assert(!(await p.evaluate(() => document.body.classList.contains('kx')))); assert(await vis('#hd')); assert(await vis('.rail'));
-  await p.click('.rail [data-a="kit"]'); await p.waitForSelector('#kx .kxhero'); assert.strictEqual(await p.locator('#kx .kxfil .on').getAttribute('data-v'), '0');
-  ok('الجرس والحساب بأسماء عربية، و«العملاء» من شريط القسم يرجع لغلاف البرنامج العادي، والرجوع للقسم يفتح صفحته');
-  // ---- لا تمرير أفقي في المقاسات المطلوبة
-  for (const w of [360, 768, 1024, 1440]) { await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(80); assert.strictEqual(await p.evaluate(() => document.documentElement.scrollWidth), w, 'scroll@' + w); }
-  ok('لا تمرير أفقي عند 360 و768 و1024 و1440');
+  assert.strictEqual(await p.locator('#kx .kxrc').count(), 4); assert.deepStrictEqual((await txt('#kx .kxrcb strong')), ['هوية العيادة', 'عميل من خارج النظام', 'آراء العملاء', 'ستوري تفاعلي']);
+  await p.click('#kx .kxall'); assert.strictEqual(await p.locator('#kx .kxrc').count(), 8); assert.strictEqual(await p.textContent('#kx .kxall'), 'عرض أقل');
+  await p.click('#kx .kxdots[data-v="id"]'); assert.strictEqual(await p.locator('#kx .kxrc').count(), 7); assert.strictEqual((await txt('#kx .kxrcb strong'))[0], 'عميل من خارج النظام');
+  await p.click('#kx .kxrcb[data-v="pp"]'); await p.waitForSelector('#kx[data-tool="pp"]'); await p.click('#kx .kxbk');
+  const rec = await p.evaluate(() => localStorage.getItem('kx_recent')); assert(!/name|code|client/.test(rec));
+  ok('كل أداة تفتح محررها داخل الغلاف وترجع بـ«كل أدوات الإبداع»، و«متابعة التصميم» تعرض آخر 4 ثم الكل، والإزالة تعمل، ولا تُحفظ بيانات عملاء');
+  // ---- نافذة «إنشاء تصميم»
+  await p.focus('#kx .kxnew'); await p.keyboard.press('Enter'); await p.waitForSelector('#kxov:not([hidden])');
+  assert.deepStrictEqual(await txt('#kxch .kxitem b'), ['كارت إنجاز', 'شهادة تقدير', 'وصفة من البنك', 'كارت رأي', 'قبل وبعد', 'انتصار بعيد عن الميزان', 'حصاد الشهر', 'ستوري تفاعلي', 'عميل من خارج النظام']);
+  assert.strictEqual(await p.evaluate(() => document.activeElement.className), 'kxclose');
+  for (let i = 0; i < 14; i++) await p.keyboard.press('Tab'); assert(await p.evaluate(() => !!document.activeElement.closest('.kxdlg')));
+  await p.keyboard.press('Shift+Tab'); assert(await p.evaluate(() => !!document.activeElement.closest('.kxdlg')));
+  await p.keyboard.press('Escape'); assert(await p.isHidden('#kxov')); assert.strictEqual(await p.evaluate(() => document.activeElement.className), 'kxnew');
+  await p.click('#kx .kxnew'); await p.mouse.click(30, 450); assert(await p.isHidden('#kxov'));
+  await p.click('#kx .kxnew'); await p.click('#kxch [data-v="ba"]'); await p.waitForSelector('#kx[data-tool="ba"]'); await p.click('#kx .kxbk');
+  ok('«إنشاء تصميم»: تسع أدوات بالترتيب، التركيز محبوس، Escape والضغط برّه يقفلوا ويرجع التركيز للزر، والاختيار يفتح المحرر');
+  // ---- كارت رأي
+  await p.click('#kx .kxapp[data-v="tst"]'); await p.waitForSelector('#kxov:not([hidden])'); assert.strictEqual(await p.textContent('#kxdt'), 'كارت رأي');
+  assert(await vis('#kx .kxempty')); await p.click('#kx .kxempty .kxmain'); await p.waitForSelector('#kx[data-tool="rev"]'); await p.click('#kx .kxbk');
+  ok('«كارت رأي» يعرض الآراء المأذونة فقط، ومن غيرها رسالة وزر لصفحة الآراء');
+  // ---- الليلي، والخروج من القسم
+  await p.evaluate(() => document.documentElement.setAttribute('data-dw', 'dark')); await p.waitForTimeout(50);
+  assert.notStrictEqual(await p.evaluate(() => getComputedStyle(document.querySelector('#kx .kxsearch')).backgroundColor), 'rgb(255, 255, 255)');
+  await p.evaluate(() => document.documentElement.setAttribute('data-dw', 'light'));
+  await p.click('.rail [data-a="clients"]'); assert.strictEqual(await p.evaluate(() => document.body.classList.contains('kx')), false); assert.strictEqual(await p.locator('#kx').count(), 0);
+  ok('الوضع الليلي يغيّر ألوان الصفحة من رموز الثيم، والخروج للعملاء يرجع البرنامج طبيعي');
+  // ---- لا تمرير أفقي
+  await p.evaluate(() => DPApp.A.kit());
+  for (const w of [1440, 1024, 768, 360]) { await p.setViewportSize({ width: w, height: 900 }); await p.waitForSelector('#kx .kxtop'); assert.strictEqual(await p.evaluate(() => document.documentElement.scrollWidth), w, 'عرض ' + w); }
+  ok('لا تمرير أفقي في 360 و768 و1024 و1440');
   // ---- الجوال
-  await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(100);
-  assert(!(await vis('#kx .kxside'))); assert.strictEqual((await box('#kx .kxhd'))[3], 60); assert.deepStrictEqual(await box('#kx .kxhero'), [16, 76, 358, 255]);
-  await p.focus('#kx .kxmenub'); await p.keyboard.press('Enter'); assert(await vis('#kx .kxside')); assert.strictEqual(await p.getAttribute('#kx .kxmenub', 'aria-expanded'), 'true');
-  assert(await p.evaluate(() => !!document.activeElement.closest('#kxside'))); for (let i = 0; i < 20; i++) await p.keyboard.press('Tab'); assert(await p.evaluate(() => !!document.activeElement.closest('#kxside')));
-  await p.keyboard.press('Escape'); assert(!(await vis('#kx .kxside'))); assert.strictEqual(await p.evaluate(() => document.activeElement.className), 'kxmenub');
-  await p.click('#kx .kxmenub'); await p.mouse.click(40, 400); assert(!(await vis('#kx .kxside')));
-  await p.click('#kx .kxmenub'); await p.click('#kx .kxnav [data-v="bank"]'); await p.waitForTimeout(150); assert.strictEqual(await p.evaluate(() => DPApp.S.view), 'bank'); assert(!(await p.evaluate(() => document.body.classList.contains('kxdrawer'))));
-  await p.evaluate(() => DPApp.A.kit()); await p.waitForSelector('#kx .kxhero');
-  await p.click('#kx .kxmain'); assert.deepStrictEqual(await box('#kx .kxdlg'), [0, 286, 390, 558]); await p.keyboard.press('Escape');
-  ok('الجوال: الرأس 60 والبانر [16,76,358,255]، القائمة درج من اليمين يحبس التركيز ويغلق بـEscape والغطاء واختيار وجهة، ونافذة الاختيار ورقة من الأسفل');
+  await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => DPApp.A.kit()); await p.waitForSelector('#kx .kxtop');
+  assert.strictEqual(await p.evaluate(() => getComputedStyle(document.querySelector('#kx .kxapps')).gridAutoFlow), 'column');
+  assert(await p.evaluate(() => { const g = document.querySelector('#kx .kxapps'); return g.scrollWidth > g.clientWidth; }));
+  const tops = await p.$$eval('#kx .kxapp', (L) => [...new Set(L.map((e) => Math.round(e.getBoundingClientRect().top)))]); assert.strictEqual(tops.length, 2);
+  await p.click('#kx .kxnew'); const d = await box('#kx .kxdlg'); assert.strictEqual(d[0], 0); assert.strictEqual(d[2], 390); assert.strictEqual(d[1] + d[3], 844); await p.keyboard.press('Escape');
+  ok('الجوال: البلاطات في صفين بتمرير أفقي، ونافذة «إنشاء تصميم» ورقة من الأسفل');
   assert.deepStrictEqual(errs, []); await b.close(); console.log('\nنجح ' + n + ' اختبارات صفحة دخول «الإبداع والسوشيال»');
 })().catch((e) => { console.error('✘', e, errs); process.exit(1); });
