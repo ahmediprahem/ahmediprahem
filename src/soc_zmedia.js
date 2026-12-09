@@ -30,3 +30,5 @@ Object.assign(A, {
 });
 document.addEventListener('input', function (e) { if (!ED || e.target.id !== 'sedzq') return; SOCZ.q = e.target.value; clearTimeout(SOCZ.t); SOCZ.t = setTimeout(sedZRefresh, 150); });
 window.SOCZM = SOC_ZMEDIA;      // للاختبارات
+// 2.57 أسماء خانات «قوالب زنها ١٦٠» في لوحة النص
+SOC_FD.one = 'النص الأول'; SOC_FD.two = 'النص الثاني'; SOC_FD.brand = 'اسم العيادة';

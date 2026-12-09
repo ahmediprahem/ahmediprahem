@@ -18772,7 +18772,11 @@ var SOC_ZMEDIA = {"zi":[["icon-Apple","تفاحة","طعام ومشروبات",[
     if (SOC.ready) return SOC.ready;
     SOC.ready = fetch(SOC.url()).then(function (r) { if (!r.ok) throw new Error('lib ' + r.status); return r.json(); }).then(function (lib) {
       var fs = (lib.fontFiles || []).map(function (f) { try { var ff = new FontFace(f.fam, b64buf(f.b64), { weight: f.wt, unicodeRange: f.ur || 'U+0-10FFFF', display: 'block' }); document.fonts.add(ff); return ff.load().catch(function () {}); } catch (e) { return null; } });
-      lib.fontFiles = null; SOC.lib = lib; return Promise.all(fs).then(function () { return lib; });
+      lib.fontFiles = null;
+      // 2.57 حزمة «قوالب زنها ١٦٠» (zn160.json جنب lib.json): بتنضاف للمكتبة، ولو ماتحمّلتش المكتبة الأصلية بتشتغل عادي
+      var zn = fetch(SOC.url().replace(/[^/]*$/, '') + 'zn160.json').then(function (r) { if (!r.ok) throw new Error('zn ' + r.status); return r.json(); }).then(function (z) {
+        Object.keys(z.pal || {}).forEach(function (k) { lib.pal[k] = z.pal[k]; }); (z.tpl || []).forEach(function (t) { lib.tpl.push(t); }); Object.keys(z.fam || {}).forEach(function (k) { if (!lib.fam[k]) lib.fam[k] = z.fam[k]; }); }).catch(function () {});
+      return Promise.all(fs.concat([zn])).then(function () { SOC.lib = lib; return lib; });
     });
     SOC.ready.catch(function () { SOC.ready = null; });
     return SOC.ready;
@@ -18817,6 +18821,11 @@ var SOC_ZMEDIA = {"zi":[["icon-Apple","تفاحة","طعام ومشروبات",[
   if (typeof SOC_ZMEDIA !== 'undefined') ['zi', 'zs'].forEach(function (k) { SOC_ZMEDIA[k].forEach(function (e) { SOC.XEL['z-' + e[0]] = e[4]; }); });
   SOC.svgSrc = function (i, pal) { var s = (typeof i === 'string' ? SOC.XEL[i.slice(2)] : SOC.lib.svgs[i]) || ''; return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.replace(/\{([a-z0-9]+)\}/g, function (m, k) { return tok(pal, k) || '#000'; })); };
   SOC.image = function (src) { var im = SOC.imgs[src]; if (im) return im; im = new Image(); im.decoding = 'async'; im.onload = function () { im._ok = 1; if (SOC.onImg) SOC.onImg(); }; im.onerror = function () { im._bad = 1; }; im.src = src; SOC.imgs[src] = im; var ks = Object.keys(SOC.imgs); if (ks.length > 600) delete SOC.imgs[ks[0]]; return im; };
+  // 2.57 صور «مكتبة زنها» داخل القوالب (L.media = 'photos/photo-NNN.webp'): fetch ثم blob عشان سياسة img-src وعشان التصدير مايتلوّثش
+  SOC.mediaUrl = function (f) { return SOC.url().replace(/[^/]*$/, '') + 'media/' + f; };
+  var MP = {}; SOC.mediaLoad = function (f) { if (MP[f]) return MP[f]; MP[f] = fetch(SOC.mediaUrl(f)).then(function (r) { if (!r.ok) throw new Error('media ' + r.status); return r.blob(); }).then(function (b) { var u = URL.createObjectURL(b), im = SOC.image(u); SOC.imgs['m:' + f] = im;
+      return im._ok ? im : new Promise(function (res) { var o = im.onload; im.onload = function () { o && o(); res(im); }; im.onerror = function () { im._bad = 1; res(im); }; }); }).catch(function () { var im = new Image(); im._bad = 1; SOC.imgs['m:' + f] = im; return im; }); return MP[f]; };
+  SOC.media = function (f) { var im = SOC.imgs['m:' + f]; if (im) return im; SOC.mediaLoad(f); return { _ok: 0 }; };
   // ---------- النص: أجزاء → كلمات → أسطر (التفاف عربي يطابق المتصفح)
   function font(L, r) { return (r.wt || L.wt || 400) + ' ' + (r.s || L.s) + 'px "' + (r.f || L.f || 'Plex') + '"'; }
   SOC.runs = function (L, ctx) { var b = ctx && ctx.brand || {}, rl = L.role;
@@ -18947,8 +18956,8 @@ var SOC_ZMEDIA = {"zi":[["icon-Apple","تفاحة","طعام ومشروبات",[
     if (L.k === 'box') boxPaint(g, L, P, x, y, w, h, k);
     else if (L.k === 'svg') { var im = SOC.image(SOC.svgSrc(L.svg, L.c ? Object.assign({}, P, { a1: SOC.col(L.c, P) }) : P)); if (im._ok) g.drawImage(im, x, y, w, h); else ctx.pending = 1; }
     else if (L.k === 'img') { var fr = frameIn(L, x, y, w, h); if (L.frm) frameBack(g, L, P, x, y, w, h, fr, k); else if (L.fill || L.bd) boxPaint(g, { fill: L.fill, rad: L.rad }, P, x, y, w, h, k);
-      var pic = L.src ? SOC.image(L.src) : null; g.save(); clipTo(g, L, fr.x, fr.y, fr.w, fr.h);
-      if (!pic) placeholder(g, fr.x, fr.y, fr.w, fr.h);
+      var pic = L.src ? SOC.image(L.src) : L.media ? SOC.media(L.media) : null; g.save(); clipTo(g, L, fr.x, fr.y, fr.w, fr.h);
+      if (!pic || pic._bad) placeholder(g, fr.x, fr.y, fr.w, fr.h);
       else if (pic._ok) { var c = L.crop || { z: 1, ox: 0.5, oy: 0.5 }, iw = pic.naturalWidth, ih = pic.naturalHeight, s = (L.fit === 'contain' ? Math.min(fr.w / iw, fr.h / ih) : Math.max(fr.w / iw, fr.h / ih)) * (c.z || 1), dw = iw * s, dh = ih * s;
         g.drawImage(pic, fr.x + (fr.w - dw) * (c.ox == null ? 0.5 : c.ox), fr.y + (fr.h - dh) * (c.oy == null ? 0.5 : c.oy), dw, dh); } else ctx.pending = 1;
       g.restore(); if (L.frm) frameFront(g, L, P, x, y, w, h, fr); if (L.bd) boxPaint(g, { bd: L.bd, rad: L.rad }, P, x, y, w, h, k); }
@@ -18972,8 +18981,8 @@ var SOC_ZMEDIA = {"zi":[["icon-Apple","تفاحة","طعام ومشروبات",[
   SOC.renderPage = function (page, ctx, scale) {
     var c = document.createElement('canvas'); c.width = Math.round(page.w * scale); c.height = Math.round(page.h * scale); var g = c.getContext('2d'), tries = 0;
     var ctx2 = Object.assign({}, ctx, { k: scale });
-    var fams = {}; (page.L || []).forEach(function (L) { layerFams(L).forEach(function (f) { fams[f] = 1; }); });
-    return Promise.all(Object.keys(fams).map(SOC.useFont)).then(function () { return document.fonts.ready; }).then(function () { return new Promise(function (res) {
+    var fams = {}, med = []; (page.L || []).forEach(function (L) { layerFams(L).forEach(function (f) { fams[f] = 1; }); if (L.k === 'img' && !L.src && L.media) med.push(SOC.mediaLoad(L.media)); });
+    return Promise.all(Object.keys(fams).map(SOC.useFont).concat(med)).then(function () { return document.fonts.ready; }).then(function () { return new Promise(function (res) {
       (function go() { var ok = SOC.drawPage(g, page, ctx2); if (ok || tries++ > 60) res(c); else setTimeout(go, 50); })();
     }); });
   };
@@ -19582,6 +19591,8 @@ Object.assign(A, {
 });
 document.addEventListener('input', function (e) { if (!ED || e.target.id !== 'sedzq') return; SOCZ.q = e.target.value; clearTimeout(SOCZ.t); SOCZ.t = setTimeout(sedZRefresh, 150); });
 window.SOCZM = SOC_ZMEDIA;      // للاختبارات
+// 2.57 أسماء خانات «قوالب زنها ١٦٠» في لوحة النص
+SOC_FD.one = 'النص الأول'; SOC_FD.two = 'النص الثاني'; SOC_FD.brand = 'اسم العيادة';
 
 // ================= 1.19 المرحلة 4: تبويب «توليد الخطة» — يُدمج داخل app.js عند /*GENUI*/
 // بند جانبي «توليد الخطة» يفتح قائمة العملاء مع «＋ عميل جديد»، واختيار العميل يفتح ملفه على قسم «توليد» (مجموعة «الخطة»).
