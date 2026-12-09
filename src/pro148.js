@@ -74,7 +74,7 @@ function hqPanel() {
   if (HQ.open === 'search') return '<div class="hqsearch" role="dialog" aria-label="بحث في النظام"><div class="hqsbox">' + IC('search') + '<input id="hqq" type="search" placeholder="ابحث: عميل، صنف، وجبة، صفحة أو إعداد…" value="' + esc(HQ.q) + '" autocomplete="off"><button class="sec sm" data-a="hqClose">إغلاق</button></div><div id="hqres">' + hqResults(HQ.q) + '</div></div>';
   return '';
 }
-var HQ_PAGES = [['اليوم', 'home', ''], ['العملاء', 'clients', ''], ['توليد الخطة', 'genTab', ''], ['شات زنها', 'zchat', ''], ['بنك الوجبات', 'nav', 'bank'], ['الخطط الجاهزة', 'nav', 'ready'], ['التثقيف', 'feed', ''], ['المواعيد', 'appts', ''], ['الاشتراكات', 'subs', ''], ['ملفي الشخصي', 'meOpen', ''],
+var HQ_PAGES = [['اليوم', 'home', ''], ['العملاء', 'clients', ''], ['توليد الخطة', 'genTab', ''], ['شات زنها', 'zchat', ''], ['بنك الوجبات', 'nav', 'bank'], ['الخطط الجاهزة', 'nav', 'ready'], ['التثقيف', 'feed', ''], ['الإبداع والسوشيال', 'kit', ''], ['المواعيد', 'appts', ''], ['الاشتراكات', 'subs', ''], ['ملفي الشخصي', 'meOpen', ''],
   ['الإعدادات: الحصص والبدائل', 'setGo', 'portions'], ['الإعدادات: أغذية نظام الجرامات', 'setGo', 'ath'], ['استبيان زنها', 'zforms', ''], ['الإعدادات: زنها', 'setGo', 'hx'], ['الإعدادات: المظهر', 'setGo', 'theme'], ['الإعدادات: النسخ الاحتياطي والأدوات', 'setGo', 'tools'], ['الإعدادات: المكملات والأعشاب', 'setGo', 'supp'], ['الإعدادات: التحديات', 'setGo', 'chal']];
 function hqNorm(s) { return String(s || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, '').toLowerCase(); }
 function hqResults(q) {

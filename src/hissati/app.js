@@ -79,7 +79,7 @@ const fresh = () => ({
   p: { name: '', phone: '', sex: '', age: '', weight: '', height: '', act: 2, goal: 1, cond: [], allg: [], meds: '', notes: '',
        like: { B: [], L: [], D: [], S: [] }, nope: { B: [], L: [], D: [], S: [] }, food: {}, wake: '07:00', sleep: '23:00', nmeals: 5, wdays: [], bf: '', sport: '', gphase: '', supp: '', sched: null, cq: {} },
   consent: false, req: 'none', reqMsg: '', code: '', plan: null, pm: null, pv: 0, log: {}, weights: [], prefLog: [], pending: [], msgs: [], unreadC: 0, chat: false, ctx: '',
-  photos: [], wh: null, chal: null, chLogo: {}, ach: [], rem: { water: false, meals: false }, remSig: '', ident: null, tok: '', fp: '', did: '', cid: '', dEnc: null, dname: '', dpf: null, cat: {}, after: 0, outbox: [], removed: false
+  photos: [], wh: null, chal: null, chLogo: {}, ach: [], kit: [], kitLogo: '', rem: { water: false, meals: false }, remSig: '', ident: null, tok: '', fp: '', did: '', cid: '', dEnc: null, dname: '', dpf: null, cat: {}, after: 0, outbox: [], removed: false
 });
 let S = null, K = null, SALT = null, DATA = {}, CUPS = 10;
 const V = { screen: 'boot', err: '', pin: '', pin1: '', busy: false, tries: 0, until: 0, online: true, polling: false, timer: 0 };
@@ -308,6 +308,7 @@ function handle(p) {
     notify('🏆 تحدٍّ جديد من ' + (pr.dname || S.dname), pr.weeks[0].title); return true;
   }
   if (p.t === 'chalx') { S.chal = null; return true; }
+  if (p.t === 'kit') return kzIn(p);
   if (p.t === 'pcm' && p.id) { const ph = (S.photos || []).find((x) => x.id === p.id); if (ph) { ph.cm = String(p.text || '').slice(0, 300); notify('علّق أخصائيك على صورة وجبتك', ph.cm); return true; } return false; }
   if (p.t === 'appt' && Array.isArray(p.list)) { S.appts = p.list.slice(0, 8).filter((a) => a && /^\d{4}-\d{2}-\d{2}$/.test(a.d)).map((a) => ({ id: String(a.id).slice(0, 30), d: a.d, t: String(a.t || '').slice(0, 5), type: String(a.type || 'متابعة').slice(0, 40), mode: String(a.mode || '').slice(0, 20), conf: a.conf || '' })); S.replyAt = /^\d{2}:\d{2}$/.test(p.reply || '') ? p.reply : '';
     S.apRem = p.rem === 0 ? { off: 1 } : p.rem && /^\d{2}:\d{2}$/.test(p.rem.t || '') ? { d: Math.max(0, Math.min(2, +p.rem.d || 0)), t: p.rem.t } : null; remSync(true); return true; }      // 2.24 ميعاد التذكير يحدده الأخصائي (عام أو لهذا العميل)
@@ -1483,7 +1484,7 @@ function adhCard() {
 function tabToday() {
   const d = TODAY, L = dl(d), [done, n] = itemsOfDay(d), pct = n ? Math.round(done / n * 100) : 0, C = 2 * Math.PI * 40;
   const first = (S.p.name || '').trim().split(/\s+/)[0] || '';
-  let out = renameCard() + sceneHeader(first, d) + missionCard(d) + sndInvite() + radioCard() + whChip() + chalCar() + (S.fw === 'pending' ? firstWinCard() : installState() === 'done' || installState() === 'desktop' ? notifCard(true) : installCard('today')) + chalCard() + prCard() + apCard() + wkCard() + bdCard() + panCard() + pfCard();
+  let out = renameCard() + sceneHeader(first, d) + missionCard(d) + sndInvite() + radioCard() + whChip() + chalCar() + (S.fw === 'pending' ? firstWinCard() : installState() === 'done' || installState() === 'desktop' ? notifCard(true) : installCard('today')) + kzCard() + chalCard() + prCard() + apCard() + wkCard() + bdCard() + panCard() + pfCard();
   out += adhCard() + plCard();
   const dp = dayPlan(d), kc = dp.kcal || DATA.kcal, pr = dp.p || DATA.pro, wt = +(dp.water || DATA.water), cups = Math.max(4, Math.min(16, Math.round(wt / CUP)));
   if (dp.type) out += '<div class="banner info">' + I('dumbbell') + '<span><b>' + esc(dp.type) + '</b> • كارب ' + dp.c + ' جم • دهون ' + dp.f + ' جم</span></div>';
@@ -1562,6 +1563,7 @@ function waitItems() {
   add('pf', pfCard(), '📋', 'أكمل ملفك (دقيقتان)', 'pfGo', '', 'ابدأ');
   add('pan', panCard(), '🛒', S.pantry && S.pantry.at ? 'حدّث قائمة المتوفر' : 'ما المتوفر عندك من الأكل؟', 'panGo', '', 'ابدأ');
   add('chal', chalCard(), '🏆', 'تحدي الأسبوع من أخصائيك', 'waitOpen', 'chal', 'افتح');
+  const kz = kzNew(); add('kz', kz ? kzCard() : '', kz && kz.k === 'cert' ? '📜' : '🌟', kz ? (kz.k === 'cert' ? 'شهادة تقدير من أخصائيك' : 'كارت إنجاز من أخصائيك') : '', 'kzOpen', kz ? kz.id : '', 'افتح');
   add('kh', kh, '🌙', 'تحدي الخمس', S.kh && S.kh.on ? 'khOpen' : 'khStart', '', S.kh && S.kh.on ? 'افتح' : 'ابدأ');
   add('bd', bd, '📸', /صورة البداية/.test(bd) ? 'صورة البداية' : 'صورة التقدم', 'bdGo', '', 'التقط');
   add('inst', inst, '📲', 'ثبّت «زنها» على جوالك', 'tab', 'me', 'كيف؟');
@@ -2490,7 +2492,9 @@ function sheetHtml() {
   } else if (sheet.t === 'post') {
     h = V.post && V.post.k === 'b' ? 'تأجيل الصورة الشهرية' : 'تأجيل قياس الأسبوع'; b = postSheet();
   } else if (sheet.t === 'achs') {
-    h = 'إنجازاتي'; b = achSheet();
+    h = 'إنجازاتي'; b = kzList() + achSheet();
+  } else if (sheet.t === 'kz') {
+    [h, b] = kzSheet();
   } else if (sheet.t === 'att') {
     h = 'إرفاق لأخصائيك'; b = attSheet();
   } else if (sheet.t === 'apr') {
@@ -2615,7 +2619,7 @@ function render() {
   if (chV && chV[0]) { const n = $('#chatIn'); if (n) { n.value = chV[0]; if (chV[1]) { n.focus(); try { n.setSelectionRange(chV[2], chV[2]); } catch (e) { } } } }
   const s2 = $('.scroll'); if (s2 && key === lastKey) s2.scrollTop = top; lastKey = key;
   const th = $('#thread'); if (th) { th.dataset.pin = th.dataset.pin || '1'; const go = () => { if (th.dataset.pin !== '0') th.scrollTop = th.scrollHeight; }; go(); requestAnimationFrame(() => { go(); requestAnimationFrame(go); }); setTimeout(go, 150); if (!th._pb) { th._pb = 1; th.addEventListener('scroll', () => { th.dataset.pin = (th.scrollHeight - th.scrollTop - th.clientHeight < 80) ? '1' : '0'; }, { passive: true }); } }
-  onbSplashTimer(); introRun(); fillCerts(); if (window.HxMotion) HxMotion.after(); if (S && S.chal && S.screen === 'app' && V.screen === '') chalCheck(); chalCheck(); whMaybe(); actMaybe(); badgeSync(); { const c = $('#chatIn'); if (c) c.focus(); focusChat = false; }
+  onbSplashTimer(); introRun(); fillCerts(); fillKit(); if (window.HxMotion) HxMotion.after(); if (S && S.chal && S.screen === 'app' && V.screen === '') chalCheck(); chalCheck(); whMaybe(); actMaybe(); badgeSync(); { const c = $('#chatIn'); if (c) c.focus(); focusChat = false; }
   if (S && K) save();
   if (!V.trSched && tourAuto()) { V.trSched = 1; setTimeout(() => { V.trSched = 0; if (tourAuto()) tourStart(); }, 900); }
 }
@@ -2775,6 +2779,7 @@ document.addEventListener('click', (e) => {
   // ورقة «ينتظرك» تُغلق قبل الانتقال إلى شاشة كاملة
   if (sheet && sheet.t === 'wait' && /^(wkGo|pfGo|panGo|bdGo|khOpen|khStart|tab|firstWin|notif)$/.test(a)) sheet = null;
   if (a === 'khgStartG') { V.khg = { i: 0, guest: true }; V.screen = 'khg'; render(); return; }
+  if (a.slice(0, 2) === 'kz' && S) { if (kzAct(a, v, el)) render(); return; }
   if (a.slice(0, 2) === 'qk' && S) { if (qkAct(a, v, el)) render(); return; }
   if (a.slice(0, 2) === 'kh' && (V.khg || S)) { if (V.khg ? khGuideAct(a, v, el) : khAct(a, v)) render(); return; }
   switch (a) {
