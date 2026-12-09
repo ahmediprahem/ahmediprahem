@@ -67,7 +67,7 @@ const fresh = () => ({
   p: { name: '', phone: '', sex: '', age: '', weight: '', height: '', act: 2, goal: 1, cond: [], allg: [], meds: '', notes: '',
        like: { B: [], L: [], D: [], S: [] }, nope: { B: [], L: [], D: [], S: [] }, food: {}, wake: '07:00', sleep: '23:00', nmeals: 5, wdays: [], bf: '', sport: '', gphase: '', supp: '', sched: null, cq: {} },
   consent: false, req: 'none', reqMsg: '', code: '', plan: null, pm: null, pv: 0, log: {}, weights: [], prefLog: [], pending: [], msgs: [], unreadC: 0, chat: false, ctx: '',
-  photos: [], chal: null, chLogo: {}, ach: [], rem: { water: false, meals: false }, remSig: '', ident: null, tok: '', fp: '', did: '', cid: '', dEnc: null, dname: '', cat: {}, after: 0, outbox: [], removed: false
+  photos: [], chal: null, chLogo: {}, ach: [], kit: [], kitLogo: '', rem: { water: false, meals: false }, remSig: '', ident: null, tok: '', fp: '', did: '', cid: '', dEnc: null, dname: '', cat: {}, after: 0, outbox: [], removed: false
 });
 let S = null, K = null, SALT = null, DATA = {}, CUPS = 10;
 const V = { screen: 'boot', err: '', pin: '', pin1: '', busy: false, tries: 0, until: 0, online: true, polling: false, timer: 0 };
@@ -253,6 +253,7 @@ function handle(p) {
     notify('🏆 تحدٍّ جديد من ' + (pr.dname || S.dname), pr.weeks[0].title); return true;
   }
   if (p.t === 'chalx') { S.chal = null; return true; }
+  if (p.t === 'kit') return kzIn(p);
   if (p.t === 'pcm' && p.id) { const ph = (S.photos || []).find((x) => x.id === p.id); if (ph) { ph.cm = String(p.text || '').slice(0, 300); notify('علّق أخصائيك على صورة وجبتك', ph.cm); return true; } return false; }
   if (p.t === 'appt' && Array.isArray(p.list)) { S.appts = p.list.slice(0, 8).filter((a) => a && /^\d{4}-\d{2}-\d{2}$/.test(a.d)).map((a) => ({ id: String(a.id).slice(0, 30), d: a.d, t: String(a.t || '').slice(0, 5), type: String(a.type || 'متابعة').slice(0, 40), mode: String(a.mode || '').slice(0, 20), conf: a.conf || '' })); S.replyAt = /^\d{2}:\d{2}$/.test(p.reply || '') ? p.reply : ''; remSync(true); return true; }
   if (p.t === 'pts') { S.pts = { on: !!p.on, total: +p.total || 0, per: p.per === 'm' ? 'm' : 'w', r: p.r || {}, cap: +p.cap || 0, rewards: Array.isArray(p.rewards) ? p.rewards.slice(0, 8) : [], ref: String(p.ref || '').slice(0, 12), refs: Array.isArray(p.refs) ? p.refs.slice(0, 50).map(String) : [], refTxt: String(p.refTxt || '').slice(0, 160), refDays: +p.refDays || 90 }; return true; }
@@ -738,7 +739,7 @@ function scrApp() {
 function tabToday() {
   const d = TODAY, L = dl(d), [done, n] = itemsOfDay(d), pct = n ? Math.round(done / n * 100) : 0, C = 2 * Math.PI * 40;
   const first = (S.p.name || '').trim().split(/\s+/)[0] || '';
-  let out = renameCard() + (S.fw === 'pending' ? firstWinCard() : installState() === 'done' || installState() === 'desktop' ? notifCard(true) : installCard('today')) + helloHd(d) + (t2Offer() ? t2Card() : '') + khCard() + chalCard() + prCard() + apCard() + wkCard() + bdCard() + panCard() + pfCard();
+  let out = renameCard() + (S.fw === 'pending' ? firstWinCard() : installState() === 'done' || installState() === 'desktop' ? notifCard(true) : installCard('today')) + helloHd(d) + (t2Offer() ? t2Card() : '') + khCard() + kzCard() + chalCard() + prCard() + apCard() + wkCard() + bdCard() + panCard() + pfCard();
   out += '<section class="card ring"><svg viewBox="0 0 100 100" role="img" aria-label="التزام اليوم ' + pct + '%"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="#6fe3a9" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - pct / 100)) + '"/></svg><div style="flex:1"><div class="num">' + pct + '%</div><div class="mut">' + done + ' من ' + n + ' أصناف اليوم</div>'
     + (pct === 100 ? '<div class="dim" style="color:var(--mint)">يوم كامل، أحسنت!</div>' : '<div class="dim">علّم ما أكلته باللمس.</div>') + '</div></section>';
   const dp = dayPlan(d), kc = dp.kcal || DATA.kcal, pr = dp.p || DATA.pro, wt = +(dp.water || DATA.water), cups = Math.max(4, Math.min(16, Math.round(wt / CUP)));
@@ -818,6 +819,7 @@ function waitItems() {
   add('pf', pfCard(), '📋', 'أكمل ملفك (دقيقتان)', 'pfGo', '', 'ابدأ');
   add('pan', panCard(), '🛒', S.pantry && S.pantry.at ? 'حدّث قائمة المتوفر' : 'ما المتوفر عندك من الأكل؟', 'panGo', '', 'ابدأ');
   add('chal', chalCard(), '🏆', 'تحدي الأسبوع من أخصائيك', 'waitOpen', 'chal', 'افتح');
+  const kz = kzNew(); add('kz', kz ? kzCard() : '', kz && kz.k === 'cert' ? '📜' : '🌟', kz ? (kz.k === 'cert' ? 'شهادة تقدير من أخصائيك' : 'كارت إنجاز من أخصائيك') : '', 'kzOpen', kz ? kz.id : '', 'افتح');
   add('kh', kh, '🌙', 'تحدي الخمس', S.kh && S.kh.on ? 'khOpen' : 'khStart', '', S.kh && S.kh.on ? 'افتح' : 'ابدأ');
   add('bd', bd, '📸', /صورة البداية/.test(bd) ? 'صورة البداية' : 'صورة التقدم', 'bdGo', '', 'التقط');
   add('inst', inst, '📲', 'ثبّت «زنها» على جوالك', 'tab', 'me', 'كيف؟');
@@ -1403,7 +1405,9 @@ function sheetHtml() {
   } else if (sheet.t === 'rcp') {
     const [d0, s0] = sheet.k.split('_').map(Number); h = esc(dayPlan(d0).slots[s0].meal); b = rcpSheet();
   } else if (sheet.t === 'achs') {
-    h = 'إنجازاتي'; b = achSheet();
+    h = 'إنجازاتي'; b = kzList() + achSheet();
+  } else if (sheet.t === 'kz') {
+    [h, b] = kzSheet();
   } else if (sheet.t === 'cert') {
     h = 'شهادة التقدير'; b = certSheet();
   } else if (sheet.t === 'habits') {
@@ -1481,7 +1485,7 @@ function render() {
   if (cmV) { const n = $('#cmIn'); if (n) { n.value = cmV[0]; if (cmV[1]) n.focus(); } }
   const s2 = $('.scroll'); if (s2 && key === lastKey) s2.scrollTop = top; lastKey = key;
   const th = $('#thread'); if (th) th.scrollTop = th.scrollHeight;
-  onbSplashTimer(); fillCerts(); if (window.HxMotion) HxMotion.after(); if (S && S.chal && S.screen === 'app' && V.screen === '') chalCheck();
+  onbSplashTimer(); fillCerts(); fillKit(); if (window.HxMotion) HxMotion.after(); if (S && S.chal && S.screen === 'app' && V.screen === '') chalCheck();
   if (focusChat) { const c = $('#chatIn'); if (c) c.focus(); focusChat = false; }
   if (S && K) save();
 }
@@ -1573,6 +1577,7 @@ document.addEventListener('click', (e) => {
   // ورقة «ينتظرك» تُغلق قبل الانتقال إلى شاشة كاملة
   if (sheet && sheet.t === 'wait' && /^(wkGo|pfGo|panGo|bdGo|khOpen|khStart|tab|firstWin|notif)$/.test(a)) sheet = null;
   if (a === 'khgStartG') { V.khg = { i: 0, guest: true }; V.screen = 'khg'; render(); return; }
+  if (a.slice(0, 2) === 'kz' && S) { if (kzAct(a, v, el)) render(); return; }
   if (a.slice(0, 2) === 'qk' && S) { if (qkAct(a, v, el)) render(); return; }
   if (a.slice(0, 2) === 'kh' && (V.khg || S)) { if (V.khg ? khGuideAct(a, v, el) : khAct(a, v)) render(); return; }
   switch (a) {
@@ -1813,6 +1818,7 @@ document.addEventListener('input', (e) => {
 });
 window.addEventListener('online', () => { V.online = true; poll(); });
 window.addEventListener('offline', () => { V.online = false; render(); });
+/*KITZ*/
 window.HissatiApp = { state: () => S, poll, flush, toast, feed: () => FD, feedLoad: fdLoad, celebrateTest: (id) => celebrate(id), alarm: (items) => almShow(items), alarmTick: almTick, alarmFire: almFire, remItems, render, prayTimes, khams: { portions: khPortions, range: khRange, state: khState, rel: khRel, meta: () => QM, cert: khCertCanvas, stats: khStats } };     // للاختبارات
 boot();
 })();
