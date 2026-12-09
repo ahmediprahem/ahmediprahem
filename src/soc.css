@@ -240,3 +240,16 @@ body.sedlock{overflow:hidden}
 #soced .sedafter small{background:#E3F4EC;color:var(--c-success,#1A7A50)}
 #soced .sedaif .sedadd .socbtn{min-height:36px;padding:0 10px;font-size:13px}
 #soc [hidden],#soced [hidden]{display:none}
+/* 2.55 عناصر وصور إضافية */
+#soced .sedgridel canvas{width:100%;height:100%;display:block}
+#soced .sedgridel.orn{grid-template-columns:repeat(2,1fr)}
+#soced .sedgridel.orn button{aspect-ratio:3}
+#soced .sedgridel button.on{outline:2.5px solid var(--sp);outline-offset:-2px}
+#soced .sedgridel button[hidden],#soced .sedf[hidden]{display:none}
+#soced .sedgridel.ph{grid-template-columns:repeat(3,1fr)}
+#soced .sedgridel.ph button{padding:0;overflow:hidden;background:var(--ssoft) linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent) no-repeat;background-size:200% 100%}
+#soced .sedgridel.ph img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}
+#soced .sedgridel.ph button.ok img{opacity:1}
+#soced .sedgridel.ph button.bad::after{content:'⚠';color:var(--smut)}
+#soced .sedchips{display:flex;flex-wrap:wrap;gap:6px}
+#soced .sedsrch input{width:100%;min-height:42px;border:1.5px solid var(--sline);border-radius:12px;padding:0 12px;background:var(--ssurf);font:inherit}
