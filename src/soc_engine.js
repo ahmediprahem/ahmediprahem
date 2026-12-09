@@ -187,6 +187,73 @@
     else { var a = st === 'arrow' || st === 'arrow2', ah = t * 3.2; g.moveTo(st === 'arrow2' ? ah : s0, 0); g.lineTo(a ? len - ah : len - s0, 0); g.stroke(); g.setLineDash([]);
       if (a) { g.beginPath(); g.moveTo(len, 0); g.lineTo(len - ah * 1.2, -ah * 0.8); g.lineTo(len - ah * 1.2, ah * 0.8); g.fill(); } if (st === 'arrow2') { g.beginPath(); g.moveTo(0, 0); g.lineTo(ah * 1.2, -ah * 0.8); g.lineTo(ah * 1.2, ah * 0.8); g.fill(); } }
     g.restore(); }
+  // ================= 2.59 QR: مصفوفة الكود من مكتبة qrcode-generator (MIT)، والرسم هنا بأشكال وألوان الهوية
+  // الطبقة {k:'qr', q:النص، dot:شكل النقط، eye/eyi:شكل العين من برّه وجوّه، c/c2:اللون وتدرّجه، ce:لون العيون، bg:الخلفية أو 'none'، frm:الإطار، fc/ft:لون الإطار ونصّه، lab:نص الإطار، lg:شعار العيادة في النص}
+  var QRM = {};
+  SOC.qrMat = function (q, ec) { var key = (ec || 'M') + '|' + q, M = QRM[key]; if (M) return M; if (typeof qrcode !== 'function' || !q) return null;
+    try { var o = qrcode(0, ec || 'M'); o.addData(String(q), 'Byte'); o.make(); var n = o.getModuleCount(), a = []; for (var r = 0; r < n; r++) { a.push([]); for (var c = 0; c < n; c++) a[r].push(o.isDark(r, c) ? 1 : 0); } M = { n: n, a: a }; } catch (e) { M = { err: 1 }; }
+    var ks = Object.keys(QRM); if (ks.length > 60) delete QRM[ks[0]]; return (QRM[key] = M); };
+  SOC.QR_DOTS = ['sq', 'round', 'dot', 'dia', 'small', 'vbar', 'hbar', 'star'];
+  SOC.QR_EYES = ['sq', 'round', 'circle', 'leaf', 'drop'];
+  SOC.QR_EYI = ['sq', 'round', 'circle', 'leaf', 'dia'];
+  SOC.QR_FRM = ['none', 'card', 'border', 'label', 'labeltop', 'bubble'];
+  // مستطيل بزوايا [فوق يمين، فوق شمال، تحت شمال، تحت يمين] من غير beginPath (عشان مسارات كتير في fill واحدة)
+  function rp(g, x, y, w, h, R) { var tl = R[1], tr = R[0], br = R[3], bl = R[2]; g.moveTo(x + tl, y); g.lineTo(x + w - tr, y); tr ? g.arcTo(x + w, y, x + w, y + tr, tr) : g.lineTo(x + w, y); g.lineTo(x + w, y + h - br); br ? g.arcTo(x + w, y + h, x + w - br, y + h, br) : g.lineTo(x + w, y + h);
+    g.lineTo(x + bl, y + h); bl ? g.arcTo(x, y + h, x, y + h - bl, bl) : g.lineTo(x, y + h); g.lineTo(x, y + tl); tl ? g.arcTo(x, y, x + tl, y, tl) : g.lineTo(x, y); g.closePath(); }
+  function starP(g, cx, cy, ro, ri, n) { for (var i = 0; i < n * 2; i++) { var a = -Math.PI / 2 + i * Math.PI / n, r = i % 2 ? ri : ro; if (i) g.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); else g.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } g.closePath(); }
+  // شكل عين (مربع أو دائرة أو ورقة…) كمسار؛ hole=1 بيرسمه عكس الاتجاه عشان يبقى فتحة
+  function eyeP(g, x, y, s, kind, pos) { var r;
+    if (kind === 'circle') { g.moveTo(x + s, y + s / 2); g.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2); return; }
+    if (kind === 'dia') { g.moveTo(x + s / 2, y); g.lineTo(x + s, y + s / 2); g.lineTo(x + s / 2, y + s); g.lineTo(x, y + s / 2); g.closePath(); return; }
+    if (kind === 'star') { starP(g, x + s / 2, y + s / 2, s * 0.62, s * 0.3, 5); return; }
+    r = kind === 'round' ? s * 0.3 : 0;
+    if (kind === 'leaf') { r = s * 0.45; rp(g, x, y, s, s, pos ? [r, 0, r, 0] : [0, r, 0, r]); return; }
+    if (kind === 'drop') { r = s * 0.5; rp(g, x, y, s, s, pos === 0 ? [r, r, r, 0] : pos === 1 ? [r, r, 0, r] : [0, r, r, r]); return; }
+    rp(g, x, y, s, s, [r, r, r, r]); }
+  function qrFill(g, L, P, x0, y0, S, key, def) { var c = SOC.col(L[key], P) || SOC.col(def, P) || '#000', c2 = key === 'c' && L.c2 ? SOC.col(L.c2, P) : null; if (!c2) return c;
+    var gr = L.gd === 'r' ? g.createRadialGradient(x0 + S / 2, y0 + S / 2, S * 0.05, x0 + S / 2, y0 + S / 2, S * 0.72) : g.createLinearGradient(x0, y0, x0 + S, y0 + S); gr.addColorStop(0, c); gr.addColorStop(1, c2); return gr; }
+  // مقاس منطقة الكود جوه الطبقة حسب الإطار
+  SOC.qrBox = function (L) { var w = L.w, h = L.h, f = L.frm || 'none', lb = f === 'label' || f === 'labeltop' || f === 'bubble', S = lb ? Math.min(w, h / 1.24) : Math.min(w, h), t = f === 'none' ? 0 : S * 0.045;
+    var x = L.x + (w - S) / 2, y = lb ? (f === 'labeltop' ? L.y + h - S : L.y) : L.y + (h - S) / 2; return { x: x, y: y, S: S, t: t, lb: lb }; };
+  function drawQR(g, L, P, ctx) { var M = SOC.qrMat(L.q || 'https://zenhapro.com', L.lg ? 'H' : (L.ec || 'M')), B = SOC.qrBox(L), f = L.frm || 'none', S = B.S, t = B.t, fc = SOC.col(L.fc || '@a1', P) || '#000', bg = L.bg === 'none' ? null : (SOC.col(L.bg || '#ffffff', P) || '#fff');
+    var rad = S * 0.07;
+    // الإطار
+    if (B.lb) { var fy = f === 'labeltop' ? L.y : B.y, fh = L.h, lh = fh - S, ty = f === 'labeltop' ? L.y + lh / 2 + t / 2 : B.y + S + (lh - t) / 2;
+      g.fillStyle = fc; g.beginPath(); rp(g, B.x, L.y, S, L.h, [rad, rad, rad, rad]); g.fill();
+      if (f === 'bubble') { g.beginPath(); g.moveTo(B.x + S / 2 - S * 0.06, B.y + S - 1); g.lineTo(B.x + S / 2, B.y + S + S * 0.06); g.lineTo(B.x + S / 2 + S * 0.06, B.y + S - 1); g.fill(); }
+      var txt = L.lab == null ? 'امسح الكود' : String(L.lab), fs = Math.min(lh * 0.46, S * 0.1); if (txt) { g.save(); g.fillStyle = SOC.col(L.ft || '@on1', P) || '#fff'; g.font = '700 ' + fs + 'px "' + (L.f && SOC.fontOk(L.f) ? L.f : 'Plex') + '", "Plex", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+        var mw = S * 0.86, tw = g.measureText(txt).width; if (tw > mw) g.font = '700 ' + (fs * mw / tw) + 'px "Plex", sans-serif'; g.fillText(txt, B.x + S / 2, ty); g.restore(); }
+      if (bg) { g.fillStyle = bg; g.beginPath(); rp(g, B.x + t, B.y + t, S - 2 * t, S - 2 * t, [rad * 0.6, rad * 0.6, rad * 0.6, rad * 0.6]); g.fill(); } }
+    else if (f === 'border') { g.fillStyle = fc; g.beginPath(); rp(g, B.x, B.y, S, S, [rad, rad, rad, rad]); g.fill(); if (bg) { g.fillStyle = bg; g.beginPath(); rp(g, B.x + t, B.y + t, S - 2 * t, S - 2 * t, [rad * 0.6, rad * 0.6, rad * 0.6, rad * 0.6]); g.fill(); } }
+    else if (bg) { g.fillStyle = bg; g.beginPath(); rp(g, B.x, B.y, S, S, f === 'card' ? [rad, rad, rad, rad] : [0, 0, 0, 0]); if (f === 'card') { g.save(); g.shadowColor = 'rgba(0,0,0,.16)'; g.shadowBlur = S * 0.04 * (ctx.k || 1); g.shadowOffsetY = S * 0.012 * (ctx.k || 1); g.fill(); g.restore(); } else g.fill(); }
+    if (!M || M.err) { g.fillStyle = 'rgba(200,40,40,.85)'; g.font = '700 ' + S * 0.07 + 'px "Plex", sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.fillText(M && M.err ? 'النص طويل على QR' : 'QR', B.x + S / 2, B.y + S / 2); return; }
+    var n = M.n, a = M.a, inner = S - 2 * t, qz = f === 'none' && !bg ? 0 : 2.5, m = inner / (n + 2 * qz), ox = B.x + t + qz * m, oy = B.y + t + qz * m, D = function (r, c) { return r >= 0 && c >= 0 && r < n && c < n && a[r][c] && !fin(r, c); };
+    function fin(r, c) { return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7) || alg(r, c); }
+    // علامات المحاذاة (٥×٥) بتترسم مربعات صريحة مهما كان شكل النقط، عشان القارئ يلاقيها
+    var v = (n - 17) / 4, AP = [], an = v < 2 ? 0 : Math.floor(v / 7) + 2, st = v === 32 ? 26 : Math.ceil((n - 13) / (an * 2 - 2)) * 2; if (an) { AP.push(6); for (var ai = an - 1; ai > 0; ai--) AP.splice(1, 0, n - 7 - (an - 1 - ai) * st); }
+    var AC = []; AP.forEach(function (r) { AP.forEach(function (c) { if (!((r === 6 && c === 6) || (r === 6 && c === n - 7) || (r === n - 7 && c === 6))) AC.push([r, c]); }); });
+    function alg(r, c) { for (var i = 0; i < AC.length; i++) if (Math.abs(r - AC[i][0]) <= 2 && Math.abs(c - AC[i][1]) <= 2) return 1; return 0; }
+    // مكان الشعار في النص (مربع فاضي)
+    var logo = L.lg && ctx.brand && ctx.brand.logo ? SOC.image(ctx.brand.logo) : null, lz = logo ? Math.round(n * 0.22) | 1 : 0, l0 = (n - lz) / 2, inLogo = function (r, c) { return lz && r >= l0 - 0.5 && r < l0 + lz && c >= l0 - 0.5 && c < l0 + lz; };
+    var dot = L.dot || 'sq'; g.fillStyle = qrFill(g, L, P, ox, oy, n * m, 'c', '@ink'); g.beginPath();
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) { if (!D(r, c) || inLogo(r, c)) continue; var px = ox + c * m, py = oy + r * m;
+      if (dot === 'dot') { g.moveTo(px + m * 0.92, py + m / 2); g.arc(px + m / 2, py + m / 2, m * 0.46, 0, Math.PI * 2); }
+      else if (dot === 'small') rp(g, px + m * 0.14, py + m * 0.14, m * 0.72, m * 0.72, [m * 0.1, m * 0.1, m * 0.1, m * 0.1]);
+      else if (dot === 'dia') { g.moveTo(px + m / 2, py - m * 0.02); g.lineTo(px + m * 1.02, py + m / 2); g.lineTo(px + m / 2, py + m * 1.02); g.lineTo(px - m * 0.02, py + m / 2); g.closePath(); }
+      else if (dot === 'star') starP(g, px + m / 2, py + m / 2, m * 0.6, m * 0.28, 4);
+      else if (dot === 'vbar') { if (D(r - 1, c) && !inLogo(r - 1, c)) continue; var k2 = 1; while (D(r + k2, c) && !inLogo(r + k2, c)) k2++; rp(g, px + m * 0.1, py + m * 0.05, m * 0.8, m * k2 - m * 0.1, [m * 0.4, m * 0.4, m * 0.4, m * 0.4]); }
+      else if (dot === 'hbar') { if (D(r, c - 1) && !inLogo(r, c - 1)) continue; var k3 = 1; while (D(r, c + k3) && !inLogo(r, c + k3)) k3++; rp(g, px + m * 0.05, py + m * 0.1, m * k3 - m * 0.1, m * 0.8, [m * 0.4, m * 0.4, m * 0.4, m * 0.4]); }
+      else if (dot === 'round') { var u = D(r - 1, c), d = D(r + 1, c), lf = D(r, c - 1), rt = D(r, c + 1), q = m / 2; rp(g, px, py, m + 0.02, m + 0.02, [!u && !rt ? q : 0, !u && !lf ? q : 0, !d && !lf ? q : 0, !d && !rt ? q : 0]); }
+      else g.rect(px, py, m + 0.02, m + 0.02); }
+    g.fill();
+    // العيون: حلقة ٧×٧ وقلب ٣×٣
+    var ce = L.ce ? (SOC.col(L.ce, P) || g.fillStyle) : g.fillStyle, ci = L.ci ? (SOC.col(L.ci, P) || ce) : ce;
+    [[0, 0, 0], [0, n - 7, 1], [n - 7, 0, 2]].forEach(function (e) { var ex = ox + e[1] * m, ey = oy + e[0] * m, ek = L.eye || 'sq';
+      g.fillStyle = ce; g.beginPath(); eyeP(g, ex, ey, 7 * m, ek, e[2]); eyeP(g, ex + m, ey + m, 5 * m, ek, e[2]); g.fill('evenodd');
+      g.fillStyle = ci; g.beginPath(); eyeP(g, ex + 2 * m, ey + 2 * m, 3 * m, L.eyi || 'sq', e[2]); g.fill(); });
+    g.fillStyle = qrFill(g, L, P, ox, oy, n * m, 'c', '@ink'); g.beginPath(); AC.forEach(function (a2) { var ax = ox + (a2[1] - 2) * m, ay = oy + (a2[0] - 2) * m, ar = (L.dot === 'sq' || !L.dot) ? 0 : m * 0.9; rp(g, ax, ay, 5 * m, 5 * m, [ar, ar, ar, ar]); rp(g, ax + m, ay + m, 3 * m, 3 * m, [ar * 0.5, ar * 0.5, ar * 0.5, ar * 0.5]); rp(g, ax + 2 * m, ay + 2 * m, m, m, [0, 0, 0, 0]); }); g.fill('evenodd');
+    if (logo) { var ls = lz * m, lx = ox + l0 * m, ly = oy + l0 * m; if (logo._ok) { g.save(); g.fillStyle = bg || '#fff'; g.beginPath(); rp(g, lx, ly, ls, ls, [ls * 0.18, ls * 0.18, ls * 0.18, ls * 0.18]); g.fill(); g.clip(); var s2 = Math.min(ls / logo.naturalWidth, ls / logo.naturalHeight) * 0.84; g.drawImage(logo, lx + (ls - logo.naturalWidth * s2) / 2, ly + (ls - logo.naturalHeight * s2) / 2, logo.naturalWidth * s2, logo.naturalHeight * s2); g.restore(); } else ctx.pending = 1; } }
+  SOC.drawQR = drawQR;
   SOC.drawLayer = function (g, L, ctx) {
     if (L.hide || (L.guide && !ctx.guides)) return; if (L.k === 'text' && !layerFams(L).every(SOC.fontOk)) ctx.pending = 1; var P = ctx.pal, k = ctx.k || 1, lo = L.k === 'text' ? SOC.layout(L, ctx) : null, x = lo ? lo.x : L.x, y = lo ? lo.y : L.y, w = lo ? lo.w : L.w, h = lo ? lo.h : L.h;
     g.save(); if (L.o != null && L.o < 1) g.globalAlpha *= L.o;
@@ -201,6 +268,7 @@
         g.drawImage(pic, fr.x + (fr.w - dw) * (c.ox == null ? 0.5 : c.ox), fr.y + (fr.h - dh) * (c.oy == null ? 0.5 : c.oy), dw, dh); } else ctx.pending = 1;
       g.restore(); if (L.frm) frameFront(g, L, P, x, y, w, h, fr); if (L.bd) boxPaint(g, { bd: L.bd, rad: L.rad }, P, x, y, w, h, k); }
     else if (L.k === 'line') drawLine(g, L, P, x, y, w, h);
+    else if (L.k === 'qr') drawQR(g, L, P, ctx);
     else if (L.k === 'text') {
       var logo = L.role === 'logo' && ctx.brand && ctx.brand.logo; if (L.fill || L.bd || L.sh || L.pat) boxPaint(g, L, P, x, y, w, h, k);
       if (logo) { var li = SOC.image(ctx.brand.logo); if (li._ok) { g.save(); rr(g, x, y, w, h, L.rad); g.clip(); g.fillStyle = '#fff'; g.fillRect(x, y, w, h); var s2 = Math.min(w / li.naturalWidth, h / li.naturalHeight) * 0.86; g.drawImage(li, x + (w - li.naturalWidth * s2) / 2, y + (h - li.naturalHeight * s2) / 2, li.naturalWidth * s2, li.naturalHeight * s2); g.restore(); } else { ctx.pending = 1; drawText(g, L, ctx, P, lo); } }

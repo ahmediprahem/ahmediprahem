@@ -36,7 +36,7 @@ def kx_scope(css):                              # قواعد القسم تغلب
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
     return re.sub(r'([^{}]+?)\{([^{}]*)\}', lambda m: m.group(0) if m.group(1).strip().startswith('@') else sel(m), css)
 def kx_js():
-    return R('kit_home.js') + '\n' + R('soc_xel_data.js') + '\n' + R('soc_zmedia_data.js') + '\n' + R('soc_engine.js') + '\n' + R('soc_ui.js') + '\n' + R('soc_ed.js') + '\n' + R('soc_xel.js') + '\n' + R('soc_zmedia.js')
+    return R('kit_home.js') + '\n' + R('soc_xel_data.js') + '\n' + R('soc_zmedia_data.js') + '\n' + R('soc_qrlib.js') + '\n' + R('soc_engine.js') + '\n' + R('soc_ui.js') + '\n' + R('soc_ed.js') + '\n' + R('soc_xel.js') + '\n' + R('soc_zmedia.js') + '\n' + R('soc_qr.js')
 
 def wala_fonts():
     out = ''
