@@ -253,3 +253,7 @@ body.sedlock{overflow:hidden}
 #soced .sedgridel.ph button.bad::after{content:'⚠';color:var(--smut)}
 #soced .sedchips{display:flex;flex-wrap:wrap;gap:6px}
 #soced .sedsrch input{width:100%;min-height:42px;border:1.5px solid var(--sline);border-radius:12px;padding:0 12px;background:var(--ssurf);font:inherit}
+/* 2.56 مكتبة زنها */
+#soced .sedgridel.ph button.cov{grid-column:span 2;aspect-ratio:auto;height:130px;position:relative}
+#soced .sedgridel.ph button.cov em{position:absolute;top:6px;inset-inline-start:6px;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+#soced .sedchip small{opacity:.7;font-weight:600}

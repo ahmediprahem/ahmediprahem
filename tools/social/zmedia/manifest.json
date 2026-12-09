@@ -1,0 +1,2518 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "id": "photo-001",
+   "name": "فول بالليمون",
+   "group": "فطار وأكل مصري",
+   "file": "photos/photo-001.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "فطور",
+    "إفطار",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-002",
+   "name": "طعمية مصرية",
+   "group": "فطار وأكل مصري",
+   "file": "photos/photo-002.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "فطور",
+    "إفطار",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-003",
+   "name": "عيش بلدي",
+   "group": "فطار وأكل مصري",
+   "file": "photos/photo-003.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "فطور",
+    "إفطار",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-004",
+   "name": "جبنة قريش بالخيار",
+   "group": "فطار وأكل مصري",
+   "file": "photos/photo-004.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "فطور",
+    "إفطار",
+    "ألبان",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-005",
+   "name": "بيض بالطماطم",
+   "group": "فطار وأكل مصري",
+   "file": "photos/photo-005.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "فطور",
+    "إفطار",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-006",
+   "name": "شوربة عدس",
+   "group": "فطار وأكل مصري",
+   "file": "photos/photo-006.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "شتاء",
+    "الشتاء",
+    "فطور",
+    "إفطار",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-007",
+   "name": "كشري مصري",
+   "group": "فطار وأكل مصري",
+   "file": "photos/photo-007.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "فطور",
+    "إفطار",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-008",
+   "name": "محشي ورق عنب",
+   "group": "فطار وأكل مصري",
+   "file": "photos/photo-008.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "فطور",
+    "إفطار",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-009",
+   "name": "ملوخية",
+   "group": "فطار وأكل مصري",
+   "file": "photos/photo-009.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "فطور",
+    "إفطار",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-010",
+   "name": "سمك مشوي",
+   "group": "وجبات وتحضير",
+   "file": "photos/photo-010.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-011",
+   "name": "فراخ مشوية بالخضار",
+   "group": "وجبات وتحضير",
+   "file": "photos/photo-011.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-012",
+   "name": "فاصوليا خضراء بالصلصة",
+   "group": "وجبات وتحضير",
+   "file": "photos/photo-012.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-013",
+   "name": "سلطة حمص",
+   "group": "وجبات وتحضير",
+   "file": "photos/photo-013.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-014",
+   "name": "رز بالشعرية",
+   "group": "وجبات وتحضير",
+   "file": "photos/photo-014.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-015",
+   "name": "بطاطا مشوية",
+   "group": "وجبات وتحضير",
+   "file": "photos/photo-015.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-016",
+   "name": "لانش بوكس تونة",
+   "group": "وجبات وتحضير",
+   "file": "photos/photo-016.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "صندوق الغداء",
+    "مدرسة",
+    "وجبة",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-017",
+   "name": "صينية خضار",
+   "group": "وجبات وتحضير",
+   "file": "photos/photo-017.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-018",
+   "name": "زبادي بالخيار",
+   "group": "وجبات وتحضير",
+   "file": "photos/photo-018.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "ألبان",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-019",
+   "name": "جزر",
+   "group": "خضار وفاكهة",
+   "file": "photos/photo-019.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-020",
+   "name": "باذنجان",
+   "group": "خضار وفاكهة",
+   "file": "photos/photo-020.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-021",
+   "name": "طماطم",
+   "group": "خضار وفاكهة",
+   "file": "photos/photo-021.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-022",
+   "name": "خيار",
+   "group": "خضار وفاكهة",
+   "file": "photos/photo-022.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-023",
+   "name": "سبانخ",
+   "group": "خضار وفاكهة",
+   "file": "photos/photo-023.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-024",
+   "name": "رمان",
+   "group": "خضار وفاكهة",
+   "file": "photos/photo-024.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-025",
+   "name": "برتقال",
+   "group": "خضار وفاكهة",
+   "file": "photos/photo-025.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-026",
+   "name": "تمر",
+   "group": "خضار وفاكهة",
+   "file": "photos/photo-026.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "رمضان",
+    "سحور",
+    "إفطار"
+   ]
+  },
+  {
+   "id": "photo-027",
+   "name": "بطيخ",
+   "group": "خضار وفاكهة",
+   "file": "photos/photo-027.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "صيف",
+    "الصيف"
+   ]
+  },
+  {
+   "id": "photo-028",
+   "name": "عدس أحمر",
+   "group": "بقول وحبوب ومكسرات",
+   "file": "photos/photo-028.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-029",
+   "name": "فول جاف",
+   "group": "بقول وحبوب ومكسرات",
+   "file": "photos/photo-029.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-030",
+   "name": "حمص جاف",
+   "group": "بقول وحبوب ومكسرات",
+   "file": "photos/photo-030.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-031",
+   "name": "فاصوليا بيضاء",
+   "group": "بقول وحبوب ومكسرات",
+   "file": "photos/photo-031.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "فطور",
+    "إفطار"
+   ]
+  },
+  {
+   "id": "photo-032",
+   "name": "شوفان",
+   "group": "بقول وحبوب ومكسرات",
+   "file": "photos/photo-032.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-033",
+   "name": "برغل",
+   "group": "بقول وحبوب ومكسرات",
+   "file": "photos/photo-033.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-034",
+   "name": "أرز بني",
+   "group": "بقول وحبوب ومكسرات",
+   "file": "photos/photo-034.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-035",
+   "name": "سمسم",
+   "group": "بقول وحبوب ومكسرات",
+   "file": "photos/photo-035.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-036",
+   "name": "لوز",
+   "group": "بقول وحبوب ومكسرات",
+   "file": "photos/photo-036.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-037",
+   "name": "زجاجة مياه للمشي",
+   "group": "عادات ومتابعة",
+   "file": "photos/photo-037.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "مية",
+    "ماء",
+    "ترطيب",
+    "حركة",
+    "نشاط"
+   ]
+  },
+  {
+   "id": "photo-038",
+   "name": "مياه بالليمون",
+   "group": "عادات ومتابعة",
+   "file": "photos/photo-038.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "مية",
+    "ماء",
+    "ترطيب"
+   ]
+  },
+  {
+   "id": "photo-039",
+   "name": "حذاء المشي",
+   "group": "عادات ومتابعة",
+   "file": "photos/photo-039.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "حركة",
+    "نشاط"
+   ]
+  },
+  {
+   "id": "photo-040",
+   "name": "غداء في الشغل",
+   "group": "عادات ومتابعة",
+   "file": "photos/photo-040.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-041",
+   "name": "الاستعداد للنوم",
+   "group": "عادات ومتابعة",
+   "file": "photos/photo-041.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-042",
+   "name": "تحضير لانش بوكس",
+   "group": "عادات ومتابعة",
+   "file": "photos/photo-042.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "صندوق الغداء",
+    "مدرسة",
+    "وجبة",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-043",
+   "name": "مفكرة تسجيل الوجبات",
+   "group": "عادات ومتابعة",
+   "file": "photos/photo-043.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-044",
+   "name": "ميزان مطبخ وشوفان",
+   "group": "عادات ومتابعة",
+   "file": "photos/photo-044.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-045",
+   "name": "سلة خضار من السوق",
+   "group": "عادات ومتابعة",
+   "file": "photos/photo-045.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-046",
+   "name": "غرفة استشارة تغذية",
+   "group": "عيادة ومواسم",
+   "file": "photos/photo-046.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-047",
+   "name": "مناقشة طبق مع الأخصائي",
+   "group": "عيادة ومواسم",
+   "file": "photos/photo-047.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-048",
+   "name": "شريط قياس ومفكرة",
+   "group": "عيادة ومواسم",
+   "file": "photos/photo-048.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-049",
+   "name": "تسوق في السوق",
+   "group": "عيادة ومواسم",
+   "file": "photos/photo-049.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-050",
+   "name": "فانوس رمضان وتمر",
+   "group": "عيادة ومواسم",
+   "file": "photos/photo-050.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "رمضان",
+    "سحور",
+    "إفطار"
+   ]
+  },
+  {
+   "id": "photo-051",
+   "name": "لانش بوكس المدرسة",
+   "group": "عيادة ومواسم",
+   "file": "photos/photo-051.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "صندوق الغداء",
+    "مدرسة",
+    "وجبة"
+   ]
+  },
+  {
+   "id": "photo-052",
+   "name": "فاكهة صيفية على الشاطئ",
+   "group": "عيادة ومواسم",
+   "file": "photos/photo-052.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "صيف",
+    "الصيف"
+   ]
+  },
+  {
+   "id": "photo-053",
+   "name": "شوربة الشتاء",
+   "group": "عيادة ومواسم",
+   "file": "photos/photo-053.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": [
+    "شتاء",
+    "الشتاء",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "photo-054",
+   "name": "سفرة عائلية مصرية",
+   "group": "عيادة ومواسم",
+   "file": "photos/photo-054.webp",
+   "type": "صورة",
+   "width": 408,
+   "height": 408,
+   "source": "AI-generated illustration",
+   "tags": []
+  },
+  {
+   "id": "photo-055",
+   "name": "طبق فول بالليمون من أعلى",
+   "group": "صور أغلفة",
+   "file": "photos/photo-055.webp",
+   "type": "صورة",
+   "width": 1536,
+   "height": 1024,
+   "source": "AI-generated illustration",
+   "tags": [
+    "غلاف",
+    "فطور",
+    "إفطار"
+   ]
+  },
+  {
+   "id": "photo-056",
+   "name": "مطبوعات عيادة خضراء",
+   "group": "صور أغلفة",
+   "file": "photos/photo-056.webp",
+   "type": "صورة",
+   "width": 1536,
+   "height": 1024,
+   "source": "AI-generated illustration",
+   "tags": [
+    "غلاف"
+   ]
+  },
+  {
+   "id": "photo-057",
+   "name": "زجاجة مياه بخلفية زرقاء",
+   "group": "صور أغلفة",
+   "file": "photos/photo-057.webp",
+   "type": "صورة",
+   "width": 789,
+   "height": 992,
+   "source": "AI-generated illustration",
+   "tags": [
+    "غلاف",
+    "ترطيب",
+    "مية",
+    "مية",
+    "ماء",
+    "ترطيب"
+   ]
+  },
+  {
+   "id": "photo-058",
+   "name": "كوب مياه وثلج بخلفية نعناعية",
+   "group": "صور أغلفة",
+   "file": "photos/photo-058.webp",
+   "type": "صورة",
+   "width": 789,
+   "height": 992,
+   "source": "AI-generated illustration",
+   "tags": [
+    "غلاف",
+    "ترطيب",
+    "مية",
+    "مية",
+    "ماء",
+    "ترطيب"
+   ]
+  },
+  {
+   "id": "icon-Apple",
+   "type": "أيقونة",
+   "name": "تفاحة",
+   "group": "طعام ومشروبات",
+   "file": "icons/Apple.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Banana",
+   "type": "أيقونة",
+   "name": "موز",
+   "group": "طعام ومشروبات",
+   "file": "icons/Banana.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Cherry",
+   "type": "أيقونة",
+   "name": "كرز",
+   "group": "طعام ومشروبات",
+   "file": "icons/Cherry.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Citrus",
+   "type": "أيقونة",
+   "name": "حمضيات",
+   "group": "طعام ومشروبات",
+   "file": "icons/Citrus.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Grape",
+   "type": "أيقونة",
+   "name": "عنب",
+   "group": "طعام ومشروبات",
+   "file": "icons/Grape.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Carrot",
+   "type": "أيقونة",
+   "name": "جزر",
+   "group": "طعام ومشروبات",
+   "file": "icons/Carrot.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Salad",
+   "type": "أيقونة",
+   "name": "سلطة",
+   "group": "طعام ومشروبات",
+   "file": "icons/Salad.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Leaf",
+   "type": "أيقونة",
+   "name": "ورقة",
+   "group": "طعام ومشروبات",
+   "file": "icons/Leaf.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Sprout",
+   "type": "أيقونة",
+   "name": "برعم",
+   "group": "طعام ومشروبات",
+   "file": "icons/Sprout.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Bean",
+   "type": "أيقونة",
+   "name": "بقول",
+   "group": "طعام ومشروبات",
+   "file": "icons/Bean.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Wheat",
+   "type": "أيقونة",
+   "name": "قمح",
+   "group": "طعام ومشروبات",
+   "file": "icons/Wheat.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Nut",
+   "type": "أيقونة",
+   "name": "مكسرات",
+   "group": "طعام ومشروبات",
+   "file": "icons/Nut.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Egg",
+   "type": "أيقونة",
+   "name": "بيضة",
+   "group": "طعام ومشروبات",
+   "file": "icons/Egg.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": [
+    "فطور",
+    "إفطار"
+   ]
+  },
+  {
+   "id": "icon-Fish",
+   "type": "أيقونة",
+   "name": "سمك",
+   "group": "طعام ومشروبات",
+   "file": "icons/Fish.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Drumstick",
+   "type": "أيقونة",
+   "name": "دجاج",
+   "group": "طعام ومشروبات",
+   "file": "icons/Drumstick.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Beef",
+   "type": "أيقونة",
+   "name": "لحم",
+   "group": "طعام ومشروبات",
+   "file": "icons/Beef.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Milk",
+   "type": "أيقونة",
+   "name": "حليب",
+   "group": "طعام ومشروبات",
+   "file": "icons/Milk.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": [
+    "ألبان"
+   ]
+  },
+  {
+   "id": "icon-Coffee",
+   "type": "أيقونة",
+   "name": "قهوة",
+   "group": "طعام ومشروبات",
+   "file": "icons/Coffee.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-CupSoda",
+   "type": "أيقونة",
+   "name": "مشروب",
+   "group": "طعام ومشروبات",
+   "file": "icons/CupSoda.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-GlassWater",
+   "type": "أيقونة",
+   "name": "كوب ماء",
+   "group": "طعام ومشروبات",
+   "file": "icons/GlassWater.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": [
+    "مية",
+    "ماء",
+    "ترطيب"
+   ]
+  },
+  {
+   "id": "icon-Droplets",
+   "type": "أيقونة",
+   "name": "قطرات",
+   "group": "طعام ومشروبات",
+   "file": "icons/Droplets.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-IceCreamCone",
+   "type": "أيقونة",
+   "name": "مثلجات",
+   "group": "طعام ومشروبات",
+   "file": "icons/IceCreamCone.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Pizza",
+   "type": "أيقونة",
+   "name": "بيتزا",
+   "group": "طعام ومشروبات",
+   "file": "icons/Pizza.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Sandwich",
+   "type": "أيقونة",
+   "name": "ساندويتش",
+   "group": "طعام ومشروبات",
+   "file": "icons/Sandwich.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Soup",
+   "type": "أيقونة",
+   "name": "شوربة",
+   "group": "طعام ومشروبات",
+   "file": "icons/Soup.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": [
+    "شتاء",
+    "الشتاء",
+    "وصفات",
+    "وجبات"
+   ]
+  },
+  {
+   "id": "icon-Croissant",
+   "type": "أيقونة",
+   "name": "كرواسون",
+   "group": "طعام ومشروبات",
+   "file": "icons/Croissant.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Cookie",
+   "type": "أيقونة",
+   "name": "بسكويت",
+   "group": "طعام ومشروبات",
+   "file": "icons/Cookie.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-CakeSlice",
+   "type": "أيقونة",
+   "name": "حلوى",
+   "group": "طعام ومشروبات",
+   "file": "icons/CakeSlice.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Popcorn",
+   "type": "أيقونة",
+   "name": "فشار",
+   "group": "طعام ومشروبات",
+   "file": "icons/Popcorn.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Dessert",
+   "type": "أيقونة",
+   "name": "تحلية",
+   "group": "طعام ومشروبات",
+   "file": "icons/Dessert.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-CookingPot",
+   "type": "أيقونة",
+   "name": "حلة",
+   "group": "مطبخ وتسوق",
+   "file": "icons/CookingPot.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-ChefHat",
+   "type": "أيقونة",
+   "name": "قبعة شيف",
+   "group": "مطبخ وتسوق",
+   "file": "icons/ChefHat.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Utensils",
+   "type": "أيقونة",
+   "name": "أدوات مائدة",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Utensils.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-UtensilsCrossed",
+   "type": "أيقونة",
+   "name": "تقديم",
+   "group": "مطبخ وتسوق",
+   "file": "icons/UtensilsCrossed.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Microwave",
+   "type": "أيقونة",
+   "name": "ميكروويف",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Microwave.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Refrigerator",
+   "type": "أيقونة",
+   "name": "ثلاجة",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Refrigerator.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Flame",
+   "type": "أيقونة",
+   "name": "نار",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Flame.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Thermometer",
+   "type": "أيقونة",
+   "name": "حرارة",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Thermometer.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Timer",
+   "type": "أيقونة",
+   "name": "مؤقت",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Timer.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-AlarmClock",
+   "type": "أيقونة",
+   "name": "منبه",
+   "group": "مطبخ وتسوق",
+   "file": "icons/AlarmClock.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Scale",
+   "type": "أيقونة",
+   "name": "ميزان",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Scale.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-ShoppingBasket",
+   "type": "أيقونة",
+   "name": "سلة",
+   "group": "مطبخ وتسوق",
+   "file": "icons/ShoppingBasket.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-ShoppingCart",
+   "type": "أيقونة",
+   "name": "عربة تسوق",
+   "group": "مطبخ وتسوق",
+   "file": "icons/ShoppingCart.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-ShoppingBag",
+   "type": "أيقونة",
+   "name": "كيس تسوق",
+   "group": "مطبخ وتسوق",
+   "file": "icons/ShoppingBag.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Store",
+   "type": "أيقونة",
+   "name": "متجر",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Store.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Receipt",
+   "type": "أيقونة",
+   "name": "فاتورة",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Receipt.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Barcode",
+   "type": "أيقونة",
+   "name": "باركود",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Barcode.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-ScanLine",
+   "type": "أيقونة",
+   "name": "مسح",
+   "group": "مطبخ وتسوق",
+   "file": "icons/ScanLine.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Tag",
+   "type": "أيقونة",
+   "name": "ملصق",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Tag.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-NotebookPen",
+   "type": "أيقونة",
+   "name": "دفتر وصفات",
+   "group": "مطبخ وتسوق",
+   "file": "icons/NotebookPen.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-ListChecks",
+   "type": "أيقونة",
+   "name": "قائمة تجهيز",
+   "group": "مطبخ وتسوق",
+   "file": "icons/ListChecks.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-BookOpen",
+   "type": "أيقونة",
+   "name": "كتاب مفتوح",
+   "group": "مطبخ وتسوق",
+   "file": "icons/BookOpen.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Package",
+   "type": "أيقونة",
+   "name": "عبوة",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Package.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Snowflake",
+   "type": "أيقونة",
+   "name": "تجميد",
+   "group": "مطبخ وتسوق",
+   "file": "icons/Snowflake.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Footprints",
+   "type": "أيقونة",
+   "name": "خطوات",
+   "group": "عادات وصحة",
+   "file": "icons/Footprints.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": [
+    "حركة",
+    "نشاط"
+   ]
+  },
+  {
+   "id": "icon-Bike",
+   "type": "أيقونة",
+   "name": "دراجة",
+   "group": "عادات وصحة",
+   "file": "icons/Bike.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Dumbbell",
+   "type": "أيقونة",
+   "name": "تمرين",
+   "group": "عادات وصحة",
+   "file": "icons/Dumbbell.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": [
+    "رمضان",
+    "سحور",
+    "إفطار"
+   ]
+  },
+  {
+   "id": "icon-Activity",
+   "type": "أيقونة",
+   "name": "نشاط",
+   "group": "عادات وصحة",
+   "file": "icons/Activity.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-HeartPulse",
+   "type": "أيقونة",
+   "name": "نبض",
+   "group": "عادات وصحة",
+   "file": "icons/HeartPulse.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Heart",
+   "type": "أيقونة",
+   "name": "قلب",
+   "group": "عادات وصحة",
+   "file": "icons/Heart.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Moon",
+   "type": "أيقونة",
+   "name": "نوم",
+   "group": "عادات وصحة",
+   "file": "icons/Moon.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Sun",
+   "type": "أيقونة",
+   "name": "شمس",
+   "group": "عادات وصحة",
+   "file": "icons/Sun.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Sunrise",
+   "type": "أيقونة",
+   "name": "شروق",
+   "group": "عادات وصحة",
+   "file": "icons/Sunrise.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Sunset",
+   "type": "أيقونة",
+   "name": "غروب",
+   "group": "عادات وصحة",
+   "file": "icons/Sunset.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-BedDouble",
+   "type": "أيقونة",
+   "name": "سرير",
+   "group": "عادات وصحة",
+   "file": "icons/BedDouble.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Watch",
+   "type": "أيقونة",
+   "name": "ساعة يد",
+   "group": "عادات وصحة",
+   "file": "icons/Watch.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Mountain",
+   "type": "أيقونة",
+   "name": "جبل",
+   "group": "عادات وصحة",
+   "file": "icons/Mountain.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Trees",
+   "type": "أيقونة",
+   "name": "أشجار",
+   "group": "عادات وصحة",
+   "file": "icons/Trees.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-CloudSun",
+   "type": "أيقونة",
+   "name": "طقس",
+   "group": "عادات وصحة",
+   "file": "icons/CloudSun.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Umbrella",
+   "type": "أيقونة",
+   "name": "مظلة",
+   "group": "عادات وصحة",
+   "file": "icons/Umbrella.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-FlaskConical",
+   "type": "أيقونة",
+   "name": "قارورة",
+   "group": "عادات وصحة",
+   "file": "icons/FlaskConical.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Stethoscope",
+   "type": "أيقونة",
+   "name": "سماعة طبية",
+   "group": "عادات وصحة",
+   "file": "icons/Stethoscope.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-ClipboardList",
+   "type": "أيقونة",
+   "name": "قائمة متابعة",
+   "group": "عادات وصحة",
+   "file": "icons/ClipboardList.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Pill",
+   "type": "أيقونة",
+   "name": "دواء",
+   "group": "عادات وصحة",
+   "file": "icons/Pill.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Bandage",
+   "type": "أيقونة",
+   "name": "ضمادة",
+   "group": "عادات وصحة",
+   "file": "icons/Bandage.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Brain",
+   "type": "أيقونة",
+   "name": "دماغ",
+   "group": "عادات وصحة",
+   "file": "icons/Brain.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Eye",
+   "type": "أيقونة",
+   "name": "عين",
+   "group": "عادات وصحة",
+   "file": "icons/Eye.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Ear",
+   "type": "أيقونة",
+   "name": "أذن",
+   "group": "عادات وصحة",
+   "file": "icons/Ear.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Hand",
+   "type": "أيقونة",
+   "name": "يد",
+   "group": "عادات وصحة",
+   "file": "icons/Hand.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Smile",
+   "type": "أيقونة",
+   "name": "ابتسامة",
+   "group": "عادات وصحة",
+   "file": "icons/Smile.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-BatteryCharging",
+   "type": "أيقونة",
+   "name": "طاقة",
+   "group": "عادات وصحة",
+   "file": "icons/BatteryCharging.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Route",
+   "type": "أيقونة",
+   "name": "مسار",
+   "group": "عادات وصحة",
+   "file": "icons/Route.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Calendar",
+   "type": "أيقونة",
+   "name": "تقويم",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Calendar.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-CalendarCheck",
+   "type": "أيقونة",
+   "name": "موعد مؤكد",
+   "group": "عيادة ومحتوى",
+   "file": "icons/CalendarCheck.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-CalendarDays",
+   "type": "أيقونة",
+   "name": "أيام",
+   "group": "عيادة ومحتوى",
+   "file": "icons/CalendarDays.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Clock",
+   "type": "أيقونة",
+   "name": "وقت",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Clock.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-MapPin",
+   "type": "أيقونة",
+   "name": "موقع",
+   "group": "عيادة ومحتوى",
+   "file": "icons/MapPin.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Phone",
+   "type": "أيقونة",
+   "name": "اتصال",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Phone.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Mail",
+   "type": "أيقونة",
+   "name": "بريد",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Mail.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-MessageCircle",
+   "type": "أيقونة",
+   "name": "رسالة",
+   "group": "عيادة ومحتوى",
+   "file": "icons/MessageCircle.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-MessagesSquare",
+   "type": "أيقونة",
+   "name": "محادثة",
+   "group": "عيادة ومحتوى",
+   "file": "icons/MessagesSquare.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Star",
+   "type": "أيقونة",
+   "name": "تقييم",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Star.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Award",
+   "type": "أيقونة",
+   "name": "إنجاز",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Award.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Trophy",
+   "type": "أيقونة",
+   "name": "كأس",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Trophy.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Medal",
+   "type": "أيقونة",
+   "name": "ميدالية",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Medal.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Flag",
+   "type": "أيقونة",
+   "name": "هدف",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Flag.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Target",
+   "type": "أيقونة",
+   "name": "هدف دائري",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Target.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-ChartColumn",
+   "type": "أيقونة",
+   "name": "أعمدة",
+   "group": "عيادة ومحتوى",
+   "file": "icons/ChartColumn.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-ChartPie",
+   "type": "أيقونة",
+   "name": "نسب",
+   "group": "عيادة ومحتوى",
+   "file": "icons/ChartPie.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-TrendingUp",
+   "type": "أيقونة",
+   "name": "ارتفاع",
+   "group": "عيادة ومحتوى",
+   "file": "icons/TrendingUp.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-TrendingDown",
+   "type": "أيقونة",
+   "name": "انخفاض",
+   "group": "عيادة ومحتوى",
+   "file": "icons/TrendingDown.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Users",
+   "type": "أيقونة",
+   "name": "عملاء",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Users.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-UserRound",
+   "type": "أيقونة",
+   "name": "مستخدم",
+   "group": "عيادة ومحتوى",
+   "file": "icons/UserRound.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Contact",
+   "type": "أيقونة",
+   "name": "بطاقة عميل",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Contact.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-ShieldCheck",
+   "type": "أيقونة",
+   "name": "موافقة",
+   "group": "عيادة ومحتوى",
+   "file": "icons/ShieldCheck.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-LockKeyhole",
+   "type": "أيقونة",
+   "name": "خصوصية",
+   "group": "عيادة ومحتوى",
+   "file": "icons/LockKeyhole.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Camera",
+   "type": "أيقونة",
+   "name": "تصوير",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Camera.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Image",
+   "type": "أيقونة",
+   "name": "صورة",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Image.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Images",
+   "type": "أيقونة",
+   "name": "معرض",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Images.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Bookmark",
+   "type": "أيقونة",
+   "name": "حفظ",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Bookmark.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Share2",
+   "type": "أيقونة",
+   "name": "مشاركة",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Share2.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Download",
+   "type": "أيقونة",
+   "name": "تنزيل",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Download.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Printer",
+   "type": "أيقونة",
+   "name": "طباعة",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Printer.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-QrCode",
+   "type": "أيقونة",
+   "name": "رمز استجابة",
+   "group": "عيادة ومحتوى",
+   "file": "icons/QrCode.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Link",
+   "type": "أيقونة",
+   "name": "رابط",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Link.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Megaphone",
+   "type": "أيقونة",
+   "name": "إعلان",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Megaphone.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-CircleHelp",
+   "type": "أيقونة",
+   "name": "سؤال",
+   "group": "عيادة ومحتوى",
+   "file": "icons/CircleHelp.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Lightbulb",
+   "type": "أيقونة",
+   "name": "فكرة",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Lightbulb.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Quote",
+   "type": "أيقونة",
+   "name": "اقتباس",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Quote.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-ListOrdered",
+   "type": "أيقونة",
+   "name": "خطوات مرتبة",
+   "group": "عيادة ومحتوى",
+   "file": "icons/ListOrdered.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": [
+    "حركة",
+    "نشاط"
+   ]
+  },
+  {
+   "id": "icon-ArrowLeft",
+   "type": "أيقونة",
+   "name": "سهم يسار",
+   "group": "عيادة ومحتوى",
+   "file": "icons/ArrowLeft.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-ArrowRight",
+   "type": "أيقونة",
+   "name": "سهم يمين",
+   "group": "عيادة ومحتوى",
+   "file": "icons/ArrowRight.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Check",
+   "type": "أيقونة",
+   "name": "تحقق",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Check.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-CircleCheck",
+   "type": "أيقونة",
+   "name": "مكتمل",
+   "group": "عيادة ومحتوى",
+   "file": "icons/CircleCheck.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Search",
+   "type": "أيقونة",
+   "name": "بحث",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Search.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Filter",
+   "type": "أيقونة",
+   "name": "تصفية",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Filter.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Palette",
+   "type": "أيقونة",
+   "name": "ألوان",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Palette.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Layers",
+   "type": "أيقونة",
+   "name": "طبقات",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Layers.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-LayoutGrid",
+   "type": "أيقونة",
+   "name": "مكتبة",
+   "group": "عيادة ومحتوى",
+   "file": "icons/LayoutGrid.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "icon-Sparkles",
+   "type": "أيقونة",
+   "name": "إبداع",
+   "group": "عيادة ومحتوى",
+   "file": "icons/Sparkles.svg",
+   "source": "Lucide",
+   "viewBox": "0 0 24 24",
+   "tags": []
+  },
+  {
+   "id": "shape-01",
+   "name": "وميض رباعي",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-01.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-02",
+   "name": "نجمة خماسية",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-02.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-03",
+   "name": "ختم مسنن",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-03.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-04",
+   "name": "شمس شعاعية",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-04.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-05",
+   "name": "زهرة هندسية",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-05.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-06",
+   "name": "كبسولة",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-06.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-07",
+   "name": "تذكرة",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-07.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-08",
+   "name": "لافتة مطوية",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-08.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-09",
+   "name": "شارة سداسية",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-09.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-10",
+   "name": "ورقة ملاحظة",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-10.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-11",
+   "name": "بالون تعليق",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-11.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-12",
+   "name": "علامة تبويب",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-12.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-13",
+   "name": "عنوان مائل",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-13.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-14",
+   "name": "مُلصق بيضاوي",
+   "group": "شارات",
+   "type": "شكل",
+   "file": "shapes/shape-14.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": [
+    "فطور",
+    "إفطار"
+   ]
+  },
+  {
+   "id": "shape-15",
+   "name": "حافة متموجة",
+   "group": "خلفيات وحواف",
+   "type": "شكل",
+   "file": "shapes/shape-15.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-16",
+   "name": "قوس علوي",
+   "group": "خلفيات وحواف",
+   "type": "شكل",
+   "file": "shapes/shape-16.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-17",
+   "name": "ربع دائرة",
+   "group": "خلفيات وحواف",
+   "type": "شكل",
+   "file": "shapes/shape-17.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-18",
+   "name": "نصف قمر",
+   "group": "خلفيات وحواف",
+   "type": "شكل",
+   "file": "shapes/shape-18.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-19",
+   "name": "شريحة دائرية",
+   "group": "خلفيات وحواف",
+   "type": "شكل",
+   "file": "shapes/shape-19.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-20",
+   "name": "قطرة",
+   "group": "خلفيات وحواف",
+   "type": "شكل",
+   "file": "shapes/shape-20.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": [
+    "مية",
+    "ماء",
+    "ترطيب"
+   ]
+  },
+  {
+   "id": "shape-21",
+   "name": "عضوي حر",
+   "group": "خلفيات وحواف",
+   "type": "شكل",
+   "file": "shapes/shape-21.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-22",
+   "name": "زاوية درج",
+   "group": "خلفيات وحواف",
+   "type": "شكل",
+   "file": "shapes/shape-22.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-23",
+   "name": "مشط سفلي",
+   "group": "خلفيات وحواف",
+   "type": "شكل",
+   "file": "shapes/shape-23.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-24",
+   "name": "تسطير مزدوج",
+   "group": "فواصل وعلامات",
+   "type": "شكل",
+   "file": "shapes/shape-24.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-25",
+   "name": "تمويج",
+   "group": "فواصل وعلامات",
+   "type": "شكل",
+   "file": "shapes/shape-25.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-26",
+   "name": "متعرّج",
+   "group": "فواصل وعلامات",
+   "type": "شكل",
+   "file": "shapes/shape-26.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-27",
+   "name": "قوس يدوي",
+   "group": "فواصل وعلامات",
+   "type": "شكل",
+   "file": "shapes/shape-27.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-28",
+   "name": "سهم منحني",
+   "group": "فواصل وعلامات",
+   "type": "شكل",
+   "file": "shapes/shape-28.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-29",
+   "name": "سهم رجوع",
+   "group": "فواصل وعلامات",
+   "type": "شكل",
+   "file": "shapes/shape-29.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-30",
+   "name": "إطار مفتوح",
+   "group": "فواصل وعلامات",
+   "type": "شكل",
+   "file": "shapes/shape-30.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-31",
+   "name": "دائرة قلم",
+   "group": "فواصل وعلامات",
+   "type": "شكل",
+   "file": "shapes/shape-31.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-32",
+   "name": "اقتباس مزدوج",
+   "group": "فواصل وعلامات",
+   "type": "شكل",
+   "file": "shapes/shape-32.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-33",
+   "name": "شبكة نقاط",
+   "group": "أنماط زخرفية",
+   "type": "شكل",
+   "file": "shapes/shape-33.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-34",
+   "name": "خطوط قطرية",
+   "group": "أنماط زخرفية",
+   "type": "شكل",
+   "file": "shapes/shape-34.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-35",
+   "name": "حلقات",
+   "group": "أنماط زخرفية",
+   "type": "شكل",
+   "file": "shapes/shape-35.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-36",
+   "name": "شبكة مربعات",
+   "group": "أنماط زخرفية",
+   "type": "شكل",
+   "file": "shapes/shape-36.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-37",
+   "name": "رشات ورقية",
+   "group": "أنماط زخرفية",
+   "type": "شكل",
+   "file": "shapes/shape-37.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-38",
+   "name": "أشعة ركن",
+   "group": "أنماط زخرفية",
+   "type": "شكل",
+   "file": "shapes/shape-38.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-39",
+   "name": "موجات متوازية",
+   "group": "أنماط زخرفية",
+   "type": "شكل",
+   "file": "shapes/shape-39.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  },
+  {
+   "id": "shape-40",
+   "name": "نقط متدرجة",
+   "group": "أنماط زخرفية",
+   "type": "شكل",
+   "file": "shapes/shape-40.svg",
+   "source": "Zenha original SVG",
+   "viewBox": "0 0 120 120",
+   "tags": []
+  }
+ ]
+}
