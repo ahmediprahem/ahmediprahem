@@ -1,5 +1,5 @@
 // عجلة رسالة اليوم (0.60): مرة واحدة يومياً عند أول فتح، بلد العميل ← اللهجة، الدوران يقف على فئة والبطاقة تُفتح، المعتمد فقط (القرآن والكتب مسودة لا تظهر)، المفضلة، وتقليل الحركة.
-const assert = require('assert'), linked = require('./hx_link_helper');
+const W = require('./wdg_helper'), assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const { m, close } = await linked('wheel', errs);
@@ -14,8 +14,8 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const st = await m.evaluate(() => { const w = window.HissatiApp.state().wh; return [w.day, w.cat, w.idx]; }); assert(st[0] === (await m.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })) && st[1] >= 0);
   ok('اللف يقف على فئة ويفتحها: عنوان الفئة ونص الرسالة، ويُسجَّل يوم اللف');
   await m.click('#whcard [data-wh="fav"]'); assert.strictEqual(await m.getAttribute('#whcard [data-wh="fav"]', 'aria-pressed'), 'true'); assert.strictEqual(await m.evaluate(() => window.HissatiApp.state().wh.fav.length), 1);
-  await m.click('#whcard [data-wh="close"]'); await m.waitForSelector('#whl', { state: 'detached' }); await m.waitForSelector('.whchip'); assert(/رسالة اليوم/.test(await m.textContent('.whchip')));
-  await m.click('.whchip'); await m.waitForSelector('#whl .whc'); assert.strictEqual(await m.locator('#whl [data-wh="spin"]').count(), 0, 'إعادة القراءة بلا عجلة'); await m.click('#whl [data-wh="close"]'); await m.waitForSelector('#whl', { state: 'detached' });
+  await m.click('#whcard [data-wh="close"]'); await m.waitForSelector('#whl', { state: 'detached' }); await W.addW(m, 'wheel'); assert(/رسالة اليوم/.test(await m.textContent('.wtile[data-w="wheel"]')) && /رسالتك جاهزة/.test(await m.textContent('.wtile[data-w="wheel"]')));
+  await W.openW(m, 'wheel'); await m.waitForSelector('#whl .whc'); assert.strictEqual(await m.locator('#whl [data-wh="spin"]').count(), 0, 'إعادة القراءة بلا عجلة'); await m.click('#whl [data-wh="close"]'); await m.waitForSelector('#whl', { state: 'detached' });
   ok('المفضلة تُحفظ، وشارة «رسالة اليوم» تعيد قراءة الرسالة بلا لف');
   await m.evaluate(() => window.HissatiApp.wheel.maybe()); await m.waitForTimeout(900); assert.strictEqual(await m.locator('#whl').count(), 0, 'لا تظهر العجلة ثانيةً في اليوم نفسه');
   ok('لا تعود العجلة في اليوم نفسه بعد اللف');

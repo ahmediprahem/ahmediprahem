@@ -1,6 +1,6 @@
 // 0.97: «طبق الوجبة» فوق الوجبة التي عليها الدور فقط (قطاع لكل صنف) والباقي مطوي؛ كوبان ماء قبل كل وجبة رئيسية بربع ساعة (من هدف اليوم نفسه)
 // وتذكيرهما؛ و«التزامك اليوم» في الرئيسية: الماء والأكل والحركة بنسب وجملة تحفيزية وأضعف جانب
-const assert = require('assert'), linked = require('./hx_link_helper');
+const W = require('./wdg_helper'), assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const { m, close } = await linked('plate', errs), shot = process.env.PLATE_SHOT, snap = (f) => shot ? m.screenshot({ path: shot + f + '.png' }) : null;
@@ -34,7 +34,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   // اكتمال الوجبة
   await m.click('.card.meal [data-act="whole"]'); await m.waitForTimeout(400); await snap('2');
   // الرئيسية
-  await m.click('[data-act="tab"][data-v="today"]'); await m.waitForSelector('.cmt'); const txt = await m.innerText('.cmt');
+  await W.addW(m, 'adh'); await W.openW(m, 'adh'); await m.waitForSelector('.cmt'); const txt = await m.innerText('.cmt');
   assert(/التزامك اليوم/.test(txt) && /الماء/.test(txt) && /الأكل/.test(txt) && /الحركة/.test(txt)); assert.strictEqual(await m.locator('.cmt .cmr').count(), 3); assert(await m.locator('.cmt .cmmsg').innerText());
   await m.locator('.cmt').screenshot({ path: (shot || '/tmp/x') + '3.png' }).catch(() => { });
   await m.click('.cmt .cmgo'); await m.waitForSelector('.plc'); ok('الرئيسية: «التزامك اليوم» بنسبة عامة وثلاثة أشرطة (ماء، أكل، حركة) وجملة تحفيزية، ولمسها يفتح «خطتي»');

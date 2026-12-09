@@ -1,6 +1,6 @@
 // 0.60 (ب8، T1): «أيام التمرين» بكاتب واحد هو الأخصائي. ما يرسله العميل من «أكمل ملفك» اقتراح (c.wdaysProp) لا يغيّر c.wdays ولا الخطة
 // قبل «اعتمد»، و«تجاهل» يحذفه، والأخصائي يعدّل الحقل بنفسه في «بيانات العميل» فيُحفظ.
-const assert = require('assert'), linked = require('./hx_link_helper');
+const W = require('./wdg_helper'), assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const L = await linked('wdays', errs), d = L.d, m = L.m;
@@ -8,7 +8,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   let c = await C(); const w0 = JSON.stringify(c.wdays || []), plan0 = JSON.stringify(c.plan);
   // ---- 1) العميل يجيب «أكمل ملفك» وفيه أيام التمرين: الأحد والثلاثاء والخميس
   await m.evaluate(() => { const S = window.HissatiApp.state(); S.planAt = Date.now() - 4 * 864e5; delete S.prof; }); await m.click('[data-act="tab"][data-v="plan"]'); await m.click('[data-act="tab"][data-v="today"]');      /* 2.04: «أكمل ملفك» المنفصل باقٍ لعملاء ما قبل الدمج فقط */
-  await m.waitForSelector('[data-act="pfGo"]'); await m.click('[data-act="pfGo"]'); await m.waitForSelector('.rq h2');
+  await W.waitAll(m); await m.waitForSelector('[data-act="pfGo"]'); await m.click('[data-act="pfGo"]'); await m.waitForSelector('.rq h2');
   await m.fill('#pfNum', '90'); await m.click('.foot .btn:not(.sec)'); await m.click('.rqo:has-text("عمل مكتبي")'); await m.click('.rqo:has-text("مصري")'); await m.click('.foot .btn:not(.sec)');
   await m.click('.rqo:has-text("متزوج")'); await m.click('.rqo:has-text("نقص فيتامين د")'); await m.click('.foot .btn:not(.sec)');
   await m.click('.rqo:has-text("نعم")'); await m.click('.rqo:has-text("حديد")'); await m.click('.foot .btn:not(.sec)');

@@ -673,6 +673,12 @@ html[data-dw="dark"]:not(#mxz):not(#mxy):not(#mxw) .chcomp.czwa .czin .czsk{colo
 body:has(.chwrap) #dtfab,body:has(.chwrap) #navfab{display:none!important}
 /* 2.22: الضغط المطوّل على الميكروفون لا يفتح قائمة النظام ولا يحدّد نصاً */
 .chcomp .czmic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* 2.49 إظهار كلمة السر */
+.pwwrap{position:relative;display:block}.pwwrap>input{width:100%;padding-left:44px!important;box-sizing:border-box}
+html:not(#pw1):not(#pw2):not(#pw3) .pwwrap>button.pweye{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:#6b7a90!important;cursor:pointer}
+html:not(#pw1):not(#pw2):not(#pw3) .pwwrap>button.pweye:hover,html:not(#pw1):not(#pw2):not(#pw3) .pwwrap>button.pweye:focus-visible{background:transparent!important;color:#1f2d3d!important}
+.pweye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style><style id="thm">/* ===== ثيم «Linear داكن» (وهو أيضاً أساس الثيم «الزجاجي» الذي يضيف فوقه theme_glass.css) — طبقة إضافية فقط، لا تُحذف قواعد القالب الكلاسيكي ولا تُعطَّل. يعمل عند html:is([data-theme="linear"],[data-theme="glass"]) وعلى الشاشة فقط (الطباعة والتصدير كما هما). ===== */
 @media screen{
 html:is([data-theme="linear"],[data-theme="glass"]){color-scheme:dark;--lbg:#0b1329;--lpanel:rgba(255,255,255,.045);--lpanel2:rgba(255,255,255,.08);--lline:rgba(255,255,255,.10);--lline2:rgba(255,255,255,.2);--ltext:#f4f6fc;--lmut:#a3b2d6;--lacc:#22c55e;--lacc-d:#052e16;--lglow:rgba(34,197,94,.22);--lerr:#fca5a5;--lwarn:#fde68a}
@@ -3888,6 +3894,42 @@ body:has(.f246steps) .gensend>ul>li.st-block{background:#FDEDEC;border-color:#F0
 html[data-dw="dark"] .f246c,html[data-dw="dark"] .f246kpi{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
 html[data-dw="dark"] body:has(.f246steps) .gensend>ul>li{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
 .f246c small.a175act{font-size:11.5px;font-weight:600;margin-top:-1px}
+/* 2.48: ① الاحتياج قرار صريح، الماكروز بالجرامات، التنويع بأصناف مختارة، يوم جديد بتوزيع مختلف */
+.f248row{align-items:end}
+.f248f.need select{border-color:var(--warn,#d99a1e)}
+.f248when{display:block;margin:-4px 0 10px}
+.f248wait{margin:14px 0 4px;padding:14px 16px;border-radius:14px;background:var(--g5-soft,rgba(18,168,142,.08));border:1px dashed var(--line,rgba(22,50,74,.18));font-size:15px}
+.f248mx input.f248g{width:84px}
+.f248hint{margin-top:6px}
+.f248v{margin:6px 0 2px;padding:8px 12px;border-radius:12px;background:var(--g5-soft,rgba(18,168,142,.06));grid-column:1/-1;width:100%}
+.f248v summary{cursor:pointer;font-weight:700;font-size:14px}
+.f248vl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;max-height:220px;overflow:auto}
+.f248vl label{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:400}
+.f248vl input{width:18px;height:18px;min-height:0}
+.f248add{display:inline-block;position:relative}
+.f248add>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
+.f248add>summary::-webkit-details-marker{display:none}
+.f248add[open]>span{display:flex;flex-direction:column;gap:6px;position:absolute;z-index:5;inset-inline-start:0;top:calc(100% + 6px);background:var(--card,#fff);padding:8px;border-radius:12px;box-shadow:0 10px 28px rgba(22,50,74,.16);min-width:230px}
+/* 2.50 الإبداع والسوشيال */
+.kit .kithd h2{margin:0 0 4px}.kittabs{margin:10px 0 12px;flex-wrap:wrap}
+.kitgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}@media(max-width:1000px){.kitgrid{grid-template-columns:1fr}}
+.kit label{display:block;margin-top:8px}.kit textarea,.kit input:not([type=color]):not([type=file]),.kit select{width:100%;box-sizing:border-box}
+.kitchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.kitchips button{white-space:nowrap}
+.kitpals{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.kit button.kitpal{display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:12px;border:2px solid rgba(127,127,127,.25);background:rgba(127,127,127,.12);color:inherit;box-shadow:none;cursor:pointer}.kit button.kitpal.on{border-color:#22c55e;background:rgba(34,197,94,.14)}.kitpal i{width:18px;height:18px;border-radius:50%;display:inline-block}.kitpal small{margin-inline-start:4px}
+.kitcols{display:flex;gap:16px;flex-wrap:wrap}.kitcols label{display:flex;align-items:center;gap:8px}.kitcols input[type=color]{width:44px;height:32px;padding:0;border:0;background:none}
+.kitcur{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.kitcur img{height:64px;max-width:240px;object-fit:contain;background:#fff;border-radius:10px;padding:4px}
+.kitlogos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:8px 0}.kitlogo{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;border:2px solid rgba(127,127,127,.25)}.kitlogo.on{border-color:#22c55e}.kitlogo img{width:100%;height:110px;object-fit:contain;background:#fff;border-radius:10px}
+.kitprev img{width:100%;border-radius:10px;background:#fff;min-height:200px;display:block;box-shadow:0 4px 18px rgba(0,0,0,.18)}.kitprevc img{max-width:380px;margin:0 auto}
+.kitacts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.kitsent>div{padding:6px 0;border-bottom:1px solid rgba(127,127,127,.18)}.kitst{color:#d4a72c;font-style:normal;letter-spacing:1px}.kitst s{text-decoration:none;opacity:.3}
+.kitrevs{display:flex;flex-direction:column;gap:10px}.kitrev{padding:10px 12px;border-radius:12px;border:1px solid rgba(127,127,127,.25)}.kitrev p{margin:6px 0}
+.kitq{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kittabs{display:flex;flex-direction:column;gap:6px;margin:10px 0 14px}.kittabs .tabs{flex-wrap:wrap;margin:0}.k2grp{opacity:.7;font-size:12px;margin-top:4px}
+.k2ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}.k2t{display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:12px;border:2px solid rgba(127,127,127,.25);background:transparent;color:inherit;cursor:pointer}.k2t.on{border-color:#22c55e}.k2t img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px}.k2t small{font-size:11px;text-align:center}.k2t input{font-size:12px;padding:4px}
+.k2stats>div,.k2row{display:grid;grid-template-columns:1fr 1.6fr;gap:6px;margin:4px 0}.k2row{grid-template-columns:auto 1fr 1.6fr;align-items:center}.k2chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 10px}
+.k2pl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.k2tb{width:100%;border-collapse:collapse}.k2tb td,.k2tb th{padding:2px}.k2tb input{width:100%;min-width:0}
+.k2rv{display:grid;grid-template-columns:110px 1fr;gap:6px;margin:6px 0;padding:8px;border-radius:12px;border:1px solid rgba(127,127,127,.25)}.k2rv textarea{grid-column:1/-1}.k2q{margin:8px 0;padding:10px 14px;border-inline-start:3px solid #22c55e;opacity:.9}
+.kitprevt img{max-width:330px;margin:0 auto}
 </style></head>
 <body class="gating"><header id="hd"></header><div id="gate" style="display:flex"><div class="gcard" style="text-align:center"><div style="font-weight:700;color:#253464">زنها Pro — جارٍ التحميل…</div></div></div><div id="app" style="display:none"><aside></aside><main></main></div>
 <noscript><div style="position:fixed;inset:0;background:#092061;color:#fff;padding:24px;text-align:center;font:16px Tahoma,Arial">هذا الملف يحتاج تفعيل JavaScript. افتحه مباشرة في Chrome أو Edge أو Safari (وليس من معاينة واتساب أو البريد).</div></noscript>
@@ -5448,7 +5490,7 @@ E.ctx = function (client, D) {
         if (bk && bk.ings && bk.ings.length) {      // 1.31: وجبة بنك اختارها الأخصائي في خطوة التوزيع لهذا اليوم: تُوضع كما هي بمكوناتها وكمياتها
           lines = bk.ings.map(function (q) { var f0 = cx.byName[q.n]; usedDay[q.n] = 1; return { g: q.g, name: q.n, e: q.e, text: f0 ? E.lineText(f0, q.e, al) : q.n, tier: f0 ? cx.tierOf(q.n) : 0, bank: true }; });
           slots.push({ si: s.i, name: s.name, type: s.type, pct: s.pct, kcal: Math.round(T.kcal * s.pct), target: row.slice(), meal: bk.n, bank: true, lines: lines, time: D.times ? D.times[s.i] : '' }); return; }
-        var rowF = row, fv = FV ? FV.tryPlace(d, s, row, Object.keys(picks || {}).some(function (k) { return k.indexOf(si + '_') === 0 && picks[k]; })) : null;      // 1.37: وجبة مفضلة (أو مكمّلة من البنك) ثم تكمل الأصناف ما بقي من حصص الخانة
+        var rowF = row, fv = FV ? FV.tryPlace(d, s, row, Object.keys(picks || {}).some(function (k) { return k.indexOf(si + '_') === 0 && (Array.isArray(picks[k]) ? picks[k].length : picks[k]); })) : null;      // 1.37: وجبة مفضلة (أو مكمّلة من البنك) ثم تكمل الأصناف ما بقي من حصص الخانة
         if (fv) { row = fv.rem; lines = fv.ings.map(function (q) { var f0 = cx.byName[q.n]; usedDay[q.n] = 1; return { g: q.g, name: q.n, e: q.e, text: f0 ? E.lineText(f0, q.e, al) : q.n, tier: f0 ? cx.tierOf(q.n) : 0, bank: true }; });
         }      // 2.47: ما بقي من حصص الخانة (واللحوم بأنواعها) تكمله الأصناف كما هو، بلا جمع ولا خصم دهون
         /* 2.47 (قرار المالك): الخطة = التوزيع — كل نوع لحوم في الوجبة بصنفه وحصصه، بلا جمع في صنف واحد ولا تعويض دهون مخفي (كان: بروتين حيواني واحد في الوجبة: حصص اللحوم كلها لصنف واحد من النوع الغالب */
@@ -5458,10 +5500,11 @@ E.ctx = function (client, D) {
           if (sched && s.type === 'L' && g >= 2 && g <= 5) { var want = sched[d], isW = function (f) { var k = E.protClass(f); return (k === 'shell' ? 'fish' : k) === want; }, cl = cands.filter(isW); if (cl.length) cands = cl; }      // 2.47: نوع البروتين اليومي من المجموعة نفسها فقط (لا تبديل نوع اللحوم)
           if (g >= 2 && g <= 5 && lines.some(function (l0) { return R_CHEESE.test(l0.name); })) { var nc2 = cands.filter(function (f) { return !R_CHEESE.test(f.n); }); if (nc2.length) cands = nc2; }      // 2.47: نوعا لحوم في وجبة: لا جبنتان
           if (g >= 6 && g <= 8 && lines.some(function (l0) { return R_CHEESE.test(l0.name); })) { var nc = cands.filter(function (f) { return !R_CHEESE.test(f.n); }); if (nc.length) cands = nc; }      
-          var pick = picks[key] && cands.filter(function (f) { return f.n === picks[key]; })[0];
+          var pv = picks[key], pl = Array.isArray(pv) ? pv.filter(function (n) { return cands.some(function (f) { return f.n === n; }); }) : null, pn = pl ? (pl.length ? pl[d % pl.length] : '') : pv;      // 2.48: قائمة أصناف يختارها الأخصائي = تناوب يومي بينها
+          var pick = pn && cands.filter(function (f) { return f.n === pn; })[0];
           if (!pick) { var fresh = cands.filter(function (f) { return !usedDay[f.n]; }), pan = cx.pan && cx.pan[s.type], pf = pan ? (fresh.length ? fresh : cands).filter(function (f) { return pan.f[f.n]; }) : [], pool = pf.length ? pf.slice(0, 4) : (fresh.length ? fresh : cands).slice(0, 4); pick = pool[(d + si + g + seed) % pool.length]; }
           var left = e, f = pick, guard = 0, mine = [], hc = function (x) { return Math.max(0.5, Math.floor(E.fmeta(x).mx * 1.5 / x.upe * 2 + 1e-9) / 2); };      // 1.28: لا تتجاوز كمية صنف سقفه المعقول؛ الفائض لصنف ثانٍ ثم يوزّع على الأسطر بقدر سعتها
-          if (!(picks[key] && pick.n === picks[key]) && hc(pick) < e) { var big = cands.filter(function (x) { return !usedDay[x.n] && hc(x) >= e; }); if (big.length) pick = big[(d + si + seed) % Math.min(3, big.length)]; f = pick; }      // الكمية كلها في صنف يتسعها إن وُجد (زيت بدل 30 حبة زيتون)
+          if (!(pn && pick.n === pn) && hc(pick) < e) { var big = cands.filter(function (x) { return !usedDay[x.n] && hc(x) >= e; }); if (big.length) pick = big[(d + si + seed) % Math.min(3, big.length)]; f = pick; }      // الكمية كلها في صنف يتسعها إن وُجد (زيت بدل 30 حبة زيتون)
           var nextF = function () { var c1 = cands.filter(function (x) { if (usedDay[x.n]) return false; if (g < 2 || g > 5) return true; var a = E.protClass(x), b = E.protClass(pick); return a === b ? E.fmeta(x).r !== E.fmeta(pick).r : (a === 'cheese' || a === 'egg') && (b === 'cheese' || b === 'egg'); }); if (g < 2 || g > 5) { var dr = c1.filter(function (x) { return E.fmeta(x).r !== E.fmeta(pick).r; }); if (dr.length || g === 0) return dr[0] || null; } return c1[0] || null; };      // صنف ثانٍ من دور مختلف (خبز مع الأرز لا أرزان)
           while (left > 1e-9 && f && guard++ < 3) {
             var take = Math.min(left, Math.max(0.5, Math.floor(E.lim(f, s.type, D).max * 2 + 1e-9) / 2));
@@ -8158,6 +8201,379 @@ E.ctx = function (client, D) {
   function optOn(q, v) { return !(q && q.oh && q.oh.indexOf(String(v)) >= 0); }
   return { IXQ: IXQ, IXS: IXS, OPT: OPT, exSpec: exSpec, optList: optList, optLabel: optLabel, optOn: optOn, TYPES: TYPES, defaults: function (sys) { return DEF[sys === 'g' ? 'g' : sys === 'tailor' ? 'tailor' : 'ex'](); }, normalize: normalize, visibleSteps: visibleSteps, uid: uid, answerText: answerText, answered: answered };
 });
+</script><script>// ================= «عُدّة الأخصائي»: رسّام مشترك بين «زنها Pro» و«زنها» (ES5، بلا مكتبات)
+// شعار متولد من اسم العيادة، وشهادة تقدير (3 تصميمات)، وكارت إنجاز للمشاركة (1080×1350)، وPDF بصفحة واحدة من صورة JPEG.
+// الملف نفسه يُضمَّن في الجهتين (build_web.py يضمّنه في الجهتين) فتطابق الشهادة على جوال العميل ما رآه الأخصائي في المعاينة.
+(function (root) {
+  var FONT = '"Hissa Plex", "Segoe UI", Tahoma, sans-serif';
+  var PALETTES = [
+    ['emerald', 'زمردي', '#1f8a5b', '#d4a72c'], ['ocean', 'أزرق', '#1f5fae', '#38bdf8'], ['teal', 'نعناعي', '#0f766e', '#84cc16'],
+    ['rose', 'وردي', '#be185d', '#f59e0b'], ['violet', 'بنفسجي', '#6d28d9', '#f59e0b'], ['sunset', 'برتقالي', '#c2410c', '#0f766e'], ['night', 'كحلي', '#12305e', '#d4a72c']
+  ];
+  var STYLES = [['mark', 'دائرة'], ['tile', 'مربع'], ['wide', 'أفقي بالاسم'], ['text', 'كتابي']];
+  var CERT_TPL = [['classic', 'كلاسيكي ذهبي'], ['modern', 'عصري بشريط ملوّن'], ['soft', 'هادئ بسيط']];
+  function F(w, s) { return w + ' ' + s + 'px ' + FONT; }
+  function hex(c, d) { return /^#[0-9a-f]{6}$/i.test(String(c || '')) ? c : d; }
+  function mix(c, a) {                                              // تفتيح اللون نحو الأبيض (a من 0 إلى 1)
+    var n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    return 'rgb(' + Math.round(r + (255 - r) * a) + ',' + Math.round(g + (255 - g) * a) + ',' + Math.round(b + (255 - b) * a) + ')';
+  }
+  // الحرف الأول من الاسم المميِّز (يتجاوز «عيادة/مركز/د.» وأداة التعريف)
+  var SKIP = /^(عيادة|عيادات|مركز|مراكز|د\.?|دكتور|دكتورة|الدكتور|الدكتورة|أخصائي|أخصائية|اخصائي|اخصائية|كلينك|clinic|dr\.?)$/i;
+  function initial(name) {
+    var w = String(name || '').trim().split(/\s+/).filter(function (x) { return x && !SKIP.test(x); });
+    var s = (w[0] || String(name || '').trim() || 'ز').replace(/^ال(?=..)/, '');
+    return s.charAt(0).toUpperCase();
+  }
+  // حروف الاسم: «منى علي حسن» ← «م. ع.» (أول حرفين من أول اسمين)
+  function initials(name) {
+    var w = String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2);
+    return w.length ? w.map(function (x) { return x.replace(/^ال(?=..)/, '').charAt(0) + '.'; }).join(' ') : '';
+  }
+  function wrap(g, text, maxW) {
+    var words = String(text || '').split(/\s+/).filter(Boolean), lines = [], cur = '';
+    words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+    if (cur) lines.push(cur); return lines;
+  }
+  function fit(g, text, w0, size, maxW, min) { var s = size; g.font = F(w0, s); while (s > (min || 20) && g.measureText(text).width > maxW) { s -= 2; g.font = F(w0, s); } return s; }
+  function leaf(g, x, y, r, col, rot) {
+    g.save(); g.translate(x, y); g.rotate(rot || -0.6); g.fillStyle = col; g.beginPath(); g.moveTo(0, -r); g.quadraticCurveTo(r * 0.95, 0, 0, r); g.quadraticCurveTo(-r * 0.95, 0, 0, -r); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = Math.max(1.5, r / 9); g.beginPath(); g.moveTo(0, -r * 0.7); g.lineTo(0, r * 0.75); g.stroke(); g.restore();
+  }
+  function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath(); }
+  function canvas(w, h) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var g = cv.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; return [cv, g]; }
+  function fontsReady() { try { return Promise.all([document.fonts.load(F(700, 40)), document.fonts.load(F(400, 30))]).catch(function () { }); } catch (e) { return Promise.resolve(); } }
+  function loadImg(src) { return new Promise(function (res) { if (!src) return res(null); var im = new Image(); im.onload = function () { res(im.naturalWidth ? im : null); }; im.onerror = function () { res(null); }; im.src = src; }); }
+  // ---------- الشعار المتولد
+  function iconAt(g, cx, cy, R, o, shape) {
+    var c1 = hex(o.c1, '#1f8a5b'), c2 = hex(o.c2, '#d4a72c'), gr = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R); gr.addColorStop(0, c1); gr.addColorStop(1, mix(c1, 0.25));
+    g.fillStyle = gr; if (shape === 'tile') { rrect(g, cx - R, cy - R, 2 * R, 2 * R, R * 0.32); g.fill(); } else { g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill(); g.strokeStyle = c2; g.lineWidth = R * 0.06; g.beginPath(); g.arc(cx, cy, R * 0.9, 0, Math.PI * 2); g.stroke(); }
+    g.fillStyle = '#fff'; g.font = F(700, Math.round(R * 1.05)); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initial(o.clinic || o.name), cx - R * 0.04, cy + R * 0.02); g.textBaseline = 'alphabetic';
+    leaf(g, cx + R * 0.56, cy - R * 0.56, R * 0.24, c2, -0.7);
+  }
+  function logo(o) {
+    o = o || {}; var st = o.style || 'mark', c1 = hex(o.c1, '#1f8a5b'), c2 = hex(o.c2, '#d4a72c'), name = String(o.clinic || o.name || 'عيادتي').trim(), sub = String(o.tagline || '').trim();
+    if (st === 'mark' || st === 'tile') { var a = canvas(512, 512); iconAt(a[1], 256, 256, 236, o, st); return a[0]; }
+    if (st === 'wide') {
+      var b = canvas(1200, 360), g = b[1]; iconAt(g, 1200 - 180, 180, 140, o, 'mark'); g.textAlign = 'right'; g.fillStyle = c1;
+      fit(g, name, 700, 104, 820, 40); g.fillText(name, 1200 - 360, sub ? 172 : 212);
+      if (sub) { g.fillStyle = '#5b6680'; fit(g, sub, 400, 48, 820, 22); g.fillText(sub, 1200 - 360, 252); }
+      g.fillStyle = c2; g.fillRect(1200 - 360 - Math.min(820, 300), sub ? 282 : 240, Math.min(820, 300), 8); return b[0];
+    }
+    var t = canvas(1200, 360), h = t[1]; h.fillStyle = c1; fit(h, name, 700, 128, 1080, 40); h.fillText(name, 600, sub ? 190 : 220);
+    var w = Math.min(1080, h.measureText(name).width); h.fillStyle = c2; h.fillRect(600 - w / 2, sub ? 218 : 248, w, 10); leaf(h, 600 + w / 2 + 26, sub ? 120 : 150, 26, c2, -0.7);
+    if (sub) { h.fillStyle = '#5b6680'; fit(h, sub, 400, 50, 1080, 22); h.fillText(sub, 600, 300); }
+    return t[0];
+  }
+  // ---------- شهادة التقدير (1600×1131، A4 أفقي)
+  // d: { tpl, title, name, reason, phrase, date(ms), dname, clinic, logo(dataURL), c1, c2 }
+  function cert(d) {
+    d = d || {}; var c1 = hex(d.c1, '#1f8a5b'), c2 = hex(d.c2, '#d4a72c'), tpl = d.tpl || 'classic', W = 1600, H = 1131, a = canvas(W, H), cv = a[0], g = a[1];
+    return fontsReady().then(function () { return loadImg(d.logo); }).then(function (im) {
+      var top = 110, cx = W / 2;
+      if (tpl === 'modern') {
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+        var gr = g.createLinearGradient(W, 0, W - 260, H); gr.addColorStop(0, c1); gr.addColorStop(1, mix(c1, 0.2)); g.fillStyle = gr; g.fillRect(W - 230, 0, 230, H);
+        g.fillStyle = c2; g.fillRect(W - 250, 0, 20, H); leaf(g, W - 115, H - 160, 60, 'rgba(255,255,255,.85)', -0.6); leaf(g, W - 150, H - 250, 36, c2, -1.1);
+        g.fillStyle = mix(c1, 0.92); g.beginPath(); g.arc(120, H - 60, 260, 0, Math.PI * 2); g.fill(); cx = (W - 250) / 2 + 20; top = 100;
+      } else if (tpl === 'soft') {
+        g.fillStyle = mix(c1, 0.95); g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff'; rrect(g, 60, 60, W - 120, H - 120, 36); g.fill();
+        g.strokeStyle = mix(c1, 0.6); g.lineWidth = 3; rrect(g, 84, 84, W - 168, H - 168, 26); g.stroke();
+        [[110, 110, 0.8], [W - 110, 110, -0.8], [110, H - 110, -2.4], [W - 110, H - 110, 2.4]].forEach(function (p) { leaf(g, p[0], p[1], 30, c2, p[2]); });
+      } else {
+        g.fillStyle = '#fffdf6'; g.fillRect(0, 0, W, H);
+        var gb = g.createLinearGradient(0, 0, W, H); gb.addColorStop(0, c1); gb.addColorStop(0.5, c2); gb.addColorStop(1, c1); g.strokeStyle = gb; g.lineWidth = 26; g.strokeRect(30, 30, W - 60, H - 60);
+        g.lineWidth = 3; g.strokeStyle = c2; g.strokeRect(62, 62, W - 124, H - 124);
+        [[62, 62], [W - 62, 62], [62, H - 62], [W - 62, H - 62]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 18, 0, 7); g.fillStyle = c2; g.fill(); g.beginPath(); g.arc(p[0], p[1], 8, 0, 7); g.fillStyle = '#fffdf6'; g.fill(); });
+      }
+      var maxW = tpl === 'modern' ? W - 420 : W - 320, lk = im ? Math.min(440 / im.naturalWidth, 150 / im.naturalHeight) : 0, lh = im ? im.naturalHeight * lk : d.clinic ? 50 : 0;
+      g.font = F(400, 36); var rl = wrap(g, d.reason, maxW).slice(0, 3); g.font = F(700, 36); var pl = d.phrase ? wrap(g, '“ ' + d.phrase + ' ”', maxW).slice(0, 2) : [];
+      var total = lh + 20 + 76 + 92 + 132 + 70 + rl.length * 52 + (pl.length ? 30 + pl.length * 50 : 0), y = Math.max(top, top + (H - 215 - top - total) / 2);
+      if (im) { g.drawImage(im, cx - im.naturalWidth * lk / 2, y, im.naturalWidth * lk, lh); } else if (d.clinic) { g.fillStyle = c1; g.font = F(700, 34); g.fillText(d.clinic, cx, y + 40); }
+      y += lh + 20; g.textAlign = 'center'; g.fillStyle = tpl === 'classic' ? '#12305e' : c1; fit(g, d.title || 'شهادة تقدير', 700, 84, maxW, 40); g.fillText(d.title || 'شهادة تقدير', cx, y + 70); y += 76;
+      g.strokeStyle = c2; g.lineWidth = 4; g.beginPath(); g.moveTo(cx - 160, y + 20); g.lineTo(cx + 160, y + 20); g.stroke();
+      g.fillStyle = '#44506b'; g.font = F(400, 34); g.fillText('تُمنح هذه الشهادة إلى', cx, y + 84); y += 92;
+      g.fillStyle = tpl === 'classic' ? c1 : '#12305e'; fit(g, d.name || 'اسم العميل', 700, 96, maxW, 44); g.fillText(d.name || 'اسم العميل', cx, y + 96); y += 132;
+      var yy = y + 52; g.fillStyle = '#12305e'; g.font = F(400, 36); rl.forEach(function (ln) { g.fillText(ln, cx, yy); yy += 52; });
+      if (pl.length) { yy += 30; g.fillStyle = tpl === 'classic' ? '#b8860b' : c1; g.font = F(700, 36); pl.forEach(function (ln) { g.fillText(ln, cx, yy); yy += 50; }); }
+      var by = H - 165, sx = tpl === 'modern' ? cx + 300 : cx + 440, dx = tpl === 'modern' ? cx - 300 : cx - 440;
+      g.fillStyle = '#12305e'; fit(g, d.dname || 'أخصائي التغذية', 700, 32, 380, 20); g.fillText(d.dname || 'أخصائي التغذية', sx, by);
+      g.strokeStyle = '#9aa6c0'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx - 180, by + 22); g.lineTo(sx + 180, by + 22); g.stroke();
+      g.fillStyle = '#5b6680'; fit(g, 'أخصائي التغذية' + (d.clinic ? ' — ' + d.clinic : ''), 400, 24, 420, 16); g.fillText('أخصائي التغذية' + (d.clinic ? ' — ' + d.clinic : ''), sx, by + 60);
+      var dt = new Date(d.date || Date.now()).toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric' });
+      g.fillStyle = '#12305e'; g.font = F(700, 30); g.fillText(dt, dx, by); g.beginPath(); g.moveTo(dx - 180, by + 22); g.lineTo(dx + 180, by + 22); g.stroke(); g.fillStyle = '#5b6680'; g.font = F(400, 24); g.fillText('التاريخ', dx, by + 60);
+      g.fillStyle = '#9aa6c0'; g.font = F(400, 20); g.fillText('زنها • أدوات الإبداع', cx, H - (tpl === 'classic' ? 88 : 96));
+      return cv;
+    });
+  }
+  // ---------- كارت الإنجاز (1080×1350 لمواقع التواصل)
+  // d: { title, text, icon, who (الاسم كما اختاره العميل)، stars (0–5)، review، dname، clinic، link، logo، c1، c2 }
+  function card(d) {
+    d = d || {}; var c1 = hex(d.c1, '#1f8a5b'), c2 = hex(d.c2, '#d4a72c'), W = 1080, H = 1350, a = canvas(W, H), cv = a[0], g = a[1];
+    return fontsReady().then(function () { return loadImg(d.logo); }).then(function (im) {
+      var bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, c1); bg.addColorStop(1, mix(c1, 0.35)); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.arc(W - 80, 120, 260, 0, 7); g.fill(); g.beginPath(); g.arc(90, H - 140, 220, 0, 7); g.fill();
+      leaf(g, 120, 150, 46, c2, -0.7); leaf(g, 180, 100, 28, 'rgba(255,255,255,.5)', -1.2);
+      var cw = W - 140, st = Math.max(0, Math.min(5, +d.stars || 0));
+      g.font = F(700, 62); var tl = wrap(g, d.title || 'إنجاز جديد', W - 260).slice(0, 2); g.font = F(400, 36); var xl = d.text ? wrap(g, d.text, W - 280).slice(0, 3) : [];
+      g.font = F(400, 34); var rl = d.review ? wrap(g, '“ ' + d.review + ' ”', W - 300).slice(0, 4) : [];
+      var ch = 130 + 60 + tl.length * 74 + (xl.length ? 20 + xl.length * 50 : 0) + (st || rl.length ? 60 + (st ? 70 : 0) + rl.length * 48 + (rl.length && d.who ? 46 : 0) : 0) + 70;
+      ch = Math.max(560, Math.min(H - 400, ch)); var py = 220 + (H - 420 - ch) / 2;
+      g.fillStyle = '#ffffff'; rrect(g, 70, py, cw, ch, 44); g.fill();
+      var cx = W / 2, y = py + 60; g.textAlign = 'center';
+      g.font = F(400, 110); g.fillText(d.icon || '🏅', cx, y + 90); y += 130;
+      g.fillStyle = '#5b6680'; g.font = F(400, 34); g.fillText(d.who ? 'إنجاز ' + d.who : 'إنجاز جديد', cx, y + 20); y += 40;
+      g.fillStyle = c1; g.font = F(700, 62); tl.forEach(function (ln) { y += 74; g.fillText(ln, cx, y); });
+      if (xl.length) { g.fillStyle = '#44506b'; g.font = F(400, 36); y += 20; xl.forEach(function (ln) { y += 50; g.fillText(ln, cx, y); }); }
+      if (st || rl.length) {
+        y += 40; g.strokeStyle = mix(c1, 0.75); g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 300, y); g.lineTo(cx + 300, y); g.stroke(); y += 20;
+        if (st) { g.font = F(400, 56); var s = ''; for (var i = 0; i < 5; i++) s += i < st ? '★' : '☆'; g.fillStyle = c2; g.fillText(s, cx, y + 60); y += 70; }
+        if (rl.length) { g.fillStyle = '#12305e'; g.font = F(400, 34); rl.forEach(function (ln) { y += 48; g.fillText(ln, cx, y); }); if (d.who) { y += 46; g.fillStyle = '#5b6680'; g.font = F(700, 30); g.fillText('— ' + d.who, cx, y); } }
+      }
+      var fy = H - 150; if (im) { var k = Math.min(110 / im.naturalWidth, 90 / im.naturalHeight); g.drawImage(im, W - 110 - im.naturalWidth * k, fy - 60, im.naturalWidth * k, im.naturalHeight * k); }
+      g.textAlign = 'right'; g.fillStyle = '#ffffff'; fit(g, d.dname || 'أخصائي التغذية', 700, 38, 640, 22); g.fillText(d.dname || 'أخصائي التغذية', im ? W - 250 : W - 110, fy);
+      g.fillStyle = 'rgba(255,255,255,.85)'; fit(g, d.clinic || 'أخصائي التغذية', 400, 28, 640, 18); g.fillText(d.clinic || 'أخصائي التغذية', im ? W - 250 : W - 110, fy + 44);
+      if (d.link) { g.textAlign = 'left'; g.direction = 'ltr'; g.fillStyle = '#ffffff'; fit(g, d.link, 700, 28, 380, 16); g.fillText(d.link, 110, fy + 20); g.direction = 'rtl'; }
+      g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.7)'; g.font = F(400, 22); g.fillText('زنها', cx, H - 40);
+      return cv;
+    });
+  }
+  // ---------- PDF بصفحة واحدة فيها صورة JPEG (land: أفقي A4)
+  function pdf(bytes, w, h, land) {
+    var PW = land ? 842 : 595, PH = land ? 595 : 842, k = Math.min(PW / w, PH / h), iw = Math.round(w * k), ih = Math.round(h * k), ox = Math.round((PW - iw) / 2), oy = Math.round((PH - ih) / 2);
+    var te = new TextEncoder(), parts = [], offs = [], len = 0, add = function (x) { var b = typeof x === 'string' ? te.encode(x) : x; parts.push(b); len += b.length; }, obj = function (n, s) { offs[n] = len; add(n + ' 0 obj\n' + s + '\nendobj\n'); };
+    add('%PDF-1.4\n'); obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+    offs[4] = len; add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >>\nstream\n'); add(bytes); add('\nendstream\nendobj\n');
+    var cs = 'q ' + iw + ' 0 0 ' + ih + ' ' + ox + ' ' + oy + ' cm /Im0 Do Q'; obj(5, '<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream');
+    var xo = len, x = 'xref\n0 6\n0000000000 65535 f \n'; [1, 2, 3, 4, 5].forEach(function (n) { x += String(offs[n]).padStart(10, '0') + ' 00000 n \n'; });
+    add(x + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xo + '\n%%EOF'); return new Blob(parts, { type: 'application/pdf' });
+  }
+  function jpegBytes(cv, q) { var u = cv.toDataURL('image/jpeg', q || 0.9), bin = atob(u.split(',')[1]), b = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b; }
+  function download(blob, name) { var l = document.createElement('a'), u = URL.createObjectURL(blob); l.href = u; l.download = name; l.style.display = 'none'; document.body.appendChild(l); l.click(); setTimeout(function () { l.remove(); URL.revokeObjectURL(u); }, 4000); }
+  // تصدير: png | jpg | pdf | share — يرجع وعداً
+  function save(cv, kind, base, land) {
+    if (kind === 'pdf') { download(pdf(jpegBytes(cv, 0.92), cv.width, cv.height, land), base + '.pdf'); return Promise.resolve('pdf'); }
+    return new Promise(function (res) { cv.toBlob(function (b) { res(b); }, 'image/jpeg', 0.92); }).then(function (b) {
+      if (kind === 'share') { var f = typeof File === 'function' ? new File([b], base + '.jpg', { type: 'image/jpeg' }) : null; if (f && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).then(function () { return 'shared'; }, function () { return 'cancel'; }); }
+      download(b, base + '.jpg'); return 'jpg';
+    });
+  }
+  function print(cv, land) {                                        // نافذة طباعة بالصورة وحدها على صفحة A4
+    var u = cv.toDataURL('image/jpeg', 0.92), w = window.open('', '_blank'); if (!w) return false;
+    w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>طباعة</title><style>@page{size:A4 ' + (land ? 'landscape' : 'portrait') + ';margin:0}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center}img{max-width:100%;max-height:100vh}</style></head><body><img src="' + u + '" onload="setTimeout(function(){print()},150)"></body></html>');
+    w.document.close(); return true;
+  }
+  root.KitArt = { PALETTES: PALETTES, STYLES: STYLES, CERT_TPL: CERT_TPL, initial: initial, initials: initials, logo: logo, cert: cert, card: card, pdf: pdf, save: save, print: print, hex: hex };
+})(typeof window !== 'undefined' ? window : this);
+</script><script>// ================= 2.50 «الإبداع والسوشيال»: قوالب البوستات (تُضاف إلى KitArt من kit_art.js، ES5 بلا مكتبات)
+// قبل وبعد، انتصارات بعيدة عن الميزان، وصفة (بوست + كاروسيل 3 شرائح)، كارت رأي عميل، حصاد الشهر، ستوري تصويت وخرافة.
+// كل قالب 1080×1350 (بوست) أو 1080×1920 (ستوري)، وعليه تذييل ثابت: شعار العيادة واسم الأخصائي ورابط الحجز.
+(function (K) {
+  if (!K) return;
+  var FONT = '"Hissa Plex", "Segoe UI", Tahoma, sans-serif', INK = '#0f1f3d', MUT = '#5b6680';
+  function F(w, s) { return w + ' ' + s + 'px ' + FONT; }
+  function hex(c, d) { return K.hex(c, d); }
+  function rgb(c) { var n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  function mix(c, a, to) { var x = rgb(c), t = to ? rgb(to) : [255, 255, 255]; return 'rgb(' + x.map(function (v, i) { return Math.round(v + (t[i] - v) * a); }).join(',') + ')'; }
+  function alpha(c, a) { var x = rgb(c); return 'rgba(' + x[0] + ',' + x[1] + ',' + x[2] + ',' + a + ')'; }
+  function rr(g, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function cnv(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; return [c, g]; }
+  function wrap(g, t, mw) { var ws = String(t || '').split(/\s+/).filter(Boolean), L = [], cur = ''; ws.forEach(function (w) { var s = cur ? cur + ' ' + w : w; if (g.measureText(s).width > mw && cur) { L.push(cur); cur = w; } else cur = s; }); if (cur) L.push(cur); return L; }
+  function fit(g, t, w, s, mw, mn) { g.font = F(w, s); while (s > (mn || 18) && g.measureText(t).width > mw) { s -= 2; g.font = F(w, s); } return s; }
+  function ready() { try { return Promise.all([document.fonts.load(F(700, 40)), document.fonts.load(F(400, 30))]).catch(function () { }); } catch (e) { return Promise.resolve(); } }
+  function img(src) { return new Promise(function (res) { if (!src) return res(null); var im = new Image(); im.onload = function () { res(im.naturalWidth ? im : null); }; im.onerror = function () { res(null); }; im.src = src; }); }
+  function lum(c) { var x = rgb(c); return (0.299 * x[0] + 0.587 * x[1] + 0.114 * x[2]) / 255; }
+  function leaf(g, x, y, r, col, rot) { g.save(); g.translate(x, y); g.rotate(rot || -0.6); g.fillStyle = col; g.beginPath(); g.moveTo(0, -r); g.quadraticCurveTo(r * 0.95, 0, 0, r); g.quadraticCurveTo(-r * 0.95, 0, 0, -r); g.fill(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = Math.max(1.5, r / 9); g.beginPath(); g.moveTo(0, -r * 0.7); g.lineTo(0, r * 0.75); g.stroke(); g.restore(); }
+  // صورة داخل إطار مستدير بقصّ «cover» (يملأ الإطار بلا تشويه)، مع تمويه اختياري
+  function photo(g, im, x, y, w, h, r, blur) {
+    g.save(); rr(g, x, y, w, h, r); g.clip();
+    if (im) { var k = Math.max(w / im.naturalWidth, h / im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k; if (blur) g.filter = 'blur(' + blur + 'px)'; g.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2 - (blur ? 0 : Math.min(0, (h - ih) / 4)), iw, ih); g.filter = 'none'; }
+    else { g.fillStyle = '#e6ebf2'; g.fillRect(x, y, w, h); g.fillStyle = '#b6c0d3'; g.beginPath(); g.arc(x + w / 2, y + h * 0.38, w * 0.16, 0, 7); g.fill(); rr(g, x + w * 0.22, y + h * 0.58, w * 0.56, h * 0.5, w * 0.25); g.fill(); }
+    g.restore();
+  }
+  function pill(g, t, x, y, bg, fg, size, align) {
+    g.font = F(700, size || 24); var w = g.measureText(t).width + 36, h = (size || 24) + 22, x0 = align === 'left' ? x : align === 'center' ? x - w / 2 : x - w;
+    g.fillStyle = bg; rr(g, x0, y, w, h, h / 2); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.fillText(t, x0 + w / 2, y + h / 2 + (size || 24) * 0.36); g.textAlign = 'right'; return w;
+  }
+  // الخلفيات: brand (تدرّج بلون العيادة) | cream (فاتح دافئ) | dark (كحلي)
+  function bg(g, W, H, kind, c1, c2) {
+    if (kind === 'cream') { g.fillStyle = '#fbf6ee'; g.fillRect(0, 0, W, H); g.fillStyle = alpha(c2, 0.10); g.beginPath(); g.arc(W - 60, 80, 220, 0, 7); g.fill(); return; }
+    if (kind === 'dark') { var d = g.createLinearGradient(0, 0, W, H); d.addColorStop(0, '#0f1b3d'); d.addColorStop(1, '#1b2a5c'); g.fillStyle = d; g.fillRect(0, 0, W, H); g.fillStyle = alpha(c1, 0.25); g.beginPath(); g.arc(W - 40, 60, 300, 0, 7); g.fill(); return; }
+    var gr = g.createLinearGradient(W, 0, 0, H); gr.addColorStop(0, c1); gr.addColorStop(1, mix(c1, 0.28)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.arc(W - 40, 70, 280, 0, 7); g.fill(); g.beginPath(); g.arc(60, H - 120, 240, 0, 7); g.fill();
+  }
+  // التذييل: شعار دائري + اسم الأخصائي والعيادة يميناً، رابط الحجز يساراً، و«زنها» صغيرة في المنتصف
+  function footer(g, W, H, d, im, dark, linkOnly) {
+    var fy = H - 108, fg = dark ? '#ffffff' : INK, sub = dark ? 'rgba(255,255,255,.78)' : MUT, x = W - 70;
+    if (linkOnly) { if (d.link) { g.textAlign = 'center'; g.direction = 'ltr'; g.fillStyle = dark ? '#ffffff' : INK; g.font = F(700, 30); g.fillText(d.link, W / 2, H - 80); g.direction = 'rtl'; } g.textAlign = 'center'; g.fillStyle = dark ? 'rgba(255,255,255,.5)' : '#9aa6c0'; g.font = F(400, 18); g.fillText('زنها', W / 2, H - 30); g.textAlign = 'right'; return; }
+    if (im) { var s = 84, k = Math.min(s / im.naturalWidth, s / im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k; g.fillStyle = '#ffffff'; rr(g, x - s - 8, fy - 8, s + 16, s + 16, 22); g.fill(); g.drawImage(im, x - s + (s - iw) / 2, fy + (s - ih) / 2, iw, ih); x -= s + 34; }
+    g.textAlign = 'right'; g.fillStyle = fg; fit(g, d.dname || 'أخصائي التغذية', 700, 34, 520, 20); g.fillText(d.dname || 'أخصائي التغذية', x, fy + 38);
+    if (d.clinic) { g.fillStyle = sub; fit(g, d.clinic, 400, 25, 520, 16); g.fillText(d.clinic, x, fy + 76); }
+    if (d.link) { g.textAlign = 'left'; g.direction = 'ltr'; g.fillStyle = fg; fit(g, d.link, 700, 26, 330, 16); g.fillText(d.link, 70, fy + 56); g.direction = 'rtl'; }
+    g.textAlign = 'center'; g.fillStyle = dark ? 'rgba(255,255,255,.5)' : '#9aa6c0'; g.font = F(400, 18); g.fillText('زنها', W / 2, H - 22); g.textAlign = 'right';
+  }
+  function head(g, W, d, kick, title, sub, dark, y0) {
+    var y = y0 || 76, x = W - 70; if (kick) { pill(g, kick, x, y, dark ? 'rgba(255,255,255,.16)' : alpha(d.c1, 0.12), dark ? '#ffffff' : d.c1, 24); y += 82; }
+    g.fillStyle = dark ? '#ffffff' : INK; g.font = F(700, 64); var tl = wrap(g, title, W - 140).slice(0, 2); if (tl.length === 1) fit(g, tl[0], 700, 72, W - 140, 40);
+    tl.forEach(function (l) { y += 76; g.fillText(l, x, y); });
+    if (sub) { y += 48; g.fillStyle = dark ? 'rgba(255,255,255,.82)' : MUT; fit(g, sub, 400, 30, W - 140, 18); g.fillText(sub, x, y); }
+    return y;
+  }
+  function base(d) { d = d || {}; d.c1 = hex(d.c1, '#1f5fae'); d.c2 = hex(d.c2, '#38bdf8'); return d; }
+  function run(W, H, d, draw) { d = base(d); var a = cnv(W, H); return ready().then(function () { return Promise.all([img(d.logo)].concat((d.imgs || []).map(img))); }).then(function (ims) { return Promise.resolve(draw(a[1], ims[0], ims.slice(1), d, W, H)).then(function () { return a[0]; }); }); }
+  var NB = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n) { return String(n).replace(/[0-9]/g, function (c) { return NB[c]; }); }
+  function fmtD(ts) { try { return new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
+
+  // ---------- 01 قبل وبعد: d.imgs=[قبل، بعد]، d.dates=[ts,ts]، d.stats=[[قيمة، وصف]…≤3]، d.blur، d.who، d.weeks
+  function beforeAfter(d) {
+    return run(1080, 1350, d, function (g, lg, ims, d, W, H) {
+      bg(g, W, H, 'brand', d.c1, d.c2);
+      var y = head(g, W, d, '', d.title || ('رحلة ' + (d.who || 'عميلنا') + (d.weeks ? ' في ' + ar(d.weeks) + ' أسبوع' : '')), d.sub || 'فرق في الصحة والطاقة، مش بس في الميزان', true, 40);
+      var top = Math.max(y + 40, 250), pw = 440, ph = 560, gap = 40, xR = W - 70 - pw, xL = xR - gap - pw;
+      [[ims[0], xR, 'قبل', d.dates && d.dates[0]], [ims[1], xL, 'بعد', d.dates && d.dates[1]]].forEach(function (p, i) {
+        g.fillStyle = 'rgba(255,255,255,.95)'; rr(g, p[1] - 10, top - 10, pw + 20, ph + 20, 40); g.fill();
+        photo(g, p[0], p[1], top, pw, ph, 32, d.blur ? 22 : 0);
+        pill(g, p[2], p[1] + pw - 18, top + 18, i ? d.c1 : '#ffffff', i ? '#ffffff' : INK, 24);
+        if (p[3]) { var gr = g.createLinearGradient(0, top + ph - 120, 0, top + ph); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.save(); rr(g, p[1], top, pw, ph, 32); g.clip(); g.fillStyle = gr; g.fillRect(p[1], top + ph - 120, pw, 120); g.restore(); g.fillStyle = '#ffffff'; g.font = F(700, 26); g.textAlign = 'center'; g.fillText(fmtD(p[3]), p[1] + pw / 2, top + ph - 28); g.textAlign = 'right'; }
+      });
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(W / 2, top + ph / 2, 40, 0, 7); g.fill(); g.strokeStyle = d.c1; g.lineWidth = 5; g.beginPath(); g.moveTo(W / 2 + 14, top + ph / 2); g.lineTo(W / 2 - 14, top + ph / 2); g.moveTo(W / 2 - 2, top + ph / 2 - 12); g.lineTo(W / 2 - 14, top + ph / 2); g.lineTo(W / 2 - 2, top + ph / 2 + 12); g.stroke();
+      var st = (d.stats || []).filter(function (s) { return s && s[0]; }).slice(0, 3), sy = top + ph + 36;
+      if (st.length) {
+        var bw = W - 140; g.fillStyle = '#ffffff'; rr(g, 70, sy, bw, 150, 30); g.fill(); var cw = bw / st.length;
+        st.forEach(function (s, i) { var cx = W - 70 - cw * i - cw / 2; g.textAlign = 'center'; g.fillStyle = d.c1; fit(g, s[0], 700, 54, cw - 30, 26); g.fillText(s[0], cx, sy + 80); g.fillStyle = MUT; fit(g, s[1], 400, 24, cw - 30, 14); g.fillText(s[1], cx, sy + 120); if (i) { g.fillStyle = '#e3e8f0'; g.fillRect(W - 70 - cw * i, sy + 28, 2, 94); } });
+        g.textAlign = 'right'; sy += 150;
+      }
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.font = F(400, 21); g.textAlign = 'center'; g.fillText('✓ منشور بموافقة العميل • النتائج بتختلف من شخص للتاني', W / 2, Math.min(sy + 44, H - 140)); g.textAlign = 'right';
+      footer(g, W, H, d, lg, true);
+    });
+  }
+  // ---------- 02 انتصارات بعيدة عن الميزان: d.wins=[[أيقونة، عنوان، تفصيل]…≤4]، d.quote، d.who
+  function nsv(d) {
+    return run(1080, 1350, d, function (g, lg, ims, d, W, H) {
+      bg(g, W, H, 'brand', d.c1, d.c2);
+      g.textAlign = 'center'; var y = 70; pill(g, 'انتصارات بعيد عن الميزان', W / 2, y, 'rgba(255,255,255,.18)', '#ffffff', 24, 'center'); y += 84;
+      g.fillStyle = '#ffffff'; g.textAlign = 'center'; fit(g, d.title || 'الميزان مش كل حاجة', 700, 76, W - 140, 40); g.fillText(d.title || 'الميزان مش كل حاجة', W / 2, y + 66); y += 116;
+      g.fillStyle = 'rgba(255,255,255,.85)'; fit(g, d.sub || ('اللي اتغيّر في حياة ' + (d.who || 'عميلنا')), 400, 32, W - 140, 18); g.fillText(d.sub || ('اللي اتغيّر في حياة ' + (d.who || 'عميلنا')), W / 2, y); y += 50; g.textAlign = 'right';
+      var ws = (d.wins || []).slice(0, 4), rh = 150, ch = ws.length * rh + 40; g.fillStyle = '#ffffff'; rr(g, 70, y, W - 140, ch, 40); g.fill();
+      ws.forEach(function (w, i) {
+        var ry = y + 20 + i * rh, x = W - 110;
+        g.fillStyle = alpha(d.c1, 0.10); rr(g, x - 92, ry + 28, 92, 92, 24); g.fill(); g.textAlign = 'center'; g.font = F(400, 50); g.fillStyle = INK; g.fillText(w[0] || '✨', x - 46, ry + 92);
+        g.textAlign = 'right'; g.fillStyle = INK; fit(g, w[1] || '', 700, 40, W - 400, 22); g.fillText(w[1] || '', x - 120, ry + 70); if (w[2]) { g.fillStyle = MUT; fit(g, w[2], 400, 27, W - 400, 16); g.fillText(w[2], x - 120, ry + 112); }
+        g.fillStyle = '#22c55e'; g.beginPath(); g.arc(150, ry + 74, 26, 0, 7); g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.moveTo(138, ry + 75); g.lineTo(147, ry + 85); g.lineTo(163, ry + 64); g.stroke();
+        if (i < ws.length - 1) { g.fillStyle = '#eef1f6'; g.fillRect(110, ry + rh + 8, W - 220, 2); }
+      });
+      y += ch + 50;
+      if (d.quote) { g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.font = F(700, 34); wrap(g, '«' + d.quote + '»' + (d.who ? ' — ' + d.who : ''), W - 180).slice(0, 2).forEach(function (l) { g.fillText(l, W / 2, y); y += 48; }); g.textAlign = 'right'; }
+      footer(g, W, H, d, lg, true);
+    });
+  }
+  // ---------- 03 وصفة (بوست): d.name، d.kcal، d.mac=[بروتين، كارب، دهون]، d.min، d.ing=[سطر…]، d.note، d.imgs=[صورة الطبق اختياري]
+  function plate(g, im, cx, cy, r, d) {
+    g.fillStyle = 'rgba(15,31,61,.08)'; g.beginPath(); g.arc(cx + 10, cy + 16, r, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.strokeStyle = '#e7eaf1'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, r * 0.8, 0, 7); g.stroke();
+    if (im) { g.save(); g.beginPath(); g.arc(cx, cy, r * 0.78, 0, 7); g.clip(); var k = Math.max(r * 1.56 / im.naturalWidth, r * 1.56 / im.naturalHeight); g.drawImage(im, cx - im.naturalWidth * k / 2, cy - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); g.restore(); return; }
+    g.fillStyle = '#f4c06a'; g.beginPath(); g.ellipse(cx - r * 0.18, cy - r * 0.05, r * 0.36, r * 0.24, -0.3, 0, 7); g.fill(); g.fillStyle = '#e09a3e'; g.beginPath(); g.ellipse(cx - r * 0.2, cy - r * 0.02, r * 0.22, r * 0.12, -0.3, 0, 7); g.fill();
+    leaf(g, cx + r * 0.25, cy - r * 0.25, r * 0.22, '#4caf50', -0.9); leaf(g, cx + r * 0.38, cy + r * 0.02, r * 0.18, '#66bb6a', 0.4);
+    [[-0.05, 0.38], [0.14, 0.42], [-0.24, 0.34]].forEach(function (p) { g.fillStyle = '#e53935'; g.beginPath(); g.arc(cx + r * p[0], cy + r * p[1], r * 0.1, 0, 7); g.fill(); });
+  }
+  function macroBoxes(g, d, x, y, w, h) {
+    var rows = [['سعرات', ar(Math.round(d.kcal || 0))], ['بروتين', ar(Math.round((d.mac || [])[0] || 0)) + ' جم'], ['كارب', ar(Math.round((d.mac || [])[1] || 0)) + ' جم'], ['دهون', ar(Math.round((d.mac || [])[2] || 0)) + ' جم']];
+    var rh = (h - 3 * 18) / 4; rows.forEach(function (r, i) { var ry = y + i * (rh + 18); g.fillStyle = '#ffffff'; rr(g, x, ry, w, rh, 22); g.fill(); g.fillStyle = MUT; g.font = F(400, 24); g.textAlign = 'right'; g.fillText(r[0], x + w - 26, ry + rh / 2 + 9); g.textAlign = 'left'; g.fillStyle = i ? '#e2574c' : '#e07b39'; if (i === 1) g.fillStyle = '#2f9e44'; if (i === 2) g.fillStyle = '#d9480f'; if (i === 3) g.fillStyle = '#c2255c'; g.font = F(700, 40); g.fillText(r[1], x + 26, ry + rh / 2 + 14); }); g.textAlign = 'right';
+  }
+  function ingBox(g, d, x, y, w, h, title, list) {
+    g.fillStyle = '#ffffff'; rr(g, x, y, w, h, 30); g.fill(); g.fillStyle = INK; g.font = F(700, 32); g.fillText(title, x + w - 30, y + 54);
+    var L = (list || []).slice(0, 8), half = Math.ceil(L.length / 2), cw = (w - 60) / (L.length > 4 ? 2 : 1); g.font = F(400, 25); g.fillStyle = '#33415c';
+    L.forEach(function (t, i) { var col = L.length > 4 && i >= half ? 1 : 0, row = col ? i - half : i, tx = x + w - 30 - col * cw, ty = y + 100 + row * 42; g.fillStyle = d.c1; g.beginPath(); g.arc(tx - 6, ty - 8, 5, 0, 7); g.fill(); g.fillStyle = '#33415c'; fit(g, t, 400, 25, cw - 30, 16); g.fillText(t, tx - 20, ty); });
+  }
+  function recipe(d) {
+    return run(1080, 1350, d, function (g, lg, ims, d, W, H) {
+      bg(g, W, H, 'cream', d.c1, d.c2); var x = W - 70;
+      pill(g, '📋 من نظام الأسبوع', x, 56, alpha(d.c2, 0.22), '#8a5a00', 22); if (d.min) pill(g, '⏱ ' + ar(d.min) + ' دقيقة', 70, 56, alpha(d.c2, 0.22), '#8a5a00', 22, 'left');
+      g.fillStyle = INK; fit(g, d.name || 'وصفة صحية', 700, 64, W - 140, 34); g.fillText(d.name || 'وصفة صحية', x, 190); if (d.note) { g.fillStyle = MUT; fit(g, d.note, 400, 28, W - 140, 16); g.fillText(d.note, x, 238); }
+      plate(g, ims[0], 330, 520, 230, d); macroBoxes(g, d, W - 70 - 330, 290, 330, 470);
+      var nI = Math.min(8, (d.ing || []).length), rows = nI > 4 ? Math.ceil(nI / 2) : nI; ingBox(g, d, 70, 830, W - 140, Math.min(330, 110 + rows * 42), 'المكونات (لفرد واحد)', d.ing);
+      footer(g, W, H, d, lg, false);
+    });
+  }
+  // كاروسيل 3 شرائح: 1 غلاف، 2 الخطوات، 3 البدائل + زر حجز
+  function recipeSlide(d, n) {
+    return run(1080, 1350, d, function (g, lg, ims, d, W, H) {
+      bg(g, W, H, 'cream', d.c1, d.c2); var x = W - 70; g.fillStyle = '#b08850'; g.font = F(700, 24); g.textAlign = 'left'; g.fillText(ar(n) + '/' + ar(3), 70, 76); g.textAlign = 'right';
+      if (n === 1) {
+        pill(g, 'وصفة الأسبوع من نظامك', W / 2, 120, alpha(d.c2, 0.22), '#8a5a00', 24, 'center'); g.textAlign = 'center'; g.fillStyle = INK; fit(g, d.name || 'وصفة صحية', 700, 76, W - 140, 36); g.fillText(d.name || 'وصفة صحية', W / 2, 270);
+        g.fillStyle = MUT; g.font = F(400, 30); g.fillText(ar(Math.round(d.kcal || 0)) + ' سعر • ' + ar(Math.round((d.mac || [])[0] || 0)) + ' جم بروتين' + (d.min ? ' • ' + ar(d.min) + ' دقيقة' : ''), W / 2, 324);
+        plate(g, ims[0], W / 2, 720, 300, d); pill(g, 'اسحب للخطوات ←', 70, H - 250, alpha(d.c2, 0.22), '#8a5a00', 24, 'left'); g.textAlign = 'right';
+      } else if (n === 2) {
+        g.fillStyle = INK; g.font = F(700, 60); g.fillText('طريقة التحضير', x, 180); var st = (d.steps || []).slice(0, 6), y = 260;
+        st.forEach(function (s, i) { g.fillStyle = d.c1; g.beginPath(); g.arc(x - 34, y + 14, 34, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.font = F(700, 32); g.fillText(ar(i + 1), x - 34, y + 26); g.textAlign = 'right'; g.fillStyle = '#26324f'; g.font = F(400, 32); var L = wrap(g, s, W - 240).slice(0, 2); L.forEach(function (l, j) { g.fillText(l, x - 96, y + 26 + j * 44); }); y += 60 + L.length * 44; });
+      } else {
+        g.fillStyle = INK; g.font = F(700, 60); g.fillText('بدائل من نفس النظام', x, 180); g.fillStyle = MUT; g.font = F(400, 28); g.fillText('بدّل بنفس الحصة من غير ما تكسر خطتك', x, 230); var y = 280;
+        (d.subs || []).slice(0, 5).forEach(function (s) { g.fillStyle = '#ffffff'; rr(g, 70, y, W - 140, 110, 26); g.fill(); g.fillStyle = INK; g.font = F(700, 32); fit(g, s[0], 700, 32, 420, 18); g.fillText(s[0], x - 30, y + 66); g.fillStyle = d.c1; g.font = F(700, 36); g.textAlign = 'center'; g.fillText('⇄', W / 2, y + 68); g.textAlign = 'left'; g.fillStyle = '#26324f'; g.font = F(400, 30); fit(g, s[1], 400, 30, 400, 16); g.fillText(s[1], 100, y + 66); g.textAlign = 'right'; y += 130; });
+        g.fillStyle = d.c1; rr(g, 140, H - 300, W - 280, 110, 55); g.fill(); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.font = F(700, 38); g.fillText('📅 احجز استشارتك', W / 2, H - 230); if (d.link) { g.direction = 'ltr'; g.font = F(400, 24); g.fillStyle = MUT; g.fillText(d.link, W / 2, H - 160); g.direction = 'rtl'; } g.textAlign = 'right';
+      }
+      footer(g, W, H, d, lg, false);
+    });
+  }
+  // ---------- 05 كارت رأي: d.text، d.stars، d.who، d.city، d.tags=[…]، d.app (رأي من «زنها»)، d.imgs=[صورة العميل اختياري]
+  function testimonial(d) {
+    return run(1080, 1350, d, function (g, lg, ims, d, W, H) {
+      var gr = g.createLinearGradient(W, 0, 0, H); gr.addColorStop(0, d.c1); gr.addColorStop(1, mix(d.c1, 0.35, '#7c3aed')); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,.22)'; g.font = F(700, 300); g.textAlign = 'left'; g.fillText('”', 70, 330); g.textAlign = 'right';
+      g.font = F(700, 44); var tl = wrap(g, '«' + (d.text || '') + '»', W - 260).slice(0, 7), ch = 170 + tl.length * 64 + ((d.tags || []).length ? 80 : 0) + 170, y = Math.max(250, (H - 140 - ch) / 2);
+      g.fillStyle = '#ffffff'; rr(g, 70, y, W - 140, ch, 40); g.fill();
+      var st = Math.max(0, Math.min(5, +d.stars || 5)), sx = W - 130; for (var i = 0; i < 5; i++) { g.fillStyle = i < st ? '#f5b301' : '#e3e7ef'; g.font = F(400, 52); g.fillText('★', sx - i * 58, y + 100); }
+      g.fillStyle = INK; g.font = F(700, 44); var ty = y + 180; tl.forEach(function (l) { g.fillText(l, W - 130, ty); ty += 64; });
+      var tags = (d.tags || []).filter(Boolean).slice(0, 3); if (tags.length) { var tx = W - 130; ty += 4; tags.forEach(function (t) { tx -= pill(g, t, tx, ty - 34, alpha(d.c1, 0.1), d.c1, 22) + 12; }); ty += 70; }
+      g.fillStyle = '#eef1f6'; g.fillRect(130, ty - 20, W - 260, 2); ty += 30;
+      var ax = W - 130; if (ims[0]) { photo(g, ims[0], ax - 96, ty, 96, 96, 48); ax -= 120; } else { g.fillStyle = alpha(d.c1, 0.12); g.beginPath(); g.arc(ax - 48, ty + 48, 48, 0, 7); g.fill(); g.fillStyle = d.c1; g.textAlign = 'center'; g.font = F(700, 30); g.fillText(K.initials(d.who || '') || '★', ax - 48, ty + 60); g.textAlign = 'right'; ax -= 120; }
+      g.fillStyle = INK; g.font = F(700, 34); g.fillText((d.who || 'عميل') + (d.city ? ' — ' + d.city : ''), ax, ty + 44); g.fillStyle = MUT; g.font = F(400, 24); g.fillText(d.role || ('عميل في ' + (d.clinic || 'العيادة')), ax, ty + 82);
+      g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.85)'; g.font = F(400, 21); g.fillText(d.app ? '✓ رأي حقيقي من تطبيق زنها • منشور بموافقة العميل' : '✓ منشور بموافقة العميل • النتائج بتختلف من شخص للتاني', W / 2, H - 150); g.textAlign = 'right';
+      footer(g, W, H, d, lg, true);
+    });
+  }
+  // ---------- 06 حصاد الشهر: d.month، d.nums=[[قيمة، وصف، أيقونة]…≤4]، d.bars=[[شهر، عدد]…≤6]
+  function monthly(d) {
+    return run(1080, 1350, d, function (g, lg, ims, d, W, H) {
+      bg(g, W, H, 'brand', d.c1, d.c2); var x = W - 70;
+      g.fillStyle = 'rgba(255,255,255,.8)'; g.font = F(700, 26); g.fillText('حصاد شهر ' + (d.month || ''), x, 86); g.fillStyle = '#ffffff'; fit(g, d.title || 'شكراً لكل اللي مشي معانا 💙', 700, 62, W - 140, 34); g.fillText(d.title || 'شكراً لكل اللي مشي معانا 💙', x, 170);
+      var ns = (d.nums || []).slice(0, 4), cw = (W - 140 - 30) / 2, chh = 200;
+      ns.forEach(function (n, i) { var col = i % 2, row = Math.floor(i / 2), cx = W - 70 - col * (cw + 30) - cw, cy = 220 + row * (chh + 30); g.fillStyle = i === 0 ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.12)'; rr(g, cx, cy, cw, chh, 30); g.fill();
+        g.fillStyle = i === 0 ? d.c1 : '#ffffff'; g.font = F(400, 40); g.fillText(n[2] || '', cx + cw - 30, cy + 62); fit(g, n[0], 700, 80, cw - 60, 30); g.fillText(n[0], cx + cw - 30, cy + 140); g.fillStyle = i === 0 ? MUT : 'rgba(255,255,255,.8)'; fit(g, n[1], 400, 24, cw - 60, 14); g.fillText(n[1], cx + cw - 30, cy + 178); });
+      var by = 220 + Math.ceil(ns.length / 2) * (chh + 30) + 10, bh = H - 160 - by; var bars = (d.bars || []).slice(-6);
+      if (bars.length && bh > 200) { g.fillStyle = '#ffffff'; rr(g, 70, by, W - 140, bh, 30); g.fill(); g.fillStyle = INK; g.font = F(700, 30); g.fillText(d.barTitle || 'العملاء الجداد آخر ٦ شهور', x - 30, by + 56);
+        var mx = Math.max.apply(null, bars.map(function (b) { return +b[1] || 0; }).concat([1])), n = bars.length, bw = (W - 220) / n, base = by + bh - 60, top = by + 90;
+        bars.forEach(function (b, i) { var bx = W - 110 - (i + 1) * bw + 10, hh = Math.max(6, (base - top) * (+b[1] || 0) / mx); g.fillStyle = i === n - 1 ? d.c1 : mix(d.c1, 0.78); rr(g, bx, base - hh, bw - 20, hh, 10); g.fill(); g.fillStyle = MUT; g.font = F(400, 20); g.textAlign = 'center'; g.fillText(b[0], bx + (bw - 20) / 2, base + 34); g.fillStyle = INK; g.font = F(700, 22); g.fillText(ar(b[1]), bx + (bw - 20) / 2, base - hh - 10); g.textAlign = 'right'; }); }
+      footer(g, W, H, d, lg, true);
+    });
+  }
+  // ---------- 08 ستوري تصويت: d.q، d.opts=[…3]، d.tip، d.kick  |  09 خرافة ولا حقيقة: d.myth، d.fact
+  function storyPoll(d) {
+    return run(1080, 1920, d, function (g, lg, ims, d, W, H) {
+      bg(g, W, H, 'dark', d.c1, d.c2); g.textAlign = 'center';
+      if (d.kick) { g.fillStyle = '#f5c542'; g.font = F(700, 34); g.fillText(d.kick, W / 2, 360); }
+      g.fillStyle = '#ffffff'; g.font = F(700, 84); var L = wrap(g, d.q || 'سؤال اليوم؟', W - 200).slice(0, 3), y = 480; L.forEach(function (l) { g.fillText(l, W / 2, y); y += 100; });
+      y += 40; var oh = 130, os = (d.opts || []).filter(Boolean).slice(0, 4); g.fillStyle = '#ffffff'; rr(g, 110, y, W - 220, 100 + os.length * (oh + 24), 40); g.fill();
+      g.fillStyle = MUT; g.font = F(400, 30); g.fillText('صوّت واعرف رأي الأخصائية', W / 2, y + 66); os.forEach(function (o, i) { var oy = y + 100 + i * (oh + 24); g.strokeStyle = i === 0 ? d.c1 : '#dfe4ee'; g.lineWidth = 4; rr(g, 150, oy, W - 300, oh, 26); g.stroke(); g.fillStyle = INK; g.font = F(700, 40); g.textAlign = 'right'; fit(g, o, 700, 40, W - 400, 20); g.fillText(o, W - 190, oy + oh / 2 + 14); g.textAlign = 'center'; });
+      y += 100 + os.length * (oh + 24) + 70; if (d.tip) { g.fillStyle = 'rgba(255,255,255,.85)'; g.font = F(400, 32); wrap(g, '💡 ' + d.tip, W - 220).slice(0, 3).forEach(function (l) { g.fillText(l, W / 2, y); y += 48; }); }
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.font = F(400, 26); g.fillText('👆 نتيجة التصويت والنصيحة الكاملة بكرة', W / 2, H - 230); g.textAlign = 'right'; footerTop(g, W, d, lg, true); footer(g, W, H, d, lg, true, 1);
+    });
+  }
+  function footerTop(g, W, d, im, dark) { g.textAlign = 'right'; var x = W - 80; if (im) { var k = Math.min(70 / im.naturalWidth, 70 / im.naturalHeight); g.drawImage(im, x - im.naturalWidth * k, 90, im.naturalWidth * k, im.naturalHeight * k); x -= 90; } g.fillStyle = dark ? '#ffffff' : INK; g.font = F(700, 28); g.fillText(d.dname || '', x, 124); g.fillStyle = dark ? 'rgba(255,255,255,.7)' : MUT; g.font = F(400, 20); g.fillText(d.clinic || '', x, 154); }
+  function storyMyth(d) {
+    return run(1080, 1920, d, function (g, lg, ims, d, W, H) {
+      bg(g, W, H, 'cream', d.c1, d.c2); footerTop(g, W, d, lg, false); g.textAlign = 'center';
+      g.fillStyle = INK; g.font = F(700, 84); g.fillText(d.title || 'خرافة ولا حقيقة؟', W / 2, 400);
+      var y = 470; g.fillStyle = '#fde4e4'; rr(g, 100, y, W - 200, 360, 40); g.fill(); g.fillStyle = '#e03131'; g.font = F(700, 90); g.fillText('✕', W / 2, y + 120); pill(g, 'خرافة', W / 2, y + 150, '#e03131', '#ffffff', 30, 'center'); g.textAlign = 'center';
+      g.fillStyle = '#9b1c1c'; g.font = F(700, 42); var ml = wrap(g, '«' + (d.myth || '') + '»', W - 300).slice(0, 2), my = y + 270; ml.forEach(function (l) { g.fillText(l, W / 2, my); var w = g.measureText(l).width; g.fillRect(W / 2 - w / 2, my - 16, w, 4); my += 54; });
+      y += 400; g.fillStyle = '#e3f6ea'; rr(g, 100, y, W - 200, 560, 40); g.fill(); g.fillStyle = '#2f9e44'; g.font = F(400, 90); g.fillText('✅', W / 2, y + 120); pill(g, 'الحقيقة', W / 2, y + 150, '#2f9e44', '#ffffff', 30, 'center'); g.textAlign = 'center';
+      g.fillStyle = '#1f3d2b'; g.font = F(400, 38); var fl = wrap(g, d.fact || '', W - 300).slice(0, 6), fy = y + 270; fl.forEach(function (l) { g.fillText(l, W / 2, fy); fy += 54; });
+      y += 620; g.fillStyle = '#ffffff'; rr(g, 100, y, W - 200, 150, 32); g.fill(); g.fillStyle = INK; g.font = F(400, 30); wrap(g, d.cta || 'عندك خرافة سمعتها؟ ابعتها في سؤال وأرد عليها الأسبوع الجاي 👇', W - 280).slice(0, 2).forEach(function (l, i) { g.fillText(l, W / 2, y + 66 + i * 44); });
+      g.textAlign = 'right'; footer(g, W, H, d, lg, false, 1);
+    });
+  }
+  K.beforeAfter = beforeAfter; K.nsv = nsv; K.recipe = recipe; K.recipeSlide = recipeSlide; K.testimonial = testimonial; K.monthly = monthly; K.storyPoll = storyPoll; K.storyMyth = storyMyth; K.ar = ar;
+})(typeof window !== 'undefined' ? window.KitArt : this.KitArt);
 </script><script>// ================= زيزو — شخصية «زنها» (اعتمدها المالك 2026-11-21): ثعلب فنك بوشاح أخضر. وحدة مشتركة بين «زنها» و«زنها Pro» (ES5)
 // Zizo.svg(o): رسم متجهي بالحالة (mouth/eyes/prop/hat/coat/anim…). Zizo.say(o, text): ظهور عائم مؤقت بفقاعة. الحركة تتوقف مع «تقليل الحركة».
 // لا بيانات تخرج من الجهاز، ونصوصه تحيات وتشجيع فقط (المعلومات الغذائية بعد اعتماد المالك — الاجتماع 10).
@@ -9273,7 +9689,7 @@ function railBtn(a, icon, label, on, badge) { return '<button class="sec sidebtn
 function navIs() {                                               // أي قسم من الخمسة نشط الآن
   var v = S.view, c = v === 'client';
   var gen = v === 'gen' || (c && !!S.cur && S.tab === 'gen');      // 1.25: «توليد الخطة» في الشريط السفلي (قرار المالك)
-  return { today: c && !S.cur, gen: gen, clients: !gen && (v === 'clients' || (c && !!S.cur)), chat: v === 'chat' || v === 'hx', lib: v === 'bank' || v === 'ready' || v === 'lib' || v === 'feed', admin: v === 'appts' || v === 'subs' || v === 'settings' || v === 'users' || v === 'more' };
+  return { today: c && !S.cur, gen: gen, clients: !gen && (v === 'clients' || (c && !!S.cur)), chat: v === 'chat' || v === 'hx', lib: v === 'bank' || v === 'ready' || v === 'lib' || v === 'feed' || v === 'kit', admin: v === 'appts' || v === 'subs' || v === 'settings' || v === 'users' || v === 'more' };
 }
 function navCounts() {                                           // أعداد ما ينتظر الأخصائي (للشارات ولملخص «اليوم»)
   var st = (typeof HX !== 'undefined' && HX && HX.st) || null, rq = st && st.reqs ? Object.keys(st.reqs).map(function (k) { return st.reqs[k]; }) : [];
@@ -9293,7 +9709,7 @@ function glassSide() {
     + railBtn('genTab', 'sparkles', 'توليد الخطة', S.view === 'gen')
     + railBtn('zchat', 'message', 'شات زنها', n.chat, 1)
     + railBtn('zforms', 'file', 'استبيان زنها', S.view === 'zforms')      /* 1.99 */
-    + '<div class="rgrp" role="group" aria-label="المكتبة"><small class="rgl">المكتبة</small>' + railBtn('bank', 'utensils', 'بنك الوجبات', S.view === 'bank') + railBtn('ready', 'layers', 'الخطط الجاهزة', S.view === 'ready' || S.view === 'lib') + railBtn('feed', 'megaphone', 'التثقيف', S.view === 'feed', 1) + '</div>'
+    + '<div class="rgrp" role="group" aria-label="المكتبة"><small class="rgl">المكتبة</small>' + railBtn('bank', 'utensils', 'بنك الوجبات', S.view === 'bank') + railBtn('ready', 'layers', 'الخطط الجاهزة', S.view === 'ready' || S.view === 'lib') + railBtn('feed', 'megaphone', 'التثقيف', S.view === 'feed', 1) + railBtn('kit', 'sparkles', 'الإبداع والسوشيال', S.view === 'kit') + '</div>'
     + '<div class="rgrp" role="group" aria-label="الإدارة"><small class="rgl">الإدارة</small>' + railBtn('appts', 'calendar', 'المواعيد', S.view === 'appts', 1) + railBtn('subs', 'card', 'الاشتراكات', S.view === 'subs', 1) + railBtn('settings', 'settings', 'الإعدادات', S.view === 'settings' || S.view === 'users') + '</div>'
     + '<input type="file" id="impc" accept=".json" class="hide"><input type="file" id="imp" accept=".json" class="hide"></nav>';
   tabbar(); navBadge();
@@ -9412,7 +9828,7 @@ function toolsPage() {
 function secNav() {
   var n = navIs(), v = S.view, t = function (to, label, on, badge) { return '<button class="' + (on ? 'on' : '') + '" data-a="nav" data-v="' + to + '"' + (on ? ' aria-current="page"' : '') + '>' + label + (badge ? ' <em class="hxnb"></em>' : '') + '</button>'; };
   if (n.chat) return '<nav class="tabs secnav" aria-label="شات زنها">' + t('zchat', 'المحادثات', v === 'chat', 1) + t('hxv', 'طلبات زنها', v === 'hx', 1) + '</nav>';
-  if (n.lib) return '<nav class="tabs secnav seclib" aria-label="المكتبة">' + t('bank', 'بنك الوجبات', v === 'bank') + t('ready', 'الخطط الجاهزة', v === 'ready' || v === 'lib') + t('feed', 'التثقيف', v === 'feed') + '</nav>';
+  if (n.lib) return '<nav class="tabs secnav seclib" aria-label="المكتبة">' + t('bank', 'بنك الوجبات', v === 'bank') + t('ready', 'الخطط الجاهزة', v === 'ready' || v === 'lib') + t('feed', 'التثقيف', v === 'feed') + t('kit', 'الإبداع والسوشيال', v === 'kit') + '</nav>';
   if (v === 'users') return '<nav class="secnav secback" aria-label="رجوع"><button class="sec sm" data-a="setTools">› رجوع إلى الإعدادات</button></nav>';
   return '';
 }
@@ -13380,7 +13796,7 @@ function hqPanel() {
   if (HQ.open === 'search') return '<div class="hqsearch" role="dialog" aria-label="بحث في النظام"><div class="hqsbox">' + IC('search') + '<input id="hqq" type="search" placeholder="ابحث: عميل، صنف، وجبة، صفحة أو إعداد…" value="' + esc(HQ.q) + '" autocomplete="off"><button class="sec sm" data-a="hqClose">إغلاق</button></div><div id="hqres">' + hqResults(HQ.q) + '</div></div>';
   return '';
 }
-var HQ_PAGES = [['اليوم', 'home', ''], ['العملاء', 'clients', ''], ['توليد الخطة', 'genTab', ''], ['شات زنها', 'zchat', ''], ['بنك الوجبات', 'nav', 'bank'], ['الخطط الجاهزة', 'nav', 'ready'], ['التثقيف', 'feed', ''], ['المواعيد', 'appts', ''], ['الاشتراكات', 'subs', ''], ['ملفي الشخصي', 'meOpen', ''],
+var HQ_PAGES = [['اليوم', 'home', ''], ['العملاء', 'clients', ''], ['توليد الخطة', 'genTab', ''], ['شات زنها', 'zchat', ''], ['بنك الوجبات', 'nav', 'bank'], ['الخطط الجاهزة', 'nav', 'ready'], ['التثقيف', 'feed', ''], ['الإبداع والسوشيال', 'kit', ''], ['المواعيد', 'appts', ''], ['الاشتراكات', 'subs', ''], ['ملفي الشخصي', 'meOpen', ''],
   ['الإعدادات: الحصص والبدائل', 'setGo', 'portions'], ['الإعدادات: أغذية نظام الجرامات', 'setGo', 'ath'], ['استبيان زنها', 'zforms', ''], ['الإعدادات: زنها', 'setGo', 'hx'], ['الإعدادات: المظهر', 'setGo', 'theme'], ['الإعدادات: النسخ الاحتياطي والأدوات', 'setGo', 'tools'], ['الإعدادات: المكملات والأعشاب', 'setGo', 'supp'], ['الإعدادات: التحديات', 'setGo', 'chal']];
 function hqNorm(s) { return String(s || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, '').toLowerCase(); }
 function hqResults(q) {
@@ -17649,6 +18065,577 @@ A.f246Go = (function (f) { return function (i) {      // من «الوجبات»
 }; })(A.f246Go);
 setTimeout(function () { A.genBlank = (function (f) { return function () { var r = f.apply(this, arguments), c = cur(); try { if (f246On(c) && c.plan && c.plan.blank) { var g = genOf(c); g.step = 5; save(); main(); window.scrollTo(0, 0); } } catch (e) { } return r; }; })(A.genBlank); }, 0);      // «من الصفر» يُكتب في صفحات ⑤
 
+// ================= 2.48 (طلب المالك 2026-12-09): ① الاحتياج قرار صريح من الأخصائي، والماكروز بالنسبة أو بالجرامات، والتنويع بأصناف يختارها، ويوم جديد بتوزيع مختلف
+// - السعرات لا تُعرض (لا في ① ولا في شريط الأهداف) إلا بعد أن يختار الأخصائي بنفسه في ①: المعادلة ومعامل النشاط والهدف (العجز/الزيادة)، ثم «اعتمد الاحتياج».
+//   ولا تُفتح الخطوات ②–⑤ قبل الاعتماد (كان المحرك يحسب تلقائياً من بيانات الملف ويقفز إلى ②).
+// - معامل النشاط والهدف يُختاران في ① وحدها (حُذفا من نموذج بيانات العميل في هذا المسار، فلا يظهر العجز مرتين).
+// - حُذف خيار «تأثير الهضم 10%» (معاملات النشاط تشمله)، وأُخفي «نوع النظام الغذائي» مؤقتاً (كل نظام يُعدّ لاحقاً في خطة منفصلة).
+// - توزيع الماكروز: خانة النسبة وخانة الجرامات قابلتان للتعديل معاً، وكل واحدة تحدّث الأخرى.
+// - قائمة الطعام: خيار ثالث لكل سطر «أصناف أختارها للتنويع» (علامة ✓ أمام الأصناف) يتناوب بينها الأسبوع.
+// - «＋ يوم جديد»: نسخة بنفس التوزيع، أو يوم بتوزيع بدائل مختلف (يفتح ③ على اليوم الجديد).
+var F248 = { K: ['bmrF', 'activity', 'goal'], M: '__m' };
+function f248Legacy(c) { return !!((c.plan && c.plan.days && c.plan.days.length) || (c.eqvDays && c.eqvDays.length > 1)); }      // عملاء لديهم خطة قبل 2.48: الاحتياج معتمد ضمناً
+function f248Picked(c) { var n = c.n48 || {}; return F248.K.filter(function (k) { return n[k] && c[k]; }).length === F248.K.length; }
+function f248Ok(c) { return !f246On(c) || !!c.need48 || f248Legacy(c); }
+genBodyOk = (function (f) { return function (c) { if (c && f246On(c)) return !!(c.name && c.sex && +c.age > 0 && +c.weight > 0 && +c.height > 0); return f.apply(this, arguments); }; })(genBodyOk);
+
+// ---------- نموذج البيانات: بلا معامل النشاط والهدف (مكانهما ①)
+genClient = (function (f) { return function (c, g) {
+  var h = f.apply(this, arguments); if (!f246On(c)) return h;
+  var t = f246Dom(h), card = t.querySelector('.genclient'); if (!card) return h;
+  ['activity', 'goal'].forEach(function (k) { var s = card.querySelector('select[data-f="' + k + '"]'); if (s && s.parentNode) f246Rm(s.parentNode); });
+  [].forEach.call(card.querySelectorAll('.gchip'), function (x) { if (/^\s*(🏃|🎯)/.test(x.textContent)) f246Rm(x); });
+  return t.innerHTML;
+}; })(genClient);
+
+// ---------- ① الاحتياج
+function f248Sel(c, k, label, opts) {      // opts: [[value, text]]؛ بلا اختيار صريح تظهر «— اختر —»
+  var on = (c.n48 || {})[k] && c[k], v = on ? c[k] : '';
+  return '<div class="f248f' + (on ? '' : ' need') + '"><label for="f248_' + k + '">' + label + (on ? '' : ' <b class="needb">اختر</b>') + '</label><select id="f248_' + k + '" data-f="' + k + '" data-f248="' + k + '"><option value=""' + (v ? '' : ' selected') + '>— اختر —</option>'
+    + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>';
+}
+function f248Macros(c, T) {
+  var k = T.kcal || 1, wt = +c.weight, M = [['choPct', 'الكربوهيدرات', T.cho, 4], ['proPct', 'البروتين', T.pro, 4], ['fatPct', 'الدهون', T.fat, 9]], sum = 0;
+  var rows = M.map(function (m) {
+    var gr = Math.max(0, m[2]), pc = gr * m[3] / k * 100, pr = Math.round(pc); sum += pc;
+    return '<tr class="f246r-' + m[0] + '"><td><b><i class="f246dot" aria-hidden="true"></i>' + m[1] + '</b></td>'
+      + '<td><input type="range" class="gsl gsl-' + m[0] + '" min="0" max="80" step="1" data-gm="' + m[0] + '" value="' + pr + '" aria-label="' + m[1] + ' %"><input type="number" class="n" min="0" max="100" step="1" data-gm="' + m[0] + '" value="' + pr + '" aria-label="' + m[1] + ' % رقم"> %</td>'
+      + '<td><input type="number" class="n f248g" min="0" max="999" step="1" data-gg="' + m[0] + '" value="' + Math.round(gr) + '" aria-label="' + m[1] + ' بالجرام"> جم</td>'
+      + '<td>' + Math.round(gr * m[3]) + '</td><td>' + (wt ? (gr / wt).toFixed(1) : '—') + '</td></tr>';
+  }).join('');
+  var s = Math.round(sum * 10) / 10, okS = Math.abs(sum - 100) < 0.5;
+  return '<table class="st gentbl f246mx f248mx"><tr><th>الماكرو</th><th>النسبة</th><th>الجرامات</th><th>سعرات</th><th>جم/كجم</th></tr>' + rows
+    + '<tr><td>المجموع</td><td colspan="4">' + (okS ? '<span class="ad st-ok">✓ 100%</span>' : '<span class="ad st-block">' + s + '%: يجب أن يكون 100% (' + (sum < 100 ? 'ينقص ' : 'يزيد ') + Math.abs(Math.round(k * (100 - sum) / 100)) + ' سعرة)</span>') + '</td></tr></table>'
+;
+}
+g171Need = (function (f) { return function (c) {
+  if (!f246On(c) || !(+c.weight > 0)) return f.apply(this, arguments);
+  if (c.eta) { c.eta = false; try { save(); } catch (e) { } }      // 2.48: حُذف «تأثير الهضم» (معاملات النشاط تشمله)
+  var picked = f248Picked(c), T = g171T(c), h = f.apply(this, arguments), t = f246Dom(h), box = t.querySelector('.f246need'); if (!box) return h;
+  var eq = box.querySelector('select[data-f="bmrF"]'), row = eq && eq.closest('.row');
+  if (row) {
+    var fid = (c.n48 || {}).bmrF && c.bmrF, q0 = fid ? (E.BMRF.filter(function (q) { return q[0] === fid; })[0] || null) : null;
+    row.outerHTML = '<div class="row f248row">' + f248Sel(c, 'bmrF', 'المعادلة', E.BMRF.map(function (q) { return [q[0], q[1]]; }))
+      + f248Sel(c, 'activity', 'معامل النشاط', D.settings.activity.map(function (a) { return [a[0], a[0]]; }))
+      + f248Sel(c, 'goal', 'الهدف (العجز أو الزيادة)', D.settings.goals.map(function (a) { return [a[0], a[0]]; }))
+      + fld('kcalManual', 'سعرات يدوية (اختياري)', 'number') + '</div>'
+      + (q0 && q0[2] ? '<small class="eqwhen f246when f248when">' + esc(q0[2]) + (q0[3] ? ' <abbr class="f246ref" title="' + esc(q0[3]) + '">المرجع</abbr>' : '') + '</small>' : '');
+  }
+  f246Rm(box.querySelector('.f246diet'));
+  var mx = box.querySelector('.f246mx'); if (mx && T) mx.outerHTML = f248Macros(c, T);
+  var mw = box.querySelector('.f246mxw'); if (mw && T) mw.insertAdjacentHTML('afterend', '<p class="small f248hint">عدّل <b>النسبة</b> أو <b>الجرامات</b>: كل خانة تحدّث الأخرى على ' + Math.round(T.kcal) + ' سعرة.</p>');
+  var foot = box.querySelector('.genfoot');
+  if (!picked) {
+    [].forEach.call(box.querySelectorAll('.f246kpi, .f246notes, .f246need > .warn, section.f246blk + section.f246blk'), f246Rm);
+    var blk = box.querySelector('section.f246blk'); if (blk) blk.insertAdjacentHTML('beforeend', '<p class="f248wait" role="status">اختر <b>المعادلة</b> و<b>معامل النشاط</b> و<b>الهدف</b>، فتُحسب السعرات وتوزيع الماكروز هنا.</p>');
+    if (foot) foot.innerHTML = '<button disabled title="اختر المعادلة ومعامل النشاط والهدف أولاً">اعتمد الاحتياج — التالي: النظام والشكل ‹</button>';
+  } else if (foot) foot.innerHTML = '<button data-a="f248Ok">' + (c.need48 ? 'التالي: النظام والشكل ‹' : '✔ اعتمد الاحتياج — التالي: النظام والشكل ‹') + '</button>';
+  return t.innerHTML;
+}; })(g171Need);
+(function () {
+  window.addEventListener('change', function (e) {      // يسبق معالج التطبيق: يُسجَّل أن الأخصائي اختار بنفسه
+    var t = e.target; if (!t || !t.dataset || !t.dataset.f248) return; var c = cur(); if (!c) return;
+    c.n48 = c.n48 || {}; c.n48[t.dataset.f248] = t.value ? 1 : 0;
+  }, true);
+  window.addEventListener('change', function (e) {      // الجرامات ← النسبة
+    var t = e.target; if (!t || !t.dataset || !t.dataset.gg || !t.closest || !t.closest('.f246need')) return; e.stopImmediatePropagation();
+    var c = cur(); if (!c) return; var T = g171T(c); if (!T || !(T.kcal > 0)) return;
+    if (c.macroMode !== 'manual') { c.choPct = T.cho * 4 / T.kcal; c.proPct = T.pro * 4 / T.kcal; c.fatPct = T.fat * 9 / T.kcal; }
+    var k = t.dataset.gg, div = k === 'fatPct' ? 9 : 4, g = Math.max(0, +String(t.value).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }) || 0);
+    c[k] = Math.min(1, g * div / T.kcal); c.macroMode = 'manual'; save(); main();
+  }, true);
+})();
+A.f248Ok = function () {
+  var c = cur(); if (!c) return;
+  if (!f248Picked(c)) { toast('اختر المعادلة ومعامل النشاط والهدف أولاً'); return; }
+  var T = g171T(c); if (T && T.lowBlock) { toast('السعرات اليدوية أقل من الحد الآمن: أكّدها أولاً'); return; }
+  if (T && c.macroMode === 'manual' && T.kcal > 0 && Math.abs((T.cho * 4 + T.pro * 4 + T.fat * 9) / T.kcal - 1) >= 0.005) { toast('مجموع الماكروز يجب أن يكون 100% قبل الاعتماد'); return; }
+  c.need48 = 1; save(); A.genStep(2);
+};
+// ---------- لا قفز فوق ①
+setTimeout(function () {
+  var gate = function (c) { toast('ابدأ بـ«① الاحتياج»: اختر المعادلة ومعامل النشاط والهدف ثم اعتمده'); };
+  A.genStep = (function (f) { return function (v) { var c = cur(); if (c && f246On(c) && +v > 1 && !f248Ok(c)) { if (genBodyOk(c)) gate(c); return f(1); } return f.apply(this, arguments); }; })(A.genStep);
+  A.f246Go = (function (f) { return function (i) { var c = cur(); if (c && f246On(c) && +i >= 1 && !f248Ok(c)) { gate(c); return A.genStep(1); } return f.apply(this, arguments); }; })(A.f246Go);
+  if (A.genOpen) A.genOpen = (function (f) { return function (v) { var c = cur(); if (c && f246On(c) && +v > 1 && !f248Ok(c)) return f(1); return f.apply(this, arguments); }; })(A.genOpen);
+}, 0);
+genTab = (function (f) { return function (c) { try { if (c && f246On(c) && !f248Ok(c)) { var g = genOf(c); if ((g.step || 1) > 1) g.step = 1; } } catch (e) { } return f.apply(this, arguments); }; })(genTab);
+f246Bar = (function (f) { return function (c, g) { return f248Ok(c) ? f.apply(this, arguments) : ''; }; })(f246Bar);
+genStepper = (function (f) { return function (c, g) {
+  var h = f.apply(this, arguments); if (!c || !f246On(c) || f248Ok(c)) return h;
+  return h.replace(/<button class="sec sm" data-a="f246Go" data-v="([1-4])"/g, '<button class="sec sm" data-a="f246Go" data-v="$1" disabled title="اعتمد «الاحتياج» أولاً"').replace(/(<nav class="genstepm"[\s\S]*?data-v="1")(>)/, '$1 disabled$2');
+}; })(genStepper);
+
+// ---------- قائمة الطعام: «أصناف أختارها للتنويع»
+function f248Arr(v) { return Array.isArray(v) ? v : null; }
+g153Lines = (function (f) { return function (c, q, row, picks, cx) {
+  var out = f.apply(this, arguments); if (!f246On(c)) return out;
+  return out.map(function (ln) {
+    var key = ln.key, arr = f248Arr(picks[key]), cands = E.eqvCands(ec(c), ln.gi, q.type, D, cx, ln.e).slice(0, 40);
+    var html = ln.html.replace('<option value="">تلقائي (يتنوّع يومياً)</option>', '<option value="">تلقائي (يتنوّع يومياً)</option><option value="' + F248.M + '"' + (arr ? ' selected' : '') + '>☑ أصناف أختارها للتنويع…</option>');
+    if (arr) {
+      html = html.replace(/<option( selected)?>/g, '<option>');
+      var on = arr.filter(function (n) { return cands.some(function (f0) { return f0.n === n; }); }), f0 = on.length ? cands.filter(function (x) { return x.n === on[0]; })[0] : null;
+      html = html.replace(/<b>[^<]*<\/b>/, '<b>' + (on.length ? 'يتنوّع بين ' + on.length + ': ' + esc(on.join('، ')) : 'اختر الأصناف بعلامة ✓') + '</b>');
+      html += '<details class="f248v" open><summary>الأصناف التي يتنوّع بينها الأسبوع (' + on.length + ')</summary><div class="f248vl">' + cands.map(function (x) { return '<label><input type="checkbox" data-v48="' + key + '" value="' + esc(x.n) + '"' + (on.indexOf(x.n) >= 0 ? ' checked' : '') + '> ' + esc(x.n) + '</label>'; }).join('') + '</div><small>' + (on.length ? 'كل يوم صنف من المختار بالتناوب، بالحصص نفسها.' : 'حتى تختار، يبقى السطر تلقائياً.') + '</small></details>';
+    }
+    return Object.assign({}, ln, { html: html });
+  });
+}; })(g153Lines);
+(function () {
+  window.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.dataset) return; var c;
+    if (t.dataset.gp && t.value === F248.M) {      // اختيار «أصناف أختارها»: يبدأ بالصنف الظاهر الآن
+      e.stopImmediatePropagation(); c = cur(); if (!c) return; c.eqvPicks = c.eqvPicks || {}; var was = c.eqvPicks[t.dataset.gp];
+      c.eqvPicks[t.dataset.gp] = typeof was === 'string' && was ? [was] : []; save(); main(); return;
+    }
+    if (t.dataset.v48) {
+      e.stopImmediatePropagation(); c = cur(); if (!c) return; c.eqvPicks = c.eqvPicks || {}; var k = t.dataset.v48, a = (f248Arr(c.eqvPicks[k]) || []).slice(), i = a.indexOf(t.value);
+      if (t.checked && i < 0) a.push(t.value); if (!t.checked && i >= 0) a.splice(i, 1); c.eqvPicks[k] = a; save(); main();
+    }
+  }, true);
+})();
+
+// ---------- «＋ يوم جديد»: نسخة بنفس التوزيع أو بتوزيع بدائل مختلف
+eqDayBar = (function (f) { return function (c, g) {
+  var h = f.apply(this, arguments); if (!f246On(c)) return h;
+  return h.replace('<button class="sec sm" data-a="genEdAdd">＋ يوم جديد</button>', '<details class="f248add"><summary class="sec sm">＋ يوم جديد</summary><span><button class="sec sm" data-a="genEdAdd">نسخة من هذا اليوم (التوزيع نفسه)</button><button class="sec sm" data-a="f248AddDist">بتوزيع بدائل مختلف ‹</button></span></details>');
+}; })(eqDayBar);
+A.f248AddDist = function () {
+  var c = cur(); if (!c) return; A.genEdAdd(); c = cur(); if (!f246On(c)) return;
+  var g = genOf(c); g.step = 4; g.es = 3; save(); A.f246Go(2); window.scrollTo(0, 0);
+  toast('أُضيف ' + ((c.eqvDays || [])[(g.ed || 0)] || {}).n + ': عدّل حصصه وتوزيعه هنا، ثم انتقل إلى «الوجبات»');
+};
+genEqv = (function (f) { return function (c, g, T) {      // في «الوجبات»: رابط لتعديل حصص وتوزيع اليوم المعروض
+  var h = f.apply(this, arguments); if (!f246On(c) || !g || (g.es || 3) < 5 || !(c.eqvDays && c.eqvDays.length > 1)) return h;
+  return h.replace(/(<div class="eqdays">[\s\S]*?)(<\/div>)/, '$1<button class="link" data-a="f246Go" data-v="2">✎ حصص وتوزيع هذا اليوم</button>$2');
+}; })(genEqv);
+// «طبّق −500» وأمثالها من اقتراح الوزن المستهدف = اختيار صريح للهدف
+setTimeout(function () { ['g171Goal', 'g171Man'].forEach(function (k) { if (A[k]) A[k] = (function (f) { return function () { var c = cur(); if (c) { c.n48 = c.n48 || {}; c.n48.goal = 1; } return f.apply(this, arguments); }; })(A[k]); }); }, 0);
+
+// ================= 2.50 «الإبداع والسوشيال» (منقول من «عُدّة الأخصائي» 0.64 ويُلحق بـ app.js في build_web.py)
+// ثلاث أدوات في قسم واحد: هوية العيادة (اسم + شعار متولد أو مرفوع + ألوان تُطبَّق على كل الأدوات)، وشهادة تقدير
+// (PDF أو طباعة أو صورة أو إرسال للعميل على «زنها»)، وكارت إنجاز يصل العميل على «زنها» فيقيّم ويكتب رأيه ويختار
+// ظهور اسمه كاملاً أو حروفه، ويشاركه على مواقع التواصل. الرسم في src/kit_art.js المشترك مع «زنها».
+// القوالب الجاهزة تحتفي بالالتزام والعادات (لا وعود بنزول وزن في مدة محددة).
+var KIT = { tab: 'id', cert: null, card: null, rv: 0 };
+var KIT_TITLES = ['شهادة تقدير', 'شهادة إنجاز', 'شهادة التزام', 'شهادة تميّز'];
+var KIT_REASONS = [
+  ['لالتزامه المتميّز بخطته الغذائية ومتابعته المنتظمة', 'لالتزامها المتميّز بخطتها الغذائية ومتابعتها المنتظمة'],
+  ['لمواظبته على عادات صحية جديدة أصبحت جزءاً من يومه', 'لمواظبتها على عادات صحية جديدة أصبحت جزءاً من يومها'],
+  ['لإصراره وصبره طوال رحلته نحو صحة أفضل', 'لإصرارها وصبرها طوال رحلتها نحو صحة أفضل'],
+  ['لإتمامه برنامج المتابعة بنجاح وروح إيجابية', 'لإتمامها برنامج المتابعة بنجاح وروح إيجابية']
+];
+var KIT_PHRASES = ['الإنجاز العظيم يبدأ بخطوة صغيرة، وأنت خطوت خطوات ثابتة.', 'التزامك اليوم هو صحتك غداً — فخورون بك!', 'العادات الصغيرة المتكررة تصنع نتائج كبيرة.', 'أثبتَّ أن الإرادة أقوى من الأعذار.', 'كل اختيار صحي هدية تقدّمها لنفسك.', 'الاستمرار سرّ الوصول، وأنت على الطريق الصحيح.'];
+var KIT_WINS = [                                                    // إنجازات بعيدة عن الميزان: [أيقونة، عنوان، نص]
+  ['🔥', '30 يوماً من الالتزام', 'شهر كامل تتابع فيه خطتك بثبات — استمرارية تستحق الاحتفال.'], ['💧', 'بطل شرب الماء', 'حافظت على هدف الماء اليومي أسبوعاً كاملاً.'],
+  ['🚶', 'خطوات أكثر كل يوم', 'رفعت نشاطك اليومي وصارت الحركة عادة.'], ['😴', 'نوم أفضل', 'انتظم نومك وتحسّنت طاقتك خلال اليوم.'],
+  ['🥗', 'خضار وفاكهة كل يوم', 'أضفت الألوان لطبقك يوماً بعد يوم.'], ['🍽', 'أكل بوعي', 'تعلّمت تستمتع بالأكل بهدوء وانتباه.'],
+  ['💪', 'طاقة ونشاط', 'طاقة أعلى ونشاط أكثر في يومك بفضل عاداتك الجديدة.'], ['🏆', 'أتممت التحدي', 'أنهيت تحدي العادات الصحية بنجاح.']
+];
+var KIT_ICONS = ['🏅', '🏆', '🌟', '🔥', '💧', '🚶', '😴', '🥗', '💪', '🍽', '🌱', '❤️'];
+function kitCfg() { var k = S.settings.kit || {}, p = KitArt.PALETTES[0]; return { c1: KitArt.hex(k.c1, p[2]), c2: KitArt.hex(k.c2, p[3]), style: k.style || 'wide', tagline: k.tagline || '', link: k.link || '' }; }
+function kitSet(o) { S.settings.kit = Object.assign({}, S.settings.kit || {}, o); saveSettings(); }
+function kitBrand() { var b = BR(), k = kitCfg(); return { clinic: b.clinic || '', dname: b.specialist || (typeof HX !== 'undefined' && HX.st && HX.st.name) || '', c1: k.c1, c2: k.c2, link: k.link, tagline: k.tagline }; }
+function kitLinked(c) { return !!(c && c.hx && c.hx.cid && c.hx.enc); }
+function kitFem(c) { return !!c && c.sex === 'أنثى'; }
+function kitClient(code) { return S.clients.filter(function (c) { return c.code === code; })[0] || null; }
+function kitDefCert() { var c = cur(); return { code: c ? c.code : '', name: c ? c.name || '' : '', title: KIT_TITLES[0], reason: KIT_REASONS[0][kitFem(c) ? 1 : 0], phrase: KIT_PHRASES[0], tpl: 'classic', date: chDay() }; }
+function kitDefCard() { var c = cur(), w = KIT_WINS[0]; return { code: kitLinked(c) ? c.code : '', icon: w[0], title: w[1], text: w[2] }; }
+function kitOpts(list, sel, all) {
+  return '<option value="">' + (all ? '— اختر عميلاً أو اكتب الاسم —' : '— اختر عميلاً مرتبطاً بـ«زنها» —') + '</option>' + list.map(function (c) { return '<option value="' + esc(c.code) + '"' + (c.code === sel ? ' selected' : '') + '>' + esc(c.name || c.code) + (kitLinked(c) ? ' 📲' : '') + '</option>'; }).join('');
+}
+// ---------- الصفحة
+function kitPage() {
+  var tabs = [['id', '🎨 هوية العيادة'], ['cert', '📜 شهادة تقدير'], ['card', '🌟 كارت إنجاز'], ['rev', '⭐ آراء العملاء' + (kitRevs().length ? ' (' + kitRevs().length + ')' : '')]];
+  var tb = function (L) { return L.map(function (t) { return '<button class="' + (KIT.tab === t[0] ? 'on' : '') + '" data-a="kitTab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join(''); }, k2 = { ba: k2BaPage, nsv: k2NsvPage, rcp: k2RcpPage, tst: k2TstPage, mon: k2MonPage, st: k2StPage, pp: k2PpPage }[KIT.tab];
+  return '<div class="kit"><div class="kithd"><h2>' + IC('sparkles') + ' أدوات الإبداع والسوشيال ميديا</h2><p class="small">أدوات تميّز شغلك: هوية لعيادتك تظهر على كل ما تصدره، وشهادات وكروت إنجاز تحفّز عملاءك ويشاركونها فتعرّف الناس بك.</p></div>'
+    + '<div class="kittabs"><small class="k2grp">الهوية والتحفيز</small><div class="tabs">' + tb(tabs) + '</div><small class="k2grp">محتوى السوشيال</small><div class="tabs">' + tb(K2_TABS) + '</div></div>'
+    + (k2 ? k2() : KIT.tab === 'cert' ? kitCertPage() : KIT.tab === 'card' ? kitCardPage() : KIT.tab === 'rev' ? kitRevPage() : kitIdPage()) + '</div>';
+}
+function kitIdPage() {
+  var b = BR(), k = kitCfg(), own = !!S.settings.logo;
+  var pal = KitArt.PALETTES.map(function (p) { var on = p[2] === k.c1 && p[3] === k.c2; return '<button class="kitpal' + (on ? ' on' : '') + '" data-a="kitPal" data-v="' + p[0] + '" title="' + p[1] + '" aria-pressed="' + on + '"><i style="background:' + p[2] + '"></i><i style="background:' + p[3] + '"></i><small>' + p[1] + '</small></button>'; }).join('');
+  var gen = KitArt.STYLES.map(function (s) { return '<div class="kitlogo' + (S.settings.kitLogo === s[0] && own ? ' on' : '') + '"><img data-kitlogo="' + s[0] + '" alt="شعار ' + s[1] + '"><button class="sm' + (S.settings.kitLogo === s[0] && own ? ' sec' : '') + '" data-a="kitUseLogo" data-v="' + s[0] + '">' + (S.settings.kitLogo === s[0] && own ? '✓ شعارك الحالي' : 'اعتمد «' + s[1] + '»') + '</button></div>'; }).join('');
+  return '<div class="ucard"><h3>اسم عيادتك</h3><div class="row brrow"><div><label>اسم العيادة أو المركز</label><input id="kit_clinic" data-kitb="clinic" maxlength="60" placeholder="مثال: عيادة نبض للتغذية" value="' + esc(b.clinic || '') + '"></div><div><label>اسم الأخصائي</label><input id="kit_dname" data-kitb="specialist" maxlength="60" placeholder="مثال: د. سارة أحمد" value="' + esc(b.specialist || '') + '"></div></div>'
+    + '<div class="row brrow"><div><label>جملة تعريفية قصيرة (اختياري)</label><input id="kit_tag" data-kitk="tagline" maxlength="50" placeholder="مثال: تغذية علاجية ورياضية" value="' + esc(k.tagline) + '"></div><div><label>رابط الحجز أو التواصل (يظهر على كارت الإنجاز)</label><input id="kit_link" data-kitk="link" dir="ltr" maxlength="60" placeholder="wa.me/2010… أو instagram.com/…" value="' + esc(k.link) + '"></div></div></div>'
+    + '<div class="ucard"><h3>ألوان العيادة</h3><p class="small">تُطبَّق على الشعار المتولد والشهادات وكروت الإنجاز.</p><div class="kitpals">' + pal + '</div>'
+    + '<p class="kitcols"><label>اللون الأساسي <input type="color" data-kitk="c1" value="' + k.c1 + '"></label> <label>اللون المساعد <input type="color" data-kitk="c2" value="' + k.c2 + '"></label></p></div>'
+    + '<div class="ucard"><h3>الشعار</h3><div class="kitcur"><img src="' + logoSrc() + '" alt="الشعار الحالي"><span class="small">' + (own ? (S.settings.kitLogo ? 'شعارك المتولد مفعّل' : 'شعارك المرفوع مفعّل') : 'الشعار الافتراضي للنظام') + ' — يظهر في رأس الخطة وWord والطباعة والشهادات.</span>' + (own ? ' <button class="sec sm" data-a="logoReset">استعادة الافتراضي</button>' : '') + '</div>'
+    + '<h4>ولّد شعاراً من اسم عيادتك</h4>' + (b.clinic || b.specialist ? '<div class="kitlogos">' + gen + '</div>' : '<p class="small">اكتب اسم العيادة أعلاه لتظهر الشعارات المقترحة.</p>')
+    + '<h4>أو ارفع شعارك</h4><input type="file" id="kitLogoFile" accept="image/*"><p class="small">PNG أو JPG أو SVG حتى 4 ميغابايت.</p></div>';
+}
+function kitCertPage() {
+  var e = KIT.cert = KIT.cert || kitDefCert(), c = kitClient(e.code), fem = kitFem(c);
+  var chips = function (list, f, val) { return '<p class="kitchips">' + list.map(function (x, i) { return '<button class="' + (x === val ? 'on' : 'sec') + ' sm" data-a="kitPick" data-v="cert|' + f + '|' + i + '">' + esc(x.length > 34 ? x.slice(0, 32) + '…' : x) + '</button>'; }).join('') + '</p>'; };
+  return '<div class="kitgrid"><div class="ucard"><h3>📜 شهادة تقدير</h3>'
+    + '<label>العميل<select data-kitc="cert|code">' + kitOpts(S.clients, e.code, 1) + '</select></label><label>الاسم على الشهادة<input data-kitf="cert|name" maxlength="50" value="' + esc(e.name) + '" placeholder="اسم العميل"></label>'
+    + '<label>العنوان<input data-kitf="cert|title" maxlength="40" value="' + esc(e.title) + '"></label>' + chips(KIT_TITLES, 'title', e.title)
+    + '<label>سبب التقدير<textarea data-kitf="cert|reason" rows="2" maxlength="140">' + esc(e.reason) + '</textarea></label>' + chips(KIT_REASONS.map(function (r) { return r[fem ? 1 : 0]; }), 'reason', e.reason)
+    + '<label>جملة تحفيزية<input data-kitf="cert|phrase" maxlength="90" value="' + esc(e.phrase) + '"></label>' + chips(KIT_PHRASES, 'phrase', e.phrase)
+    + '<div class="row brrow"><div><label>التصميم<select data-kitc="cert|tpl">' + KitArt.CERT_TPL.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === e.tpl ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label></div><div><label>التاريخ<input type="date" data-kitc="cert|date" value="' + esc(e.date) + '"></label></div></div>'
+    + '<p class="small">تظهر الشهادة بشعار عيادتك وألوانها واسمك (من «هوية العيادة»).</p></div>'
+    + '<div class="ucard kitprev"><img data-kitprev="cert" alt="معاينة الشهادة"><div class="kitacts"><button data-a="kitOut" data-v="cert|pdf">⬇ PDF</button><button class="sec" data-a="kitOut" data-v="cert|print">🖨 طباعة</button><button class="sec" data-a="kitOut" data-v="cert|jpg">🖼 صورة</button>'
+    + (kitLinked(c) ? '<button class="o" data-a="kitSend" data-v="cert">📲 أرسل إلى «زنها»</button>' : '') + '</div>'
+    + (c && !kitLinked(c) ? '<p class="small">لإرسالها داخل «زنها» ادعُ ' + esc(c.name || 'العميل') + ' من تبويب «📲 زنها» في ملفه. الآن: نزّلها PDF أو صورة وأرسلها له.</p>' : '') + kitSentList('cert') + '</div></div>';
+}
+function kitCardPage() {
+  var e = KIT.card = KIT.card || kitDefCard(), c = kitClient(e.code), linked = S.clients.filter(kitLinked);
+  return '<div class="kitgrid"><div class="ucard"><h3>🌟 كارت إنجاز</h3><p class="small">يصل العميل على «زنها»، فيقيّم تجربته ويكتب رأيه ويختار ظهور اسمه كاملاً أو حروفه فقط، ثم يشاركه على مواقع التواصل — وعليه اسمك ورابط الحجز.</p>'
+    + (linked.length ? '<label>العميل<select data-kitc="card|code">' + kitOpts(linked, e.code) + '</select></label>' : '<p class="warn small">لا عملاء مرتبطون بـ«زنها» بعد. ادعُ عميلاً من «📲 طلبات زنها».</p>')
+    + '<label class="small">اختر إنجازاً جاهزاً</label><p class="kitchips">' + KIT_WINS.map(function (w, i) { return '<button class="' + (w[1] === e.title ? 'on' : 'sec') + ' sm" data-a="kitWin" data-v="' + i + '">' + w[0] + ' ' + esc(w[1]) + '</button>'; }).join('') + '</p>'
+    + '<label>عنوان الإنجاز<input data-kitf="card|title" maxlength="40" value="' + esc(e.title) + '"></label><label>كلمة منك للعميل<textarea data-kitf="card|text" rows="2" maxlength="120">' + esc(e.text) + '</textarea></label>'
+    + '<label class="small">الأيقونة</label><p class="kitchips">' + KIT_ICONS.map(function (x) { return '<button class="' + (x === e.icon ? 'on' : 'sec') + ' sm" data-a="kitIcon" data-v="' + x + '" aria-label="' + x + '">' + x + '</button>'; }).join('') + '</p>'
+    + '<p class="small">احتفِ بالعادات والالتزام والطاقة والنوم. تجنّب وعود نزول وزن في مدة محددة أو أرقاماً تخص جسم العميل، لأن الكارت قد يُنشر.</p></div>'
+    + '<div class="ucard kitprev kitprevc"><img data-kitprev="card" alt="معاينة الكارت"><div class="kitacts">' + (kitLinked(c) ? '<button data-a="kitSend" data-v="card">📲 أرسل إلى «زنها»</button>' : '<button disabled>📲 اختر عميلاً مرتبطاً</button>') + '</div>'
+    + '<p class="small">هذه معاينة قبل رأي العميل. بعد أن يقيّم، يظهر رأيه ونجومه على الكارت الذي يشاركه.</p>' + kitSentList('card') + '</div></div>';
+}
+function kitSentList(k) {
+  var L = []; S.clients.forEach(function (c) { ((c.hx && c.hx.kit) || []).forEach(function (x) { if (x.k === k) L.push([c, x]); }); });
+  L.sort(function (a, b) { return b[1].at - a[1].at; }); if (!L.length) return '';
+  return '<h4>أُرسل مؤخراً</h4><div class="kitsent">' + L.slice(0, 8).map(function (r) { var x = r[1]; return '<div><b>' + esc(r[0].name || '') + '</b> <span class="small">' + esc(x.title) + ' • ' + new Date(x.at).toLocaleDateString('ar') + '</span>' + (x.rev ? ' <em class="kitst">' + '★★★★★'.slice(0, x.rev.stars) + '</em>' : k === 'card' ? ' <small class="small">بانتظار رأيه</small>' : '') + '</div>'; }).join('') + '</div>';
+}
+function kitRevs() { var L = []; S.clients.forEach(function (c) { ((c.hx && c.hx.kit) || []).forEach(function (x) { if (x.rev) L.push([c, x]); }); }); return L.sort(function (a, b) { return b[1].rev.at - a[1].rev.at; }); }
+function kitRevPage() {
+  var L = kitRevs(); if (!L.length) return '<div class="ucard"><h3>⭐ آراء العملاء</h3><p class="small">حين يقيّم عميل كارت إنجاز أرسلته له، يظهر رأيه هنا. الآراء التي وافق أصحابها على نشرها تجهز لك صورة جاهزة لصفحاتك.</p></div>';
+  var avg = L.reduce(function (a, r) { return a + r[1].rev.stars; }, 0) / L.length;
+  return '<div class="ucard"><h3>⭐ آراء العملاء <small>' + avg.toFixed(1) + ' من 5 • ' + L.length + ' رأي</small></h3><div class="kitrevs">' + L.map(function (r) { var x = r[1], v = x.rev;
+    return '<div class="kitrev"><div><em class="kitst">' + '★★★★★'.slice(0, v.stars) + '<s>' + '★★★★★'.slice(v.stars) + '</s></em> <b>' + esc(v.who || '') + '</b> <small class="small">' + esc(x.title) + ' • ' + new Date(v.at).toLocaleDateString('ar') + '</small></div>' + (v.text ? '<p>«' + esc(v.text) + '»</p>' : '')
+      + (v.ok ? '<button class="sec sm" data-a="kitRevImg" data-v="' + esc(r[0].code) + '|' + esc(x.id) + '">🖼 صورة للنشر</button>' : '<small class="small">لم يوافق على نشر رأيه — للاطلاع فقط.</small>') + '</div>'; }).join('') + '</div></div>';
+}
+// ---------- الرسم والمعاينات (تُملأ بعد رسم الصفحة)
+function kitCertData(e, logo) { var b = kitBrand(); return { tpl: e.tpl, title: e.title, name: e.name, reason: e.reason, phrase: e.phrase, date: new Date((e.date || chDay()) + 'T12:00').getTime(), dname: b.dname, clinic: b.clinic, logo: logo, c1: b.c1, c2: b.c2 }; }
+function kitCardData(e, c, logo) { var b = kitBrand(); return { icon: e.icon, title: e.title, text: e.text, who: c ? String(c.name || '').trim().split(/\s+/)[0] : '', dname: b.dname, clinic: b.clinic, link: b.link, logo: logo, c1: b.c1, c2: b.c2 }; }
+function kitHydrate() {
+  var rv = ++KIT.rv, b = kitBrand(), k = kitCfg();
+  [].forEach.call(document.querySelectorAll('main img[data-kitlogo]'), function (im) { im.src = KitArt.logo({ style: im.getAttribute('data-kitlogo'), clinic: b.clinic || b.dname, tagline: k.tagline, c1: k.c1, c2: k.c2 }).toDataURL('image/png'); });
+  var pc = document.querySelector('main img[data-kitprev="cert"]'), pd = document.querySelector('main img[data-kitprev="card"]');
+  if (!pc && !pd) return; chLogo().then(function (logo) {
+    if (rv !== KIT.rv) return;
+    if (pc && KIT.cert) KitArt.cert(kitCertData(KIT.cert, logo)).then(function (cv) { if (rv === KIT.rv) pc.src = cv.toDataURL('image/jpeg', 0.85); });
+    if (pd && KIT.card) KitArt.card(kitCardData(KIT.card, kitClient(KIT.card.code), logo)).then(function (cv) { if (rv === KIT.rv) pd.src = cv.toDataURL('image/jpeg', 0.85); });
+  });
+}
+var kitT = 0; function kitLater() { clearTimeout(kitT); kitT = setTimeout(kitHydrate, 350); }
+function kitFile(s) { return 'Zenha-' + s + '-' + chDay(); }                 // اسم لاتيني: بعض المتصفحات تُسقط الأسماء العربية للملفات المنزّلة
+Object.assign(A, {
+  kit: function (v) { S.view = 'kit'; S.cur = null; if (v) KIT.tab = v; render(); window.scrollTo(0, 0); },
+  kitFor: function (v) { var a = String(v).split('|'), c = kitClient(a[1]); KIT.tab = a[0]; if (a[0] === 'cert') { KIT.cert = kitDefCert(); if (c) { KIT.cert.code = c.code; KIT.cert.name = c.name || ''; KIT.cert.reason = KIT_REASONS[0][kitFem(c) ? 1 : 0]; } } else { KIT.card = kitDefCard(); if (kitLinked(c)) KIT.card.code = c.code; } S.view = 'kit'; S.cur = null; render(); window.scrollTo(0, 0); },
+  kitTab: function (v) { KIT.tab = v; main(); },
+  kitPal: function (v) { var p = KitArt.PALETTES.filter(function (x) { return x[0] === v; })[0]; if (!p) return; kitSet({ c1: p[2], c2: p[3] }); kitRegen(); main(); },
+  kitUseLogo: function (v) { var b = kitBrand(), k = kitCfg(); if (!b.clinic && !b.dname) return toast('اكتب اسم العيادة أولاً'); S.settings.logo = KitArt.logo({ style: v, clinic: b.clinic || b.dname, tagline: k.tagline, c1: k.c1, c2: k.c2 }).toDataURL('image/png'); S.settings.kitLogo = v; saveSettings(); main(); toast('✓ اعتُمد الشعار — يظهر في الخطط والشهادات'); },
+  kitPick: function (v) { var a = v.split('|'), e = KIT[a[0]], c = kitClient(e.code), list = a[1] === 'title' ? KIT_TITLES : a[1] === 'phrase' ? KIT_PHRASES : KIT_REASONS.map(function (r) { return r[kitFem(c) ? 1 : 0]; }); e[a[1]] = list[+a[2]]; main(); },
+  kitWin: function (v) { var w = KIT_WINS[+v]; if (!w) return; KIT.card.icon = w[0]; KIT.card.title = w[1]; KIT.card.text = w[2]; main(); },
+  kitIcon: function (v) { KIT.card.icon = v; main(); },
+  kitOut: function (v) {
+    var a = v.split('|'), e = KIT.cert; if (!String(e.name).trim()) return toast('اكتب اسم العميل على الشهادة');
+    chLogo().then(function (logo) { return KitArt.cert(kitCertData(e, logo)); }).then(function (cv) {
+      if (a[1] === 'print') { if (!KitArt.print(cv, true)) toast('اسمح بالنوافذ المنبثقة للطباعة'); return; }
+      return KitArt.save(cv, a[1], kitFile('Certificate'), true).then(function () { toast(a[1] === 'pdf' ? '⬇ نُزّلت الشهادة PDF' : '⬇ نُزّلت صورة الشهادة'); });
+    }).catch(function (er) { toast('⚠ ' + er.message); });
+  },
+  kitSend: function (k) {
+    var e = KIT[k], c = kitClient(e.code); if (!kitLinked(c)) return toast('اختر عميلاً مرتبطاً بـ«زنها»');
+    if (!String(e.title).trim() || (k === 'cert' && !String(e.name).trim())) return toast(k === 'cert' ? 'اكتب الاسم والعنوان' : 'اكتب عنوان الإنجاز');
+    toast('جارٍ الإرسال…');
+    chLogo().then(function (logo) {
+      var id = 'k' + Date.now().toString(36), d = k === 'cert' ? kitCertData(e, logo) : kitCardData(e, c, logo); d.id = id; delete d.who;
+      return hxSend(c, { t: 'kit', k: k, d: d }).then(function () {
+        c.hx.kit = (c.hx.kit || []).concat([{ id: id, k: k, title: String(d.title).slice(0, 60), icon: d.icon || '', at: Date.now() }]).slice(-60); persist(c); main();
+        toast(k === 'cert' ? '📜 وصلت الشهادة إلى «زنها» مع إشعار' : '🌟 وصل كارت الإنجاز إلى «زنها» — ستصلك تقييمات ' + (c.name || 'العميل') + ' هنا');
+      });
+    }).catch(hxErr);
+  },
+  kitRevImg: function (v) {
+    var a = v.split('|'), c = kitClient(a[0]), x = c && ((c.hx && c.hx.kit) || []).filter(function (y) { return y.id === a[1]; })[0]; if (!x || !x.rev || !x.rev.ok) return;
+    var b = kitBrand(); chLogo().then(function (logo) { return KitArt.card({ icon: x.icon || '⭐', title: x.title, text: '', who: x.rev.who, stars: x.rev.stars, review: x.rev.text, dname: b.dname, clinic: b.clinic, link: b.link, logo: logo, c1: b.c1, c2: b.c2 }); })
+      .then(function (cv) { return KitArt.save(cv, 'jpg', kitFile('Review')); }).then(function () { toast('⬇ نُزّلت صورة الرأي للنشر'); });
+  }
+});
+function kitRegen() {                                               // تغيّر الاسم أو الألوان: الشعار المتولد المعتمد يُعاد رسمه ليبقى مطابقاً
+  var st = S.settings.kitLogo, b = kitBrand(), k = kitCfg(); if (!st || !S.settings.logo || !(b.clinic || b.dname)) return;
+  S.settings.logo = KitArt.logo({ style: st, clinic: b.clinic || b.dname, tagline: k.tagline, c1: k.c1, c2: k.c2 }).toDataURL('image/png'); saveSettings();
+}
+(function (f) { A.logoReset = function () { delete S.settings.kitLogo; return f.apply(this, arguments); }; })(A.logoReset);
+document.addEventListener('input', function (e) {
+  var t = e.target, ds = t && t.dataset; if (!ds || S.view !== 'kit') return;
+  if (ds.kitb) { var b = BR(); b[ds.kitb] = t.value; localStorage.setItem('dpw_brand', JSON.stringify(b)); kitLater(); return; }
+  if (ds.kitk) { var o = {}; o[ds.kitk] = t.value; kitSet(o); kitLater(); return; }
+  if (ds.kitf) { var a = ds.kitf.split('|'); KIT[a[0]][a[1]] = t.value; kitLater(); }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target, ds = t && t.dataset; if (!ds || S.view !== 'kit') return;
+  if (ds.kitb || ds.kitk) { kitRegen(); if (ds.kitk === 'c1' || ds.kitk === 'c2') main(); else kitHydrate(); return; }
+  if (ds.kitc) { var a = ds.kitc.split('|'), e2 = KIT[a[0]]; e2[a[1]] = t.value; if (a[1] === 'code' && a[0] === 'cert') { var c = kitClient(t.value); if (c) { e2.name = c.name || ''; var i = KIT_REASONS.map(function (r) { return r[0]; }).concat(KIT_REASONS.map(function (r) { return r[1]; })).indexOf(e2.reason); if (i >= 0) e2.reason = KIT_REASONS[i % KIT_REASONS.length][kitFem(c) ? 1 : 0]; } } main(); return; }
+  if (t.id === 'kitLogoFile' && t.files && t.files[0]) {
+    var f = t.files[0]; if (f.size > 4 * 1024 * 1024) { toast('الملف أكبر من 4 ميغابايت'); t.value = ''; return; }
+    var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var w = Math.min(600, im.width || 600), h = Math.round(w * (im.height || w) / (im.width || w)), cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h); S.settings.logo = cv.toDataURL('image/png'); delete S.settings.kitLogo; saveSettings(); main(); toast('تم رفع الشعار'); }; im.onerror = function () { toast('تعذّر قراءة الصورة'); }; im.src = fr.result; }; fr.readAsDataURL(f);
+  }
+});
+// ---------- الاستقبال: رأي العميل على كارت الإنجاز
+(function (f) { hxIn = function (c, p) {
+  if (p.t === 'krev' && p.id) {
+    var x = ((c.hx && c.hx.kit) || []).filter(function (y) { return y.id === String(p.id); })[0]; if (!x) return 0;
+    x.rev = { stars: Math.max(1, Math.min(5, +p.stars || 5)), text: String(p.text || '').slice(0, 280), who: String(p.who || '').slice(0, 50), nm: p.nm === 'ini' ? 'ini' : 'full', ok: !!p.ok, at: p.ts || Date.now() };
+    toast('⭐ ' + (c.name || '') + ' قيّم كارت الإنجاز: ' + x.rev.stars + ' من 5'); if (S.view === 'kit') setTimeout(main, 0); return 1;
+  }
+  return f.apply(this, arguments);
+}; })(hxIn);
+HX_PUSH.push('kit');
+(function (f) { main0 = function () { if (S.view === 'kit') { $('main').innerHTML = kitPage(); kitHydrate(); return; } return f.apply(this, arguments); }; })(main0);
+// اختصار من تبويب «زنها» في ملف العميل
+(function (f) { cfBody = function (c) { var h = f.apply(this, arguments); return S.tab === 'link' && c ? '<div class="ucard kitq"><b>' + IC('sparkles') + ' الإبداع والسوشيال</b> <button class="sm" data-a="kitFor" data-v="cert|' + esc(c.code) + '">📜 شهادة تقدير</button> <button class="sec sm" data-a="kitFor" data-v="card|' + esc(c.code) + '">🌟 كارت إنجاز</button></div>' + h : h; }; })(cfBody);
+
+// ================= 2.50 «الإبداع والسوشيال» — أدوات المحتوى (تُلحق بـ app.js بعد kit_ui.js)
+// قبل وبعد، انتصارات بعيدة عن الميزان، وصفة (بوست وكاروسيل)، كارت رأي، حصاد الشهر، ستوري تصويت وخرافة.
+// تعمل على عملاء النظام (البيانات تُسحب من «زنها» والزيارات) وعلى «عملاء من خارج النظام» يضيفهم الأخصائي بنفسه
+// بصورهم (بالوجه عادي) وقياساتهم وآرائهم. لا وعود بنزول وزن في مدة محددة، والسطر الثابت «النتائج بتختلف» على قبل/بعد.
+var K2 = { ba: null, nsv: null, rcp: null, tst: null, mon: null, st: null, pp: null, rv: 0 };
+var K2_TABS = [['ba', '🔁 قبل وبعد'], ['nsv', '🏅 انتصارات'], ['rcp', '🥗 وصفة'], ['tst', '💬 كارت رأي'], ['mon', '📊 حصاد الشهر'], ['st', '📱 ستوري'], ['pp', '👥 عملاء من خارج النظام']];
+var K2_NSV = [['👖', 'رجعت تلبس هدومها القديمة', 'المقاس اتغيّر قبل الميزان'], ['😴', 'نومها اتظبط', 'نوم متواصل وصحيان بنشاط'], ['⚡', 'طاقة طول اليوم', 'من غير هبوط بعد الضهر'], ['🚶', 'خطوات أكتر كل يوم', 'الحركة بقت عادة'], ['💧', 'شرب المية بقى عادة', 'هدف المية اليومي اتحقق'], ['🩸', 'تحاليل أحسن', 'الأرقام اتحسنت في التحليل الأخير'], ['🍽', 'أكل بوعي', 'من غير حرمان ولا ذنب'], ['🧘', 'مزاج أهدى', 'علاقة أهدى مع الأكل'], ['💪', 'قوة وتحمّل', 'التمرين بقى أسهل']];
+var K2_POLL = [['بتفطر على إيه أول حاجة؟', ['تمر ومية', 'عصير قمر الدين', 'على طول الأكل'], 'ابدأ بـ٣ تمرات وكوباية مية، واستنى شوية قبل الأكل الأساسي.', '🌙 سؤال رمضان'], ['أكتر وجبة بتتعبك في الالتزام؟', ['الفطار', 'الغدا', 'العشا'], 'خطط للوجبة الصعبة من الليلة اللي قبلها، والنص الصعب بيعدّي.', '🤔 سؤال الأسبوع'], ['بتشرب كام كوباية مية في اليوم؟', ['أقل من ٤', 'من ٤ لـ ٨', 'أكتر من ٨'], 'خلي جنبك زجاجة مية طول اليوم، وعلّم عليها مواعيد.', '💧 تحدي المية']];
+var K2_MYTH = [['الأكل بعد ٨ بالليل بيتخزن دهون', 'جسمك بيحسب إجمالي اللي أكلته في اليوم، مش الساعة. المهم الكمية ونوع الأكل، وإنك تاكل قبل النوم بوقت كفاية عشان معدتك ترتاح.'], ['العيش البلدي بيتخن', 'مفيش أكلة لوحدها بتتخن. العيش البلدي فيه ألياف، والمهم الكمية المناسبة لاحتياجك جوه نظام متوازن.'], ['لازم تقطع الكارب عشان تخس', 'الكارب مصدر طاقة مهم. الفكرة في نوعه وكميته، والنظام المتوازن بيستمر أكتر من الحرمان.'], ['السلطة لوحدها عشا مثالي', 'السلطة ممتازة، بس محتاجة بروتين معاها عشان تشبعك وتحافظ على عضلاتك.']];
+function k2Ppl() { return S.settings.kitPeople || (S.settings.kitPeople = []); }
+function k2Save() { saveSettings(); }
+function k2Id() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+function k2Day(ts) { var d = new Date(ts || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function k2Ts(day) { return new Date((day || k2Day()) + 'T12:00').getTime(); }
+// مصدر موحّد: «c:كود» عميل في النظام، «x:معرّف» عميل من خارج النظام
+function k2Srcs() {
+  return S.clients.map(function (c) { return ['c:' + c.code, (c.name || c.code) + (c.hx && c.hx.cid ? ' 📲' : '')]; }).concat(k2Ppl().map(function (p) { return ['x:' + p.id, (p.name || 'بدون اسم') + ' ✎']; }));
+}
+function k2Src(key) {
+  key = String(key || ''); var t = key.slice(0, 2), id = key.slice(2);
+  if (t === 'x:') { var p = k2Ppl().filter(function (q) { return q.id === id; })[0]; if (!p) return null; return { key: key, ext: 1, p: p, name: p.name || '', sex: p.sex || '', goal: p.goal || '', start: p.start ? k2Ts(p.start) : 0, photos: (p.photos || []).slice(), meas: (p.meas || []).slice().sort(function (a, b) { return a.ts - b.ts; }), reviews: p.reviews || [], ok: true }; }
+  var c = kitClient(id); if (!c) return null; var x = c.hx || {}, M = [];
+  (x.inb || []).forEach(function (r) { M.push({ ts: r.ts, w: r.w, fat: r.fat, mus: r.mus }); });
+  (x.checks || []).forEach(function (r) { M.push({ ts: r.ts, w: r.w, waist: r.waist }); });
+  (x.meas || []).forEach(function (r) { M.push({ ts: r.ts, waist: r.waist }); });
+  ((c.med && c.med.visits) || []).forEach(function (v) { if (v.w || v.waist || v.bf || v.mm) M.push({ ts: k2Ts(v.d), w: +v.w || null, waist: +v.waist || null, fat: +v.bf || null, mus: +v.mm || null }); });
+  M.sort(function (a, b) { return a.ts - b.ts; });
+  var ph = (x.bodies || []).map(function (b) { return { id: b.id, ts: b.ts, img: b.img, pub: b.pub }; }).concat((c.kitPhotos || []).map(function (b) { return { id: b.id, ts: b.ts, img: b.img, own: 1 }; })).sort(function (a, b) { return a.ts - b.ts; });
+  return { key: key, c: c, name: c.name || '', sex: c.sex || '', goal: c.goal || '', start: c.created || 0, photos: ph, meas: M, reviews: [], ok: false };
+}
+function k2Fem(s) { return !!s && s.sex === 'أنثى'; }
+function k2First(s, ini) { var n = String((s && s.name) || '').trim(); return ini ? KitArt.initials(n) : n.split(/\s+/)[0] || ''; }
+function k2Weeks(s) { var t0 = s.start || (s.meas[0] && s.meas[0].ts) || (s.photos[0] && s.photos[0].ts); return t0 ? Math.max(1, Math.round((Date.now() - t0) / 6048e5)) : 0; }
+function k2First2(M, k) { var a = M.filter(function (r) { return r[k] != null && r[k] !== ''; }); return a.length > 1 ? [a[0][k], a[a.length - 1][k]] : null; }
+function k2Num(v) { return KitArt.ar((Math.round(v * 10) / 10).toString().replace(/\.0$/, '')).replace('.', '٫'); }
+function k2Stats(s) {                                               // أهم التغيّرات: الوسط ثم الدهون ثم العضل ثم الوزن
+  var M = s.meas, out = [], d;
+  if ((d = k2First2(M, 'waist'))) out.push([(d[1] - d[0] > 0 ? '↑ ' : '↓ ') + k2Num(Math.abs(d[1] - d[0])) + ' سم', 'محيط الوسط']);
+  if ((d = k2First2(M, 'fat'))) out.push([(d[1] - d[0] > 0 ? '↑ ' : '↓ ') + k2Num(Math.abs(d[1] - d[0])) + '٪', 'نسبة الدهون']);
+  if ((d = k2First2(M, 'mus'))) out.push([(d[1] - d[0] > 0 ? '↑ ' : '↓ ') + k2Num(Math.abs(d[1] - d[0])) + ' كجم', 'كتلة عضلية']);
+  if (out.length < 3 && (d = k2First2(M, 'w'))) out.push([(d[1] - d[0] > 0 ? '↑ ' : '↓ ') + k2Num(Math.abs(d[1] - d[0])) + ' كجم', 'الوزن']);
+  while (out.length < 3) out.push(['', '']); return out.slice(0, 3);
+}
+function k2Opts(sel, empty) { return '<option value="">' + (empty || '— اختر عميلاً —') + '</option>' + k2Srcs().map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === sel ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); }
+function k2Prev(k, tall) { return '<div class="ucard kitprev' + (tall ? ' kitprevt' : ' kitprevc') + '"><img data-k2prev="' + k + '" alt="معاينة"><div class="kitacts"><button data-a="k2Out" data-v="' + k + '|jpg">⬇ صورة</button><button class="sec" data-a="k2Out" data-v="' + k + '|share">' + IC('send') + ' مشاركة</button>' + (k === 'rcp' ? '<button class="sec" data-a="k2Out" data-v="rcp|car">🎞 كاروسيل (٣ صور)</button>' : '') + '</div></div>'; }
+function k2Thumbs(s, sel, k) {
+  if (!s) return ''; var P = s.photos; if (!P.length) return '<p class="small">لا توجد صور بعد. ' + (s.ext ? 'أضف صوراً من «عملاء من خارج النظام».' : 'تصل صور التقدم من «زنها»، أو أضف صورة من جهازك:') + '</p>' + (s.ext ? '' : '<input type="file" accept="image/*" data-k2up="' + esc(s.key) + '">');
+  return '<div class="k2ph">' + P.map(function (p) { var i = sel.indexOf(p.id); return '<button class="k2t' + (i >= 0 ? ' on' : '') + '" data-a="k2Ph" data-v="' + k + '|' + esc(p.id) + '"><img src="' + p.img + '" alt=""><small>' + (i === 0 ? 'قبل • ' : i === 1 ? 'بعد • ' : '') + new Date(p.ts).toLocaleDateString('ar-EG') + '</small></button>'; }).join('') + '</div>' + (s.ext ? '' : '<p class="small">أو أضف صورة من جهازك: <input type="file" accept="image/*" data-k2up="' + esc(s.key) + '"></p>');
+}
+function k2Inp(k, f, v, ph, ml) { return '<input data-k2f="' + k + '|' + f + '" maxlength="' + (ml || 60) + '" value="' + esc(v == null ? '' : v) + '" placeholder="' + esc(ph || '') + '">'; }
+function k2Txt(k, f, v, rows, ph) { return '<textarea data-k2f="' + k + '|' + f + '" rows="' + (rows || 3) + '" placeholder="' + esc(ph || '') + '">' + esc(v || '') + '</textarea>'; }
+
+// ---------- 01 قبل وبعد
+function k2BaPage() {
+  var e = K2.ba = K2.ba || { src: '', ph: [], stats: [['', ''], ['', ''], ['', '']], nm: 'ini', blur: false, ok: false, title: '', sub: 'فرق في الصحة والطاقة، مش بس في الميزان' }, s = k2Src(e.src);
+  return '<div class="kitgrid"><div class="ucard"><h3>🔁 قبل وبعد ذكي</h3><p class="small">صورتين جنب بعض بتاريخهم، ومعاهم أهم ٣ قياسات اتغيرت. يركز على القياسات والصحة أكتر من الكيلوهات.</p>'
+    + '<label>العميل<select data-k2c="ba|src">' + k2Opts(e.src) + '</select></label>'
+    + (s ? '<label class="small">اختر صورتين (الأولى «قبل» والثانية «بعد»)</label>' + k2Thumbs(s, e.ph, 'ba') : '')
+    + '<label>العنوان (اختياري)</label>' + k2Inp('ba', 'title', e.title, s ? 'رحلة ' + k2First(s, e.nm === 'ini') + (k2Weeks(s) ? ' في ' + KitArt.ar(k2Weeks(s)) + ' أسبوع' : '') : 'رحلة …') + k2Inp('ba', 'sub', e.sub, 'سطر فرعي')
+    + '<label class="small">أهم ٣ قياسات (تتملى من بيانات العميل ويمكنك تعديلها أو تركها فاضية)</label><div class="k2stats">' + e.stats.map(function (x, i) { return '<div>' + k2Inp('ba', 's' + i + 'v', x[0], '−9 سم', 14) + k2Inp('ba', 's' + i + 'l', x[1], 'محيط الوسط', 20) + '</div>'; }).join('') + '</div>'
+    + (s ? '<p><button class="sec sm" data-a="k2Fill" data-v="ba">↻ املأ من القياسات</button></p>' : '')
+    + '<label class="small">الاسم على البوست</label><p class="kitchips">' + [['full', 'الاسم الأول'], ['ini', 'الحروف فقط'], ['none', 'بدون اسم']].map(function (o) { return '<button class="sm ' + (e.nm === o[0] ? 'on' : 'sec') + '" data-a="k2Set" data-v="ba|nm|' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</p>'
+    + '<label class="chk"><input type="checkbox" data-k2k="ba|blur"' + (e.blur ? ' checked' : '') + '> تمويه الصور (اختياري — الوجه ظاهر افتراضياً)</label>'
+    + '<label class="chk"><input type="checkbox" data-k2k="ba|ok"' + (e.ok ? ' checked' : '') + '> ' + (s && !s.ext && s.photos.some(function (p) { return p.pub; }) ? 'العميل وافق على النشر من «زنها»، وأؤكد موافقته على هذا البوست' : 'معايا موافقة العميل على نشر صوره وقياساته') + '</label>'
+    + '<p class="small">سطر ثابت على البوست: «منشور بموافقة العميل • النتائج بتختلف من شخص للتاني».</p></div>' + k2Prev('ba') + '</div>';
+}
+// ---------- 02 انتصارات بعيدة عن الميزان
+function k2NsvSug(s) {                                              // اقتراحات من بيانات العميل ثم من المكتبة
+  var out = [], d, x = (s && s.c && s.c.hx) || {};
+  if (s && (d = k2First2(s.meas, 'waist')) && d[1] < d[0]) out.push(['📏', 'الوسط نزل ' + k2Num(d[0] - d[1]) + ' سم', 'فرق في المقاسات قبل الميزان']);
+  if (s && (d = k2First2(s.meas, 'fat')) && d[1] < d[0]) out.push(['📉', 'نسبة الدهون قلّت', 'من ' + k2Num(d[0]) + '٪ لـ ' + k2Num(d[1]) + '٪']);
+  if (s && (d = k2First2(s.meas, 'mus')) && d[1] > d[0]) out.push(['💪', 'كتلة عضلية أكتر', '+' + k2Num(d[1] - d[0]) + ' كجم عضل']);
+  if ((x.checks || []).length >= 4) out.push(['📅', 'التزام بالمتابعة', KitArt.ar(x.checks.length) + ' قياس أسبوعي من غير ما يفوّت']);
+  ((x.kit || []).filter(function (k) { return k.k === 'card'; }).slice(-3)).forEach(function (k) { out.push([k.icon || '🌟', k.title, 'إنجاز من «زنها»']); });
+  return out.concat(K2_NSV);
+}
+function k2NsvPage() {
+  var e = K2.nsv = K2.nsv || { src: '', pick: [0, 1, 2, 3], wins: null, quote: '', nm: 'ini', title: 'الميزان مش كل حاجة' }, s = k2Src(e.src), sug = k2NsvSug(s);
+  if (!e.wins) e.wins = e.pick.map(function (i) { return sug[i].slice(); });
+  return '<div class="kitgrid"><div class="ucard"><h3>🏅 انتصارات بعيد عن الميزان</h3><p class="small">٣ أو ٤ تغييرات حصلت في حياة العميل ملهاش علاقة بالوزن. مناسبة للعملاء اللي وزنهم ثابت لفترة، ومحتواها آمن لأنه بدون أرقام وزن.</p>'
+    + '<label>العميل<select data-k2c="nsv|src">' + k2Opts(e.src) + '</select></label>'
+    + '<label class="small">علّم اللي عايزه (حتى ٤)</label><div class="k2chk">' + sug.map(function (w, i) { var on = e.wins.some(function (x) { return x[1] === w[1]; }); return '<label class="chk"><input type="checkbox" data-k2w="' + i + '"' + (on ? ' checked' : '') + '> ' + w[0] + ' ' + esc(w[1]) + '</label>'; }).join('') + '</div>'
+    + '<label class="small">عدّل النصوص</label>' + e.wins.map(function (w, i) { return '<div class="k2row">' + k2Inp('nsv', 'w' + i + 't', w[1], 'العنوان', 40) + k2Inp('nsv', 'w' + i + 'd', w[2], 'التفصيل', 60) + '</div>'; }).join('')
+    + '<label>العنوان</label>' + k2Inp('nsv', 'title', e.title) + '<label>جملة قالها العميل (اختياري)</label>' + k2Inp('nsv', 'quote', e.quote, 'أول مرة أحس إني مرتاحة في جسمي', 120)
+    + '<label class="small">الاسم</label><p class="kitchips">' + [['full', 'الاسم الأول'], ['ini', 'الحروف فقط'], ['none', 'بدون اسم']].map(function (o) { return '<button class="sm ' + (e.nm === o[0] ? 'on' : 'sec') + '" data-a="k2Set" data-v="nsv|nm|' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</p></div>' + k2Prev('nsv') + '</div>';
+}
+// ---------- 03 وصفة من النظام
+function k2Food(n) { return D.foods.filter(function (f) { return f.n === n; })[0]; }
+function k2Meals() { var own = (S.settings.meals && S.settings.meals.custom) || []; return D.bank.filter(function (m) { return m.on !== 0 && m.ing && m.ing.length; }).concat(Array.isArray(own) ? own.filter(function (m) { return m && m.ing; }) : []); }
+function k2Qty(f, e) { if (!f) return KitArt.ar(e) + ' حصة'; if (f.upe) { var q = Math.round(e * f.upe * 2) / 2; return KitArt.ar(String(q)).replace('.', '٫') + ' ' + (q > 2 ? f.up || f.us : f.us); } if (f.gpe) return KitArt.ar(Math.round(e * f.gpe)) + ' جم'; return KitArt.ar(e) + ' حصة'; }
+function k2Rcp(m) {
+  var mac = [0, 0, 0], kcal = 0, ing = [], subs = [];
+  (m.ing || []).forEach(function (i) { var f = k2Food(i.n), e = +i.e || 1; if (f && f.mac) { mac[0] += f.mac[1] * e; mac[1] += f.mac[0] * e; mac[2] += f.mac[2] * e; kcal += f.mac[3] * e; } ing.push(k2Qty(f, e) + ' ' + i.n);
+    if (f && f.r && subs.length < 4) { var used = (m.ing || []).map(function (x) { return x.n; }).concat(subs.map(function (x) { return x[1]; })), alt = D.foods.filter(function (g) { return g.r === f.r && used.indexOf(g.n) < 0 && g.on !== 0; })[0]; if (alt) subs.push([i.n, alt.n]); } });
+  return { name: m.n, kcal: kcal, mac: mac, ing: ing, subs: subs, note: m.note && !/الحصة بحسب/.test(m.note) ? m.note : '', min: 15, steps: ['جهّز المكونات بالكميات المكتوبة.', 'اطبخ البروتين على نار متوسطة بأقل زيت.', 'ضيف الخضار والتوابل وقلّب دقيقتين.', 'قدّمها دافية مع طبق سلطة.'] };
+}
+function k2RcpPage() {
+  var e = K2.rcp = K2.rcp || { id: '', d: null, img: '' }, ms = k2Meals();
+  return '<div class="kitgrid"><div class="ucard"><h3>🥗 وصفة من النظام</h3><p class="small">اختر أي وجبة من بنك الوجبات: المكونات والماكروز بتتملى لوحدها، وتقدر تعدّل الخطوات والبدائل قبل التصدير.</p>'
+    + '<label>الوجبة<select data-k2c="rcp|id"><option value="">— اختر وجبة —</option>' + ms.map(function (m) { return '<option value="' + esc(m.id || m.n) + '"' + ((m.id || m.n) === e.id ? ' selected' : '') + '>' + esc(m.n) + '</option>'; }).join('') + '</select></label>'
+    + (e.d ? '<label>الاسم</label>' + k2Inp('rcp', 'name', e.d.name) + '<label>سطر وصفي</label>' + k2Inp('rcp', 'note', e.d.note, 'غدا خفيف يشبع لحد العشا') + '<label>وقت التحضير (دقيقة)</label>' + k2Inp('rcp', 'min', e.d.min, '15', 3)
+      + '<label>المكونات (سطر لكل مكوّن)</label>' + k2Txt('rcp', 'ing', e.d.ing.join('\n'), 4) + '<label>الخطوات (سطر لكل خطوة)</label>' + k2Txt('rcp', 'steps', e.d.steps.join('\n'), 4) + '<label>البدائل (سطر: الصنف = البديل)</label>' + k2Txt('rcp', 'subs', e.d.subs.map(function (x) { return x[0] + ' = ' + x[1]; }).join('\n'), 3)
+      + '<label>صورة الطبق (اختياري)</label><input type="file" accept="image/*" data-k2img="rcp">' + (e.img ? ' <button class="sec sm" data-a="k2Set" data-v="rcp|img|">✕ إزالة الصورة</button>' : '') : '') + '</div>'
+    + (e.d ? k2Prev('rcp') : '<div class="ucard"><p class="small">اختر وجبة لتظهر المعاينة.</p></div>') + '</div>';
+}
+// ---------- 05 كارت رأي
+function k2Reviews() {
+  var L = kitRevs().filter(function (r) { return r[1].rev.ok; }).map(function (r) { return { key: 'a:' + r[0].code + ':' + r[1].id, app: 1, text: r[1].rev.text, stars: r[1].rev.stars, who: r[1].rev.who, src: 'c:' + r[0].code, title: r[1].title }; });
+  k2Ppl().forEach(function (p) { (p.reviews || []).forEach(function (v) { L.push({ key: 'x:' + p.id + ':' + v.id, app: 0, text: v.text, stars: v.stars, who: v.who || p.name, src: 'x:' + p.id, title: '' }); }); });
+  return L;
+}
+function k2TstPage() {
+  var L = k2Reviews(), e = K2.tst = K2.tst || { key: L[0] ? L[0].key : '', tags: '', city: '', photo: false };
+  var r = L.filter(function (x) { return x.key === e.key; })[0], s = r && k2Src(r.src);
+  return '<div class="kitgrid"><div class="ucard"><h3>💬 كارت آراء العملاء</h3><p class="small">رأي العميل بنفس كلامه من غير تعديل، بنجوم وتاجات. آراء «زنها» عليها علامة «رأي حقيقي من تطبيق زنها».</p>'
+    + (L.length ? '<label>الرأي<select data-k2c="tst|key">' + L.map(function (x) { return '<option value="' + esc(x.key) + '"' + (x.key === e.key ? ' selected' : '') + '>' + '★'.repeat(x.stars) + ' ' + esc(x.who || '') + ' — ' + esc(String(x.text || '').slice(0, 40)) + (x.app ? ' 📲' : ' ✎') + '</option>'; }).join('') + '</select></label>'
+      + (r ? '<blockquote class="k2q">«' + esc(r.text || '') + '»</blockquote>' : '') + '<label>تاجات (مفصولة بفاصلة: مدة المتابعة، الهدف…)</label>' + k2Inp('tst', 'tags', e.tags, 'متابعة ٤ شهور، خسارة وزن، أكل بيتي', 80) + '<label>المدينة (اختياري)</label>' + k2Inp('tst', 'city', e.city, 'القاهرة', 30)
+      + (s && s.photos.length ? '<label class="chk"><input type="checkbox" data-k2k="tst|photo"' + (e.photo ? ' checked' : '') + '> صورة العميل على الكارت</label>' : '')
+      : '<p class="small">لا آراء موافق على نشرها بعد. تصل من كروت الإنجاز على «زنها»، أو أضف رأياً من «عملاء من خارج النظام» (رأي وصلك على واتساب مثلاً).</p>') + '</div>' + (r ? k2Prev('tst') : '') + '</div>';
+}
+// ---------- 06 حصاد الشهر
+function k2MonData() {
+  var now = new Date(), y = now.getFullYear(), m = now.getMonth(), M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var t0 = new Date(y, m - 1, 1).getTime(), t1 = new Date(y, m, 1).getTime(), act = S.clients.filter(function (c) { return (c.updated || c.created || 0) >= t0; }).length;
+  var bars = []; for (var i = 5; i >= 0; i--) { var a = new Date(y, m - i, 1).getTime(), b = new Date(y, m - i + 1, 1).getTime(); bars.push([M[(m - i + 12) % 12], S.clients.filter(function (c) { return c.created >= a && c.created < b; }).length]); }
+  var rv = kitRevs(), avg = rv.length ? rv.reduce(function (s, r) { return s + r[1].rev.stars; }, 0) / rv.length : 0, wins = 0; S.clients.forEach(function (c) { ((c.hx && c.hx.kit) || []).forEach(function (k) { if (k.at >= t0) wins++; }); });
+  return { month: M[(m + 11) % 12] + ' ' + KitArt.ar(m ? y : y - 1), nums: [[KitArt.ar(act), 'عميل تابع معانا الشهر ده', '👥', 1], [KitArt.ar(wins), 'إنجاز وشهادة', '🎯', 1], [avg ? KitArt.ar(avg.toFixed(1)) : '', 'متوسط تقييم العملاء', '⭐', avg ? 1 : 0], ['', 'التزام هدف المية', '💧', 0]], bars: bars };
+}
+function k2MonPage() {
+  var e = K2.mon = K2.mon || k2MonData();
+  return '<div class="kitgrid"><div class="ucard"><h3>📊 حصاد الشهر</h3><p class="small">بوست «حصاد الشهر» جاهز بأرقام مجمّعة فقط، من غير بيانات أي عميل بعينه. عدّل الأرقام أو أخفِ اللي مش عايزه.</p>'
+    + '<label>الشهر</label>' + k2Inp('mon', 'month', e.month) + '<label>العنوان</label>' + k2Inp('mon', 'title', e.title || 'شكراً لكل اللي مشي معانا 💙')
+    + e.nums.map(function (n, i) { return '<div class="k2row"><label class="chk"><input type="checkbox" data-k2k="mon|n' + i + '"' + (n[3] ? ' checked' : '') + '> ' + n[2] + '</label>' + k2Inp('mon', 'n' + i + 'v', n[0], 'الرقم', 10) + k2Inp('mon', 'n' + i + 'l', n[1], 'الوصف', 40) + '</div>'; }).join('')
+    + '<label class="chk"><input type="checkbox" data-k2k="mon|bars"' + (e.hideBars ? '' : ' checked') + '> رسم العملاء الجداد آخر ٦ شهور</label><p><button class="sec sm" data-a="k2Set" data-v="mon|reset|">↻ احسب من جديد</button></p></div>' + k2Prev('mon') + '</div>';
+}
+// ---------- 08/09 ستوري
+function k2StPage() {
+  var e = K2.st = K2.st || { kind: 'poll', pi: 0, q: K2_POLL[0][0], opts: K2_POLL[0][1].slice(), tip: K2_POLL[0][2], kick: K2_POLL[0][3], mi: 0, myth: K2_MYTH[0][0], fact: K2_MYTH[0][1] };
+  var lib = e.kind === 'poll' ? K2_POLL.map(function (p, i) { return '<button class="sm ' + (e.pi === i ? 'on' : 'sec') + '" data-a="k2Set" data-v="st|pi|' + i + '">' + esc(p[0]) + '</button>'; }) : K2_MYTH.map(function (p, i) { return '<button class="sm ' + (e.mi === i ? 'on' : 'sec') + '" data-a="k2Set" data-v="st|mi|' + i + '">' + esc(p[0]) + '</button>'; });
+  return '<div class="kitgrid"><div class="ucard"><h3>📱 قوالب ستوري</h3><p class="kitchips"><button class="sm ' + (e.kind === 'poll' ? 'on' : 'sec') + '" data-a="k2Set" data-v="st|kind|poll">🗳 تصويت</button><button class="sm ' + (e.kind === 'myth' ? 'on' : 'sec') + '" data-a="k2Set" data-v="st|kind|myth">❌✅ خرافة ولا حقيقة</button></p>'
+    + '<label class="small">من المكتبة</label><p class="kitchips">' + lib.join('') + '</p>'
+    + (e.kind === 'poll' ? '<label>السؤال</label>' + k2Inp('st', 'q', e.q, '', 80) + e.opts.map(function (o, i) { return k2Inp('st', 'o' + i, o, 'اختيار ' + (i + 1), 30); }).join('') + '<label>نصيحتك</label>' + k2Txt('st', 'tip', e.tip, 2) + '<label>عنوان صغير</label>' + k2Inp('st', 'kick', e.kick) + '<p class="small">نزّلها ستوري وحط عليها أداة التصويت بتاعة إنستجرام.</p>'
+      : '<label>الخرافة</label>' + k2Inp('st', 'myth', e.myth, '', 80) + '<label>الحقيقة ببساطة</label>' + k2Txt('st', 'fact', e.fact, 4)) + '</div>' + k2Prev('st', 1) + '</div>';
+}
+// ---------- عملاء من خارج النظام
+function k2PpPage() {
+  var L = k2Ppl(), e = K2.pp = K2.pp || { id: L[0] ? L[0].id : '' }, p = L.filter(function (q) { return q.id === e.id; })[0];
+  return '<div class="kitgrid"><div class="ucard"><h3>👥 عملاء من خارج النظام</h3><p class="small">أضف عميلاً ليس على «زنها Pro» (عميل قديم أو من عيادة أخرى) بصوره وقياساته ورأيه، لتستخدمه في «قبل وبعد» و«الانتصارات» و«كارت رأي». الصور بالوجه عادي. تُحفظ مشفّرة على جهازك مع إعداداتك.</p>'
+    + '<div class="k2pl">' + L.map(function (q) { return '<button class="sm ' + (q.id === e.id ? 'on' : 'sec') + '" data-a="k2Set" data-v="pp|id|' + q.id + '">' + esc(q.name || 'بدون اسم') + '</button>'; }).join('') + '<button class="sm" data-a="k2PpNew">+ عميل جديد</button></div>'
+    + (p ? '<div class="row brrow"><div><label>الاسم</label><input data-k2p="name" maxlength="50" value="' + esc(p.name || '') + '"></div><div><label>النوع</label><select data-k2p="sex"><option value="">—</option><option' + (p.sex === 'ذكر' ? ' selected' : '') + '>ذكر</option><option' + (p.sex === 'أنثى' ? ' selected' : '') + '>أنثى</option></select></div></div>'
+      + '<div class="row brrow"><div><label>الهدف</label><input data-k2p="goal" maxlength="40" value="' + esc(p.goal || '') + '" placeholder="خسارة دهون، صحة عامة…"></div><div><label>بداية المتابعة</label><input type="date" data-k2p="start" value="' + esc(p.start || '') + '"></div></div>'
+      + '<h4>الصور</h4><div class="k2ph">' + (p.photos || []).map(function (ph) { return '<div class="k2t"><img src="' + ph.img + '" alt=""><input type="date" data-k2pd="' + ph.id + '" value="' + k2Day(ph.ts) + '"><button class="sec sm" data-a="k2PpDel" data-v="ph|' + ph.id + '">حذف</button></div>'; }).join('') + '</div><p><input type="file" accept="image/*" multiple data-k2pup="1"></p>'
+      + '<h4>القياسات</h4><table class="k2tb"><tr><th>التاريخ</th><th>الوزن</th><th>الوسط</th><th>الدهون٪</th><th>العضل</th><th></th></tr>' + (p.meas || []).map(function (m, i) { return '<tr><td><input type="date" data-k2m="' + i + '|d" value="' + k2Day(m.ts) + '"></td>' + ['w', 'waist', 'fat', 'mus'].map(function (k) { return '<td><input inputmode="decimal" data-k2m="' + i + '|' + k + '" value="' + (m[k] == null ? '' : m[k]) + '"></td>'; }).join('') + '<td><button class="sec sm" data-a="k2PpDel" data-v="m|' + i + '">✕</button></td></tr>'; }).join('') + '</table><p><button class="sec sm" data-a="k2PpAdd" data-v="m">+ قياس</button></p>'
+      + '<h4>آراؤه</h4>' + (p.reviews || []).map(function (v, i) { return '<div class="k2rv"><select data-k2r="' + i + '|stars">' + [5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (+v.stars === n ? ' selected' : '') + '>' + '★'.repeat(n) + '</option>'; }).join('') + '</select><textarea data-k2r="' + i + '|text" rows="2" placeholder="نص الرأي كما كتبه العميل">' + esc(v.text || '') + '</textarea><input data-k2r="' + i + '|who" placeholder="الاسم الظاهر (مثل: م. ع.)" value="' + esc(v.who || '') + '"><button class="sec sm" data-a="k2PpDel" data-v="r|' + i + '">حذف</button></div>'; }).join('') + '<p><button class="sec sm" data-a="k2PpAdd" data-v="r">+ رأي</button></p>'
+      + '<p class="small">بإضافة الصور والآراء هنا تؤكد أن معك موافقة العميل على نشرها.</p><p><button class="sec sm" data-a="k2PpDel" data-v="p|">🗑 حذف هذا العميل</button></p>' : '<p class="small">لا عملاء بعد. اضغط «+ عميل جديد».</p>') + '</div>'
+    + '<div class="ucard"><h4>استخدمه في</h4><p class="kitchips"><button class="sm" data-a="k2Use" data-v="ba">🔁 قبل وبعد</button><button class="sm" data-a="k2Use" data-v="nsv">🏅 انتصارات</button><button class="sm" data-a="k2Use" data-v="tst">💬 كارت رأي</button></p></div></div>';
+}
+
+// ---------- الرسم
+function k2Data(k, logo) {
+  var b = kitBrand(), o = { dname: b.dname, clinic: b.clinic, link: b.link, logo: logo, c1: b.c1, c2: b.c2 }, e = K2[k], s;
+  if (k === 'ba') { s = k2Src(e.src); var P = s ? s.photos : [], A0 = P.filter(function (p) { return p.id === e.ph[0]; })[0], B0 = P.filter(function (p) { return p.id === e.ph[1]; })[0], who = s && e.nm !== 'none' ? k2First(s, e.nm === 'ini') : '';
+    return Object.assign(o, { imgs: [A0 && A0.img, B0 && B0.img], dates: [A0 && A0.ts, B0 && B0.ts], stats: e.stats, blur: e.blur, who: who, weeks: s ? k2Weeks(s) : 0, title: e.title || (who ? '' : 'رحلة نجاح من عيادتنا'), sub: e.sub }); }
+  if (k === 'nsv') { s = k2Src(e.src); return Object.assign(o, { wins: e.wins, quote: e.quote, title: e.title, who: s && e.nm !== 'none' ? k2First(s, e.nm === 'ini') : '' }); }
+  if (k === 'rcp') return Object.assign(o, e.d, { imgs: [e.img || ''] });
+  if (k === 'tst') { var r = k2Reviews().filter(function (x) { return x.key === e.key; })[0] || {}; s = r.src && k2Src(r.src); var ph = e.photo && s && s.photos.length ? s.photos[s.photos.length - 1].img : '';
+    return Object.assign(o, { text: r.text, stars: r.stars, who: r.who, city: e.city, tags: String(e.tags || '').split(/[,،]/).map(function (t) { return t.trim(); }).filter(Boolean), app: !!r.app, imgs: [ph], role: 'عميل في ' + (b.clinic || 'العيادة') }); }
+  if (k === 'mon') return Object.assign(o, { month: e.month, title: e.title, nums: e.nums.filter(function (n) { return n[3] && n[0]; }), bars: e.hideBars ? [] : e.bars });
+  if (k === 'st') return Object.assign(o, e.kind === 'poll' ? { q: e.q, opts: e.opts, tip: e.tip, kick: e.kick } : { myth: e.myth, fact: e.fact });
+  return o;
+}
+function k2Canvas(k, logo, n) {
+  var d = k2Data(k, logo);
+  if (k === 'ba') return KitArt.beforeAfter(d); if (k === 'nsv') return KitArt.nsv(d); if (k === 'rcp') return n ? KitArt.recipeSlide(d, n) : KitArt.recipe(d);
+  if (k === 'tst') return KitArt.testimonial(d); if (k === 'mon') return KitArt.monthly(d); if (k === 'st') return K2.st.kind === 'poll' ? KitArt.storyPoll(d) : KitArt.storyMyth(d);
+  return Promise.reject(new Error('قالب غير معروف'));
+}
+function k2Hydrate() {
+  var im = document.querySelector('main img[data-k2prev]'); if (!im) return; var k = im.getAttribute('data-k2prev'), rv = ++K2.rv;
+  chLogo().then(function (logo) { if (rv !== K2.rv) return; return k2Canvas(k, logo).then(function (cv) { if (rv === K2.rv && im.isConnected) im.src = cv.toDataURL('image/jpeg', 0.86); }); }).catch(function (er) { console.warn('k2', er); });
+}
+var k2T = 0; function k2Later() { clearTimeout(k2T); k2T = setTimeout(k2Hydrate, 350); }
+var K2_FILE = { ba: 'BeforeAfter', nsv: 'NonScaleWins', rcp: 'Recipe', tst: 'Testimonial', mon: 'MonthlyStats', st: 'Story' };
+function k2Shrink(file, cb) {                                       // صورة من الجهاز ← JPEG حتى 1000 بكسل (تُخزَّن مع الإعدادات المشفّرة)
+  if (!file || !/^image\//.test(file.type)) return; if (file.size > 12 * 1024 * 1024) return toast('الصورة أكبر من 12 ميغابايت');
+  var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var k = Math.min(1, 1000 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); cb(cv.toDataURL('image/jpeg', 0.84), file.lastModified || Date.now()); }; im.src = fr.result; }; fr.readAsDataURL(file);
+}
+function k2Pick(k, key) {                                           // اختيار العميل: الصور والقياسات والجملة تتملى تلقائياً
+  var o = K2[k], s = k2Src(key); o.src = key; if (!s) return;
+  if (k === 'ba') { var P = s.photos; o.ph = P.length > 1 ? [P[0].id, P[P.length - 1].id] : []; o.stats = k2Stats(s); o.title = ''; o.ok = !!s.ext; }
+  if (k === 'nsv') { o.wins = null; o.pick = [0, 1, 2, 3]; var rv = (s.reviews || [])[0]; o.quote = rv ? rv.text : ''; }
+}
+function k2Ok(k) {
+  var e = K2[k]; if (k === 'ba') { if (!e.ph[0] || !e.ph[1]) return 'اختر صورتين: قبل وبعد'; if (!e.ok) return 'أكّد موافقة العميل على النشر أولاً'; }
+  if (k === 'nsv' && !e.wins.length) return 'علّم انتصاراً واحداً على الأقل'; if (k === 'rcp' && !e.d) return 'اختر وجبة'; return '';
+}
+Object.assign(A, {
+  k2Out: function (v) {
+    var a = v.split('|'), k = a[0], why = k2Ok(k); if (why) return toast(why);
+    chLogo().then(function (logo) {
+      if (a[1] === 'car') return [1, 2, 3].reduce(function (p, n) { return p.then(function () { return k2Canvas(k, logo, n).then(function (cv) { return KitArt.save(cv, 'jpg', kitFile('Recipe-' + n)); }); }); }, Promise.resolve()).then(function () { toast('⬇ نُزّلت شرائح الكاروسيل الثلاث'); });
+      return k2Canvas(k, logo).then(function (cv) { return KitArt.save(cv, a[1], kitFile(K2_FILE[k] || 'Post')); }).then(function (r) { if (r === 'jpg') toast('⬇ نُزّلت الصورة'); });
+    }).catch(function (er) { toast('⚠ ' + er.message); });
+  },
+  k2Ph: function (v) { var a = v.split('|'), e = K2[a[0]], i = e.ph.indexOf(a[1]); if (i >= 0) e.ph.splice(i, 1); else { e.ph.push(a[1]); if (e.ph.length > 2) e.ph.shift(); } main(); },
+  k2Set: function (v) { var a = v.split('|'), e = K2[a[0]];
+    if (a[0] === 'mon' && a[1] === 'reset') { K2.mon = null; return main(); }
+    if (a[0] === 'st' && a[1] === 'pi') { var p = K2_POLL[+a[2]]; Object.assign(e, { pi: +a[2], q: p[0], opts: p[1].slice(), tip: p[2], kick: p[3] }); return main(); }
+    if (a[0] === 'st' && a[1] === 'mi') { var m = K2_MYTH[+a[2]]; Object.assign(e, { mi: +a[2], myth: m[0], fact: m[1] }); return main(); }
+    e[a[1]] = a[2]; main(); },
+  k2Fill: function (v) { var e = K2[v], s = k2Src(e.src); if (s) e.stats = k2Stats(s); main(); },
+  k2Use: function (v) { var p = K2.pp && K2.pp.id; if (!p) return toast('اختر عميلاً أولاً'); KIT.tab = v; K2[v] = null; main(); if (v === 'tst') { var r = k2Reviews().filter(function (x) { return x.src === 'x:' + p; })[0]; if (r) K2.tst.key = r.key; } else k2Pick(v, 'x:' + p); main(); },
+  k2PpNew: function () { var p = { id: k2Id(), name: '', sex: '', goal: '', start: '', photos: [], meas: [], reviews: [] }; k2Ppl().push(p); K2.pp = { id: p.id }; k2Save(); main(); },
+  k2PpAdd: function (v) { var p = k2Ppl().filter(function (q) { return q.id === K2.pp.id; })[0]; if (!p) return; if (v === 'm') (p.meas = p.meas || []).push({ ts: Date.now() }); else (p.reviews = p.reviews || []).push({ id: k2Id(), stars: 5, text: '', who: KitArt.initials(p.name || ''), ok: true, at: Date.now() }); k2Save(); main(); },
+  k2PpDel: function (v) { var a = v.split('|'), L = k2Ppl(), p = L.filter(function (q) { return q.id === K2.pp.id; })[0]; if (!p) return;
+    if (a[0] === 'p') { if (!confirm('حذف «' + (p.name || 'العميل') + '» وصوره وآرائه؟')) return; S.settings.kitPeople = L.filter(function (q) { return q !== p; }); K2.pp = null; }
+    else if (a[0] === 'ph') p.photos = p.photos.filter(function (x) { return x.id !== a[1]; }); else if (a[0] === 'm') p.meas.splice(+a[1], 1); else if (a[0] === 'r') p.reviews.splice(+a[1], 1);
+    k2Save(); main(); }
+});
+(function (f) { kitHydrate = function () { f.apply(this, arguments); k2Hydrate(); }; })(kitHydrate);
+document.addEventListener('input', function (e) {
+  var t = e.target, ds = t && t.dataset; if (!ds || S.view !== 'kit') return;
+  if (ds.k2f) { var a = ds.k2f.split('|'), o = K2[a[0]], f = a[1], m;
+    if (a[0] === 'ba' && (m = /^s(\d)([vl])$/.exec(f))) o.stats[+m[1]][m[2] === 'v' ? 0 : 1] = t.value;
+    else if (a[0] === 'nsv' && (m = /^w(\d)([td])$/.exec(f))) o.wins[+m[1]][m[2] === 't' ? 1 : 2] = t.value;
+    else if (a[0] === 'mon' && (m = /^n(\d)([vl])$/.exec(f))) o.nums[+m[1]][m[2] === 'v' ? 0 : 1] = t.value;
+    else if (a[0] === 'st' && (m = /^o(\d)$/.exec(f))) o.opts[+m[1]] = t.value;
+    else if (a[0] === 'rcp') { var L = t.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); o.d[f] = f === 'ing' || f === 'steps' ? L : f === 'subs' ? L.map(function (x) { var p = x.split(/\s*[=⇄]\s*/); return [p[0] || '', p[1] || '']; }) : f === 'min' ? +t.value || 0 : t.value; }
+    else o[f] = t.value;
+    k2Later(); return; }
+  var p = K2.pp && k2Ppl().filter(function (q) { return q.id === K2.pp.id; })[0]; if (!p) return;
+  if (ds.k2p) { p[ds.k2p] = t.value; k2Save(); return; }
+  if (ds.k2m) { var b = ds.k2m.split('|'), r = p.meas[+b[0]]; if (b[1] === 'd') r.ts = k2Ts(t.value); else r[b[1]] = t.value === '' ? null : +String(t.value).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace('٫', '.') || null; k2Save(); return; }
+  if (ds.k2r) { var c = ds.k2r.split('|'), v = p.reviews[+c[0]]; v[c[1]] = c[1] === 'stars' ? +t.value : t.value; k2Save(); return; }
+  if (ds.k2pd) { var ph = p.photos.filter(function (x) { return x.id === ds.k2pd; })[0]; if (ph) { ph.ts = k2Ts(t.value); k2Save(); } }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target, ds = t && t.dataset; if (!ds || S.view !== 'kit') return;
+  if (ds.k2c) { var a = ds.k2c.split('|'), o = K2[a[0]]; o[a[1]] = t.value;
+    if (a[0] === 'ba' || a[0] === 'nsv') k2Pick(a[0], t.value);
+    if (a[0] === 'rcp') { var m = k2Meals().filter(function (x) { return (x.id || x.n) === t.value; })[0]; o.d = m ? k2Rcp(m) : null; }
+    main(); return; }
+  if (ds.k2k) { var b = ds.k2k.split('|'), o2 = K2[b[0]], m2; if (b[0] === 'mon' && (m2 = /^n(\d)$/.exec(b[1]))) o2.nums[+m2[1]][3] = t.checked ? 1 : 0; else if (b[0] === 'mon' && b[1] === 'bars') o2.hideBars = !t.checked; else o2[b[1]] = t.checked; k2Later(); return; }
+  if (ds.k2w != null) { var e2 = K2.nsv, sug = k2NsvSug(k2Src(e2.src)), w = sug[+ds.k2w]; if (t.checked) { if (e2.wins.length >= 4) { t.checked = false; return toast('حتى ٤ انتصارات'); } e2.wins.push(w.slice()); } else e2.wins = e2.wins.filter(function (x) { return x[1] !== w[1]; }); main(); return; }
+  if (ds.k2img && t.files && t.files[0]) { k2Shrink(t.files[0], function (u) { K2.rcp.img = u; main(); }); return; }
+  if (ds.k2up && t.files && t.files[0]) { var c = kitClient(ds.k2up.slice(2)); if (!c) return; k2Shrink(t.files[0], function (u, ts) { c.kitPhotos = (c.kitPhotos || []).concat([{ id: k2Id(), ts: ts, img: u }]).slice(-12); persist(c); main(); }); return; }
+  if (ds.k2pup && t.files) { var p = k2Ppl().filter(function (q) { return q.id === K2.pp.id; })[0]; if (!p) return; [].slice.call(t.files, 0, 12).forEach(function (f) { k2Shrink(f, function (u, ts) { p.photos = (p.photos || []).concat([{ id: k2Id(), ts: ts, img: u }]).sort(function (x, y) { return x.ts - y.ts; }).slice(-12); k2Save(); main(); }); }); }
+});
+if (window.DPApp) DPApp.k2Shot = function (k, n) { return chLogo().then(function (l) { return k2Canvas(k, l, n); }).then(function (c) { return c.toDataURL('image/jpeg', 0.86); }); };      // للاختبار ومراجعة التصميم
+
 // ================= 1.19 المرحلة 4: تبويب «توليد الخطة» — يُدمج داخل app.js عند /*GENUI*/
 // بند جانبي «توليد الخطة» يفتح قائمة العملاء مع «＋ عميل جديد»، واختيار العميل يفتح ملفه على قسم «توليد» (مجموعة «الخطة»).
 // الخطوات: 1 العميل • 2 المراجعة والاستبعاد (سبب كل استبعاد، ويعتمده الأخصائي) • 3 الإعداد (النظام، الوجبات، جاهز أو يدوي، شكل الأسبوع) • 4 الخطة • 5 المراجعة والإرسال.
@@ -18252,8 +19239,8 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
     + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard :is(p,small,.small,span){color:#4A5E70}'
     + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#F7FBFA!important;color:#16324A!important;border:1.5px solid rgba(22,50,74,.14)!important;border-radius:14px!important;min-height:50px;box-shadow:none!important}'
     + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard :is(input,select,textarea):focus{border-color:#12A88E!important;box-shadow:0 0 0 4px rgba(79,227,164,.22)!important;outline:none}'
-    + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard button:not(.link):not(.sec):not(.o){background:linear-gradient(135deg,#12A88E,#0E7F72)!important;color:#fff!important;border:0!important;border-radius:999px!important;min-height:52px;font-weight:700!important;box-shadow:0 10px 24px rgba(14,127,114,.28)!important;transition:transform .2s,box-shadow .2s}'
-    + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard button:not(.link):not(.sec):not(.o):hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(14,127,114,.34)!important}'
+    + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard button:not(.link):not(.sec):not(.o):not(.pweye){background:linear-gradient(135deg,#12A88E,#0E7F72)!important;color:#fff!important;border:0!important;border-radius:999px!important;min-height:52px;font-weight:700!important;box-shadow:0 10px 24px rgba(14,127,114,.28)!important;transition:transform .2s,box-shadow .2s}'
+    + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard button:not(.link):not(.sec):not(.o):not(.pweye):hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(14,127,114,.34)!important}'
     + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard :is(button.sec,button.o){background:#fff!important;color:#0E7F72!important;border:1.5px solid rgba(14,127,114,.35)!important;border-radius:999px!important}'
     + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard a,html:not(#mxz):not(#mxy) #gate.g161 .gcard button.link{color:#0E7F72!important}'
     + 'html:not(#mxz):not(#mxy) #gate.g161 .gcard .rembox{background:#F5FAF9!important;border:1px solid rgba(22,50,74,.08)!important;border-radius:16px!important}'
@@ -18326,6 +19313,9 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
       v.addEventListener('error', swap);
     });
   }
+  // 2.49 زر «إظهار كلمة السر» لكل خانة كلمة سر (شاشة الدخول والإعدادات)
+  function pwEyes(root) { [].forEach.call((root || document).querySelectorAll('input[type="password"]:not([data-eye])'), function (i) { i.dataset.eye = 1; var w = document.createElement('span'); w.className = 'pwwrap'; i.parentNode.insertBefore(w, i); w.appendChild(i); var b = document.createElement('button'); b.type = 'button'; b.className = 'pweye'; b.setAttribute('aria-label', 'إظهار كلمة السر'); b.title = 'إظهار كلمة السر'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; b.onclick = function () { var sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.innerHTML = sh ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; b.title = sh ? 'إخفاء كلمة السر' : 'إظهار كلمة السر'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', sh); i.focus(); }; w.appendChild(b); }); }
+  if (window.MutationObserver) { var pwMo = new MutationObserver(function () { pwEyes(); }); var pwGo = function () { pwEyes(); pwMo.observe(document.body, { childList: true, subtree: true }); }; if (document.body) pwGo(); else document.addEventListener('DOMContentLoaded', pwGo); }
   function gate(inner, wide, back) {
     var g = $('#gate'), cfg = gateCfg(), sig = JSON.stringify([cfg.splash, cfg.video.length]); document.body.classList.add('gating'); g.style.display = 'flex'; g.style.background = bgCss(cfg);
     if (!g.querySelector('#gsp') || g.dataset.sig !== sig) { g.dataset.sig = sig; g.innerHTML = '<div id="gsp">' + splashHtml(cfg, 'gvid') + '</div><div class="gcard" id="gcard"></div>'; bindVideo(g); }
@@ -18363,7 +19353,11 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
       get: function (u) { return kvGet(db, 'kv', 'rem:' + String(u || '').toLowerCase()); },
       pw: async function (r) { try { return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: H.ub64(r.iv) }, await devKey(), H.ub64(r.ct))); } catch (e) { return null; } },
       clear: async function (u) { await kvDel(db, 'kv', 'rem:' + String(u || '').toLowerCase()); },
-      signOut: async function (u) { var r = await kvGet(db, 'kv', 'rem:' + String(u || '').toLowerCase()); if (!r) return; if (r.fill) { r.stay = false; await kvPut(db, 'kv', r); } else await kvDel(db, 'kv', 'rem:' + String(u).toLowerCase()); },
+      // 2.49 ثقة Google: بعد أول دخول بكلمة السر على هذا الجهاز تُحفظ مشفّرة بمفتاح الجهاز، فيكفي دخول Google بعدها (لا تُستعمل بلا اتصال، ويلغيها «قفل/خروج»)
+      gsave: async function (u, pw) { var k = await devKey(), iv = H.rand(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, enc.encode(pw))); await kvPut(db, 'kv', { key: 'gtrust:' + u.toLowerCase(), u: u, iv: H.b64(iv), ct: H.b64(ct), exp: Date.now() + 90 * 864e5 }); },
+      gget: async function (u) { var r = await kvGet(db, 'kv', 'gtrust:' + String(u || '').toLowerCase()); return r && r.exp > Date.now() ? r : null; },
+      gclear: function (u) { return kvDel(db, 'kv', 'gtrust:' + String(u || '').toLowerCase()); },
+      signOut: async function (u) { await kvDel(db, 'kv', 'gtrust:' + String(u || '').toLowerCase()); var r = await kvGet(db, 'kv', 'rem:' + String(u || '').toLowerCase()); if (!r) return; if (r.fill) { r.stay = false; await kvPut(db, 'kv', r); } else await kvDel(db, 'kv', 'rem:' + String(u).toLowerCase()); },
       prefs: async function () { return (await kvGet(db, 'kv', 'prefs')) || { stay: false, fill: false }; },
       setPrefs: function (stay, fill) { return kvPut(db, 'kv', { key: 'prefs', stay: !!stay, fill: !!fill }); },
       staying: async function () { var all = (await kvAll(db, 'kv')).filter(function (r) { return r.key.indexOf('rem:') === 0 && r.stay && r.exp > Date.now(); }); all.sort(function (a, b) { return b.last - a.last; }); return all[0] || null; }
@@ -18432,11 +19426,12 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
       var P = function (a) { return { u: a.u, n: p.n, exp: p.exp, sd: a.sd, it: a.it }; };
       var keep = async function (a) { EMCUR = { a: a, em: em, x: x }; a.at = Date.now(); await kvPut(db, 'kv', a); await kvPut(db, 'kv', { key: 'token:' + a.u.toLowerCase(), token: x.lic, u: a.u, em: 1 }); };
       var st = await REM.staying(); if (x.needProf) x.needWa = 0;      // 2.35: شاشة «ملفك» بعد الدخول بتطلب الجوال، فمفيش خانة واتساب منفصلة
-      if (acct && st && !x.needWa && st.u.toLowerCase() === acct.u.toLowerCase()) { var pw0 = await REM.pw(st); if (pw0 && await H.checkPw(pw0, acct)) { await keep(acct); await REM.save(acct.u, pw0, { stay: true, fill: st.fill }); return enter(P(acct), pw0, true); } await REM.clear(st.u); }
+      if (acct && st && !x.needWa && st.u.toLowerCase() === acct.u.toLowerCase()) { var pw0 = await REM.pw(st); if (pw0 && await H.checkPw(pw0, acct)) { await keep(acct); await REM.save(acct.u, pw0, { stay: true, fill: st.fill }); if (!x.offline) await REM.gsave(acct.u, pw0); return enter(P(acct), pw0, true); } await REM.clear(st.u); }
+      if (acct && !x.offline && !x.needWa) { var gt = await REM.gget(acct.u), pwg = gt ? await REM.pw(gt) : null; if (pwg && await H.checkPw(pwg, acct)) { await keep(acct); await REM.gsave(acct.u, pwg); if (x.needPw) apost('/api/auth/setpw', { h: await acctHash(em, pwg) }).catch(function () { }); return enter(P(acct), pwg, false); } if (gt) await REM.gclear(acct.u); }      // 2.49 دخول Google موثَّق: لا تُطلب كلمة سر الجهاز مرة أخرى
       var pr = await REM.prefs(), hello = '<h2>' + (x.needPw && !acct ? 'أكمل حسابك يا ' : 'مرحباً ') + esc(p.n || '') + '</h2><p class="small">دخلت بالبريد <b dir="ltr">' + esc(em) + '</b>' + (x.offline ? ' (بلا اتصال — تُستعمل آخر رخصة محفوظة)' : '') + '.</p>' + (p.trial ? '<div class="gok">🎁 تجربتك المجانية: باقٍ <b>' + Math.max(0, Math.ceil((p.exp * 1000 - Date.now()) / 864e5)) + '</b> يوماً</div>' : '');
       var old = !acct && !rs && p.lu ? await kvGet(db, 'kv', 'token:' + String(p.lu).toLowerCase()) : null, po = null; if (old && !old.em) { try { po = await H.verify(window.ADMIN_PUB, old.token); } catch (e) { po = null; } }
-      if (x.pw && !x.needWa && (acct ? await H.checkPw(x.pw, acct) : !old)) { var a0 = acct || Object.assign({ key: 'emacct:' + em, em: em, u: u }, await H.makeVerifier(x.pw)); await keep(a0); if (rs) await kvDel(db, 'kv', 'emreset:' + em); var pr0 = await REM.prefs(); if (pr0.stay || pr0.fill) await REM.save(a0.u, x.pw, { stay: pr0.stay, fill: pr0.fill }); return enter(P(a0), x.pw, pr0.stay); }      // 1.65 كلمة سر الحساب = كلمة سر الجهاز
-      if (acct) gate(hello + '<label for="ep">كلمة سر هذا الجهاز</label><input id="ep" type="password" autocomplete="current-password"><div id="eerr"></div>' + remBox(pr, false) + '<p><button id="ebtn">دخول</button></p><p class="small">كلمة السر هذه تفتح بياناتك المحفوظة على هذا الجهاز فقط. <button class="link" id="eforgot" type="button">نسيت كلمة السر؟</button></p>');
+      if (x.pw && !x.needWa && (acct ? await H.checkPw(x.pw, acct) : !old)) { var a0 = acct || Object.assign({ key: 'emacct:' + em, em: em, u: u }, await H.makeVerifier(x.pw)); await keep(a0); if (rs) await kvDel(db, 'kv', 'emreset:' + em); var pr0 = await REM.prefs(); if (pr0.stay || pr0.fill) await REM.save(a0.u, x.pw, { stay: pr0.stay, fill: pr0.fill }); if (!x.offline) await REM.gsave(a0.u, x.pw); return enter(P(a0), x.pw, pr0.stay); }      // 1.65 كلمة سر الحساب = كلمة سر الجهاز
+      if (acct) gate(hello + '<label for="ep">كلمة سر هذا الجهاز</label><input id="ep" type="password" autocomplete="current-password"><div id="eerr"></div>' + remBox(pr, false) + '<p><button id="ebtn">دخول</button></p><p class="small">كلمة السر هذه تفتح بياناتك المحفوظة على هذا الجهاز، وتُطلب مرة واحدة فقط: بعدها يكفي دخولك بحساب Google على هذا الجهاز. <button class="link" id="eforgot" type="button">نسيت كلمة السر؟</button></p>');
       else if (po) gate(hello + '<div class="gok">رُبط بريدك بحسابك السابق «' + esc(po.n || p.lu) + '». اكتب كلمة سرك المعتادة مرة واحدة لتبقى بياناتك كما هي، وبعدها تدخل ببريدك.</div><label for="ep">كلمة سرك الحالية في «زنها Pro»</label><input id="ep" type="password" autocomplete="current-password"><div id="eerr"></div>' + remBox(pr, false) + '<p><button id="ebtn">متابعة</button></p>');
       // 1.93 جهاز جديد بـ Google وللحساب كلمة سر على الخادم: تُطلب «كلمة سر حسابك» ويتحقق منها الخادم (كلمة سر واحدة على كل الأجهزة)، لا كلمة جديدة للجهاز
       var acctPw = !acct && !po && !x.needPw && !x.pw && !x.offline && !!window.GOOGLE_CID, M = { reset: 0 };
@@ -18455,6 +19450,7 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
         if (x.needWa && $('#ewa')) { var wa = waVal(); if (!wa) return bad('اكتب رقم واتساب صحيحاً (مثل 1001234567 بعد اختيار الدولة)', 1); var pf = await apost('/api/profile', { wa: wa }); if (!pf.ok && pf.code !== 'access') return bad(pf.error || 'تعذّر حفظ رقم الواتساب', 1); x.needWa = 0; }      // 1.88
         if (x.needPw) { var sp = await apost('/api/auth/setpw', { h: await acctHash(em, pw) }); if (!sp.ok) console.warn('setpw', sp.error); }      // 1.65
         await keep(a); if (rs) await kvDel(db, 'kv', 'emreset:' + em); var stay = $('#rmStay').checked, fl = $('#rmFill').checked; if (stay || fl) await REM.save(a.u, pw, { stay: stay, fill: fl }); else { await REM.clear(a.u); await REM.setPrefs(false, false); }
+        if (!x.offline) await REM.gsave(a.u, pw);
         await enter(P(a), pw, stay);
       };
       var afg = $('#eacctfg'); if (afg) afg.onclick = function () {      // 1.93 نسيت كلمة سر الحساب: دخولك بـ Google يكفي لتعيين كلمة جديدة لحسابك
@@ -18480,7 +19476,7 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
       var nv = await H.makeVerifier(newPw), key = await H.dataKey(newPw, nv.sd, nv.it); await window.HApp.reencrypt(key);
       var a2 = Object.assign({}, EMCUR.a, nv); await kvPut(db, 'kv', a2); EMCUR.a = a2;
       try { var vc2 = await vaultCred(a2.u, newPw); if (vc2 && window.HApp.vaultRekey) await window.HApp.vaultRekey(vc2); } catch (e) { console.warn('vault rekey', e); }      // 1.89: الخزنة تنتقل للمفتاح الجديد
-      var st = await REM.staying(), pr = await REM.prefs(); if ((st && st.u.toLowerCase() === a2.u.toLowerCase()) || pr.fill) await REM.save(a2.u, newPw, { stay: !!(st && st.u.toLowerCase() === a2.u.toLowerCase()), fill: pr.fill }); else await REM.clear(a2.u);
+      var st = await REM.staying(), pr = await REM.prefs(); if ((st && st.u.toLowerCase() === a2.u.toLowerCase()) || pr.fill) await REM.save(a2.u, newPw, { stay: !!(st && st.u.toLowerCase() === a2.u.toLowerCase()), fill: pr.fill }); else await REM.clear(a2.u); if (await REM.gget(a2.u)) await REM.gsave(a2.u, newPw);      // 2.49
       return { server: srv.ok };
     };
     // ---------- 1.65 الدخول بحساب Google أو بالبريد وكلمة السر (خطة «زنها السحابي» المرحلة 1). أول دخول بـ Google = تجربة مجانية 14 يوماً.

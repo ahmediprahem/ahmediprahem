@@ -61,7 +61,7 @@ sheetHtml = ((f) => function () {
 })(sheetHtml);
 tabFile = ((f) => function () { return f.apply(this, arguments).replace('<h2>ملفي الصحي</h2></div>', '<h2>ملفي الصحي</h2></div>' + zbCard()); })(tabFile);
 const zbBan = () => S && S.zbNew && zbLast() ? '<section class="card zbban"><b>🧍 وصلك «زنها بودي» من أخصائيك</b><span class="dim">شكل جسمك الآن، وشكله لما نوصل للهدف.</span><button class="btn sm" data-act="zbOpen">شوفه</button></section>' : '';
-tabToday = ((f) => function () { return f.apply(this, arguments).replace('<p class="sync">', zbBan() + '<p class="sync">'); })(tabToday);
+// 2.50: البانر صار بنداً في «ينتظرك» (waitItems) في الرئيسية الجديدة
 tabToday2 = ((f) => function () { return f.apply(this, arguments).replace('<p class="sync">', zbBan() + '<p class="sync">'); })(tabToday2);
 document.addEventListener('click', (e) => {
   const el = e.target.closest && e.target.closest('[data-act^="zb"]'); if (!el || !S) return;

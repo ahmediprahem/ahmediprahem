@@ -143,7 +143,7 @@ apCard = ((f) => function () {
 })(apCard);
 // ---- شريط «لحظة صعبة؟» في «اليوم»
 function z9Belt() { if (!S.plan || !gateOpen()) return ''; return '<section class="card z9belt"><b>لحظة صعبة؟</b><div class="z9bb"><button class="opt" data-act="z9CrOpen"><span>🌊</span><span>نفسي في حاجة</span></button><button class="opt" data-act="z9Ai" data-v="fridge"><span>🧊</span><span>صوّر التلاجة</span></button><button class="opt" data-act="z9Ai" data-v="dine"><span>🍽️</span><span>هاكل برّه</span></button></div></section>'; }
-tabToday = ((f) => function () { return f.apply(this, arguments).replace('<p class="sync">', z9Belt() + '<p class="sync">'); })(tabToday);
+// 2.50: «لحظة صعبة؟» صارت ويدجت (z9) في «ويدجتاتي» بالرئيسية الجديدة
 tabToday2 = ((f) => function () { return f.apply(this, arguments).replace('<p class="sync">', z9Belt() + '<p class="sync">'); })(tabToday2);
 // ---- بنك ردود الأخصائي (رسالة faq)
 handle = ((f) => function (p) {

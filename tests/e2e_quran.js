@@ -1,21 +1,21 @@
 // «وردي من القرآن» في «عاداتي» (0.61): ختمة بمدة يختارها العميل يقسّمها التطبيق على الأيام بحدود الأرباع، ويعيد التوزيع من حيث وصل،
 // مع تذكير يومي، وقارئ المصحف بنقطة توقف، والقراءة الحرة لأي سورة من قائمة الـ114.
-const assert = require('assert'), linked = require('./hx_link_helper');
+const W = require('./wdg_helper'), assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const { m, close } = await linked('quran', errs);
-  await m.waitForSelector('.qkc'); assert(/وردي من القرآن/.test(await m.textContent('.qkc')));
+  await W.home(m); await W.openW(m, 'habits'); await m.waitForSelector('.qkc'); assert(/وردي من القرآن/.test(await m.textContent('.qkc')));
   await m.click('.qkc [data-act="qkSetup"]'); await m.waitForSelector('[data-act="qkSet"][data-v="30"]'); await m.click('[data-act="qkSet"][data-v="30"]');
-  assert(/≈ 208 آية في اليوم/.test(await m.textContent('.sheet'))); await m.fill('#qkRt', '21:00'); await m.click('[data-act="qkSave"]'); await m.waitForTimeout(200);
+  assert(/≈ 208 آية في اليوم/.test(await m.textContent('.sheet'))); await m.fill('#qkRt', '21:00'); await m.click('[data-act="qkSave"]'); await m.waitForTimeout(200); if (!(await m.locator('.qkc').count())) await W.openW(m, 'habits');
   let t = await m.textContent('.qkc'); assert(/ختمة في 30 يوماً • اليوم 1 من 30/.test(t) && /من الفاتحة 1 إلى البقرة 141/.test(t) && /148 آية/.test(t), t);
   ok('ختمة في شهر: اليوم الأول جزء كامل (الفاتحة 1 إلى البقرة 141، 148 آية)، ويظهر في «عاداتي» بنسبة الختمة');
   const rem = await m.evaluate(() => window.HissatiApp.remItems().filter((x) => x.t === 'qk')); assert(rem.length === 1 && rem[0].m === 1260 && /الفاتحة/.test(rem[0].label), JSON.stringify(rem));
   ok('تذكير يومي 9 مساءً بورد اليوم (يختفي بعد إتمامه)');
   await m.click('.qkc [data-act="qkRead"]'); await m.waitForSelector('.qtext .qa', { timeout: 15000 }); assert.strictEqual(await m.locator('.qtext .qa').count(), 148);
   assert(/وردي من القرآن/.test(await m.textContent('.hd'))); await m.click('#qa30'); await m.waitForTimeout(150); assert(/توقفت عند البقرة 24/.test(await m.textContent('.qstat')));
-  await m.click('[data-act="khRX"]'); await m.waitForSelector('.qkc'); assert(/أكمل من البقرة 25/.test(await m.textContent('.qkc')));
+  await m.click('[data-act="khRX"]'); await W.openW(m, 'habits'); await m.waitForSelector('.qkc'); assert(/أكمل من البقرة 25/.test(await m.textContent('.qkc')));
   ok('القارئ يعرض ورد اليوم (148 آية) ونقطة التوقف، والبطاقة تقول «أكمل من البقرة 25»');
-  await m.click('.qkc [data-act="qkRead"]'); await m.waitForSelector('[data-act="qkDone"]'); await m.click('[data-act="qkDone"]'); await m.waitForSelector('.qkc');
+  await m.click('.qkc [data-act="qkRead"]'); await m.waitForSelector('[data-act="qkDone"]'); await m.click('[data-act="qkDone"]'); await W.openW(m, 'habits'); await m.waitForSelector('.qkc');
   t = await m.textContent('.qkc'); assert(/أتممت ورد اليوم ✓/.test(t) && /3% من الختمة/.test(t), t);
   assert.strictEqual((await m.evaluate(() => window.HissatiApp.remItems().filter((x) => x.t === 'qk'))).length, 0);
   ok('«أتممت ورد اليوم» يقدّم الختمة جزءاً (3%) ويلغي تذكير اليوم');

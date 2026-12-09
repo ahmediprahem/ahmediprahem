@@ -79,7 +79,7 @@ const DEMO_FILE = path.resolve(__dirname, '../src/hissati/demo_state.json'), ADM
   await m.locator('[data-act="note"]').first().click(); await m.click('.sheet .chip >> nth=0'); await m.click('[data-act="savenote"]');
   await m.locator('.it .sw').first().click(); const swTo = (await m.textContent('.sheet button.opt >> nth=0')).trim(); await m.click('.sheet button.opt >> nth=0');
   await m.click('[data-act="tab"][data-v="today"]'); await m.click('.chatbtn'); await m.fill('#chatIn', 'هل أقدر أبدّل الأرز بالبطاطس؟'); await m.press('#chatIn', 'Enter'); await m.click('[data-act="chatClose"]');
-  await m.click('[data-act="tab"][data-v="today"]'); await m.click('[data-act="sub"][data-v="progress"]'); await m.click('#wIn'); await m.keyboard.type('٧١٫٨'); await m.click('[data-act="weigh"]');
+  await m.click('[data-act="tab"][data-v="me"]'); await m.click('[data-act="sub"][data-v="progress"]'); await m.click('#wIn'); await m.keyboard.type('٧١٫٨'); await m.click('[data-act="weigh"]');
   await m.waitForTimeout(2800); await cPoll();
   await d.evaluate(() => DPApp.A.tab('client')); await hxCheck().catch(() => { }); await d.evaluate(() => DPApp.A.hxv()); await hxCheck(); await d.waitForSelector('.hxlinked .hxnb');
   await d.click('.hxlinked .cl'); await d.waitForSelector('.hxtab .hxday');
@@ -95,12 +95,12 @@ const DEMO_FILE = path.resolve(__dirname, '../src/hissati/demo_state.json'), ADM
   ok('رد الأخصائي يصل «زنها» بشارة على «راسل الأخصائي»، وفتح المحادثة يرسل علامة القراءة (✓✓) إلى «حصة»');
   // ---- 9) «لا أحب» بعد الخطة: يُستبدل في الجوال فوراً ويُضاف في «حصة» إلى «يتجنبها»
   const inPlan = await m.evaluate(() => { const S = window.HissatiApp.state(); return S.plan[0].slots[0].lines.find((l) => l[3].length)[1]; });
-  await m.click('[data-act="tab"][data-v="today"]'); await m.click('[data-act="sub"][data-v="prefs"]'); await m.fill('#fq_prefCat', inPlan); await m.waitForTimeout(100); await m.locator('.food', { hasText: inPlan }).first().click(); await m.locator('.food', { hasText: inPlan }).first().click();
+  await m.click('[data-act="tab"][data-v="me"]'); await m.click('[data-act="sub"][data-v="prefs"]'); await m.fill('#fq_prefCat', inPlan); await m.waitForTimeout(100); await m.locator('.food', { hasText: inPlan }).first().click(); await m.locator('.food', { hasText: inPlan }).first().click();
   assert((await m.textContent('.toast')).includes('موضعاً')); assert.strictEqual(await m.evaluate((f) => window.HissatiApp.state().plan.some((d) => d.slots.some((s) => s.lines.some((l) => l[1] === f))), inPlan), false);
   await cPoll(); await hxCheck(); assert(await d.evaluate((f) => DPApp.S.clients.filter((x) => x.code === DPApp.S.cur)[0].avoid.includes(f), inPlan)); assert((await d.textContent('.hxpl')).includes(inPlan));
   ok('«لا أحب» في «زنها» يحذف الصنف من الخطة فوراً ببديل من نفس المجموعة، ويصل «حصة» فيُضاف إلى «أصناف يتجنبها»');
   // ---- 10) القفل وإعادة الفتح، والمحطة لا تحتفظ بما استُلم
-  await m.click('[data-act="tab"][data-v="today"]'); await m.click('[data-act="sub"][data-v="progress"]'); await shot(m, 'c7_progress');
+  await m.click('[data-act="tab"][data-v="me"]'); await m.click('[data-act="sub"][data-v="progress"]'); await shot(m, 'c7_progress');
   // تجهيز الإشعارات قبل إعادة الفتح: السماح بالإشعارات، واشتراك بديل (Chromium بلا واجهة لا يتصل بخدمة Google)، واعتراض إرسال المحطة إلى خدمة الإشعارات
   await mctx.grantPermissions(['notifications'], { origin: RELAY });
   await mctx.addInitScript(() => { if (window.PushManager) { PushManager.prototype.subscribe = async function () { return { endpoint: 'https://fcm.googleapis.com/fcm/send/e2e-device-0001', unsubscribe: async () => true }; }; } });
@@ -290,7 +290,7 @@ const DEMO_FILE = path.resolve(__dirname, '../src/hissati/demo_state.json'), ADM
     await ip.click('[data-hb="breath"] [data-act="breathe"]', { force: true }); await ip.waitForSelector('#brx .brring.in', { timeout: 3000 }); await ip.click('#brstop'); assert.strictEqual(await ip.locator('#brx').count(), 0);
     if (process.env.SHOTS) for (const id of ['adhkar', 'water', 'steps', 'sleep', 'veg', 'sugar', 'move', 'breath', 'mindful', 'kitchen', 'coffee']) await ip.locator('[data-hb="' + id + '"]').screenshot({ path: path.join(process.env.SHOTS, 'h_' + id + '.png') }); await ip.evaluate(() => { const S = window.HissatiApp.state(), d = new Date(Date.now() - 86400000), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); S.log[k] = Object.assign(S.log[k] || { ck: {}, sw: {}, note: {}, skip: {}, water: 0 }, { h: { sugar: 1 } }); });
     await ip.click('[data-hb="sleep"] [data-k="8"]'); await ip.click('[data-hb="sleep"] [data-k="8"]'); assert((await ip.textContent('[data-hb="sugar"] .hbs')).includes('2'), 'سلسلة يومين');
-    await ip.click('[data-act="tab"][data-v="today"]'); await ip.click('[data-act="sub"][data-v="progress"]'); assert((await ip.textContent('.hgrid')).includes('المشي اليومي'));
+    await ip.click('[data-act="tab"][data-v="me"]'); await ip.click('[data-act="sub"][data-v="progress"]'); assert((await ip.textContent('.hgrid')).includes('المشي اليومي'));
     await ip.waitForTimeout(2800); await ip.evaluate(() => window.HissatiApp.flush()); await hxCheck(); await d.evaluate(() => DPApp.A.tab('hx')).catch(() => { });
     const tx = await d.textContent('.hxday'); assert(tx.includes('✓🚶 9000 خطوة') && tx.includes('✓😴 8 س نوم') && tx.includes('✗☕ 4 كوب قهوة') && tx.includes('✓📿 أذكار الصباح'), tx.slice(0, 400));
     ok('العادات: مكتبة من 10 عادات صحية تُضاف لـ«اليوم» بتصميم لكل عادة (قارورة الماء، عدّاد الخطوات، سماء النوم، صحن الخضار، شعلة السلسلة، بطارية النشاط، جلسة تنفّس، أكواب القهوة)، والإنجاز والسلسلة والأسبوع، وتصل الأخصائي في المتابعة اليومية');
@@ -335,7 +335,7 @@ const DEMO_FILE = path.resolve(__dirname, '../src/hissati/demo_state.json'), ADM
     assert(pdf.slice(0, 8).toString() === '%PDF-1.4' && pdf.length > 50000 && pdf.toString('latin1').includes('/DCTDecode'));
     const pages = +require('child_process').execSync(`pdfinfo "${pf}" | grep Pages | awk '{print $2}'`).toString(); assert.strictEqual(pages, 1, 'PDF صالح بصفحة واحدة');
     await ip.click('.sheet [data-act="close"]'); await ip.click('[data-act="tab"][data-v="today"]'); assert((await ip.textContent('.chal')).includes('أنجزته')); await shot(ip, 'c19_chal');
-    await ip.click('[data-act="tab"][data-v="today"]'); await ip.click('[data-act="sub"][data-v="progress"]'); await ip.click('[data-act="achs"]'); await ip.waitForSelector('.cthumb img[src^="data:image"]'); assert((await ip.textContent('.astats')).includes('شهادة'));
+    await ip.click('[data-act="tab"][data-v="me"]'); await ip.click('[data-act="sub"][data-v="progress"]'); await ip.click('[data-act="achs"]'); await ip.waitForSelector('.cthumb img[src^="data:image"]'); assert((await ip.textContent('.astats')).includes('شهادة'));
     await ip.click('.sheet [data-act="close"]'); await ip.evaluate(() => window.HissatiApp.flush()); await hxCheck(); await d.waitForSelector('.chrow.done'); assert((await d.textContent('.chcard')).includes('🏅 1 شهادة'));
     ok('التحديات: 4 قوالب جاهزة يعدّلها الأخصائي ويعدّل لكل عميل قبل الإرسال (أرقام عربية)، بطاقة تحدي الأسبوع في «اليوم» بالأيام والنقاط، إتمامه يولّد شهادة تقدير باسم العميل وشعار الأخصائي واسمه تُنزَّل صورة وPDF، وتظهر في «إنجازاتي»، ويصل الإنجاز للأخصائي');
     {     // مكتبة 10 تحديات في «حصة»: تُختار ثم تُعدَّل كأي تحدٍّ
@@ -392,7 +392,7 @@ const DEMO_FILE = path.resolve(__dirname, '../src/hissati/demo_state.json'), ADM
       await ip.click('[data-act="tab"][data-v="today"]').catch(() => { }); await ip.waitForTimeout(400);
       await tour(TH, '[data-act="habits"]', 's1_habits'); await close(); await tour(TH, '[data-act="adhkar"]', 's2_adhkar'); await close(); await tour(TH, '[data-act="chat"]', 's5_chat'); await ip.click('[data-act="chatClose"]', { timeout: 1500 }).catch(() => { });
       await ip.click('[data-act="tab"][data-v="plan"]').catch(() => { }); await tour(TH, '[data-act="swap"]', 's8_swap'); await close();
-      await ip.click('[data-act="tab"][data-v="today"]'); await ip.click('[data-act="sub"][data-v="progress"]').catch(() => { }); await tour(TH, '[data-act="achs"]', 's9_achievements'); await close(); await ip.evaluate(() => { window.HissatiApp.celebrateTest && window.HissatiApp.celebrateTest('water'); }).catch(() => { }); await ip.waitForTimeout(900); await shot(ip, TH + '_s10_celebrate'); await close();
+      await ip.click('[data-act="tab"][data-v="me"]'); await ip.click('[data-act="sub"][data-v="progress"]').catch(() => { }); await tour(TH, '[data-act="achs"]', 's9_achievements'); await close(); await ip.evaluate(() => { window.HissatiApp.celebrateTest && window.HissatiApp.celebrateTest('water'); }).catch(() => { }); await ip.waitForTimeout(900); await shot(ip, TH + '_s10_celebrate'); await close();
     }
   }
   if (process.env.DEMO_OUT) {      // حالة حساب تجريبي للعرض (Artifact): من حساب الاختبار بعد تنظيف الهوية والمفاتيح والصور

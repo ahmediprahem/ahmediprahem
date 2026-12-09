@@ -1,5 +1,5 @@
 // 2.30 «زنها بودي» (موافقة المالك 2026-12-06): تبويب في ملف العميل بـ«زنها Pro» ← تحليل وقراءات ومجسم الآن/المستهدف وحشوية ← اعتماد وتطبيق ← طباعة A4 ← إرسال لـ«زنها» (نسخة العميل فقط)
-const assert = require('assert'), linked = require('./hx_link_helper');
+const W = require('./wdg_helper'), assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 const V = { w: 84.6, smm: 35.2, bfm: 22.7, pbf: 26.8, ffm: 61.9, vfl: 11, ecwr: 0.382, pa: 6.1, bmr: 1790 };
 const SEG = { lean: { ra: { kg: 3.9, pct: 108 }, la: { kg: 3.75, pct: 104 }, tr: { kg: 27.4, pct: 101 }, rl: { kg: 9.6, pct: 86 }, ll: { kg: 9.5, pct: 85 } }, fat: { tr: { kg: 11.8, pct: 210 }, ra: { pct: 120 }, la: { pct: 121 }, rl: { pct: 118 }, ll: { pct: 119 } } };
@@ -106,7 +106,7 @@ const SEG = { lean: { ra: { kg: 3.9, pct: 108 }, la: { kg: 3.75, pct: 104 }, tr:
   assert.strictEqual(z.length, 1); assert.strictEqual(z[0].k.w, 84.6); assert(z[0].v && z[0].v.lv0 === 11 && z[0].v.aft === 6); assert.strictEqual(z[0].next, '2027-01-15');
   ok('الإرسال: رسالة مشفّرة بنسخة العميل فقط (متجه المجسم، 4 مؤشرات، الحشوية، رسايلك، القياس الجاي) — بلا أرقام وأدوات الأخصائي');
   // ===== 6) «زنها»: الكارت والورقة
-  await m.click('[data-act="tab"][data-v="today"]'); await m.waitForSelector('.zbban'); await m.click('.zbban [data-act="zbOpen"]'); await m.waitForSelector('.zbsh .zb3d');
+  await W.waitAll(m); await m.waitForSelector('.zbban'); await m.click('.zbban [data-act="zbOpen"]'); await m.waitForSelector('.zbsh .zb3d');
   assert(await m.locator('.zbsh .zb3d canvas, .zbsh .zb3d svg').count() >= 1); const sh = await m.textContent('.zbsh');
   assert(/الدهون اللي حوالين أعضائك/.test(sh) && /القياس الجاي/.test(sh) && /ابعت ورقة InBody لأخصائيك/.test(sh) && !/ECW|Katch|زاوية الطور/.test(sh), sh.slice(0, 300));
   await m.waitForTimeout(400); await shot(m, 'client_sheet.png', '.zbsh');

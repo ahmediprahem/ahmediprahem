@@ -1,5 +1,5 @@
 // أول تسجيل (0.61): الديانة والتذكيرات المختارة من البداية، مواقيت مدن المملكة كلها، وإخفاء المحتوى الديني لغير المسلم.
-const assert = require('assert'), linked = require('./hx_link_helper');
+const W = require('./wdg_helper'), assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   // ---- مسلم من الرياض: يُفعَّل الأذان والأذكار والصلاة على النبي تلقائياً
@@ -19,9 +19,9 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
     await m.click('[data-act="setupGo"]'); } });
   R = await B.m.evaluate(() => { const S = window.HissatiApp.state(); return { rel: S.p.rel, rem: S.rem }; });
   assert.strictEqual(R.rel, 'ك'); assert(!R.rem.pray && !R.rem.adhAm && !R.rem.adhPm && !R.rem.sal && R.rem.water && R.rem.meals, JSON.stringify(R.rem));
-  await B.m.evaluate(() => { localStorage.setItem('hx_wheel_e2e', '1'); }); const cats = await B.m.evaluate(() => window.HissatiApp.wheel.cats()); assert(!cats.includes('quran'), 'لا قرآن في العجلة');
+  await B.m.evaluate(() => { localStorage.setItem('hx_wheel_e2e', '1'); }); const cats = await B.m.evaluate(() => window.HissatiApp.wheel.cats()); assert(!cats.includes('quran'), 'لا قرآن في العجلة'); await B.m.evaluate(() => { localStorage.removeItem('hx_wheel_e2e'); });
   await B.m.click('[data-act="tab"][data-v="today"]'); assert.strictEqual(await B.m.locator('.prc').count(), 0, 'لا بطاقة مواقيت'); assert.strictEqual(await B.m.locator('[data-hb="adhkar"],[data-hb="adhkarPm"]').count(), 0);
-  await B.m.click('[data-act="habits"]'); await B.m.waitForSelector('.hlib'); assert.strictEqual(await B.m.locator('.hlib .hli', { hasText: 'أذكار' }).count(), 0, 'لا أذكار في مكتبة العادات'); await B.m.keyboard.press('Escape');
+  assert.strictEqual(await B.m.locator('.wq, .wtile[data-w="prayer"], .wtile[data-w="adhkar"]').count(), 0, 'لا ويدجت دينية'); await W.openW(B.m, 'habits'); await B.m.click('.sheet [data-act="habits"]'); await B.m.waitForSelector('.hlib'); assert.strictEqual(await B.m.locator('.hlib .hli', { hasText: 'أذكار' }).count(), 0, 'لا أذكار في مكتبة العادات'); await B.m.keyboard.press('Escape');
   ok('مسيحي: لا مواقيت ولا أذكار ولا صلاة على النبي ولا قرآن (العجلة ولا مكتبة العادات ولا البطاقة)، وتبقى تذكيرات الماء والوجبات');
   await B.close();
   assert.deepStrictEqual(errs, []); console.log('\nنجح ' + n + ' اختباراً');
