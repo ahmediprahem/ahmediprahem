@@ -2,10 +2,11 @@
 // الترتيب: عنوان «ماذا ستصمم اليوم؟»، بحث، «متابعة التصميم» (آخر ما فتحته)، «بدء التصميم» بأيقونات ملونة، وزر «إنشاء تصميم» بجوار عنوانه (لا زر عائم، حتى لا يزاحم «المساعد» و«مهامي»).
 // ألوان وخطوط «زنها» من رموز الثيم (--c-*)، فتتبع النهاري والليلي. المحررات (kit_ui.js وkit_ui2.js) كما هي.
 var KX = { q: '', ret: null };
-var KX_P = { palette: 'M20 13q-5-2-5 2t-4 6A9 9 0 1 1 21 11q0 2-1 2z M7 10h.1m4-4h.1m5 2h.1', cert: 'M3 4h18v13h-6M8 17H3z M7 8h10 M15 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M10 18l-1 4 3-2 3 2-1-4', award: 'm12 3 2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z', quote: 'M3 5h18v12H9l-5 4v-4H3z M7 9h10m-10 4h7', compare: 'M2 5h8v14H2z M14 5h8v14h-8z', leaf: 'M4 18Q1 4 20 3q1 16-13 15 M3 21l12-12', food: 'M4 3v6q3 4 6 0V3 M7 3v18 M20 3q-6 2-6 10h6 M20 3v18', chart: 'M3 3v18h18 M7 17v-4m5 4V9m5 8V5', poll: 'M4 4h16v16H4z M8 9h8m-8 5h5', userplus: 'M14 9a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 21q1-7 8-7 4 0 6 3 M19 8v6m-3-3h6', star: 'M3 5h18v12H9l-5 4v-4H3z M12 7l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z', search: 'M16 16l5 5 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0', plus: 'M12 4v16M4 12h16', x: 'm6 6 12 12M18 6 6 18', back: 'M5 12h14m-6-6 6 6-6 6', more: 'M5 12h.1M12 12h.1M19 12h.1', arrow: 'M19 12H5m6-6-6 6 6 6' };
+var KX_P = { grid: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z', palette: 'M20 13q-5-2-5 2t-4 6A9 9 0 1 1 21 11q0 2-1 2z M7 10h.1m4-4h.1m5 2h.1', cert: 'M3 4h18v13h-6M8 17H3z M7 8h10 M15 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M10 18l-1 4 3-2 3 2-1-4', award: 'm12 3 2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z', quote: 'M3 5h18v12H9l-5 4v-4H3z M7 9h10m-10 4h7', compare: 'M2 5h8v14H2z M14 5h8v14h-8z', leaf: 'M4 18Q1 4 20 3q1 16-13 15 M3 21l12-12', food: 'M4 3v6q3 4 6 0V3 M7 3v18 M20 3q-6 2-6 10h6 M20 3v18', chart: 'M3 3v18h18 M7 17v-4m5 4V9m5 8V5', poll: 'M4 4h16v16H4z M8 9h8m-8 5h5', userplus: 'M14 9a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 21q1-7 8-7 4 0 6 3 M19 8v6m-3-3h6', star: 'M3 5h18v12H9l-5 4v-4H3z M12 7l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z', search: 'M16 16l5 5 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0', plus: 'M12 4v16M4 12h16', x: 'm6 6 12 12M18 6 6 18', back: 'M5 12h14m-6-6 6 6-6 6', more: 'M5 12h.1M12 12h.1M19 12h.1', arrow: 'M19 12H5m6-6-6 6 6 6' };
 function kxI(k, c) { return '<svg aria-hidden="true" class="kxi' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24"><path d="' + KX_P[k] + '"/></svg>'; }
 // [الاسم، الوصف، الأيقونة، لون البلاطة (0..5)، تبويب المحرر في KIT.tab] بترتيب «بدء التصميم»
 var KX_TOOLS = [
+  ['مكتبة القوالب', '١٠٠ قالب سوشيال تعدّلها وتصدّرها في دقايق.', 'grid', 1, 'lib'],
   ['كارت إنجاز', 'احتفل بخطوة جديدة في رحلة المتابعة.', 'award', 0, 'card'],
   ['شهادة تقدير', 'شهادة باسم العميل وتوقيع الأخصائي.', 'cert', 3, 'cert'],
   ['وصفة من البنك', 'وجبة واحدة في بوست أو كاروسيل.', 'food', 2, 'rcp'],
@@ -19,7 +20,7 @@ var KX_TOOLS = [
   ['هوية العيادة', 'الشعار والألوان المعتمدة لتصميماتك.', 'palette', 2, 'id']];
 function kxTool(t) { return KX_TOOLS.filter(function (r) { return r[4] === t; })[0]; }
 function kxToolName(t) { var x = kxTool(t); return x ? x[0] : ''; }
-function kxHas(t) { return t === 'id' || t === 'cert' || t === 'card' || t === 'rev' || (typeof K2_TABS !== 'undefined' && K2_TABS.some(function (r) { return r[0] === t; })); }
+function kxHas(t) { return t === 'lib' || t === 'id' || t === 'cert' || t === 'card' || t === 'rev' || (typeof K2_TABS !== 'undefined' && K2_TABS.some(function (r) { return r[0] === t; })); }
 function kxTile(t, big) { return '<span class="kxtile kxc' + t[3] + (big ? ' kxbig' : '') + '">' + kxI(t[2]) + '</span>'; }
 // ---- «متابعة التصميم»: آخر الأدوات التي فتحتها على هذا الجهاز (اسم الأداة والوقت فقط، بلا بيانات عملاء)
 function kxRecent() { try { var L = JSON.parse(localStorage.getItem('kx_recent') || '[]'); return Array.isArray(L) ? L.filter(function (r) { return r && kxTool(r.t) && r.t !== 'tst'; }) : []; } catch (e) { return []; } }
@@ -45,6 +46,7 @@ function kxLanding() {
     + '<div id="kxbody">' + kxBody() + '</div>';
 }
 function kxEditor() {
+  if (KIT.tab === 'lib') return '<div class="kxback"><button type="button" class="kxbk" data-a="kxHome">' + kxI('back') + 'كل أدوات الإبداع</button></div>' + socLibPage();
   return '<div class="kxback"><button type="button" class="kxbk" data-a="kxHome">' + kxI('back') + 'كل أدوات الإبداع</button></div>' + kitPage();
 }
 function kxPage() {
@@ -98,7 +100,7 @@ document.addEventListener('click', function (e) { var ov = $('#kxov'); if (ov &&
 if (KIT.tab === 'id') KIT.tab = 'home';
 (function (f) { main0 = function () {
   var on = S.view === 'kit'; document.body.classList.toggle('kx', on); if (!on) document.body.classList.remove('kxlock');
-  if (on) { $('main').innerHTML = kxPage(); if (KIT.tab !== 'home') kitHydrate(); return; }
+  if (on) { $('main').innerHTML = kxPage(); if (KIT.tab === 'lib') socHydrate(); else if (KIT.tab !== 'home') kitHydrate(); return; }
   return f.apply(this, arguments);
 }; })(main0);
 (function (f) { A.kit = function (v) { if (!v) { KIT.tab = 'home'; KX.q = ''; } return f.apply(this, arguments); }; })(A.kit);

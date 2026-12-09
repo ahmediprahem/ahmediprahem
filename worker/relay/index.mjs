@@ -133,7 +133,7 @@ async function pushTo(db, id, origin, kind) {
 
 // ---------- 1.28 مساعد الطعام بالذكاء الاصطناعي (Gemini) — المفتاح سرّ على الخادم فقط (env.GEMINI_API_KEY) ولا يصل للمتصفح أبداً
 const AI = { model: 'gemini-2.5-flash-lite', fallback: 'gemini-3.5-flash-lite',      // طلب المالك 2.5؛ وغوغل لا تتيحه للحسابات الجديدة (404) فيُستعمل البديل الذي توصي به تلقائياً
-  perDay: 40, mealPerDay: 60, recipePerDay: 30, planPerDay: 160, tplanPerDay: 60, labPerDay: 40, inbodyPerDay: 40, bodytxPerDay: 80, medsPerDay: 40, medInfoPerDay: 150, labRefPerDay: 60, imgPerDay: 20, imgAll: 150, lookPerDay: 80, demoPerDay: 150, demoIpPerDay: 40, img: 1200000, text: 600, timeout: 28000, budget: 45000, cacheDays: 30, cool: {} };
+  perDay: 40, mealPerDay: 60, recipePerDay: 30, socialPerDay: 60, planPerDay: 160, tplanPerDay: 60, labPerDay: 40, inbodyPerDay: 40, bodytxPerDay: 80, medsPerDay: 40, medInfoPerDay: 150, labRefPerDay: 60, imgPerDay: 20, imgAll: 150, lookPerDay: 80, demoPerDay: 150, demoIpPerDay: 40, img: 1200000, text: 600, timeout: 28000, budget: 45000, cacheDays: 30, cool: {} };
 const AI_BASE = 'أنت مساعد تغذية داخل تطبيق «زنها» العربي. اكتب بالعربية الفصحى البسيطة القصيرة التي يفهمها أي شخص، وكل نقطة في القوائم جملة قصيرة واحدة (نحو 15 كلمة أو أقل). القيم الغذائية تقديرية دائماً؛ لا تدّعِ الدقة. لا تشخّص أمراضاً ولا تصف علاجاً. أعد JSON فقط بالمفاتيح المطلوبة.';
 // 1.56 تقييم المكملات — الجدول المرجعي (اعتمده المالك 2026-11-27؛ يعمل حيث env.AI_SUPP='1': hissati وhissati-preview).
 // [المكمّل، المدى المعتاد للبالغين، الحد الأعلى الآمن، درجة الدليل وفق AIS (أ قوي/ب ناشئ/ج ضعيف/د خطِر)، الفوائد المثبتة، تحذيرات، المصدر، التوقيت والتعارض مع الطعام]
@@ -228,6 +228,10 @@ const AI_P = {
     + '(4) اكتب الأصناف بلا «ال» التعريف (دجاج لا الدجاج). '
     + 'لا تضف أصنافاً لم تُذكر، ولا كميات ولا سعرات. إن كانت الوجبة بلا وصف فاجعلها pattern=free بقوائم فارغة. '
     + 'أعد: {"ok":true,"meals":[{"key":"","pattern":"","rotation":[""],"always":[""],"avoid":[""],"notTogether":[[""]],"tags":[""],"understood":""}],"avoid":[""],"prefer":[""],"understood":[""]}',
+  social: 'أنت كاتب محتوى سوشيال لأخصائي تغذية في مصر. اكتب نصوص تصميم واحد عن الموضوع topic بالعامية المصرية الواضحة والمهذبة، بنبرة tone (warm = دافئة، pro = مهنية، fun = خفيفة). '
+    + 'يصلك fields = خانات التصميم: لكل خانة id وrole (دورها مثل العنوان أو الكيكر أو بند في قائمة) وmax = أقصى عدد حروف وlines = أقصى عدد سطور وold = النص الحالي كمثال على الشكل. وkeep = خانات ثابتة لا تكتبها. وfacts = حقائق اختارها الأخصائي بنفسه (استعملها كما هي فقط). '
+    + 'القواعد: اكتب لكل خانة نصاً بنفس دورها وطولها التقريبي ولا تتجاوز max. لا تكتب أي أرقام سعرات أو ماكروز أو جرامات أو أسعار أو نسب نزول وزن أو نتائج علاج أو وعود بالشفاء، ولا اقتباسات على لسان عملاء، ولا أسماء أشخاص. '
+    + 'لا تكتب رقماً غير موجود في topic أو facts. إن كان الموضوع طبياً علاجياً أو خارج التغذية والعادات الصحية فاجعل ok=false واذكر السبب في reason. أعد: {"ok":true,"fields":{"id":"النص"}}',
   recipe: 'أنت طاهٍ ومساعد أخصائي تغذية. اكتب وصفة صحية بسيطة للطبق المطلوب (dish) لشخص واحد، بمكونات متاحة في المطبخ العربي. '
     + 'ingredients = سطور المكونات، كل سطر: الكمية ثم الوحدة ثم اسم المكوّن بالعربية، بوحدات منزلية أو جرامات فقط (مثل: 1 كوب فول مدمس، 1 ملعقة صغيرة زيت زيتون، 100 جرام صدر دجاج، 1 رغيف خبز بلدي)، '
     + 'قائمة foods فيها أصناف قاعدتنا بصيغة «الاسم — الوحدة»: إن وُجد فيها المكوّن فاكتب الكمية ثم وحدته المذكورة ثم اسمه حرفياً كما في القائمة (مثل: 1 موزة موز، 4 ملعقة كبيرة شوفان جاف، 100 جم صدر دجاج)، ولا تضف أوصافاً بعد الاسم (مقطع، متوسط…)، ولا تكتب «—» في الوصفة. '
@@ -361,6 +365,13 @@ function aiClean(mode, o, J) {                                        // لا ي
       weight: { dir: ['up', 'down', 'neutral'].includes(W.dir) ? W.dir : 'neutral', note: aiStr(W.note, 200) }, glucose: aiStr(o.glucose, 200), nutrients: aiArr(o.nutrients, 6, 120), plan: aiArr(o.plan, 5, 200) }; }
   if (mode === 'fpick') { const i = Math.round(aiF(o.i)); return { ok: true, i: isFinite(i) && i >= -1 && i < (Array.isArray(J.options) ? J.options.length : 8) ? i : -1 }; }
   if (mode === 'fname') { const CATS = ['starch', 'legume', 'meat', 'milk', 'veg', 'fruit', 'fat', 'sweet', 'mixed', 'free']; return { ok: true, ar: String(o.ar || '').replace(/[^\u0600-\u06FF ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30), syn: (Array.isArray(o.syn) ? o.syn : []).map((x) => String(x || '').replace(/[^\u0600-\u06FF ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30)).filter((x) => x.length >= 2).slice(0, 4), en: String(o.en || '').replace(/[^A-Za-z0-9 ,.'()%-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80), cat: CATS.includes(o.cat) ? o.cat : 'mixed', state: ['raw', 'cooked', 'dry'].includes(o.state) ? o.state : '', tbsp_g: Math.max(0, Math.min(40, Math.round((aiF(o.tbsp_g) || 0) * 10) / 10)), near: String(o.near || '').replace(/[^A-Za-z0-9 ,.'()%-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) }; }
+  if (mode === 'social') {    // 2.54 «اكتب موضوعك»: خانات الطلب فقط، بطولها الأقصى، وأي نص فيه رقم غير مذكور في الموضوع أو الحقائق أو فيه سعرات/أسعار/نتائج يُترك فارغاً
+    if (o.ok === false) return { ok: false, reason: aiStr(o.reason, 200) || 'الموضوع غير مناسب لتصميم سوشيال' };
+    const F = o.fields && typeof o.fields === 'object' ? o.fields : {}, src = String(J.topic || '') + ' ' + (Array.isArray(J.facts) ? J.facts.join(' ') : ''), dg = (t) => (String(t).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+/g) || []);
+    const ok = new Set(dg(src)), BAN = /(سعر[ةه]?\s*حراري|سعرات|كالوري|كيلو\s*كالوري|kcal|بروتين\s*\d|كارب\s*\d|جرام|جم\b|جنيه|ج\.م|\$|ريال|درهم|خصم|نزل(ت|ت?\s*\d)|خسر(ت)?\s*\d|شفاء|يعالج|علاج نهائي|مضمون)/i, out = {};
+    (J._fields || []).forEach((f) => { let t = aiStr(F[f.id], f.max + 20).replace(/\s+/g, ' '); if (t.length > f.max) t = t.slice(0, f.max).replace(/\s+\S*$/, ''); if (BAN.test(t) || dg(t).some((d) => !ok.has(d))) t = ''; out[f.id] = t; });
+    return { ok: true, fields: out };
+  }
   if (mode === 'recipe') {    // 1.80 (ر5): وصفة — نصوص قصيرة فقط؛ الحساب في زنها Pro بمحرك الوصفة على قاعدة الأصناف
     if (o.ok === false) return { ok: false, reason: aiStr(o.reason, 200) || 'الطلب ليس طبقاً واضحاً' };
     const ing = aiArr(o.ingredients, 14, 70), st = aiArr(o.steps, 8, 180), img = String(o.img || '').replace(/[^A-Za-z0-9 ,.'()-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
@@ -431,7 +442,7 @@ async function adminStats(db) {
   const ds = await all(db, 'SELECT id, name, em, cnt, act, rep, created FROM dietitians'), lk = {}, vb = {};
   (await all(db, 'SELECT did, COUNT(*) AS n FROM clients GROUP BY did')).forEach((r) => { lk[r.did] = r.n; });
   (await all(db, 'SELECT v.owner AS o, SUM(' + VSZ + ') AS b FROM vault_chunks c JOIN vaults v ON v.vid = c.vid GROUP BY v.owner').catch(() => [])).forEach((r) => { vb[r.o] = r.b; });
-  const CAP = { '': AI.perDay, m: AI.mealPerDay, pl: AI.planPerDay, r: AI.recipePerDay, md: AI.medsPerDay, mi: AI.medInfoPerDay, lr: AI.labRefPerDay, fl: AI.lookPerDay, i: AI.imgPerDay }, ai = {}, top = {};
+  const CAP = { '': AI.perDay, m: AI.mealPerDay, pl: AI.planPerDay, r: AI.recipePerDay, so: AI.socialPerDay, md: AI.medsPerDay, mi: AI.medInfoPerDay, lr: AI.labRefPerDay, fl: AI.lookPerDay, i: AI.imgPerDay }, ai = {}, top = {};
   Object.keys(CAP).forEach((k) => { ai[k] = { used: 0, cap: CAP[k], maxPct: 0 }; });
   (await all(db, "SELECT k, v FROM kv WHERE k LIKE 'ai.%' AND k LIKE ?", '%' + day + '%')).forEach((r) => {
     const n = +r.v || 0, parts = r.k.split('.'); if (r.k.startsWith('ai.img.' + day)) { ai.img = { used: n, cap: AI.imgAll }; return; } if (r.k.startsWith('ai.demo.' + day)) { ai.demo = { used: n, cap: AI.demoPerDay }; return; } if (r.k.startsWith('ai.ip.')) return;
@@ -481,6 +492,7 @@ async function aiFood(req, env, db, path, body, J) {
     else if (mode === 'lab') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.lab.' + a.id + '.' + day, AI.labPerDay)) return aiLim('وصلت للحد اليومي لقراءة الفحوص (' + AI.labPerDay + '). حاول غداً.'); }
     else if (mode === 'inbody' || mode === 'bodytx') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); const ib = mode === 'inbody'; if (!await aiCount(db, 'ai.' + (ib ? 'ib.' : 'bt.') + a.id + '.' + day, ib ? AI.inbodyPerDay : AI.bodytxPerDay)) return aiLim('وصلت للحد اليومي ل' + (ib ? 'قراءة أوراق InBody (' + AI.inbodyPerDay + ')' : 'تعليقات زنها بودي (' + AI.bodytxPerDay + ')') + '. حاول غداً.'); }
     else if (mode === 'tplan') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.tp.' + a.id + '.' + day, AI.tplanPerDay)) return aiLim('وصلت للحد اليومي لمخطِّط التمرين. حاول غداً.'); }
+    else if (mode === 'social') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.so.' + a.id + '.' + day, AI.socialPerDay)) return aiLim('وصلت للحد اليومي لـ«اكتب موضوعك» (' + AI.socialPerDay + '). حاول غداً.'); }
     else if (mode === 'recipe') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.r.' + a.id + '.' + day, AI.recipePerDay)) return aiLim('وصلت للحد اليومي للوصفات (' + AI.recipePerDay + '). حاول غداً.'); }
     else if (mode === 'meal') { if (!a.who || a.who.role !== 'd') return err(403, 'role', 'متاح للأخصائيين فقط'); if (!await aiCount(db, 'ai.m.' + a.id + '.' + day, AI.mealPerDay)) return aiLim('وصلت للحد اليومي للمساعد الذكي (' + AI.mealPerDay + ' طلباً). حاول غداً.'); }      // 1.78 (ر3)
     else { if (!a.who || a.who.role !== 'c') return err(403, 'role', 'متاح لحسابات العملاء فقط');
@@ -511,6 +523,11 @@ async function aiFood(req, env, db, path, body, J) {
       opts: (Array.isArray(x && x.opts) ? x.opts : []).slice(0, 12).filter((y) => y && /^wger:\d{1,6}$/.test(String(y.id))).slice(0, Math.max(0, budget)).map((y) => (budget--, { id: String(y.id), n: aiStr(y.n, 60), l: pick1(y.l, LV) })) })).filter((x) => x.key && x.opts.length) })).filter((d) => d.slots.length && !seenD.has(d.d) && seenD.add(d.d));
     if (!days.length) return err(400, 'empty', 'لا خانات للتخطيط'); J.days = days;
     ut = 'البرنامج: ' + JSON.stringify({ profile: prof, days });
+  } else if (mode === 'social') {    // 2.54: الموضوع والنبرة وخانات التصميم (أدوار وأطوال ونص القالب) وحقائق اختارها الأخصائي — بلا أي بيانات عن العملاء
+    const topic = aiStr(J.topic, 160); if (topic.length < 2) return err(400, 'empty', 'اكتب الموضوع');
+    const fs = (Array.isArray(J.fields) ? J.fields : []).slice(0, 40).map((f) => ({ id: aiStr(f && f.id, 40), role: aiStr(f && f.role, 30), max: Math.max(4, Math.min(240, Math.round(+(f && f.max) || 40))), lines: Math.max(1, Math.min(8, Math.round(+(f && f.lines) || 1))), old: aiStr(f && f.old, 240) })).filter((f) => /^[\w.-]+$/.test(f.id));
+    if (!fs.length) return err(400, 'empty', 'لا خانات للكتابة'); J._fields = fs;
+    ut = 'الطلب: ' + JSON.stringify({ topic, tone: ['warm', 'pro', 'fun'].includes(J.tone) ? J.tone : 'warm', fields: fs, keep: aiArr(J.keep, 20, 240), facts: aiArr(J.facts, 6, 160), alt: Math.max(0, Math.min(20, Math.round(+J.alt || 0))) });      // alt: «اقتراح تاني» طلب مختلف (لا يرجع من الذاكرة المؤقتة)
   } else if (mode === 'recipe') {    // 1.80 (ر5): اسم الطبق ونوع الوجبة وأسماء أصناف القاعدة القريبة فقط (بلا أي بيانات عن العميل)
     const dish = aiStr(J.dish, 60); if (dish.length < 2) return err(400, 'empty', 'اكتب اسم الطبق');
     ut = 'الطلب: ' + JSON.stringify({ dish, meal: aiStr(J.meal, 30), foods: aiArr(J.foods, 80, 70) }); J.dish = dish;
@@ -740,7 +757,7 @@ const AI_PV = {
 };
 // الترتيب لكل نوع من قياس الدقة على 22 حالة عربية (2026-11-27): Gemini أولاً دائماً (الأدق)، ثم الأفضل في كل نوع؛ Groq ثانياً (قارب Gemini)، ثم Cloudflare (Llama 4) ممتاز في الملصقات وصور الوجبات
 // ويفشل في المكملات والأعشاب فلا يُستعمل فيها؛ وGemini Flash بطيء (~28 ث) فلا يُستعمل. يُغيَّر بلا كود: AI_ORDER_TEXT / _PHOTO / _LABEL / _STORE / _SUPP / _HERB
-const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai', 'nv', 'or'], photo: ['gl', 'groq', 'cf', 'zai'], dine: ['gl', 'groq', 'cf', 'zai'], fridge: ['gl', 'groq', 'cf', 'zai'], mealqa: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai', 'nv', 'or'], herb: ['gl', 'groq', 'zai', 'nv', 'or'], meal: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], recipe: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], lab: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], labv: ['groq', 'cf'], meds: ['gl', 'groq', 'zai', 'cf'], inbody: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], bodytx: ['goss', 'groq', 'gq20', 'gql3', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
+const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai', 'nv', 'or'], photo: ['gl', 'groq', 'cf', 'zai'], dine: ['gl', 'groq', 'cf', 'zai'], fridge: ['gl', 'groq', 'cf', 'zai'], mealqa: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai', 'nv', 'or'], herb: ['gl', 'groq', 'zai', 'nv', 'or'], meal: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], recipe: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], social: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], lab: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], labv: ['groq', 'cf'], meds: ['gl', 'groq', 'zai', 'cf'], inbody: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], bodytx: ['goss', 'groq', 'gq20', 'gql3', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
 export { AI_PV, AI_ORD };
 async function aiTick(db, p, day) { const k = 'ai.p.' + day + '.' + p, r = await one(db, 'SELECT v FROM kv WHERE k = ?', k); await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String((r ? +r.v || 0 : 0) + 1)); }
 export function aiJson(t) {                                          // رد نصي ← كائن: يحذف التفكير والأسوار، ويأخذ أول { إلى آخر }، ويصلح الفواصل الزائدة
@@ -752,6 +769,7 @@ export function aiGuard(mode, c) {                                   // حارس
   if (!c || !c.ok) return '';                                          // «ليس طعاماً / غير واضح» رد مشروع
   if (mode === 'meal') return c.meals.some((m) => m.pattern !== 'free' && !AR.test(m.understood + m.rotation.join('') + m.always.join(''))) ? 'lang' : '';      // 1.78: الفهم والأصناف بالعربية
   if (mode === 'recipe') return AR.test(c.title + c.ingredients.join('')) ? '' : 'lang';
+  if (mode === 'social') { const v = Object.values(c.fields).join(''); return !v ? 'empty' : AR.test(v) ? '' : 'lang'; }
   if (mode === 'fname') return c.en && /[A-Za-z]{3}/.test(c.en) ? '' : 'lang';
   if (mode === 'meds') return '';
   if (mode === 'medinfo') return AR.test(c.how + c.take + c.class) ? '' : 'lang';

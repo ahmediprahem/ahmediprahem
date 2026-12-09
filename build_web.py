@@ -23,19 +23,20 @@ def wala(css):
     return css
 # 2.51 صفحة دخول «الإبداع والسوشيال»: خط Noto Sans Arabic محلي (رخصة OFL في assets/licenses) وصورة البانر، مضمّنان data:
 def kx_css():
-    return kx_scope(R('kit_home.css'))
+    return kx_scope(R('kit_home.css')) + kx_scope(R('soc.css'))
 def kx_scope(css):                              # قواعد القسم تغلب أنماط الثيم العامة (بعضها !important) بلا لمس بقية البرنامج
     P = 'html:not(#kq):not(#kw) '
     def sel(m):
         out = []
         for x in m.group(1).split(','):
             x = x.strip()
-            out.append(P + x[5:] if x.startswith('html ') else P + x if x.startswith(('#kx', 'body')) else x)
+            out.append(P + x[5:] if x.startswith('html ') else P + x if x.startswith(('#kx', '#soc', 'body')) else x)
+        if not any(o.startswith(P) for o in out): return m.group(0)        # إطارات @keyframes وما شابه تبقى كما هي
         return ','.join(out) + '{' + ';'.join(d if '!important' in d or not d.strip() else d + '!important' for d in m.group(2).split(';')) + '}'
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
     return re.sub(r'([^{}]+?)\{([^{}]*)\}', lambda m: m.group(0) if m.group(1).strip().startswith('@') else sel(m), css)
 def kx_js():
-    return R('kit_home.js')
+    return R('kit_home.js') + '\n' + R('soc_engine.js') + '\n' + R('soc_ui.js') + '\n' + R('soc_ed.js')
 
 def wala_fonts():
     out = ''

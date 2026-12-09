@@ -20,13 +20,13 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   assert.strictEqual(await p.locator('#kx .kxrow').count(), 0);
   ok('الصفحة داخل غلاف البرنامج (الرأس والقائمة)، بعنوان «ماذا ستصمم اليوم؟» بخط عناوين زنها، وبحث، ولا «متابعة التصميم» قبل أي استخدام');
   // ---- بدء التصميم
-  const order = ['كارت إنجاز', 'شهادة تقدير', 'وصفة من البنك', 'كارت رأي', 'قبل وبعد', 'انتصار بعيد عن الميزان', 'حصاد الشهر', 'ستوري تفاعلي', 'آراء العملاء', 'عميل من خارج النظام', 'هوية العيادة'];
+  const order = ['مكتبة القوالب', 'كارت إنجاز', 'شهادة تقدير', 'وصفة من البنك', 'كارت رأي', 'قبل وبعد', 'انتصار بعيد عن الميزان', 'حصاد الشهر', 'ستوري تفاعلي', 'آراء العملاء', 'عميل من خارج النظام', 'هوية العيادة'];
   assert.deepStrictEqual(await txt('#kx .kxapp > span:not(.kxtile)'), order); assert.strictEqual(await p.locator('#kx .kxapp[disabled]').count(), 0);
   const bgs = await p.$$eval('#kx .kxapp .kxtile', (L) => L.map((e) => getComputedStyle(e).backgroundImage)); assert(bgs.every((x) => x.includes('gradient'))); assert(new Set(bgs).size >= 5);
-  ok('«بدء التصميم»: 11 أداة بالترتيب، كلها لها محرر، وبلاطات ملونة بتدرّجات لوحة زنها');
+  ok('«بدء التصميم»: 12 أداة (أولها «مكتبة القوالب») بالترتيب، كلها لها محرر، وبلاطات ملونة بتدرّجات لوحة زنها');
   // ---- البحث
   await p.fill('#kxq', 'وصفة'); assert.deepStrictEqual(await txt('#kx .kxapp > span:not(.kxtile)'), ['وصفة من البنك']); assert.strictEqual(await p.textContent('#kxsh2'), 'نتائج البحث');
-  await p.fill('#kxq', 'زززز'); assert(await vis('#kx .kxnone')); await p.fill('#kxq', ''); assert.strictEqual(await p.locator('#kx .kxapp').count(), 11);
+  await p.fill('#kxq', 'زززز'); assert(await vis('#kx .kxnone')); await p.fill('#kxq', ''); assert.strictEqual(await p.locator('#kx .kxapp').count(), 12);
   ok('البحث يصفّي الأدوات بالاسم والوصف، ويعرض رسالة لو مفيش نتيجة، ويرجع الكل عند المسح');
   // ---- كل أداة تفتح محررها، وتظهر في «متابعة التصميم»
   for (const t of ['card', 'cert', 'rcp', 'ba', 'nsv', 'mon', 'st', 'rev', 'pp', 'id']) {
@@ -41,14 +41,14 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   ok('كل أداة تفتح محررها داخل الغلاف وترجع بـ«كل أدوات الإبداع»، و«متابعة التصميم» تعرض آخر 4 ثم الكل، والإزالة تعمل، ولا تُحفظ بيانات عملاء');
   // ---- نافذة «إنشاء تصميم»
   await p.focus('#kx .kxnew'); await p.keyboard.press('Enter'); await p.waitForSelector('#kxov:not([hidden])');
-  assert.deepStrictEqual(await txt('#kxch .kxitem b'), ['كارت إنجاز', 'شهادة تقدير', 'وصفة من البنك', 'كارت رأي', 'قبل وبعد', 'انتصار بعيد عن الميزان', 'حصاد الشهر', 'ستوري تفاعلي', 'عميل من خارج النظام']);
+  assert.deepStrictEqual(await txt('#kxch .kxitem b'), ['مكتبة القوالب', 'كارت إنجاز', 'شهادة تقدير', 'وصفة من البنك', 'كارت رأي', 'قبل وبعد', 'انتصار بعيد عن الميزان', 'حصاد الشهر', 'ستوري تفاعلي', 'عميل من خارج النظام']);
   assert.strictEqual(await p.evaluate(() => document.activeElement.className), 'kxclose');
   for (let i = 0; i < 14; i++) await p.keyboard.press('Tab'); assert(await p.evaluate(() => !!document.activeElement.closest('.kxdlg')));
   await p.keyboard.press('Shift+Tab'); assert(await p.evaluate(() => !!document.activeElement.closest('.kxdlg')));
   await p.keyboard.press('Escape'); assert(await p.isHidden('#kxov')); assert.strictEqual(await p.evaluate(() => document.activeElement.className), 'kxnew');
   await p.click('#kx .kxnew'); await p.mouse.click(30, 450); assert(await p.isHidden('#kxov'));
   await p.click('#kx .kxnew'); await p.click('#kxch [data-v="ba"]'); await p.waitForSelector('#kx[data-tool="ba"]'); await p.click('#kx .kxbk');
-  ok('«إنشاء تصميم»: تسع أدوات بالترتيب، التركيز محبوس، Escape والضغط برّه يقفلوا ويرجع التركيز للزر، والاختيار يفتح المحرر');
+  ok('«إنشاء تصميم»: عشر أدوات بالترتيب، التركيز محبوس، Escape والضغط برّه يقفلوا ويرجع التركيز للزر، والاختيار يفتح المحرر');
   // ---- كارت رأي
   await p.click('#kx .kxapp[data-v="tst"]'); await p.waitForSelector('#kxov:not([hidden])'); assert.strictEqual(await p.textContent('#kxdt'), 'كارت رأي');
   assert(await vis('#kx .kxempty')); await p.click('#kx .kxempty .kxmain'); await p.waitForSelector('#kx[data-tool="rev"]'); await p.click('#kx .kxbk');
