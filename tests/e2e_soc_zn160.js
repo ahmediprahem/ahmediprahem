@@ -11,7 +11,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   await p.evaluate(() => { localStorage.removeItem('soc_recent'); sessionStorage.removeItem('soc_state'); });
   await p.evaluate(() => DPApp.A.kit()); await p.waitForSelector('#kx .kxtop'); await p.click('#kx .kxapp[data-v="lib"]'); await p.waitForSelector('#soc .soccard');
   const c = await p.evaluate(() => [SOC.lib.tpl.length, SOC.lib.tpl.filter((t) => t.pack === 'zn160').length, Object.keys(SOC.lib.pal).filter((k) => /^zn/.test(k)).length]);
-  assert.deepStrictEqual(c, [260, 160, 6]); ok('المكتبة فيها ٢٦٠ قالب: الـ١٠٠ القديمة + ١٦٠ من «قوالب زنها» و٦ لوحات ألوان جديدة');
+  assert.deepStrictEqual(c, [332, 160, 6]); ok('المكتبة فيها ٣٣٢ قالب: الـ١٠٠ القديمة + ١٦٠ من «قوالب زنها» (و٦ لوحات ألوان) + ٧٢ «اقتباسات زنها»');
 
   // كل الصفحات: النص داخل مكانه بخط Noto Kufi، والصور موجودة
   await p.evaluate(() => SOC.useFont('Noto Kufi'));

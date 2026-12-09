@@ -20,7 +20,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   await p.evaluate(() => DPApp.A.sedTool('text')); await p.evaluate(() => { const L = SOCED.page().L.find((l) => l.fd === 'title'); DPApp.A.sedPick(L.id); });
   const sel = '#sedpanel select[data-sedt="f"]';
   const groups = await p.$$eval(sel + ' optgroup', (G) => G.map((g) => [g.label, g.children.length])), opts = await p.$$eval(sel + ' option', (O) => O.map((o) => o.value));
-  assert.strictEqual(groups.length, 4); assert(opts.length >= 30, opts.length); ['Alexandria', 'Cairo', 'Tajawal', 'Almarai', 'Amiri', 'Aref Ruqaa', 'Lalezar'].forEach((f) => assert(opts.includes(f), f));
+  assert.strictEqual(groups.length, 5); assert(opts.length >= 30, opts.length); ['Alexandria', 'Cairo', 'Tajawal', 'Almarai', 'Amiri', 'Aref Ruqaa', 'Lalezar'].forEach((f) => assert(opts.includes(f), f));
   assert.strictEqual(hits.length, 0, 'مفيش خط اتحمّل قبل الاختيار');
   ok('قائمة الخط فيها ' + opts.length + ' خط في ' + groups.length + ' مجموعات (' + groups.map((g) => g[0]).join('، ') + ')، ومفيش تحميل قبل الاختيار');
 

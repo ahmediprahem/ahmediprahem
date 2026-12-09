@@ -32,3 +32,6 @@ document.addEventListener('input', function (e) { if (!ED || e.target.id !== 'se
 window.SOCZM = SOC_ZMEDIA;      // للاختبارات
 // 2.57 أسماء خانات «قوالب زنها ١٦٠» في لوحة النص
 SOC_FD.one = 'النص الأول'; SOC_FD.two = 'النص الثاني'; SOC_FD.brand = 'اسم العيادة';
+// 2.58 أسماء خانات «اقتباسات زنها»
+SOC_FD.big = 'الكلام الكبير'; SOC_FD.tag = 'الهاشتاج'; SOC_FD.k1 = 'سطر صغير ١'; SOC_FD.k2 = 'سطر صغير ٢'; SOC_FD.k3 = 'سطر صغير ٣'; SOC_FD.side = 'السطر الجانبي';
+SOC_FD.texture = 'ملمس الورق'; SOC_FD.paper = 'الورقة'; SOC_FD.card = 'الكرتونة'; SOC_FD.decor = 'وردة'; SOC_FD.frame = 'البرواز';
