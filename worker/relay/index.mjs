@@ -558,6 +558,7 @@ async function aiFood(req, env, db, path, body, J) {
   const route = env.AI_ROUTE === '1';
   let order = route ? String(env['AI_ORDER_' + mode.toUpperCase()] || '').split(',').map((x) => x.trim()).filter((x) => AI_PV[x]) : ['gl', 'gl'];      // بلا الموزّع: Gemini وحده بمحاولة ثانية (كما في 1.28)
   if (route && !order.length) order = AI_ORD[mode];
+  if (!route && mode === 'social') order = ['cl'].concat(order);      // 2.55: Claude أولاً لنصوص السوشيال حتى بلا الموزّع (يُحذف تلقائياً إن لم يوجد ANTHROPIC_API_KEY)
   if (bench && AI_PV[J.prov]) order = [J.prov];
   if ((mode === 'lab' || mode === 'inbody') && img) order = AI_ORD.labv.concat(order.filter((p) => !AI_ORD.labv.includes(p)));      // الصورة لطبقات الرؤية أولاً، ثم النص وحده لبقية الطبقات
   order = order.filter((p) => (!img || !AI_PV[p].txt) && (AI_PV[p].k === 'cf' ? !!(env.AI && env.AI.run) : !!env[AI_PV[p].key]));
@@ -579,7 +580,7 @@ async function aiFood(req, env, db, path, body, J) {
     if (!r.o) continue;
     await aiTick(db, p, day);
     const c = aiClean(mode, r.o, J), g = route ? aiGuard(mode, c) : '';
-    const out = Object.assign({ mode, est: true }, c, route ? { prov: p } : {}, img && AI_PV[p].k !== 'gem' ? { backup: 1 } : {});
+    const out = Object.assign({ mode, est: true }, c, route || p === 'cl' ? { prov: p } : {}, img && AI_PV[p].k !== 'gem' ? { backup: 1 } : {});
     if (!g) { if (ck && c.ok) await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', ck, Date.now() + '|' + JSON.stringify(out)); return json(out); }
     if (!best) best = out; why = g;                               // حارس الجودة رفضها: يُجرَّب المزوّد التالي، وتبقى هذه إن لم يوجد أفضل
   }
@@ -753,11 +754,12 @@ const AI_PV = {
   gql3: { k: 'oai', key: 'GROQ_API_KEY', m: 'llama-3.3-70b-versatile', u: 'https://api.groq.com/openai/v1/chat/completions' },
   cfl3: { k: 'cf', m: '@cf/meta/llama-3.3-70b-instruct-fp8-fast' },                       // 1.48 طبقات Workers AI داخل الحساب
   cfq3: { k: 'cf', m: '@cf/qwen/qwen3-30b-a3b-fp8' },
+  cl: { k: 'ant', key: 'ANTHROPIC_API_KEY', m: 'claude-opus-5-5', txt: 1 },      // 2.55 Claude (Anthropic) لكتابة نصوص السوشيال: الأول في «اكتب موضوعك» إن وُجد مفتاحه، وإلا يُتجاوز
   cf: { k: 'cf', m: '@cf/meta/llama-4-scout-17b-16e-instruct' }                           // Workers AI داخل الحساب بلا مفتاح: آخر احتياط
 };
 // الترتيب لكل نوع من قياس الدقة على 22 حالة عربية (2026-11-27): Gemini أولاً دائماً (الأدق)، ثم الأفضل في كل نوع؛ Groq ثانياً (قارب Gemini)، ثم Cloudflare (Llama 4) ممتاز في الملصقات وصور الوجبات
 // ويفشل في المكملات والأعشاب فلا يُستعمل فيها؛ وGemini Flash بطيء (~28 ث) فلا يُستعمل. يُغيَّر بلا كود: AI_ORDER_TEXT / _PHOTO / _LABEL / _STORE / _SUPP / _HERB
-const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai', 'nv', 'or'], photo: ['gl', 'groq', 'cf', 'zai'], dine: ['gl', 'groq', 'cf', 'zai'], fridge: ['gl', 'groq', 'cf', 'zai'], mealqa: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai', 'nv', 'or'], herb: ['gl', 'groq', 'zai', 'nv', 'or'], meal: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], recipe: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], social: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], lab: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], labv: ['groq', 'cf'], meds: ['gl', 'groq', 'zai', 'cf'], inbody: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], bodytx: ['goss', 'groq', 'gq20', 'gql3', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
+const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai', 'nv', 'or'], photo: ['gl', 'groq', 'cf', 'zai'], dine: ['gl', 'groq', 'cf', 'zai'], fridge: ['gl', 'groq', 'cf', 'zai'], mealqa: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai', 'nv', 'or'], herb: ['gl', 'groq', 'zai', 'nv', 'or'], meal: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], recipe: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], social: ['cl', 'gl', 'groq', 'zai', 'cf', 'nv', 'or'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], lab: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], labv: ['groq', 'cf'], meds: ['gl', 'groq', 'zai', 'cf'], inbody: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], bodytx: ['goss', 'groq', 'gq20', 'gql3', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
 export { AI_PV, AI_ORD };
 async function aiTick(db, p, day) { const k = 'ai.p.' + day + '.' + p, r = await one(db, 'SELECT v FROM kv WHERE k = ?', k); await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String((r ? +r.v || 0 : 0) + 1)); }
 export function aiJson(t) {                                          // رد نصي ← كائن: يحذف التفكير والأسوار، ويأخذ أول { إلى آخر }، ويصلح الفواصل الزائدة
@@ -800,6 +802,15 @@ async function aiCall(p, env, mode, ut, img, mime, note, ms) {
       if (!r.ok) return { st: r.status };
       const g = await r.json().catch(() => null), c0 = g && g.candidates && g.candidates[0];
       return { st: 200, o: aiJson(c0 && c0.content ? (c0.content.parts || []).filter((x) => !x.thought).map((x) => x.text || '').join('') : '') };
+    }
+    if (P.k === 'ant') {                                              // 2.55 Anthropic Messages API (fetch مباشر: المحطة ملف واحد يُلصق في Cloudflare بلا حزم)
+      if (img) return { st: 400 };
+      const mk = (fb) => fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: ctl.signal, headers: Object.assign({ 'content-type': 'application/json', 'x-api-key': env[P.key], 'anthropic-version': '2026-10-21' }, fb ? { 'anthropic-beta': 'server-side-fallback-2026-07-01' } : {}),
+        body: JSON.stringify(Object.assign({ model: env.ANTHROPIC_MODEL || P.m, max_tokens: 4000, system: prompt, output_config: { effort: 'low' }, messages: [{ role: 'user', content: (ut || '') + (note ? '\n' + note : '') + '\n\nأعد كائن JSON واحداً فقط بنفس المفاتيح، بلا أي شرح خارجه.' }] }, fb ? { fallbacks: 'default' } : {})) });
+      let r = await mk(1); if (r.status === 400) r = await mk(0);      // حساب لا يقبل الاحتياط الآلي: بدونه
+      if (!r.ok) return { st: r.status === 529 ? 429 : r.status };     // 529 = مشغول مؤقتاً
+      const g = await r.json().catch(() => null); if (!g || g.stop_reason === 'refusal') return { st: 200, o: null };
+      return { st: 200, o: aiJson((g.content || []).filter((x) => x.type === 'text').map((x) => x.text).join('')) };
     }
     const content = [{ type: 'text', text: prompt + (ut ? '\n\n' + ut : '') + (note ? '\n' + note : '') + '\n\nأعد كائن JSON واحداً فقط بنفس المفاتيح والقيم المسموحة، بلا أي شرح خارجه.' }];
     if (img && P.txt) return { st: 400 };      // مزوّد نصي فقط: لا تُرسل إليه صورة أبداً
