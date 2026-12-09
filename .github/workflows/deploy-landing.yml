@@ -40,6 +40,8 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: 3e7b8bedf393239f1f760889b3bcb758
           workingDirectory: landing
+          # Wrangler 4 لازم علشان ملف _headers يتطبّق (3.90 كان بيرفعه كملف عادي)
+          wranglerVersion: "4.172.1"
           command: deploy
 
       - name: مسح الكاش
