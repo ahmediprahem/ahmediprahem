@@ -37,7 +37,7 @@ def kx_scope(css):                              # قواعد القسم تغلب
     return re.sub(r'([^{}]+?)\{([^{}]*)\}', lambda m: m.group(0) if m.group(1).strip().startswith('@') else sel(m), css)
 def nc_scope(css):                              # 2.60 Nutrition Coffee: الثيم يفرض !important على كل <button>؛ نرفع أولوية #nc ونضيف !important لخصائص الشكل في قواعد الأزرار فقط
     P = 'html:not(#kq):not(#kw) '
-    js = ''.join(R(f) for f in ('nc_core.js', 'nc_room.js', 'nc_book.js', 'nc_board.js', 'nc_ai.js'))
+    js = ''.join(R(f) for f in ('nc_core.js', 'nc_room.js', 'nc_voice.js', 'nc_book.js', 'nc_board.js', 'nc_ai.js'))
     BC = set(c for m in re.finditer(r'<button[^>]*?class="([^"]*)"', js) for c in re.findall(r'[a-z][a-z0-9-]*', re.sub(r"'\s*\+[^+]*\+\s*'", ' ', m.group(1))))
     PROP = re.compile(r'^\s*(background(-color|-image)?|color|border(-[a-z-]+)?|box-shadow)\s*:')
     def isbtn(x):
@@ -51,7 +51,7 @@ def nc_scope(css):                              # 2.60 Nutrition Coffee: الث�
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
     return re.sub(r'([^{}]+?)\{([^{}]*)\}', lambda m: m.group(0) if m.group(1).strip().startswith('@') else sel(m), css)
 def kx_js():
-    return R('kit_home.js') + '\n' + R('soc_xel_data.js') + '\n' + R('soc_zmedia_data.js') + '\n' + R('soc_engine.js') + '\n' + R('soc_ui.js') + '\n' + R('soc_ed.js') + '\n' + R('soc_xel.js') + '\n' + R('soc_zmedia.js') + '\n' + R('nc_core.js') + '\n' + R('nc_room.js') + '\n' + R('nc_book.js') + '\n' + R('nc_board.js') + '\n' + R('nc_ai.js')
+    return R('kit_home.js') + '\n' + R('soc_xel_data.js') + '\n' + R('soc_zmedia_data.js') + '\n' + R('soc_engine.js') + '\n' + R('soc_ui.js') + '\n' + R('soc_ed.js') + '\n' + R('soc_xel.js') + '\n' + R('soc_zmedia.js') + '\n' + R('nc_core.js') + '\n' + R('nc_room.js') + '\n' + R('nc_voice.js') + '\n' + R('nc_book.js') + '\n' + R('nc_board.js') + '\n' + R('nc_ai.js')
 
 def wala_fonts():
     out = ''

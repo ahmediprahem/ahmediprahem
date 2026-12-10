@@ -3,3 +3,4 @@
 - tesseract.js-core 6.1.2 (tesseract-core-simd-lstm.wasm.js, tesseract-core-lstm.wasm.js) — Apache-2.0 (Tesseract OCR)
 - eng.traineddata.gz (tessdata 4.0.0_best_int عبر @tesseract.js-data/eng) — Apache-2.0 — https://github.com/tesseract-ocr/tessdata
 - pdf.js 3.11.174 (pdf.min.js, pdf.worker.min.js) — Apache-2.0 — https://github.com/mozilla/pdf.js
+- livekit-client 2.26.3 (livekit-client.umd.js) — Apache-2.0 — https://github.com/livekit/client-sdk-js — 2.61: صوت Nutrition Coffee عبر LiveKit Cloud، يُحمَّل فقط لما الخادم يكون مضبوط عليه (src/nc_voice.js)

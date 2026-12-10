@@ -2048,6 +2048,13 @@
   • المهارتان: .agents/skills/human-centered-design-mastery و.agents/skills/visual-design-mastery (روابط في .claude/skills).
   • الملفات: src/flow246.js، src/flow246.css (تغليف للدوال القائمة، والمحرك بقرار «الخطة = التوزيع»). اختبار: tests/e2e_flow246.js (20)، وحُدّثت 12 اختباراً قديماً على المسار الجديد.
 
+الإصدار 2.61 — صوت Nutrition Coffee: LiveKit Cloud وTURN من Cloudflare بحد استهلاك (2026-12-10، طلب المالك)
+  - الغرفة بتختار طريقة صوت واحدة للكل: LiveKit Cloud (لو مفاتيحه على الخادم والحصة لسه فيها، لحد ٢٠ متكلم) أو اتصال مباشر ومعاه TURN من Cloudflare Realtime للشبكات المقفولة، أو STUN بس من غير مفاتيح. الكتاب والسبورة مش معتمدين على الصوت.
+  - المفاتيح على الخادم بس: رمز LiveKit (HS256) بهوية الحاضر وصلاحية المايك، ومنع الكلام من المضيف بيتطبق على LiveKit نفسه (UpdateParticipant)، وإنهاء الجلسة بيقفل غرفته. بيانات TURN قصيرة العمر (٤ ساعات).
+  - حد من التطبيق: عدّاد دقائق LiveKit كل دقيقة (الافتراضي ٤٥٠٠ من ٥٠٠٠) وبايتات TURN من getStats (الافتراضي ٩٠٠ من ١٠٠٠ جيجا)، وبعده الغرف الجديدة بترجع للمباشر. الاستهلاك: GET /api/nc/use.
+  - اختبار إجبار TURN: ?ncrelay=1 وncVoDiag(). الإعداد خطوة بخطوة: docs/nc_voice_setup_AR.md.
+  - الملفات: src/nc_voice.js، worker/site/nc_do.mjs، static/vendor/livekit-client.umd.js (2.26.3، Apache-2.0)، و_headers (wss://*.livekit.cloud). اختبار: tests/test_nc_voice.mjs (٣).
+
 الإصدار 2.60 — Nutrition Coffee: صالون علمي صوتي (2026-12-10، طلب المالك «NUTRITION COFFEE — ZENHA»)
   - البحث أولاً: design-research/NUTRITION_COFFEE_REFERENCES.md (Gather، LiveKit Agents UI، Readwise Reader، tldraw، Miro، Granola، بلقطات في refs/)، ونظام التصميم في NUTRITION_COFFEE_DESIGN_SYSTEM.md، والفحص في NUTRITION_COFFEE_DESIGN_QA.md.
   - الصالون: طاولات حية بمقاعد الحاضرين، جلسات قادمة، مجتمعات، نادي الكتاب، استكمال آخر جلسة. إنشاء غرفة على ٦ خطوات بمعاينة فورية.

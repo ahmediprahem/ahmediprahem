@@ -7,10 +7,43 @@
 const J = (o, s = 200, h) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, h || {}) });
 const now = () => Date.now();
 const rid = (n = 12) => { const a = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const b of a) s += 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]; return s; };
-export const NC = { maxBook: 40 * 1024 * 1024, chunk: 1024 * 1024, maxPeers: 24, maxSpeakers: 8, chatKeep: 400, elMax: 6000, hlMax: 3000, msgMax: 90000, txtMax: 2000 };
+export const NC = { maxBook: 40 * 1024 * 1024, chunk: 1024 * 1024, maxPeers: 24, maxSpeakers: 8, maxSpeakersLk: 20, chatKeep: 400, elMax: 6000, hlMax: 3000, msgMax: 90000, txtMax: 2000 };
 const COLORS = ['#287E91', '#E0785A', '#7B6CD9', '#2F9E6E', '#D9A13B', '#C2577E', '#3E7CC9', '#8A6B4E'];
 const TYPES = ['book', 'journal', 'case', 'open'], AUD = ['all', 'pro', 'students'], PRIV = ['public', 'invite'], PERM = ['all', 'host'];
 const COMM = ['clinical', 'sports', 'pediatric', 'weight', 'research', 'community', 'general'];
+// ---------- 2.61 الصوت: LiveKit Cloud (SFU) لو مضبوط، وإلا WebRTC مباشر مع TURN من Cloudflare Realtime، وحد استهلاك من التطبيق قبل نفاد الحصة المجانية
+// المتغيرات (على Worker ‏hessanu، والسري منها secret): LIVEKIT_URL (wss://….livekit.cloud) وLIVEKIT_API_KEY وLIVEKIT_API_SECRET؛ CF_TURN_KEY_ID وCF_TURN_TOKEN؛
+// حدود اختيارية: NC_LK_MIN_CAP (دقائق مشارك/شهر، الافتراضي ٤٥٠٠ من ٥٠٠٠ المجانية) وNC_TURN_GB_CAP (جيجا/شهر، الافتراضي ٩٠٠ من ١٠٠٠). NC_ICE_JSON بديل يدوي لخوادم ICE (تجارب أو TURN خاص).
+const STUN = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
+const lkOn = (env) => !!(env.LIVEKIT_URL && env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET);
+const month = () => new Date().toISOString().slice(0, 7);
+const num = (v, d) => (v === undefined || v === null || String(v).trim() === '' || isNaN(+v) ? d : Math.max(0, +v));      // «0» = إيقاف الخدمة، مش القيمة الافتراضية
+const lkCap = (env) => num(env.NC_LK_MIN_CAP, 4500), turnCap = (env) => num(env.NC_TURN_GB_CAP, 900) * 1e9;
+const b64u = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const te = new TextEncoder();
+export async function lkJwt(env, claims, ttl) {                    // رمز LiveKit (JWT HS256) يُوقّع هنا فقط؛ السر لا يغادر الخادم
+  const t = Math.floor(now() / 1000), h = b64u(te.encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))), p = b64u(te.encode(JSON.stringify(Object.assign({ iss: env.LIVEKIT_API_KEY, nbf: t - 10, exp: t + (ttl || 600) }, claims))));
+  const k = await crypto.subtle.importKey('raw', te.encode(env.LIVEKIT_API_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return h + '.' + p + '.' + b64u(await crypto.subtle.sign('HMAC', k, te.encode(h + '.' + p)));
+}
+export async function lkCall(env, method, body) {                   // واجهة إدارة الغرف (Twirp): تحديث صلاحية الكلام، طرد، إنهاء
+  if (!lkOn(env)) return null;
+  try {
+    const tok = await lkJwt(env, { video: { room: body.room, roomAdmin: true, roomCreate: true } }, 120), base = String(env.LIVEKIT_URL).replace(/^ws/, 'http').replace(/\/+$/, '');
+    const r = await fetch(base + '/twirp/livekit.RoomService/' + method, { method: 'POST', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    return r.ok ? await r.json().catch(() => ({})) : null;
+  } catch (e) { return null; }
+}
+export async function iceFor(env, useTurn) {                        // خوادم ICE للمتصفح: يدوية، أو بيانات TURN قصيرة العمر من Cloudflare، أو STUN فقط
+  if (env.NC_ICE_JSON) { try { const a = JSON.parse(env.NC_ICE_JSON); if (Array.isArray(a) && a.length) return { ice: a, turn: true }; } catch (e) { /* */ } }
+  if (useTurn && env.CF_TURN_KEY_ID && env.CF_TURN_TOKEN) {
+    try {
+      const r = await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/' + encodeURIComponent(env.CF_TURN_KEY_ID) + '/credentials/generate-ice-servers', { method: 'POST', headers: { authorization: 'Bearer ' + env.CF_TURN_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify({ ttl: 14400 }) });
+      if (r.ok) { const j = await r.json(); const a = Array.isArray(j.iceServers) ? j.iceServers : j.iceServers ? [j.iceServers] : []; if (a.length) return { ice: a, turn: true }; }
+    } catch (e) { /* يرجع لـ STUN */ }
+  }
+  return { ice: STUN, turn: false };
+}
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 export function normRoom(o) {                                        // بيانات الغرفة من نموذج الإنشاء ← نسخة منقّاة (أو null بسبب)
   o = o && typeof o === 'object' ? o : {}; const p = o.perms && typeof o.perms === 'object' ? o.perms : {};
@@ -24,7 +57,7 @@ export function normRoom(o) {                                        // بيان
 const pub = (m, n, spk) => ({ id: m.id, title: m.title, topic: m.topic, type: m.type, aud: m.aud, priv: m.priv, comm: m.comm, starts: m.starts, dur: m.dur, book: m.book, hasBook: !!m.hasBook, host: m.hostName, hostColor: m.hostColor, created: m.created, n: n || 0, spk: spk || [], live: (n || 0) > 0, ended: !!m.ended });
 
 export class NcLobby {
-  constructor(state, env) { this.s = state; this.env = env; this.sql = state.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS rooms (id TEXT PRIMARY KEY, j TEXT NOT NULL, host TEXT NOT NULL, priv TEXT, n INTEGER DEFAULT 0, spk TEXT DEFAULT \'[]\', seen INTEGER DEFAULT 0, created INTEGER)'); }
+  constructor(state, env) { this.s = state; this.env = env; this.sql = state.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS use (k TEXT PRIMARY KEY, n REAL DEFAULT 0)'); this.sql.exec('CREATE TABLE IF NOT EXISTS rooms (id TEXT PRIMARY KEY, j TEXT NOT NULL, host TEXT NOT NULL, priv TEXT, n INTEGER DEFAULT 0, spk TEXT DEFAULT \'[]\', seen INTEGER DEFAULT 0, created INTEGER)'); }
   async fetch(req) {
     const u = new URL(req.url), em = req.headers.get('x-nc-email') || '';
     if (u.pathname === '/list') {
@@ -34,6 +67,8 @@ export class NcLobby {
     }
     if (u.pathname === '/put' && req.method === 'POST') { const m = await req.json(); this.sql.exec('INSERT INTO rooms (id, j, host, priv, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET j = excluded.j, priv = excluded.priv', m.id, JSON.stringify(m), m.host, m.priv, m.created); return J({ ok: true }); }
     if (u.pathname === '/live' && req.method === 'POST') { const x = await req.json(); this.sql.exec('UPDATE rooms SET n = ?, spk = ?, seen = ? WHERE id = ?', x.n | 0, JSON.stringify((x.spk || []).slice(0, 6)), now(), x.id); return J({ ok: true }); }
+    if (u.pathname === '/use') { const m = month(), g = (k) => { const r = this.sql.exec('SELECT n FROM use WHERE k = ?', k + ':' + m).toArray()[0]; return r ? r.n : 0; }; return J({ ok: true, month: m, lk: g('lk'), turn: g('turn') }); }
+    if (u.pathname === '/use/add' && req.method === 'POST') { const x = await req.json(); if (!['lk', 'turn'].includes(x.k) || !(+x.n > 0)) return J({ ok: false }, 400); this.sql.exec('INSERT INTO use (k, n) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET n = use.n + excluded.n', x.k + ':' + month(), +x.n); return J({ ok: true }); }
     if (u.pathname === '/del' && req.method === 'POST') { const x = await req.json(); this.sql.exec('DELETE FROM rooms WHERE id = ?', x.id); return J({ ok: true }); }
     return J({ ok: false }, 404);
   }
@@ -51,6 +86,13 @@ export class NcRoom {
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) { /* مقطوع */ } }
   cast(o, except) { const s = JSON.stringify(o); for (const w of this.s.getWebSockets()) { if (w === except) continue; try { w.send(s); } catch (e) { /* مقطوع */ } } }
   async lobby(path, body) { try { const st = this.env.NC_LOBBY.get(this.env.NC_LOBBY.idFromName('lobby')); await st.fetch('https://nc' + path, { method: 'POST', body: JSON.stringify(body) }); } catch (e) { /* الدليل ثانوي */ } }
+  async usage() { try { const st = this.env.NC_LOBBY.get(this.env.NC_LOBBY.idFromName('lobby')); return await (await st.fetch('https://nc/use')).json(); } catch (e) { return { lk: 0, turn: 0 }; } }
+  lkRoom() { const m = this.kv('meta'); return 'nc-' + (m ? m.id : 'x'); }
+  async lkPerm(p) { if (this.kv('via') !== 'lk') return; const sp = this.can(p, 'speak'); await lkCall(this.env, 'UpdateParticipant', { room: this.lkRoom(), identity: p.id, permission: { canSubscribe: true, canPublish: sp, canPublishData: false, canPublishSources: sp ? ['MICROPHONE'] : [] } }); }
+  async alarm() {                                                     // عدّاد دقائق LiveKit: كل دقيقة يُضاف عدد المتصلين بالصوت فعلاً
+    const n = this.peers().filter((p) => p.av === 'lk').length; if (!n) return;
+    await this.lobby('/use/add', { k: 'lk', n }); await this.s.storage.setAlarm(now() + 60000);
+  }
   async report(ex) { const P = this.peers(ex), m = this.kv('meta'); if (!m) return; await this.lobby('/live', { id: m.id, n: new Set(P.map((p) => p.em)).size, spk: P.filter((p) => p.mic).map((p) => p.name).slice(0, 6) }); }
   rows(t) { return this.sql.exec('SELECT v FROM ' + t + ' ORDER BY seq').toArray().map((r) => { const o = JSON.parse(r.v); delete o.em; return o; }); }      // البريد لا يغادر الخادم أبداً
   isHost(a) { const m = this.kv('meta'); return !!(m && (a.em === m.host || (this.kv('cohosts') || []).includes(a.em))); }
@@ -75,7 +117,17 @@ export class NcRoom {
       this.sql.exec('DELETE FROM hl'); const name2 = clean(u.searchParams.get('name') || m.book || 'الكتاب', 120); Object.assign(m, { hasBook: 1, book: name2, bookSize: buf.length, bookAt: now() }); this.kv('meta', m); await this.lobby('/put', m);
       this.cast({ t: 'book', name: name2, at: m.bookAt, size: buf.length }); return J({ ok: true, size: buf.length });
     }
-    if (u.pathname === '/end' && req.method === 'POST') { if (em !== m.host) return J({ ok: false }, 403); m.ended = now(); this.kv('meta', m); await this.lobby('/put', m); this.cast({ t: 'ended' }); for (const w of this.s.getWebSockets()) try { w.close(4000, 'ended'); } catch (e) { /* */ } return J({ ok: true }); }
+    if (u.pathname === '/av' && req.method === 'GET') {               // طريقة الصوت لهذه الغرفة (واحدة للكل): LiveKit أو مباشر بـ TURN
+      const pid = u.searchParams.get('pid') || '', ws = this.s.getWebSockets().find((w) => { const p = w.deserializeAttachment(); return p && p.id === pid && p.em === em; }); if (!ws) return J({ ok: false, code: 'pid', error: 'ادخل الغرفة الأول' }, 403);
+      const a = ws.deserializeAttachment(), others = this.peers(ws).length, use = await this.usage();
+      let via = this.kv('via'); if (!via || !others) { via = lkOn(this.env) && use.lk < lkCap(this.env) ? 'lk' : 'mesh'; this.kv('via', via); }
+      if (via === 'lk' && lkOn(this.env)) {
+        const sp = this.can(a, 'speak'), token = await lkJwt(this.env, { sub: a.id, name: a.name, video: { room: this.lkRoom(), roomJoin: true, canSubscribe: true, canPublish: sp, canPublishData: false, canPublishSources: sp ? ['microphone'] : [], canUpdateOwnMetadata: false } }, 6 * 3600);
+        return J({ ok: true, via: 'lk', url: this.env.LIVEKIT_URL, token, left: Math.max(0, lkCap(this.env) - use.lk) });
+      }
+      const ic = await iceFor(this.env, use.turn < turnCap(this.env)); return J({ ok: true, via: 'mesh', ice: ic.ice, turn: ic.turn });
+    }
+    if (u.pathname === '/end' && req.method === 'POST') { if (em !== m.host) return J({ ok: false }, 403); if (this.kv('via') === 'lk') await lkCall(this.env, 'DeleteRoom', { room: this.lkRoom() }); m.ended = now(); this.kv('meta', m); await this.lobby('/put', m); this.cast({ t: 'ended' }); for (const w of this.s.getWebSockets()) try { w.close(4000, 'ended'); } catch (e) { /* */ } return J({ ok: true }); }
     if (u.pathname === '/ws') {
       if (req.headers.get('upgrade') !== 'websocket') return J({ ok: false, error: 'websocket' }, 426);
       if (m.ended) return J({ ok: false, code: 'ended', error: 'الجلسة انتهت' }, 410);
@@ -99,9 +151,15 @@ export class NcRoom {
       case 'sel': return this.cast({ t: 'sel', id: pid, ids: (Array.isArray(x.ids) ? x.ids : []).slice(0, 60).map(String) }, ws);
       case 'pres': {                                                     // حالة الحاضر: المايك واليد والوضع والصفحة والكلام
         if (x.mic && !this.can(a, 'speak')) x.mic = false;
-        const speakers = this.peers().filter((p) => p.mic && p.id !== pid).length; if (x.mic && !a.mic && speakers >= NC.maxSpeakers) { this.send(ws, { t: 'err', code: 'speakers', error: 'وصلنا لأقصى عدد متحدثين (٨). ارفع إيدك وانتظر دورك.' }); x.mic = false; }
+        const mx = this.kv('via') === 'lk' ? NC.maxSpeakersLk : NC.maxSpeakers, speakers = this.peers().filter((p) => p.mic && p.id !== pid).length; if (x.mic && !a.mic && speakers >= mx) { this.send(ws, { t: 'err', code: 'speakers', error: 'وصلنا لأقصى عدد متحدثين (' + mx + '). ارفع إيدك وانتظر دورك.' }); x.mic = false; }
         Object.assign(a, { mic: !!x.mic, hand: !!x.hand, mode: clean(x.mode, 10), page: x.page | 0 }); ws.serializeAttachment(a);
         this.cast({ t: 'pres', id: pid, mic: a.mic, hand: a.hand, mode: a.mode, page: a.page }); if ('mic' in x) await this.report(); return;
+      }
+      case 'av': {                                                       // المتصفح اتصل بصوت LiveKit (للعدّاد) أو فصل
+        a.av = x.via === 'lk' && x.on ? 'lk' : ''; ws.serializeAttachment(a); if (a.av === 'lk' && !(await this.s.storage.getAlarm())) await this.s.storage.setAlarm(now() + 60000); return;
+      }
+      case 'avuse': {                                                    // بايتات وصلت المتصفح عبر TURN (من getStats) — لحد الاستهلاك الشهري
+        const t = now(); if (t - (a.useT || 0) < 20000) return; a.useT = t; ws.serializeAttachment(a); const b = Math.max(0, Math.min(+x.b || 0, 3e8)); if (b > 0) await this.lobby('/use/add', { k: 'turn', n: Math.round(b * 1.1) }); return;
       }
       case 'talk': return this.cast({ t: 'talk', id: pid, v: Math.max(0, Math.min(1, +x.v || 0)) }, ws);   // مستوى الصوت للمؤثر البصري
       case 'sig': { const to = this.s.getWebSockets().find((w) => { const p = w.deserializeAttachment(); return p && p.id === x.to; }); if (to) this.send(to, { t: 'sig', from: pid, d: x.d }); return; }
@@ -139,7 +197,7 @@ export class NcRoom {
         if (!this.isHost(a)) return; const tw = this.s.getWebSockets().find((w) => { const p = w.deserializeAttachment(); return p && p.id === x.id; }); if (!tw) return; const tp = tw.deserializeAttachment();
         const g = this.kv('grants') || []; if (x.speak && !g.includes(tp.em)) g.push(tp.em); if (x.speak === false) { g.splice(g.indexOf(tp.em) >>> 0, g.includes(tp.em) ? 1 : 0); tp.mic = false; tp.hand = false; tw.serializeAttachment(tp); } this.kv('grants', g);
         if (x.speak) { tp.hand = false; tw.serializeAttachment(tp); }
-        this.send(tw, { t: 'grant', speak: !!x.speak }); return this.cast({ t: 'pres', id: tp.id, mic: tp.mic, hand: tp.hand, mode: tp.mode, page: tp.page, canSpeak: !!x.speak });
+        this.send(tw, { t: 'grant', speak: !!x.speak }); await this.lkPerm(tp); return this.cast({ t: 'pres', id: tp.id, mic: tp.mic, hand: tp.hand, mode: tp.mode, page: tp.page, canSpeak: !!x.speak });
       }
       case 'consent': {                                                  // موافقة كل حاضر على الملاحظات الذكية قبل أي تفريغ
         const c = this.kv('consent') || []; const has = c.includes(pid); if (x.on && !has) c.push(pid); if (!x.on && has) c.splice(c.indexOf(pid), 1); this.kv('consent', c); return this.cast({ t: 'consent', ids: c });
@@ -162,6 +220,8 @@ export class NcRoom {
     const a = ws.deserializeAttachment(); if (!a) return; try { ws.close(1000, 'bye'); } catch (e) { /* */ }
     this.cast({ t: 'leave', id: a.id }, ws); const st = this.kv('state'); if (st && st.presenter === a.id) { st.presenter = ''; st.follow = 0; this.kv('state', st); this.cast({ t: 'st', state: st }, ws); }
     const c = this.kv('consent') || []; if (c.includes(a.id)) { c.splice(c.indexOf(a.id), 1); this.kv('consent', c); }
+    if (a.av === 'lk') await lkCall(this.env, 'RemoveParticipant', { room: this.lkRoom(), identity: a.id });
+    if (!this.peers(ws).length) this.kv('via', '');
     await this.report(ws);
   }
 }
@@ -172,6 +232,9 @@ export async function ncApi(req, env, url, who, displayName) {
   const p = url.pathname.replace(/^\/api\/nc/, ''), H = { 'x-nc-email': who.email, 'x-nc-name': displayName };
   const lobby = env.NC_LOBBY.get(env.NC_LOBBY.idFromName('lobby'));
   if (p === '/me') return J({ ok: true, email: who.email, name: displayName });
+  if (p === '/use' && req.method === 'GET') {                       // استهلاك الشهر من الصوت مقابل الحدود (أرقام بس، من غير أي بيانات حاضرين)
+    const u = await (await lobby.fetch('https://nc/use')).json(); return J({ ok: true, month: u.month, lk: { on: lkOn(env), min: Math.round(u.lk), cap: lkCap(env) }, turn: { on: !!(env.CF_TURN_KEY_ID && env.CF_TURN_TOKEN), gb: +(u.turn / 1e9).toFixed(3), mb: +(u.turn / 1e6).toFixed(2), cap: turnCap(env) / 1e9 } });
+  }
   if (p === '/rooms' && req.method === 'GET') return lobby.fetch('https://nc/list', { headers: H });
   if (p === '/rooms' && req.method === 'POST') {
     let o; try { o = JSON.parse((await req.text()).slice(0, 8000)); } catch (e) { return J({ ok: false, code: 'json' }, 400); }
@@ -181,7 +244,7 @@ export async function ncApi(req, env, url, who, displayName) {
     await lobby.fetch('https://nc/put', { method: 'POST', body: JSON.stringify(m) });
     return J({ ok: true, id, key: m.key });
   }
-  const mm = /^\/room\/([a-z0-9]{10})\/(info|ws|book|end)$/.exec(p); if (!mm) return J({ ok: false, code: 'path' }, 404);
+  const mm = /^\/room\/([a-z0-9]{10})\/(info|ws|book|end|av)$/.exec(p); if (!mm) return J({ ok: false, code: 'path' }, 404);
   const room = env.NC_ROOM.get(env.NC_ROOM.idFromName(mm[1])), fwd = new URL('https://nc/' + mm[2]); fwd.search = url.search;
   return room.fetch(new Request(fwd, { method: req.method, headers: Object.assign({}, H, req.headers.get('upgrade') ? { upgrade: req.headers.get('upgrade') } : {}), body: req.method === 'PUT' || req.method === 'POST' ? req.body : undefined }));
 }

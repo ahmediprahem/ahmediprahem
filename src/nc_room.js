@@ -1,18 +1,18 @@
 // ================= 2.60 Nutrition Coffee — الغرفة: الاتصال اللحظي والحضور والصوت والمحادثة والتبديل بين الكتاب والسبورة والخلاصة
-// الصوت: WebRTC مباشر بين المتصفحات (Mesh، حتى ٨ متحدثين) والإشارات عبر WebSocket الغرفة. لا خادم وسائط ولا مفاتيح.
+// الصوت (2.61، src/nc_voice.js): LiveKit Cloud لو مضبوط على الخادم، وإلا WebRTC مباشر (Mesh، حتى ٨ متحدثين) بإشارات عبر WebSocket الغرفة ومعه TURN من Cloudflare لو مضبوط.
 // التصور الصوتي محلي: AnalyserNode على كل صوت (المحلي والبعيد) — لا يمر أي صوت عبر الخادم.
 var NR = null;                                                         // حالة الغرفة الحالية
 var NC_ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
 function ncRoomOpen(id, key) {
   ncRoomLeave(1); clearInterval(NCX.poll); NCX.view = 'room'; NCX.root.className = 'inroom';
   NR = { id: id, key: key, ws: null, me: null, room: null, peers: {}, state: {}, els: {}, hls: {}, chat: [], notes: [], consent: [], seq: 0, tries: 0, alive: 1, side: innerWidth > 1100 ? 'chat' : '', unread: 0,
-    pcs: {}, mic: null, micOn: false, hand: false, an: {}, lvl: {}, talkT: 0, raf: 0, mode: '', page: 1, follow: true, joinedAt: Date.now(), q: [] };
+    pcs: {}, via: '', ice: NC_ICE, turn: false, sigq: [], lk: null, mic: null, micOn: false, hand: false, an: {}, lvl: {}, talkT: 0, raf: 0, mode: '', page: 1, follow: true, joinedAt: Date.now(), q: [] };
   NCX.root.innerHTML = '<div class="nroom"><div class="nlobby" style="grid-column:1/-1;grid-row:1/-1"><div><div class="ring"></div><h2 style="font-family:var(--nc-head)">بندخلك الغرفة…</h2><p style="opacity:.7;margin-top:6px">بنجهز الصوت والكتاب والسبورة</p></div></div></div><div class="ntoasts" aria-live="polite"></div>';
   ncConnect();
 }
 function ncRoomLeave(silent) {
   if (!NR) return; var r = NR; NR = null; r.alive = 0; cancelAnimationFrame(r.raf);
-  try { if (r.ws) r.ws.close(1000); } catch (e) { /* */ } Object.keys(r.pcs).forEach(function (k) { try { r.pcs[k].pc.close(); } catch (e) { /* */ } });
+  if (typeof ncVoStop === 'function') ncVoStop(r); try { if (r.ws) r.ws.close(1000); } catch (e) { /* */ } Object.keys(r.pcs).forEach(function (k) { try { r.pcs[k].pc.close(); } catch (e) { /* */ } });
   if (r.mic) r.mic.getTracks().forEach(function (t) { t.stop(); }); if (r.ac) try { r.ac.close(); } catch (e) { /* */ } if (r.sr) try { r.sr.abort(); } catch (e) { /* */ }
   if (typeof ncBookDestroy === 'function') ncBookDestroy(); if (typeof ncBoardDestroy === 'function') ncBoardDestroy();
   if (r.room) ncLS('last', { id: r.id, key: r.key, title: r.room.title, host: r.room.host, at: Date.now(), mode: r.mode, page: r.page, pages: r.pages || 0 });
@@ -40,14 +40,15 @@ function ncOn(x) {
   var r = NR;
   switch (x.t) {
     case 'init': {
-      var first = !r.me; r.me = x.me; r.room = x.room; r.state = x.state || {}; r.seq = x.seq; r.consent = x.consent || []; r.chat = x.chat || []; r.notes = x.notes || [];
+      var first = !r.me, prevId = r.me ? r.me.id : ''; r.me = x.me; r.room = x.room; r.state = x.state || {}; r.seq = x.seq; r.consent = x.consent || []; r.chat = x.chat || []; r.notes = x.notes || [];
       var old = r.peers; r.peers = {}; x.peers.forEach(function (p) { r.peers[p.id] = p; }); r.peers[r.me.id] = r.me;
       r.els = {}; x.els.forEach(function (e) { r.els[e.id] = e; }); r.hls = {}; x.hls.forEach(function (h) { r.hls[h.id] = h; });
       Object.keys(r.pcs).forEach(function (k) { if (!r.peers[k]) ncPcClose(k); }); Object.keys(old).forEach(function (k) { if (!r.peers[k] && r.pcs[k]) ncPcClose(k); });
       var c = ncLS('comms') || {}; if (first) { c[r.room.comm] = (c[r.room.comm] || 0) + 1; ncLS('comms', c); }
       if (first) ncRoomRender(); else { ncPeopleUi(); ncSideUi(); if (typeof ncBoardSync === 'function') ncBoardSync(); if (typeof ncBookHls === 'function') ncBookHls(); }
       ncSetMode(r.state.mode || (r.room.hasBook || r.room.type === 'book' || r.room.type === 'journal' ? 'book' : 'board'), 1); ncConnUi(); if (!first && r.micOn) ncSend({ t: 'pres', mic: true, hand: r.hand, mode: r.mode, page: r.page }); else ncSend({ t: 'pres', mic: false, hand: false, mode: r.mode, page: r.page });
-      Object.keys(r.peers).forEach(function (k) { if (k !== r.me.id) ncPcEnsure(k); }); while (r.q.length) ncSend(r.q.shift());
+      if (!first && r.via === 'lk' && prevId !== r.me.id) { var lk0 = r.lk; r.lk = null; r.lkPub = null; if (lk0) try { lk0.disconnect(); } catch (e) { /* */ } r.via = ''; }      // هوية LiveKit = رقم الحاضر، واتغير مع إعادة الاتصال
+      if (first || !r.via) ncVoInit(); else if (r.via === 'mesh') Object.keys(r.peers).forEach(function (k) { if (k !== r.me.id) ncPcEnsure(k); }); else if (r.lk) ncSend({ t: 'av', via: 'lk', on: 1 }); while (r.q.length) ncSend(r.q.shift());
       if (!first) ncToast('رجع الاتصال وكل حاجة اتزامنت', 'ok'); return;
     }
     case 'pong': r.pong = Date.now(); r.rtt = Date.now() - x.ts; return ncConnUi();
@@ -128,8 +129,8 @@ function ncRing(c, v, col, mic) {                                      // حلق
 function ncAnalyse(id, stream) { var r = NR; try { r.ac = r.ac || new (window.AudioContext || window.webkitAudioContext)(); if (r.ac.state === 'suspended') r.ac.resume(); var s = r.ac.createMediaStreamSource(stream), n = r.ac.createAnalyser(); n.fftSize = 512; s.connect(n); r.an[id] = { node: n, buf: new Float32Array(n.fftSize), src: s }; } catch (e) { /* المتصفح لا يدعم: يبقى مؤشر «talk» من الخادم */ } }
 // ---------- الصوت: WebRTC مباشر (Perfect negotiation)
 function ncPcEnsure(id) {
-  var r = NR; if (!r || r.pcs[id] || id === r.me.id) return r && r.pcs[id];
-  var pc = new RTCPeerConnection({ iceServers: NC_ICE }), o = { pc: pc, polite: r.me.id > id, making: false, ignore: false, audio: null }; r.pcs[id] = o;
+  var r = NR; if (!r || r.pcs[id] || id === r.me.id) return r && r.pcs[id]; if (r.via !== 'mesh') return null;
+  var pc = new RTCPeerConnection(ncRelayOnly() ? { iceServers: r.ice, iceTransportPolicy: 'relay' } : { iceServers: r.ice }), o = { pc: pc, polite: r.me.id > id, making: false, ignore: false, audio: null }; r.pcs[id] = o;
   pc.addTransceiver('audio', { direction: 'sendrecv' });
   if (r.mic && r.micOn) { var tr = r.mic.getAudioTracks()[0]; pc.getTransceivers()[0].sender.replaceTrack(tr); }
   pc.onnegotiationneeded = function () { o.making = true; pc.setLocalDescription().then(function () { ncSend({ t: 'sig', to: id, d: { desc: pc.localDescription } }); })['catch'](function () { /* */ }).then(function () { o.making = false; }); };
@@ -139,19 +140,19 @@ function ncPcEnsure(id) {
   return o;
 }
 function ncSig(from, d) {
-  var r = NR, o = ncPcEnsure(from); if (!o) return; var pc = o.pc;
+  var r = NR; if (!r) return; if (!r.via) { r.sigq.push([from, d]); return; } var o = ncPcEnsure(from); if (!o) return; var pc = o.pc;
   if (d.desc) { var col = d.desc.type === 'offer' && (o.making || pc.signalingState !== 'stable'); o.ignore = !o.polite && col; if (o.ignore) return;
     pc.setRemoteDescription(d.desc).then(function () { if (d.desc.type === 'offer') return pc.setLocalDescription().then(function () { ncSend({ t: 'sig', to: from, d: { desc: pc.localDescription } }); }); })['catch'](function () { /* */ }); }
   else if (d.cand) pc.addIceCandidate(d.cand)['catch'](function () { if (!o.ignore) { /* */ } });
 }
 function ncPcClose(id) { var r = NR, o = r && r.pcs[id]; if (!o) return; try { o.pc.close(); } catch (e) { /* */ } if (o.audio) o.audio.srcObject = null; delete r.pcs[id]; if (r.an[id]) { try { r.an[id].src.disconnect(); } catch (e) { /* */ } delete r.an[id]; } }
-function ncAudioBlocked() { if (NR && !NR._ab) { NR._ab = 1; ncToast('المتصفح وقف الصوت لحد ما تتفاعل', '', ['شغّل الصوت', function () { Object.keys(NR.pcs).forEach(function (k) { var a = NR.pcs[k].audio; if (a) a.play(); }); if (NR.ac) NR.ac.resume(); NR._ab = 0; }]); } }
+function ncAudioBlocked() { if (NR && !NR._ab) { NR._ab = 1; ncToast('المتصفح وقف الصوت لحد ما تتفاعل', '', ['شغّل الصوت', function () { Object.keys(NR.pcs).forEach(function (k) { var a = NR.pcs[k].audio; if (a) a.play(); }); if (NR.lk) NR.lk.startAudio(); if (NR.ac) NR.ac.resume(); NR._ab = 0; }]); } }
 function ncMic(on) {
   var r = NR; if (!r) return;
   if (on && !r.me.canSpeak && !r.me.host) { ncToast('الكلام في الغرفة دي بإذن المضيف — ارفع إيدك', '', ['ارفع إيدي', function () { NCA.hand(); }]); return; }
   var apply = function () { var tr = on && r.mic ? r.mic.getAudioTracks()[0] : null; if (r.mic) r.mic.getAudioTracks().forEach(function (t) { t.enabled = !!on; });
     Object.keys(r.pcs).forEach(function (k) { var tc = r.pcs[k].pc.getTransceivers()[0]; if (tc && tc.sender) tc.sender.replaceTrack(tr); });
-    r.micOn = !!on; if (on) r.hand = false; ncSend({ t: 'pres', mic: r.micOn, hand: r.hand, mode: r.mode, page: r.page }); r.peers[r.me.id].mic = r.micOn; ncDockUi(); ncPeopleUi(); if (typeof ncSrUpdate === 'function') ncSrUpdate(); };
+    r.micOn = !!on; if (r.lk && typeof ncLkMic === 'function') ncLkMic(!!on); if (on) r.hand = false; ncSend({ t: 'pres', mic: r.micOn, hand: r.hand, mode: r.mode, page: r.page }); r.peers[r.me.id].mic = r.micOn; ncDockUi(); ncPeopleUi(); if (typeof ncSrUpdate === 'function') ncSrUpdate(); };
   if (on && !r.mic) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return ncToast('المتصفح ده مش بيدعم المايك. جرّب Chrome أو Safari حديث.', 'err');
     var b = NCX.root.querySelector('#ncmic'); if (b) b.innerHTML = '<span class="nthink"><i><b></b><b></b><b></b></i></span>';
@@ -179,7 +180,7 @@ function ncSideUi() {
     var fm = f.querySelector('form'), ta = f.querySelector('textarea'); fm.onsubmit = function (e) { e.preventDefault(); var v = ta.value.trim(); if (!v) return; ncSend({ t: 'chat', text: v, ref: r.ref || null }); r.ref = null; ta.value = ''; ta.style.height = ''; };
     ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); fm.requestSubmit ? fm.requestSubmit() : fm.onsubmit(e); } }); ta.addEventListener('input', function () { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; });
     b.scrollTop = b.scrollHeight; return; }
-  if (r.side === 'people') { b.innerHTML = '<div class="nppl">' + Object.keys(r.peers).map(function (k) { var p = r.peers[k]; return '<div class="r">' + ncAv(p.name, p.color) + '<div><b>' + ncEsc(p.name) + (p.id === r.me.id ? ' (انت)' : '') + '</b><small>' + (p.host ? 'المضيف • ' : '') + (p.mic ? 'المايك مفتوح' : p.hand ? '✋ رافع إيده' : 'بيسمع') + (p.mode ? ' • ' + ({ book: 'في الكتاب', board: 'على السبورة', content: 'في الخلاصة' }[p.mode] || '') + (p.mode === 'book' && p.page ? ' ص ' + ncAr(p.page) : '') : '') + '</small></div><div class="acts">' + (p.mode === 'book' && p.page && p.id !== r.me.id ? '<button type="button" class="nb soft sm" data-nc="goto" data-v="' + p.page + '">روح لصفحته</button>' : '') + (r.me.host && p.id !== r.me.id ? (p.canSpeak || p.mic ? '<button type="button" class="nb ghost sm" data-nc="grant" data-v="' + p.id + ':0">اقفل مايكه</button>' : '<button type="button" class="nb soft sm" data-nc="grant" data-v="' + p.id + ':1">اسمح بالكلام</button>') + '<button type="button" class="nb ghost sm" data-nc="present" data-v="' + p.id + '">' + (r.state.presenter === p.id ? 'المقدّم ✓' : 'اجعله مقدّم') + '</button>' : '') + '</div></div>'; }).join('') + '</div>'; f.innerHTML = r.me.host ? '<button type="button" class="nb ghost sm" data-nc="endRoom" style="width:100%">إنهاء الجلسة للكل</button>' : ''; return; }
+  if (r.side === 'people') { b.innerHTML = '<p class="nvol">' + ncEsc(ncVoLabel()) + '</p><div class="nppl">' + Object.keys(r.peers).map(function (k) { var p = r.peers[k]; return '<div class="r">' + ncAv(p.name, p.color) + '<div><b>' + ncEsc(p.name) + (p.id === r.me.id ? ' (انت)' : '') + '</b><small>' + (p.host ? 'المضيف • ' : '') + (p.mic ? 'المايك مفتوح' : p.hand ? '✋ رافع إيده' : 'بيسمع') + (p.mode ? ' • ' + ({ book: 'في الكتاب', board: 'على السبورة', content: 'في الخلاصة' }[p.mode] || '') + (p.mode === 'book' && p.page ? ' ص ' + ncAr(p.page) : '') : '') + '</small></div><div class="acts">' + (p.mode === 'book' && p.page && p.id !== r.me.id ? '<button type="button" class="nb soft sm" data-nc="goto" data-v="' + p.page + '">روح لصفحته</button>' : '') + (r.me.host && p.id !== r.me.id ? (p.canSpeak || p.mic ? '<button type="button" class="nb ghost sm" data-nc="grant" data-v="' + p.id + ':0">اقفل مايكه</button>' : '<button type="button" class="nb soft sm" data-nc="grant" data-v="' + p.id + ':1">اسمح بالكلام</button>') + '<button type="button" class="nb ghost sm" data-nc="present" data-v="' + p.id + '">' + (r.state.presenter === p.id ? 'المقدّم ✓' : 'اجعله مقدّم') + '</button>' : '') + '</div></div>'; }).join('') + '</div>'; f.innerHTML = r.me.host ? '<button type="button" class="nb ghost sm" data-nc="endRoom" style="width:100%">إنهاء الجلسة للكل</button>' : ''; return; }
   if (r.side === 'notes') return typeof ncNotesUi === 'function' ? ncNotesUi(b, f) : (b.innerHTML = '');
   if (r.side === 'ai') return typeof ncAiUi === 'function' ? ncAiUi(b, f) : (b.innerHTML = '');
 }
