@@ -16,7 +16,7 @@ database_id = "0141c100-d989-421d-90d6-e911ab3acbe4"
 directory = "./public"
 binding = "ASSETS"
 
-# 2.60 Nutrition Coffee: غرف لحظية (Durable Objects بتخزين SQLite — متاحة في الخطة المجانية)
+# 2.61 Nutrition Coffee: غرف لحظية (Durable Objects بتخزين SQLite — متاحة في الخطة المجانية)
 [[durable_objects.bindings]]
 name = "NC_ROOM"
 class_name = "NcRoom"

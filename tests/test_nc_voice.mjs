@@ -1,4 +1,4 @@
-// 2.61 صوت Nutrition Coffee على الخادم: رمز LiveKit، واجهة إدارة الغرف (Twirp)، وبيانات TURN من Cloudflare مع الرجوع لـ STUN.
+// 2.62 صوت Nutrition Coffee على الخادم: رمز LiveKit، واجهة إدارة الغرف (Twirp)، وبيانات TURN من Cloudflare مع الرجوع لـ STUN.
 // node tests/test_nc_voice.mjs — بدون شبكة: fetch مستبدل بخادم وهمي.
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';

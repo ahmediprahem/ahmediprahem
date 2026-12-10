@@ -1,4 +1,4 @@
-/* ================= 2.60 Nutrition Coffee — نظام التصميم (design-research/NUTRITION_COFFEE_DESIGN_SYSTEM.md)
+/* ================= 2.61 Nutrition Coffee — نظام التصميم (design-research/NUTRITION_COFFEE_DESIGN_SYSTEM.md)
    هوية زنها (الكحلي والأزرق المخضر والنعناعي، وخطا Zenha Head وHissa Plex) + طبقة «صالون علمي دافئ»: ورق القراءة والقهوة.
    كل القواعد تحت #nc فلا تمس بقية البرنامج. الرموز (tokens) أولاً، ولا لون أو مقاس خارجها إلا للضرورة. */
 #nc{
@@ -467,5 +467,5 @@
 #nc input[type=checkbox]{width:18px!important;min-width:0!important;height:18px!important;padding:0!important;margin:3px 0 0!important;flex:none;border:0!important;box-shadow:none!important;background:none!important;accent-color:var(--nc-teal,#287E91)}
 /* الجوال: رأس الصالون بلا التفاف — زر الرابط أيقونة فقط، والعنوان بسطر واحد */
 @media (max-width:720px){#nc .nctop .hm,#nc .ncbrand small{display:none}#nc .ncbrand>div{white-space:nowrap;font-size:var(--nc-t5)}#nc .nctop .nb.sm{padding-inline:12px}#nc .nhero .acts{flex-direction:column}#nc .nhero .acts .nb{width:100%;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-/* 2.61 سطر طريقة الصوت في تبويب الحاضرين */
+/* 2.62 سطر طريقة الصوت في تبويب الحاضرين */
 #nc .nvol{margin:0 0 var(--nc-s3);padding:8px 12px;border-radius:var(--nc-r2);background:var(--nc-crema);color:var(--nc-ink2);font-size:var(--nc-t7)}

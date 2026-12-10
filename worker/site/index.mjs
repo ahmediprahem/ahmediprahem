@@ -170,7 +170,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/api/profile') { try { return await profile(req, env); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     if (url.pathname === '/api/lic') { try { return await lic(req, env); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
-    if (url.pathname.startsWith('/api/nc/')) {                       // 2.60 Nutrition Coffee: غرف لحظية للأخصائيين المسجّلين فقط
+    if (url.pathname.startsWith('/api/nc/')) {                       // 2.61 Nutrition Coffee: غرف لحظية للأخصائيين المسجّلين فقط
       try {
         const who = (await verifyAccess(req, env)) || (await session(req, env)); if (!who) return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401);
         let nm = ''; try { const r = env.ADB ? await env.ADB.prepare('SELECT name, prof FROM specialists WHERE email = ?').bind(who.email).first() : null; const pf = r && r.prof ? JSON.parse(r.prof) : null; nm = (pf && pf.nm) || (r && r.name) || ''; } catch (e) { nm = ''; }

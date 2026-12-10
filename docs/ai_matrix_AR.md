@@ -36,7 +36,7 @@
 | tplan / meds | Gemini ← Groq ← Z.ai (← Cloudflare) |
 | lab / inbody / bodytx | gpt-oss-120b ← Qwen ← gpt-oss-20b ← Llama 3.3 ← Cloudflare |
 
-## Nutrition AI داخل Nutrition Coffee (2.60، المحطة 1.64)
+## Nutrition AI داخل Nutrition Coffee (2.61، المحطة 1.64)
 
 - **الأوضاع:**
   - `ncask`: اسأل الصفحة.

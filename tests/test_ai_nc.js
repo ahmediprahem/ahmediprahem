@@ -1,4 +1,4 @@
-// 2.60 Nutrition Coffee في المحطة: أوضاع nc* — مزوّدون مُحاكَون (لا تُستهلك أي حصة)
+// 2.61 Nutrition Coffee في المحطة: أوضاع nc* — مزوّدون مُحاكَون (لا تُستهلك أي حصة)
 'use strict';
 const assert = require('assert'), path = require('path'), d1 = require('./d1_shim.js');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); };

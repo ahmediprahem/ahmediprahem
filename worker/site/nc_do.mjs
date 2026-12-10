@@ -1,4 +1,4 @@
-// ================= 2.60 Nutrition Coffee — خادم الغرف اللحظي (Durable Objects داخل Worker ‏hessanu)
+// ================= 2.61 Nutrition Coffee — خادم الغرف اللحظي (Durable Objects داخل Worker ‏hessanu)
 // - NcLobby (نسخة واحدة «lobby»): دليل الغرف (عامة وخاصة) وعدد الحاضرين والمتحدثين لحظياً.
 // - NcRoom (نسخة لكل غرفة): WebSocket بالسبات (Hibernation)، الحضور، المحادثة، عناصر السبورة، التظليلات والتعليقات،
 //   حالة العرض (كتاب/سبورة/محتوى + الصفحة + المقدّم)، إشارات WebRTC للصوت (Mesh بين المتصفحات)، والكتاب PDF مقسّماً في SQLite.
@@ -11,7 +11,7 @@ export const NC = { maxBook: 40 * 1024 * 1024, chunk: 1024 * 1024, maxPeers: 24,
 const COLORS = ['#287E91', '#E0785A', '#7B6CD9', '#2F9E6E', '#D9A13B', '#C2577E', '#3E7CC9', '#8A6B4E'];
 const TYPES = ['book', 'journal', 'case', 'open'], AUD = ['all', 'pro', 'students'], PRIV = ['public', 'invite'], PERM = ['all', 'host'];
 const COMM = ['clinical', 'sports', 'pediatric', 'weight', 'research', 'community', 'general'];
-// ---------- 2.61 الصوت: LiveKit Cloud (SFU) لو مضبوط، وإلا WebRTC مباشر مع TURN من Cloudflare Realtime، وحد استهلاك من التطبيق قبل نفاد الحصة المجانية
+// ---------- 2.62 الصوت: LiveKit Cloud (SFU) لو مضبوط، وإلا WebRTC مباشر مع TURN من Cloudflare Realtime، وحد استهلاك من التطبيق قبل نفاد الحصة المجانية
 // المتغيرات (على Worker ‏hessanu، والسري منها secret): LIVEKIT_URL (wss://….livekit.cloud) وLIVEKIT_API_KEY وLIVEKIT_API_SECRET؛ CF_TURN_KEY_ID وCF_TURN_TOKEN؛
 // حدود اختيارية: NC_LK_MIN_CAP (دقائق مشارك/شهر، الافتراضي ٤٥٠٠ من ٥٠٠٠ المجانية) وNC_TURN_GB_CAP (جيجا/شهر، الافتراضي ٩٠٠ من ١٠٠٠). NC_ICE_JSON بديل يدوي لخوادم ICE (تجارب أو TURN خاص).
 const STUN = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];

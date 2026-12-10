@@ -2048,14 +2048,14 @@
   • المهارتان: .agents/skills/human-centered-design-mastery و.agents/skills/visual-design-mastery (روابط في .claude/skills).
   • الملفات: src/flow246.js، src/flow246.css (تغليف للدوال القائمة، والمحرك بقرار «الخطة = التوزيع»). اختبار: tests/e2e_flow246.js (20)، وحُدّثت 12 اختباراً قديماً على المسار الجديد.
 
-الإصدار 2.61 — صوت Nutrition Coffee: LiveKit Cloud وTURN من Cloudflare بحد استهلاك (2026-12-10، طلب المالك)
+الإصدار 2.62 — صوت Nutrition Coffee: LiveKit Cloud وTURN من Cloudflare بحد استهلاك (2026-12-10، طلب المالك)
   - الغرفة بتختار طريقة صوت واحدة للكل: LiveKit Cloud (لو مفاتيحه على الخادم والحصة لسه فيها، لحد ٢٠ متكلم) أو اتصال مباشر ومعاه TURN من Cloudflare Realtime للشبكات المقفولة، أو STUN بس من غير مفاتيح. الكتاب والسبورة مش معتمدين على الصوت.
   - المفاتيح على الخادم بس: رمز LiveKit (HS256) بهوية الحاضر وصلاحية المايك، ومنع الكلام من المضيف بيتطبق على LiveKit نفسه (UpdateParticipant)، وإنهاء الجلسة بيقفل غرفته. بيانات TURN قصيرة العمر (٤ ساعات).
   - حد من التطبيق: عدّاد دقائق LiveKit كل دقيقة (الافتراضي ٤٥٠٠ من ٥٠٠٠) وبايتات TURN من getStats (الافتراضي ٩٠٠ من ١٠٠٠ جيجا)، وبعده الغرف الجديدة بترجع للمباشر. الاستهلاك: GET /api/nc/use.
   - اختبار إجبار TURN: ?ncrelay=1 وncVoDiag(). الإعداد خطوة بخطوة: docs/nc_voice_setup_AR.md.
   - الملفات: src/nc_voice.js، worker/site/nc_do.mjs، static/vendor/livekit-client.umd.js (2.26.3، Apache-2.0)، و_headers (wss://*.livekit.cloud). اختبار: tests/test_nc_voice.mjs (٣).
 
-الإصدار 2.60 — Nutrition Coffee: صالون علمي صوتي (2026-12-10، طلب المالك «NUTRITION COFFEE — ZENHA»)
+الإصدار 2.61 — Nutrition Coffee: صالون علمي صوتي (2026-12-10، طلب المالك «NUTRITION COFFEE — ZENHA»)
   - البحث أولاً: design-research/NUTRITION_COFFEE_REFERENCES.md (Gather، LiveKit Agents UI، Readwise Reader، tldraw، Miro، Granola، بلقطات في refs/)، ونظام التصميم في NUTRITION_COFFEE_DESIGN_SYSTEM.md، والفحص في NUTRITION_COFFEE_DESIGN_QA.md.
   - الصالون: طاولات حية بمقاعد الحاضرين، جلسات قادمة، مجتمعات، نادي الكتاب، استكمال آخر جلسة. إنشاء غرفة على ٦ خطوات بمعاينة فورية.
   - الغرفة: كتاب / سبورة / خلاصة من غير ما تسيب الغرفة. صوت WebRTC مباشر (إشارات عبر Durable Object)، حلقات صوت حقيقية، رفع يد، صلاحيات كلام، مقدّم و«اتبع»، محادثة، تفاعلات، اختصارات كيبورد.
@@ -2064,6 +2064,13 @@
   - Nutrition AI (اختياري، من المحطة 1.64): اسأل الصفحة، شرح بثلاث مستويات، أسئلة نقاش، مناظرة محايدة، مخطط على السبورة، ملاحظات الجلسة بالموافقة. التفاصيل في docs/ai_matrix_AR.md.
   - الخادم: worker/site/nc_do.mjs (NcLobby + NcRoom، SQLite)، والعميل src/nc_core.js وnc_room.js وnc_book.js وnc_board.js وnc_ai.js وnc.css. اختبار: tests/test_ai_nc.js (٦).
   - قيود: STUN بدون TURN، والـ mesh مناسب لحد ~٨ متكلمين، والتفريغ الصوتي على Chrome/Edge بس.
+
+الإصدار 2.60 — مولّد QR في محرر التصميم (2026-12-09، طلب المالك)
+    أداة «QR» جديدة في شريط المحرر: المحتوى رابط أو واتساب (الرقم المصري ٠١… بيتحوّل لـ wa.me/20…) أو اتصال أو إيميل أو نص عربي، وزر «استخدم رابطك من الهوية».
+    الشكل: ٨ أشكال نقط (مربعات، ناعم متصل، دواير، معيّنات، مربعات صغيرة، خطوط رأسية وأفقية، نجوم)، ٥ أشكال لإطار العين و٥ لقلبها، لون واحد أو تدرّج مايل أو دائري، لون مستقل للعيون، خلفية بيضا أو شفافة أو بأي لون، ٦ إطارات (كارت بظل، برواز، برواز بنص تحت أو فوق، فقاعة كلام) بنص ولون يتغيّروا، شعار العيادة في نص الكود، و٦ ستايلات جاهزة بألوان الهوية.
+    القوالب الغامقة لون نصها فاتح، فالكود بياخد أغمق لون في الهوية تلقائيًا، وفيه تحذير لو التباين ضعيف أو الكود أفتح من الخلفية. علامات المحاذاة بتترسم مربعات صريحة مهما كان الشكل عشان القراية.
+    الكود طبقة في المحرك (k:'qr') فبيتصدّر JPG/PDF/ZIP ويتحفظ ويتراجع زي أي عنصر. المصفوفة من qrcode-generator 2.0.4 (MIT، assets/licenses/qrcode-generator-LICENSE.txt).
+    الملفات: src/soc_qrlib.js، src/soc_engine.js (رسم QR)، src/soc_qr.js (اللوحة). اختبار: tests/e2e_soc_qr.js (٧) بيقرا كل التركيبات بقارئ ZXing (devDependency @zxing/library).
 
 الإصدار 2.59 — مصفوفة نماذج «اكتب موضوعك» من المفاتيح الموجودة (2026-12-09، طلب المالك)
   - وضع social في المحطة: Gemini ← Groq Qwen ← Groq gpt-oss-120b ← Groq Llama 3.3 ← Z.ai ← Cloudflare ← NVIDIA ← OpenRouter.
