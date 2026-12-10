@@ -221,6 +221,13 @@ Object.assign(NCA, {
   mode: function (v) { var r = NR; if (innerWidth <= 720) NCX.root.querySelector('#ncstage').classList.remove('voice'); if (r.me.host || r.state.presenter === r.me.id) ncSend({ t: 'st', mode: v }); else if (r.follow && r.state.follow) { r.follow = false; ncToast('بتتصفح لوحدك دلوقتي — «اتبع» يرجعك للعرض', '', ['اتبع', function () { NCA.follow(); }]); } ncSetMode(v); },
   follow: function () { var r = NR; if (r.me.host || r.state.presenter === r.me.id) { ncSend({ t: 'st', follow: !r.state.follow, page: r.page, mode: r.mode, vp: typeof ncBoardVp === 'function' ? ncBoardVp() : null }); ncToast(r.state.follow ? 'وقّفت «اتبعني»' : 'الكل بيتبعك دلوقتي: الصفحة والسبورة', 'ok'); return; } r.follow = !r.follow; if (r.follow) { if (r.state.mode && r.state.mode !== r.mode) ncSetMode(r.state.mode); if (typeof ncBookFollow === 'function') ncBookFollow(); if (typeof ncBoardFollow === 'function') ncBoardFollow(); } ncTopUi(); },
   invite: function () { ncInvite(); },
+  waSend: function (v, b) {                                           // 2.63 واتساب: رابط واحد للكل (الضيوف يدخلوا بالاسم، وأخصائيي زنها بحسابهم مباشرة)
+    var r = NR, w = null; try { w = window.open('', '_blank'); } catch (e) { w = null; }      // تُفتح قبل الطلب علشان مانع النوافذ
+    var go = function (u, all) { var url = 'https://wa.me/?text=' + encodeURIComponent(ncInviteMsg(u, all)); if (w && !w.closed) w.location.href = url; else location.href = url; };
+    if (v === 'p' || !r.room.isHost || NCX.guest) return go(ncProUrl(), 0);
+    if (r.room.gk) return go(ncGuestUrl(r.room.gk), 1);
+    b.disabled = true; ncApi('POST', '/room/' + r.id + '/glink', { on: true }).then(function (j) { b.disabled = false; if (NR !== r) return; r.room.gk = j.gk; go(ncGuestUrl(j.gk), 1); var m = NCX.root.querySelector('.nmodal'); if (m) { m.remove(); ncInvite(); } }, function (e) { b.disabled = false; if (w) try { w.close(); } catch (er) { /* */ } ncToast(e.message, 'err'); });
+  },
   invCopy: function (k) { var r = NR; ncCopy(k === 'g' ? ncGuestUrl(r.room.gk) : ncProUrl(), k === 'g' ? 'اتنسخ رابط الضيوف — ابعته لأي حد' : r.room.priv === 'invite' ? 'اتنسخ رابط الدعوة (فيه مفتاح الغرفة)' : 'اتنسخ رابط الغرفة'); },
   glink: function (v, b) {                                            // 2.63 المضيف يفتح رابط الضيوف أو يجدده أو يقفله
     var r = NR; if (v === 'off' && !confirm('تقفل رابط الضيوف؟ الضيوف الموجودين هيخرجوا والرابط القديم مش هيشتغل.')) return; if (v === 'renew' && !confirm('رابط جديد؟ الرابط القديم هيبطل يشتغل للي لسه مادخلوش.')) return;
@@ -236,8 +243,14 @@ Object.assign(NCA, {
 function ncCopy(u, msg) { (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject())['catch'](function () { prompt('انسخ الرابط', u); }).then(function () { ncToast(msg, 'ok'); }); }
 function ncProUrl() { var r = NR; return (location.protocol === 'file:' ? ncBase() + '/' : location.origin + location.pathname) + '#nc/r/' + r.id + (r.key ? '?k=' + r.key : ''); }
 function ncGuestUrl(gk) { return (ncBase() || location.origin) + '/nc/#' + NR.id + '.' + gk; }
+var NC_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3z"/></svg>';
+function ncInviteMsg(u, all) {
+  var R = NR.room, when = R.starts && R.starts > Date.now() - 600e3 ? '\n🗓 ' + ncWhen(R.starts) : '';
+  return '☕ دعوة لغرفة «' + R.title + '» على نيوترشن كوفي' + (R.host ? ' مع ' + R.host : '') + when + (R.topic ? '\n' + R.topic.slice(0, 160) : '') + '\n\n' + (all ? 'ادخل من الرابط ده باسمك من غير حساب (ولو عندك حساب زنها Pro هتدخل بيه على طول):' : 'ادخل بحسابك على زنها Pro:') + '\n' + u;
+}
 function ncInvite() {                                                    // 2.63 نافذة الدعوة: رابط الأخصائيين، ورابط الضيوف (من غير حساب) للمضيف
   var r = NR, R = r.room, gk = R.gk, host = R.isHost && !NCX.guest, h = '<div class="ninv">';
+  h += '<button type="button" class="ninvwa" data-nc="waSend" data-v="' + (host ? 'g' : 'p') + '">' + NC_WA + '<span><b>ابعت الدعوة على واتساب</b><small>' + (host ? 'رابط واحد للكل: المسجّلين في زنها Pro يدخلوا بحسابهم، والباقي باسمهم من غير حساب' : 'لأخصائيي زنها Pro (رابط الضيوف بيعمله المضيف)') + '</small></span></button>';
   h += '<section><h3>' + nci('users') + ' لأخصائيي «زنها Pro»</h3><p>بيفتحوا الغرفة بحسابهم.' + (R.priv === 'invite' ? ' الغرفة خاصة، والرابط فيه مفتاحها.' : '') + '</p><div class="ninvrow"><code dir="ltr">' + ncEsc(ncProUrl()) + '</code><button type="button" class="ninvb" data-nc="invCopy" data-v="p">' + nci('copy') + ' انسخ</button></div></section>';
   if (host) {
     h += '<section class="ng"><h3>' + nci('link') + ' للضيوف من غير حساب</h3><p>أي حد معاه الرابط يدخل الغرفة دي بس باسمه، من غير تسجيل. مايشوفش باقي الغرف ولا يستخدم المساعد، وتقدر تقفل الرابط في أي وقت.</p>';

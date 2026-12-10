@@ -10,6 +10,7 @@ function ncGuestBoot() {
   ncGuestHome();
 }
 function ncGuestFrame(card) {
+  var G = NCX.guest || {};
   return '<div class="ngst"><header class="ngtop"><img src="' + NC_CUP + '" alt="" width="40" height="40"><div><b>نيوترشن كوفي</b><small>Nutrition Coffee · من «زنها Pro»</small></div></header>'
     + '<main class="nggrid"><section class="ngintro" aria-labelledby="ngabout"><img class="nglogo" src="' + ncAsset('nc-logo.webp') + '" alt="شعار نيوترشن كوفي — Nutrition Coffee" width="640" height="577">'
     + '<h2 id="ngabout">صالون علمي على فنجان قهوة</h2><p>' + NC_ABOUT + '</p>'
@@ -17,12 +18,13 @@ function ncGuestFrame(card) {
     + '<li>' + nci('board') + '<span><b>سبورة مشتركة</b>رسم ومخططات وأوراق لاصقة بتتحدث لحظياً.</span></li>'
     + '<li>' + nci('mic') + '<span><b>نقاش بالصوت</b>المايك مقفول لحد ما تفتحه، وترفع إيدك لو عايز تتكلم.</span></li></ul></section>'
     + '<section class="ngcard" aria-live="polite">' + card + '</section></main>'
-    + '<footer class="ngfoot">نيوترشن كوفي جزء من «زنها Pro» — منصة أخصائيي التغذية. <a href="/" rel="noopener">انت أخصائي؟ ادخل بحسابك</a></footer></div><div class="ntoasts" aria-live="polite"></div>';
+    + '<footer class="ngfoot">نيوترشن كوفي جزء من «زنها Pro» — منصة أخصائيي التغذية. <a href="' + (G.r ? '/#nc/r/' + G.r + '?k=' + G.g : '/') + '" rel="noopener">انت أخصائي؟ ادخل بحسابك</a></footer></div><div class="ntoasts" aria-live="polite"></div>';
 }
 function ncGuestState(icon, title, msg, act) { return '<div class="ngstate">' + nci(icon, 'big') + '<h1>' + ncEsc(title) + '</h1><p>' + ncEsc(msg) + '</p>' + (act || '') + '</div>'; }
 function ncGuestHome() {
   var G = NCX.guest; NCX.view = 'guest'; NCX.root.className = 'nguest'; document.title = 'نيوترشن كوفي — دعوة لغرفة';
   if (G.bad) { NCX.root.innerHTML = ncGuestFrame(ncGuestState('link', 'الرابط ناقص', 'افتح رابط الدعوة زي ما الأخصائي بعته بالظبط، أو اطلب منه رابط جديد.')); return; }
+  if (!G.chk) { G.chk = 1; fetch('/api/nc/me', { credentials: 'include' }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) { if (j && j.ok && !j.guest) location.replace('/#nc/r/' + G.r + '?k=' + G.g); }); }      // مسجّل في زنها Pro؟ يدخل بحسابه على طول
   NCX.root.innerHTML = ncGuestFrame('<div class="ngsk"><div class="nsk" style="width:40%;height:14px"></div><div class="nsk" style="width:85%;height:28px;margin-top:14px"></div><div class="nsk" style="width:65%;height:14px;margin-top:10px"></div><div class="nsk" style="width:100%;height:48px;margin-top:26px"></div></div>');
   fetch('/api/ncg/info?r=' + G.r + '&g=' + G.g, { credentials: 'include' }).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'رد غير متوقع من الخادم' }; }); }, function () { return { ok: false, code: 'net', error: 'مفيش اتصال بالإنترنت' }; }).then(function (j) {
     var c = NCX.root.querySelector('.ngcard'); if (!c) return;

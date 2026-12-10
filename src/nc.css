@@ -523,3 +523,7 @@
 #nc .ninvb:disabled{opacity:.5;cursor:default}
 #nc .ninvacts{display:flex;gap:var(--nc-s2);margin-top:var(--nc-s3)}#nc .ninvacts .ninvb{flex:1}
 #nc .ninvnote{font-size:var(--nc-t7);color:var(--nc-mut)}
+#nc .ninvwa{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:var(--nc-r3);background:#1F9D55;color:#fff;text-align:right;box-shadow:0 10px 22px -12px rgba(31,157,85,.8);transition:background var(--nc-d1)}
+#nc .ninvwa:hover{background:#178A49}#nc .ninvwa:disabled{opacity:.6}
+#nc .ninvwa svg{width:30px;height:30px;flex:none}
+#nc .ninvwa b{display:block;font-size:var(--nc-t5)}#nc .ninvwa small{display:block;font-size:var(--nc-t7);opacity:.9;line-height:1.6}
