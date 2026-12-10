@@ -10,7 +10,7 @@ const J = (o, s = 200, h) => new Response(JSON.stringify(o), { status: s, header
 const now = () => Date.now();
 const rid = (n = 12) => { const a = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const b of a) s += 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]; return s; };
 export const NC = { maxBook: 150 * 1024 * 1024, chunk: 1024 * 1024, part: 8 * 1024 * 1024, maxPeers: 24, maxSpeakers: 8, maxSpeakersLk: 20, chatKeep: 400, elMax: 6000, hlMax: 3000, msgMax: 90000, txtMax: 2000 };
-const COLORS = ['#287E91', '#E0785A', '#7B6CD9', '#2F9E6E', '#D9A13B', '#C2577E', '#3E7CC9', '#8A6B4E'];
+const COLORS = ['#3DDC97', '#F5B941', '#F27BB0', '#9B8CFF', '#5CC8FF', '#FF8A5C', '#7EE0D2', '#C9E265'];   // 2.69 ألوان ملف التصميم: المضيف نعناعي، والباقي ثابت لكل واحد طول القعدة
 const TYPES = ['book', 'journal', 'case', 'open'], AUD = ['all', 'pro', 'students'], PRIV = ['public', 'invite'], PERM = ['all', 'host'];
 const COMM = ['clinical', 'sports', 'pediatric', 'weight', 'research', 'community', 'general'];
 // ---------- 2.62 الصوت: LiveKit Cloud (SFU) لو مضبوط، وإلا WebRTC مباشر مع TURN من Cloudflare Realtime، وحد استهلاك من التطبيق قبل نفاد الحصة المجانية
@@ -115,7 +115,7 @@ export class NcLobby {
       return J({ ok: true, rooms: out, t: now() });
     }
     if (u.pathname === '/put' && req.method === 'POST') { const m = await req.json(); this.sql.exec('INSERT INTO rooms (id, j, host, priv, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET j = excluded.j, priv = excluded.priv', m.id, JSON.stringify(m), m.host, m.priv, m.created); return J({ ok: true }); }
-    if (u.pathname === '/live' && req.method === 'POST') { const x = await req.json(); this.sql.exec('UPDATE rooms SET n = ?, spk = ?, seen = ? WHERE id = ?', x.n | 0, JSON.stringify((x.spk || []).slice(0, 6)), now(), x.id); if (!(x.n | 0)) this.sql.exec('DELETE FROM alloc WHERE id = ?', x.id); else this.sql.exec('UPDATE alloc SET t = ? WHERE id = ?', now(), x.id); return J({ ok: true }); }
+    if (u.pathname === '/live' && req.method === 'POST') { const x = await req.json(); this.sql.exec('UPDATE rooms SET n = ?, spk = ?, seen = ? WHERE id = ?', x.n | 0, JSON.stringify(Array.isArray(x.spk) ? x.spk.slice(0, 6) : x.spk && typeof x.spk === 'object' ? x.spk : []), now(), x.id); if (!(x.n | 0)) this.sql.exec('DELETE FROM alloc WHERE id = ?', x.id); else this.sql.exec('UPDATE alloc SET t = ? WHERE id = ?', now(), x.id); return J({ ok: true }); }
     if (u.pathname === '/use') { const m = month(), g = (k) => { const r = this.sql.exec('SELECT n FROM use WHERE k = ?', k + ':' + m).toArray()[0]; return r ? r.n : 0; }; return J({ ok: true, month: m, lk: g('lk'), st: g('st'), dy: g('dy'), turn: g('turn') }); }
     if (u.pathname === '/use/add' && req.method === 'POST') { const x = await req.json(); if (!PROV.concat('turn').includes(x.k) || !(+x.n > 0)) return J({ ok: false }, 400); this.sql.exec('INSERT INTO use (k, n) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET n = use.n + excluded.n', x.k + ':' + month(), +x.n); return J({ ok: true }); }
     if (u.pathname === '/pick' && req.method === 'POST') return J(this.pick(await req.json()));
@@ -207,7 +207,8 @@ export class NcRoom {
     for (const k of PROV) { const n = P.filter((p) => p.av === k).length; if (n) { any = 1; await this.lobby('/use/add', { k, n }); } }
     if (any) await this.s.storage.setAlarm(now() + 60000);
   }
-  async report(ex) { const P = this.peers(ex), m = this.kv('meta'); if (!m) return; await this.lobby('/live', { id: m.id, n: new Set(P.map((p) => p.em)).size, spk: P.filter((p) => p.mic).map((p) => p.name).slice(0, 6) }); }
+  async report(ex) { const P = this.peers(ex), m = this.kv('meta'); if (!m) return; const seen = new Set(), ppl = P.filter((p) => !seen.has(p.em) && seen.add(p.em)).slice(0, 6).map((p) => ({ n: clean(String(p.name || '').replace(/^\s*(د|dr)\.?\s+/i, '').split(/\s+/)[0], 20), c: p.color, m: p.mic ? 1 : 0 }));
+    await this.lobby('/live', { id: m.id, n: seen.size, spk: { s: P.filter((p) => p.mic).map((p) => p.name).slice(0, 6), p: ppl, g: (this.kv('state') || {}).page | 0 } }); }      // 2.69 أفاتارات الحاضرين بألوانهم والصفحة لكارت اللوبي
   rows(t) { return this.sql.exec('SELECT v FROM ' + t + ' ORDER BY seq').toArray().map((r) => { const o = JSON.parse(r.v); delete o.em; return o; }); }      // البريد لا يغادر الخادم أبداً
   isHost(a) { const m = this.kv('meta'); return !!(m && (a.em === m.host || (this.kv('cohosts') || []).includes(a.em))); }
   can(a, what) { const m = this.kv('meta'); if (!m) return false; if (this.isHost(a)) return true; if (what === 'speak' && (this.kv('grants') || []).includes(a.em)) return true; return m.perms[what] === 'all'; }
@@ -293,7 +294,10 @@ export class NcRoom {
       if (m.ended) return J({ ok: false, code: 'ended', error: 'الجلسة انتهت' }, 410);
       const P = this.peers(); if (P.length >= NC.maxPeers) return J({ ok: false, code: 'full', error: 'الغرفة ممتلئة' }, 429);
       if (m.priv === 'invite' && em !== m.host && gh === null) { const mem = this.kv('members') || []; if (!mem.includes(em)) { mem.push(em); this.kv('members', mem); } }
-      const used = new Set(P.map((p) => p.color)), a = { id: rid(8), em, guest: gh !== null, name: clean(name, 40) || 'ضيف', color: (COLORS.find((c) => !used.has(c)) || COLORS[P.length % COLORS.length]), mic: false, hand: false, at: now(), mode: '', page: 0 };
+      const used = new Set(P.map((p) => p.color)), cmap = this.kv('colors') || {}, isH = em === m.host || (this.kv('cohosts') || []).includes(em), mine = cmap[em];
+      const col = isH && em === m.host ? COLORS[0] : mine && COLORS.includes(mine) && mine !== COLORS[0] && !used.has(mine) ? mine : (COLORS.slice(1).find((c) => !used.has(c) && !Object.values(cmap).includes(c)) || COLORS.slice(1).find((c) => !used.has(c)) || COLORS[1 + P.length % (COLORS.length - 1)]);
+      if (em && cmap[em] !== col) { cmap[em] = col; this.kv('colors', cmap); }
+      const a = { id: rid(8), em, guest: gh !== null, name: clean(name, 40) || 'ضيف', color: col, mic: false, hand: false, at: now(), mode: '', page: 0 };
       const [c, s] = Object.values(new WebSocketPair()); this.s.acceptWebSocket(s); s.serializeAttachment(a);
       const st = this.kv('state'), me = Object.assign({}, a, { host: this.isHost(a), canSpeak: this.can(a, 'speak'), canDraw: this.can(a, 'draw'), canNote: this.can(a, 'note') });
       this.send(s, { t: 'init', me, room: Object.assign(pub(m, P.length + 1), { isHost: em === m.host, key: em === m.host ? m.key : undefined, gk: em === m.host ? m.gk || '' : undefined, perms: m.perms }), peers: P.map((p) => Object.assign({}, p, { em: undefined, host: this.isHost(p) })), state: st, els: this.rows('el'), hls: this.rows('hl'), chat: this.rows('chat').slice(-120), notes: this.rows('note'), seq: this.kv('seq') || 0, consent: this.kv('consent') || [] });
@@ -352,7 +356,13 @@ export class NcRoom {
         if (x.mode && ['book', 'board', 'content'].includes(x.mode)) st.mode = x.mode; if (x.page) st.page = Math.max(1, x.page | 0);
         if ('follow' in x) st.follow = x.follow ? 1 : 0; if (x.vp && typeof x.vp === 'object') st.vp = { x: +x.vp.x || 0, y: +x.vp.y || 0, z: Math.max(0.05, Math.min(8, +x.vp.z || 1)) };
         if ('presenter' in x && this.isHost(a)) st.presenter = clean(x.presenter, 12); if (x.content && typeof x.content === 'object') st.content = { kind: clean(x.content.kind, 10), ref: clean(x.content.ref, 80), title: clean(x.content.title, 120) };
-        st.by = pid; this.kv('state', st); return this.cast({ t: 'st', state: st });
+        const turned = x.page && (st.page | 0) !== ((this.kv('state') || {}).page | 0);
+        st.by = pid; this.kv('state', st); this.cast({ t: 'st', state: st });
+        if (turned) {                                                    // 2.69 رسالة نظام في الشات: «أحمد قلّب لـ ص ٤٣» (غ٢)
+          const c = { id: rid(10), by: pid, name: a.name, color: a.color, text: '', sys: x.undo ? 'back' : 'turn', p: st.page, ts: now(), ref: null, ai: 0 }, sq = this.seq();
+          this.sql.exec('INSERT INTO chat (id, v, seq) VALUES (?, ?, ?)', c.id, JSON.stringify(c), sq); this.sql.exec('DELETE FROM chat WHERE seq <= ?', sq - NC.chatKeep); this.cast({ t: 'chat', c, seq: sq }); await this.report();
+        }
+        return;
       }
       case 'grant': {                                                    // المضيف يمنح الكلام أو يسحبه، أو يجعل أحداً مقدّماً
         if (!this.isHost(a)) return; const tw = this.s.getWebSockets().find((w) => { const p = w.deserializeAttachment(); return p && p.id === x.id; }); if (!tw) return; const tp = tw.deserializeAttachment();
@@ -365,7 +375,7 @@ export class NcRoom {
       }
       case 'note': {                                                     // سطر تفريغ (بعد موافقة صاحبه) أو ملاحظة يدوية أو ناتج المساعد
         if ((x.k === 'tr') && !(this.kv('consent') || []).includes(pid)) return; const v = x.v || {}, sq = this.seq();
-        const n = { id: clean(x.id, 40) || rid(10), k: ['tr', 'mine', 'ai', 'q', 'todo'].includes(x.k) ? x.k : 'mine', txt: clean(v.txt, 4000), p: v.p | 0, name: a.name, color: a.color, by: pid, em: a.em, ts: now(), ai: v.ai && typeof v.ai === 'object' ? v.ai : null };
+        const n = { id: clean(x.id, 40) || rid(10), k: ['tr', 'mine', 'ai', 'q', 'todo', 'board'].includes(x.k) ? x.k : 'mine', txt: clean(v.txt, 4000), p: v.p | 0, name: a.name, color: a.color, by: pid, em: a.em, ts: now(), ai: v.ai && typeof v.ai === 'object' ? v.ai : null };
         if (x.op === 'del') { const o = this.sql.exec('SELECT v FROM note WHERE id = ?', n.id).toArray()[0]; if (!o) return; const ov = JSON.parse(o.v); if (ov.by !== pid && ov.em !== a.em && !this.isHost(a)) return; this.sql.exec('DELETE FROM note WHERE id = ?', n.id); return this.cast({ t: 'note', op: 'del', id: n.id }); }
         if (!n.txt && !n.ai) return; this.sql.exec('INSERT INTO note (id, v, seq) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET v = excluded.v, seq = excluded.seq', n.id, JSON.stringify(n), sq); return this.cast({ t: 'note', op: 'put', v: Object.assign({}, n, { em: undefined }) });
       }

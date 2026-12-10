@@ -40,7 +40,8 @@ function ncBoardSync() { if (NBD) { NBD.dirty = 1; ncBoardTpl(); } }
 // ---------- الرسم
 function ncBoardDraw() {
   var x = NBD.x, v = NBD.vp, W = NBD.W, H = NBD.H; x.setTransform(NBD.dpr, 0, 0, NBD.dpr, 0, 0); x.clearRect(0, 0, W, H);
-  if (v.z > 0.35) { var g = 24 * (v.z < 0.7 ? 2 : 1), x0 = Math.floor(v.x / g) * g, y0 = Math.floor(v.y / g) * g; x.fillStyle = 'rgba(23,45,67,.13)'; for (var gx = x0; gx < v.x + W / v.z; gx += g) for (var gy = y0; gy < v.y + H / v.z; gy += g) { var p = ncW2S(gx, gy); x.fillRect(p.x - 0.8, p.y - 0.8, 1.6, 1.6); } }
+  if (v.z > 0.35) { var g = 18 * (v.z < 0.7 ? 2 : 1), x0 = Math.floor(v.x / g) * g, y0 = Math.floor(v.y / g) * g; x.fillStyle = '#D5D9EC';      // 2.69 نقط الكيت: 1.2px كل 18px
+  for (var gx = x0; gx < v.x + W / v.z; gx += g) for (var gy = y0; gy < v.y + H / v.z; gy += g) { var p = ncW2S(gx, gy); x.beginPath(); x.arc(p.x, p.y, 1.2, 0, 7); x.fill(); } }
   x.save(); x.translate(-v.x * v.z, -v.y * v.z); x.scale(v.z, v.z);
   ncEls().forEach(function (e) { ncDrawEl(x, e); });
   if (NBD.ghost) ncDrawEl(x, NBD.ghost);
@@ -53,7 +54,7 @@ function ncBox(e) { if (e.k === 'arrow') { var a = ncArrPts(e); return { x: Math
 function ncIsAr(t) { return /[؀-ۿ]/.test(t || ''); }
 function ncWrap(x, t, mw) { var out = []; String(t || '').split('\n').forEach(function (para) { var w = para.split(' '), line = ''; w.forEach(function (word) { var tt = line ? line + ' ' + word : word; if (x.measureText(tt).width > mw && line) { out.push(line); line = word; } else line = tt; }); out.push(line); }); return out; }
 function ncText(x, e, b, col, fs, valign) {
-  if (!e.txt) return; x.save(); x.fillStyle = col; x.font = (e.k === 'text' ? '600 ' : e.k === 'mind' ? '700 ' : '500 ') + fs + 'px "Hissa Plex","Zenha Head",system-ui,sans-serif'; x.direction = ncIsAr(e.txt) ? 'rtl' : 'ltr'; x.textAlign = e.k === 'text' ? (x.direction === 'rtl' ? 'right' : 'left') : 'center'; x.textBaseline = 'middle';
+  if (!e.txt) return; x.save(); x.fillStyle = col; x.font = (e.k === 'text' ? '600 ' : e.k === 'mind' ? '700 ' : '500 ') + fs + 'px "NC Alexandria","Hissa Plex","Zenha Head",system-ui,sans-serif'; x.direction = ncIsAr(e.txt) ? 'rtl' : 'ltr'; x.textAlign = e.k === 'text' ? (x.direction === 'rtl' ? 'right' : 'left') : 'center'; x.textBaseline = 'middle';
   var pad = e.k === 'text' ? 2 : 14, L = ncWrap(x, e.txt, Math.max(20, b.w - pad * 2)), lh = fs * 1.35, h = L.length * lh, y0 = valign === 'top' ? b.y + pad + lh / 2 : b.y + b.h / 2 - h / 2 + lh / 2, tx = e.k === 'text' ? (x.direction === 'rtl' ? b.x + b.w - pad : b.x + pad) : b.x + b.w / 2;
   x.beginPath(); x.rect(b.x, b.y, b.w, b.h + (e.k === 'text' ? fs : 0)); x.clip(); L.forEach(function (l, i) { x.fillText(l, tx, y0 + i * lh); }); x.restore();
 }
