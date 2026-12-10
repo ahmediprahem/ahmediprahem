@@ -124,3 +124,10 @@ cd worker/admin && npx wrangler@4 rollback <رقم الإصدار>
 - 2026-12-09 2.51 (الرئيسية الجديدة في «زنها»: الأساسيات + «ويدجتاتي»؛ ومعها أدوات الإبداع 2.50): المحطة hissati الحالي `a65a4789-4f50-48a6-89c2-2c77ddd73eb0` (deployment `0dadecd7-ad26-4680-80fc-adda3b7ebc73`؛ رُفع الكود فقط عبر content API من commit 27461ae — 18 ربطاً والـCron */15 محفوظة) والرجوع `74999e81-2f37-4004-b9b0-17480ee300cf`. hessanu بلا تغيير. الصحة على العنوانين: ver 1.62، reg:true.
 - 2026-12-09 2.59 (وضع social لـ«اكتب موضوعك» 2.54 + مصفوفة نماذجه من المفاتيح الموجودة): المحطة hissati الحالي `c0267292-d8e1-452d-9648-5fa08a1cb711` (deployment `9804acde-71e0-4bad-92bb-b567e346b454`؛ رُفع الكود فقط عبر content API — 18 ربطاً والـCron */15 محفوظة) والرجوع `a65a4789-4f50-48a6-89c2-2c77ddd73eb0`. hessanu بلا تغيير. الكود الحي: ver 1.63. فحص /v1/health لم يُجرَ من الجلسة (العنوان محجوب في شبكتها).
 - 2026-12-10 2.62 (Nutrition Coffee + صوت LiveKit): hessanu اتنشر من 29774a9 عبر deploy/hessanu (معاينة ثم إنتاج، فحص sha ناجح؛ هجرة nc-v1 للـDurable Objects). المحطة hissati الحالي `7ad27556-d3a3-42fb-a414-81d9e5beab9d` (deployment `bfac9c77-acbc-4cbd-a234-0bf23bc9e5a4`؛ الكود فقط عبر content API — 18 ربطاً والـCron */15 محفوظة) والرجوع `c0267292-d8e1-452d-9648-5fa08a1cb711`. الكود الحي: ver 1.64. مفتاح TURN لم يُنشأ (توكن النشر بلا صلاحية Realtime).
+
+## 2.65 — موفّرين الصوت (2026-12-10)
+- أسرار على hessanu (أضافها Claude بطلب المالك): STREAM_API_KEY وSTREAM_API_SECRET وDAILY_API_KEY. LiveKit كان موجود قبل كده.
+- في حساب Stream (تطبيق zenhapro): نوع مكالمة «zenhanc» صوت بس (التسجيل والفيديو والتفريغ والبث مقفولين)، ومستخدم نظام «nc-sys». الكود بيعملهم لوحده لو اتمسحوا.
+- Daily (الدومين zenha): غرفة خاصة لكل طاولة اسمها nc-<رقم الغرفة>، بتتمسح لما الطاولة تفضى أو تخلص.
+- حدود الاستهلاك (اختياري كمتغيرات): NC_ST_MIN_CAP (320000) وNC_DY_MIN_CAP (9500) وNC_LK_MIN_CAP (4500). القيمة 0 تقفل الموفّر.
+- فحص سريع: https://hessanu.ah6171317.workers.dev/api/ncg/health (نعم/لا لكل موفّر).

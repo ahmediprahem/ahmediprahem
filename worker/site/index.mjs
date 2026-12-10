@@ -3,7 +3,7 @@
 // ثم نبحث عن البريد في قائمة الأخصائيين في قاعدة الإدارة (D1 zenha_admin مربوطة باسم ADB، للقراءة وتحديث «آخر دخول» فقط)
 // ونعيد رخصته الموقّعة بمفتاح المدير. الخادم لا يوقّع شيئاً؛ «زنها Pro» يتحقق من الرخصة بالمفتاح العام.
 // بلا Access (أو قبل ضبطه) يرد /api/lic بـ401 فيعمل الدخول القديم (اسم المستخدم وكلمة السر والكود) كما هو.
-import { ncApi, ncGuestInfo, ncClean } from './nc_do.mjs';
+import { ncApi, ncGuestInfo, ncHealth, ncClean } from './nc_do.mjs';
 export { NcRoom, NcLobby } from './nc_do.mjs';
 const json = (o, s = 200, h) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }, h || {}) });
 const now = () => Math.floor(Date.now() / 1000);
@@ -129,6 +129,7 @@ async function guestApi(req, env, url) {
     const p = b64uEnc(tenc.encode(JSON.stringify({ id, r: J.r, g: J.g, nm: nm + ' (ضيف)', exp: now() + GUEST_H * 3600 }))), sig = b64uEnc(await crypto.subtle.sign('HMAC', await hmacKey(env), tenc.encode('ng.' + p)));
     return json({ ok: true, room: j.room }, 200, { 'set-cookie': 'zng=' + p + '.' + sig + '; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=' + GUEST_H * 3600 });
   }
+  if (url.pathname === '/api/ncg/health' && req.method === 'GET') return json(await ncHealth(env));   // 2.65: مفاتيح الصوت شغالة؟ (نعم/لا بس)
   if (url.pathname === '/api/ncg/leave' && req.method === 'POST') return json({ ok: true }, 200, { 'set-cookie': 'zng=; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
   return json({ ok: false, code: 'path' }, 404);
 }

@@ -5,11 +5,71 @@
 // الحلقات الصوتية نفس الحلقات في الحالتين (AnalyserNode على المسار نفسه). المكتبة بتتحمّل بس لما الغرفة تكون على LiveKit.
 // اختبار إجبار TURN: localStorage «nc.relay» = 1 أو ?ncrelay=1 ← iceTransportPolicy: relay (لو الصوت اشتغل كده يبقى TURN شغال فعلاً).
 function ncRelayOnly() { try { return localStorage.getItem('nc.relay') === '1' || /[?&#]ncrelay=1/.test(location.href); } catch (e) { return false; } }
+// 2.65 مصفوفة الصوت: الخادم بيختار للطاولة Stream أو Daily أو LiveKit (أو مباشر)، والمتصفح بيفتكر أنهي موفّر نجح أو فشل على شبكته (nc.avnet)
+var NC_PROV = { st: 'Stream', dy: 'Daily', lk: 'LiveKit' };
+function ncVoNet() { try { return JSON.parse(localStorage.getItem('nc.avnet') || '{}') || {}; } catch (e) { return {}; } }
+function ncVoMark(k, good) { if (!NC_PROV[k]) return; var o = ncVoNet(); o[k] = { ok: good ? Date.now() : (o[k] && o[k].ok) || 0, bad: good ? 0 : Date.now() }; try { localStorage.setItem('nc.avnet', JSON.stringify(o)); } catch (e) { /* */ } }
+function ncVoQs() { var o = ncVoNet(), ok = [], bad = [], t = Date.now(); Object.keys(NC_PROV).forEach(function (k) { var x = o[k]; if (!x) return; if (x.bad && t - x.bad < 3 * 864e5) bad.push(k); else if (x.ok) ok.push(k); }); return (ok.length ? '&ok=' + ok.join(',') : '') + (bad.length ? '&bad=' + bad.join(',') : ''); }
 function ncVoInit() {
-  var r = NR; if (!r || !r.me) return; r.via = '';
-  ncApi('GET', '/room/' + r.id + '/av?pid=' + r.me.id + (r.key ? '&k=' + r.key : '')).then(function (j) {
-    if (NR !== r) return; if (j.via === 'lk' && j.url && j.token) return ncLkStart(j); ncVoMesh(j.ice, j.turn);
+  var r = NR; if (!r || !r.me) return; r.via = ''; if (r.sfu) ncSfuStop(r);
+  ncApi('GET', '/room/' + r.id + '/av?pid=' + r.me.id + (r.key ? '&k=' + r.key : '') + ncVoQs()).then(function (j) {
+    if (NR !== r) return;
+    if (j.via === 'st' && j.token) return ncStStart(j); if (j.via === 'dy' && j.url && j.token) return ncDyStart(j); if (j.via === 'lk' && j.url && j.token) return ncLkStart(j);
+    ncVoMesh(j.ice, j.turn);
   }, function () { if (NR === r) ncVoMesh(null, false); });
+}
+function ncSfuOk(r, k, stop, mic) { r.sfu = { k: k, stop: stop, mic: mic, t: Date.now() }; ncVoMark(k, true); r.sfuFails = 0; }
+function ncSfuStop(r) { var s = r.sfu; r.sfu = null; if (s) try { s.stop(); } catch (e) { /* */ } if (r.sfuEls) Object.keys(r.sfuEls).forEach(ncSfuGone); }
+function ncSfuFail(r, k) {                                            // مش قادرين نوصل للموفّر من الشبكة دي: نبلّغ الخادم، وهو يقرر ينقل الطاولة كلها ولا لأ
+  if (NR !== r || (r._ff && r._ff.k === k && Date.now() - r._ff.t < 8000)) return; r._ff = { k: k, t: Date.now() }; ncSfuStop(r); ncVoMark(k, false); r.sfuFails = (r.sfuFails || 0) + 1;
+  ncApi('POST', '/room/' + r.id + '/avfail?pid=' + r.me.id + '&via=' + k + (r.key ? '&k=' + r.key : '')).then(function (j) {
+    if (NR !== r) return; if (j.moved) return;                         // الكل هيستلم avmove ويعيد الاتصال
+    if (j.solo) ncToast('صوت ' + NC_PROV[k] + ' مش واصل من شبكتك، والباقيين شغالين عليه. جرّب نت تاني (داتا الموبايل مثلاً) — بنحاول تاني.', 'err');
+    setTimeout(function () { if (NR === r && !r.sfu) ncVoInit(); }, Math.min(30000, 4000 * r.sfuFails));
+  }, function () { setTimeout(function () { if (NR === r && !r.sfu) ncVoInit(); }, 6000); });
+}
+function ncSfuGone(id) { var r = NR; if (!r || !r.sfuEls || !r.sfuEls[id]) return; var x = r.sfuEls[id]; try { if (x.unbind) x.unbind(); } catch (e) { /* */ } try { x.el.remove(); } catch (e) { /* */ } delete r.sfuEls[id]; if (r.an[id]) { try { r.an[id].src.disconnect(); } catch (e) { /* */ } delete r.an[id]; } }
+function ncSfuEl(id) { var r = NR; r.sfuEls = r.sfuEls || {}; if (!r.sfuEls[id]) { var el = document.createElement('audio'); el.autoplay = true; el.setAttribute('playsinline', ''); el.style.display = 'none'; document.body.appendChild(el); r.sfuEls[id] = { el: el }; } return r.sfuEls[id]; }
+function ncWithin(p, ms) { return new Promise(function (res, rej) { var d = setTimeout(function () { rej(new Error('timeout')); }, ms); p.then(function (v) { clearTimeout(d); res(v); }, function (e) { clearTimeout(d); rej(e); }); }); }
+// ---------- Stream (نوع مكالمة «zenhanc»: صوت بس، والخادم بيدي ويسحب إذن الكلام)
+function ncStStart(j) {
+  var r = NR; r.via = 'st'; r.sigq = []; Object.keys(r.pcs).forEach(ncPcClose); clearInterval(r.useT);
+  ncScript(ncVendor() + 'stream-video.min.js', function () { return !!window.NcStream; }).then(function () {
+    if (NR !== r) return; var client = new window.NcStream.StreamVideoClient({ apiKey: j.key, user: j.user, token: j.token, options: { logLevel: 'error' } }), call = client.call(j.type, j.call), subs = [], left = false;
+    var stop = function () { left = true; subs.forEach(function (s) { try { s.unsubscribe(); } catch (e) { /* */ } }); call.leave()['catch'](function () { /* */ }).then(function () { return client.disconnectUser(); })['catch'](function () { /* */ }); };
+    var mic = function (on) { var m = call.microphone; (on ? m.enable() : m.disable())['catch'](function () { if (on) ncToast('خادم الصوت لسه ماسمحلكش بالكلام — جرّب تاني بعد ثواني', 'err'); }); };
+    r.stCall = call;
+    return ncWithin(call.camera.disable()['catch'](function () { /* */ }).then(function () { return call.microphone.disable()['catch'](function () { /* */ }); }).then(function () { return call.join({ create: false }); }), 20000).then(function () {
+      if (NR !== r) { stop(); return; } ncSfuOk(r, 'st', stop, mic);
+      subs.push(call.state.participants$.subscribe(function (ps) {
+        var seen = {};
+        ps.forEach(function (p) { if (p.isLocalParticipant) return; var id = p.userId; seen[id] = 1; var x = ncSfuEl(id);
+          if (!x.unbind) x.unbind = call.bindAudioElement(x.el, p.sessionId) || function () { /* */ };
+          if (p.audioStream && x.ms !== p.audioStream) { x.ms = p.audioStream; ncAnalyse(id, p.audioStream); } });
+        Object.keys(r.sfuEls || {}).forEach(function (id) { if (!seen[id]) ncSfuGone(id); });
+      }));
+      subs.push(call.state.callingState$.subscribe(function (st) { if (left || NR !== r || r.sfu === null) return; if (st === 'left' || st === 'reconnecting-failed') { ncSend({ t: 'av', via: 'st', on: 0 }); ncSfuFail(r, 'st'); } }));
+      ncSend({ t: 'av', via: 'st', on: 1 }); if (r.micOn) mic(true); ncPeopleUi();
+    }, function (e) { try { stop(); } catch (e2) { /* */ } throw e; });
+  })['catch'](function () { if (NR === r && r.via === 'st') ncSfuFail(r, 'st'); });
+}
+// ---------- Daily (ملف المكالمة متخزّن عندنا في /vendor/daily، والإذن من رمز الدخول)
+function ncDyStart(j) {
+  var r = NR; r.via = 'dy'; r.sigq = []; Object.keys(r.pcs).forEach(ncPcClose); clearInterval(r.useT);
+  ncScript(ncVendor() + 'daily.js', function () { return !!window.DailyIframe; }).then(function () {
+    if (NR !== r) return; var left = false, co = window.DailyIframe.createCallObject({ audioSource: true, videoSource: false, subscribeToTracksAutomatically: true, dailyConfig: { avoidEval: true, bundlePathOverride: new URL(ncVendor() + 'daily', location.href).href } });
+    var stop = function () { left = true; co.leave()['catch'](function () { /* */ }).then(function () { co.destroy(); })['catch'](function () { /* */ }); };
+    var mic = function (on) { try { co.setLocalAudio(!!on); } catch (e) { /* */ } };
+    co.on('track-started', function (e) { if (!e || !e.participant || e.participant.local || !e.track || e.track.kind !== 'audio') return; var id = e.participant.user_id, x = ncSfuEl(id), ms = new MediaStream([e.track]); x.el.srcObject = ms; x.ms = ms; var pl = x.el.play(); if (pl && pl['catch']) pl['catch'](ncAudioBlocked); ncAnalyse(id, ms); });
+    co.on('track-stopped', function (e) { if (e && e.participant && !e.participant.local && e.track && e.track.kind === 'audio') ncSfuGone(e.participant.user_id); });
+    co.on('participant-left', function (e) { if (e && e.participant) ncSfuGone(e.participant.user_id); });
+    co.on('left-meeting', function () { if (!left && NR === r && r.sfu && r.sfu.k === 'dy') { ncSend({ t: 'av', via: 'dy', on: 0 }); ncSfuFail(r, 'dy'); } });
+    co.on('error', function () { if (!left && NR === r) { ncSend({ t: 'av', via: 'dy', on: 0 }); ncSfuFail(r, 'dy'); } });
+    return ncWithin(co.join({ url: j.url, token: j.token, startVideoOff: true, startAudioOff: true }), 20000).then(function () {
+      if (NR !== r) { stop(); return; } ncSfuOk(r, 'dy', stop, mic); var me = co.participants().local || {}; r.sfu.sid = me.session_id || '';
+      ncSend({ t: 'av', via: 'dy', on: 1, sid: me.session_id || '' }); if (r.micOn) mic(true); ncPeopleUi();
+    }, function (e) { try { stop(); } catch (e2) { /* */ } throw e; });
+  })['catch'](function () { if (NR === r && r.via === 'dy') ncSfuFail(r, 'dy'); });
 }
 function ncVoMesh(ice, turn) {
   var r = NR; if (!r) return; r.via = 'mesh'; if (ice && ice.length) r.ice = ice; r.turn = !!turn;
@@ -39,12 +99,13 @@ function ncTurnUse() {
 // تشخيص (للاختبار ولتبويب الحاضرين): نوع الاتصال الفعلي مع كل زميل
 function ncVoDiag() {
   var r = NR; if (!r) return Promise.resolve(null); var out = { via: r.via, turn: !!r.turn, relayOnly: ncRelayOnly(), peers: {} };
+  if (r.via === 'st' || r.via === 'dy') { out.sfu = r.sfu ? r.sfu.k : 'none'; out.remote = Object.keys(r.sfuEls || {}).length; out.net = ncVoNet(); return Promise.resolve(out); }
   if (r.via === 'lk') { out.lk = r.lk ? r.lk.state : 'none'; out.remote = r.lk ? r.lk.remoteParticipants.size : 0; out.pub = !!r.lkPub; return Promise.resolve(out); }
   return Promise.all(Object.keys(r.pcs).map(function (k) { var pc = r.pcs[k].pc; return pc.getStats().then(function (st) { var p = ncPairOf(st); out.peers[k] = { state: pc.connectionState, local: p ? p.local : '', remote: p ? p.remote : '', rx: p ? p.pair.bytesReceived || 0 : 0 }; }); })).then(function () { return out; });
 }
 function ncVoLabel() {
   var r = NR; if (!r || !r.via) return 'بنجهز الصوت…';
-  if (r.via === 'lk') return r.lk && r.lk.state === 'connected' ? 'الصوت عبر LiveKit' : 'بنوصل لخادم الصوت…';
+  if (NC_PROV[r.via]) return r.sfu && r.sfu.k === r.via ? 'الصوت عبر ' + NC_PROV[r.via] : 'بنوصل لخادم الصوت (' + NC_PROV[r.via] + ')…';
   return r.turn ? 'الصوت مباشر، ومعاه خادم وسيط للشبكات المقفولة' : 'الصوت مباشر بين الأجهزة';
 }
 // ---------- LiveKit
@@ -65,10 +126,10 @@ function ncLkStart(j) {
       if (NR === r && r.alive) { ncToast('الصوت فصل — بنرجّعه', ''); setTimeout(function () { if (NR === r && !r.lk) ncVoInit(); }, 2500); }
     });
     return room.connect(j.url, j.token).then(function () {
-      if (NR !== r) { room.disconnect(); return; } ncSend({ t: 'av', via: 'lk', on: 1 }); if (r.micOn) ncLkMic(true); if (!room.canPlaybackAudio) ncAudioBlocked(); ncPeopleUi();
+      if (NR !== r) { room.disconnect(); return; } ncSfuOk(r, 'lk', function () { var lk = r.lk; r.lk = null; r.lkPub = null; if (lk) try { lk.disconnect(); } catch (e) { /* */ } }, ncLkMic); ncSend({ t: 'av', via: 'lk', on: 1 }); if (r.micOn) ncLkMic(true); if (!room.canPlaybackAudio) ncAudioBlocked(); ncPeopleUi();
     });
   })['catch'](function () {
-    if (NR !== r) return; r.lk = null; ncToast('مش قادرين نوصل لخادم الصوت. هنحاول تاني.', 'err'); setTimeout(function () { if (NR === r && !r.lk) ncVoInit(); }, 6000);
+    if (NR !== r) return; r.lk = null; ncSfuFail(r, 'lk');
   });
 }
 function ncLkGone(id) { var r = NR; if (!r || !r.lkEls) return; (r.lkEls[id] || []).forEach(function (el) { try { el.remove(); } catch (e) { /* */ } }); delete r.lkEls[id]; if (r.an[id]) { try { r.an[id].src.disconnect(); } catch (e) { /* */ } delete r.an[id]; } }
@@ -80,5 +141,5 @@ function ncLkMic(on) {
       function () { r.lkPubbing = 0; ncToast('خادم الصوت لسه ماسمحلكش بالكلام — جرّب تاني بعد ثواني', 'err'); });
   } else if (r.lkPub) r.lkPub.mute();
 }
-function ncVoStop(r) { clearInterval(r.useT); if (r.lk) { var lk = r.lk; r.lk = null; try { lk.disconnect(); } catch (e) { /* */ } } if (r.lkEls) Object.keys(r.lkEls).forEach(function (k) { (r.lkEls[k] || []).forEach(function (el) { try { el.remove(); } catch (e) { /* */ } }); }); }
+function ncVoStop(r) { clearInterval(r.useT); if (r.sfu) ncSfuStop(r); if (r.lk) { var lk = r.lk; r.lk = null; try { lk.disconnect(); } catch (e) { /* */ } } if (r.lkEls) Object.keys(r.lkEls).forEach(function (k) { (r.lkEls[k] || []).forEach(function (el) { try { el.remove(); } catch (e) { /* */ } }); }); }
 window.ncVoDiag = ncVoDiag;                                           // للـ console وللاختبار: نوع الاتصال الفعلي (relay = عدّى من TURN)

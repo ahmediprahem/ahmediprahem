@@ -47,14 +47,15 @@ function ncOn(x) {
       var c = ncLS('comms') || {}; if (first) { c[r.room.comm] = (c[r.room.comm] || 0) + 1; ncLS('comms', c); }
       if (first) ncRoomRender(); else { ncPeopleUi(); ncSideUi(); if (typeof ncBoardSync === 'function') ncBoardSync(); if (typeof ncBookHls === 'function') ncBookHls(); }
       ncSetMode(r.state.mode || (r.room.hasBook || r.room.type === 'book' || r.room.type === 'journal' ? 'book' : 'board'), 1); ncConnUi(); if (!first && r.micOn) ncSend({ t: 'pres', mic: true, hand: r.hand, mode: r.mode, page: r.page }); else ncSend({ t: 'pres', mic: false, hand: false, mode: r.mode, page: r.page });
-      if (!first && r.via === 'lk' && prevId !== r.me.id) { var lk0 = r.lk; r.lk = null; r.lkPub = null; if (lk0) try { lk0.disconnect(); } catch (e) { /* */ } r.via = ''; }      // هوية LiveKit = رقم الحاضر، واتغير مع إعادة الاتصال
-      if (first || !r.via) ncVoInit(); else if (r.via === 'mesh') Object.keys(r.peers).forEach(function (k) { if (k !== r.me.id) ncPcEnsure(k); }); else if (r.lk) ncSend({ t: 'av', via: 'lk', on: 1 }); while (r.q.length) ncSend(r.q.shift());
+      if (!first && r.via && r.via !== 'mesh' && prevId !== r.me.id) { if (r.sfu) ncSfuStop(r); var lk0 = r.lk; r.lk = null; r.lkPub = null; if (lk0) try { lk0.disconnect(); } catch (e) { /* */ } r.via = ''; }      // هوية LiveKit = رقم الحاضر، واتغير مع إعادة الاتصال
+      if (first || !r.via) ncVoInit(); else if (r.via === 'mesh') Object.keys(r.peers).forEach(function (k) { if (k !== r.me.id) ncPcEnsure(k); }); else if (r.sfu) ncSend({ t: 'av', via: r.sfu.k, on: 1, sid: r.sfu.k === 'dy' && r.sfu.sid ? r.sfu.sid : '' }); while (r.q.length) ncSend(r.q.shift());
       if (!first) ncToast('رجع الاتصال وكل حاجة اتزامنت', 'ok'); return;
     }
     case 'pong': r.pong = Date.now(); r.rtt = Date.now() - x.ts; return ncConnUi();
     case 'join': r.peers[x.peer.id] = x.peer; ncPeopleUi(x.peer.id); ncPcEnsure(x.peer.id); ncChime(1); return;
     case 'leave': { var p = r.peers[x.id]; if (!p) return; ncPcClose(x.id); var s = NCX.root.querySelector('.nseat[data-id="' + x.id + '"]'); if (s) { s.classList.add('bye'); setTimeout(function () { delete r.peers[x.id]; ncPeopleUi(); }, 380); } else { delete r.peers[x.id]; ncPeopleUi(); } if (typeof ncCursorGone === 'function') ncCursorGone(x.id); return; }
     case 'pres': { var q = r.peers[x.id]; if (!q) return; var raised = !q.hand && x.hand; q.mic = x.mic; q.hand = x.hand; q.mode = x.mode; q.page = x.page; if ('canSpeak' in x) q.canSpeak = x.canSpeak; ncPeopleUi(); if (raised && r.me.host && x.id !== r.me.id) ncToast(q.name + ' رفع إيده', '', ['اسمح له يتكلم', function () { ncSend({ t: 'grant', id: x.id, speak: true }); }]); if (typeof ncBookPeers === 'function') ncBookPeers(); return; }
+    case 'avmove': if (r.via !== x.via || !r.sfu) { if (r.sfu) ncSfuStop(r); if (r.lk) { var lkm = r.lk; r.lk = null; try { lkm.disconnect(); } catch (e) { /* */ } } ncToast('بننقل صوت الطاولة لخادم تاني…', ''); setTimeout(ncVoInit, 300 + Math.random() * 1200); } return;
     case 'grant': r.me.canSpeak = x.speak; if (!x.speak && r.micOn) ncMic(false); r.hand = false; ncDockUi(); return ncToast(x.speak ? 'المضيف سمح لك تتكلم — افتح المايك' : 'المضيف قفل مايكك', x.speak ? 'ok' : '');
     case 'talk': r.lvl[x.id] = x.v; return;
     case 'sig': return ncSig(x.from, x.d);
@@ -146,13 +147,13 @@ function ncSig(from, d) {
   else if (d.cand) pc.addIceCandidate(d.cand)['catch'](function () { if (!o.ignore) { /* */ } });
 }
 function ncPcClose(id) { var r = NR, o = r && r.pcs[id]; if (!o) return; try { o.pc.close(); } catch (e) { /* */ } if (o.audio) o.audio.srcObject = null; delete r.pcs[id]; if (r.an[id]) { try { r.an[id].src.disconnect(); } catch (e) { /* */ } delete r.an[id]; } }
-function ncAudioBlocked() { if (NR && !NR._ab) { NR._ab = 1; ncToast('المتصفح وقف الصوت لحد ما تتفاعل', '', ['شغّل الصوت', function () { Object.keys(NR.pcs).forEach(function (k) { var a = NR.pcs[k].audio; if (a) a.play(); }); if (NR.lk) NR.lk.startAudio(); if (NR.ac) NR.ac.resume(); NR._ab = 0; }]); } }
+function ncAudioBlocked() { if (NR && !NR._ab) { NR._ab = 1; ncToast('المتصفح وقف الصوت لحد ما تتفاعل', '', ['شغّل الصوت', function () { Object.keys(NR.pcs).forEach(function (k) { var a = NR.pcs[k].audio; if (a) a.play(); }); if (NR.lk) NR.lk.startAudio(); Object.keys(NR.sfuEls || {}).forEach(function (k) { var e = NR.sfuEls[k].el; if (e) { var p = e.play(); if (p && p['catch']) p['catch'](function () { /* */ }); } }); if (NR.ac) NR.ac.resume(); NR._ab = 0; }]); } }
 function ncMic(on) {
   var r = NR; if (!r) return;
   if (on && !r.me.canSpeak && !r.me.host) { ncToast('الكلام في الغرفة دي بإذن المضيف — ارفع إيدك', '', ['ارفع إيدي', function () { NCA.hand(); }]); return; }
   var apply = function () { var tr = on && r.mic ? r.mic.getAudioTracks()[0] : null; if (r.mic) r.mic.getAudioTracks().forEach(function (t) { t.enabled = !!on; });
     Object.keys(r.pcs).forEach(function (k) { var tc = r.pcs[k].pc.getTransceivers()[0]; if (tc && tc.sender) tc.sender.replaceTrack(tr); });
-    r.micOn = !!on; if (r.lk && typeof ncLkMic === 'function') ncLkMic(!!on); if (on) r.hand = false; ncSend({ t: 'pres', mic: r.micOn, hand: r.hand, mode: r.mode, page: r.page }); r.peers[r.me.id].mic = r.micOn; ncDockUi(); ncPeopleUi(); if (typeof ncSrUpdate === 'function') ncSrUpdate(); };
+    r.micOn = !!on; if (r.sfu && r.sfu.mic) r.sfu.mic(!!on); if (on) r.hand = false; ncSend({ t: 'pres', mic: r.micOn, hand: r.hand, mode: r.mode, page: r.page }); r.peers[r.me.id].mic = r.micOn; ncDockUi(); ncPeopleUi(); if (typeof ncSrUpdate === 'function') ncSrUpdate(); };
   if (on && !r.mic) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return ncToast('المتصفح ده مش بيدعم المايك. جرّب Chrome أو Safari حديث.', 'err');
     var b = NCX.root.querySelector('#ncmic'); if (b) b.innerHTML = '<span class="nthink"><i><b></b><b></b><b></b></i></span>';
