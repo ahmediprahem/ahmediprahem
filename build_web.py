@@ -35,9 +35,10 @@ def kx_scope(css):                              # قواعد القسم تغلب
         return ','.join(out) + '{' + ';'.join(d if '!important' in d or not d.strip() else d + '!important' for d in m.group(2).split(';')) + '}'
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
     return re.sub(r'([^{}]+?)\{([^{}]*)\}', lambda m: m.group(0) if m.group(1).strip().startswith('@') else sel(m), css)
+NC_JS = ('nc_core.js', 'nc_room.js', 'nc_voice.js', 'nc_book.js', 'nc_board.js', 'nc_ai.js')
 def nc_scope(css):                              # 2.61 Nutrition Coffee: الثيم يفرض !important على كل <button>؛ نرفع أولوية #nc ونضيف !important لخصائص الشكل في قواعد الأزرار فقط
     P = 'html:not(#kq):not(#kw) '
-    js = ''.join(R(f) for f in ('nc_core.js', 'nc_room.js', 'nc_voice.js', 'nc_book.js', 'nc_board.js', 'nc_ai.js'))
+    js = ''.join(R(f) for f in NC_JS + ('nc_guest.js',))
     BC = set(c for m in re.finditer(r'<button[^>]*?class="([^"]*)"', js) for c in re.findall(r'[a-z][a-z0-9-]*', re.sub(r"'\s*\+[^+]*\+\s*'", ' ', m.group(1))))
     PROP = re.compile(r'^\s*(background(-color|-image)?|color|border(-[a-z-]+)?|box-shadow)\s*:')
     def isbtn(x):
@@ -71,7 +72,7 @@ def dw(t):
     for a, b in DW: t = re.sub(re.escape(a), b, t, flags=re.I)
     return t
 def build(mode, tpl):
-    t = R('template.html').replace('/*MODE*/', json.dumps(mode)).replace('/*TPL*/', tpl).replace('/*CSS*/', R('style.css')).replace('/*THEMECSS*/', R('theme_linear.css') + font_css() + R('theme_glass.css') + R('theme_cfile.css') + wala(R('theme_zenha_auto.css') + R('theme_zenha.css') + R('theme_mobile.css') + R('theme_gen.css')) + wala_fonts() + R('theme_wala.css') + R('theme_home.css') + R('theme_dw.css') + R('theme_layout.css') + R('zclick.css') + R('cf_wb.css') + R('pro148.css') + R('ntr150.css') + R('cf151.css') + R('gen152.css') + R('gen153.css') + R('home162.css') + R('protect164.css') + R('zds168.css') + R('ix169.css') + R('arch170.css') + R('gen171.css') + R('tabs172.css') + R('sleep174.css') + R('alt175.css') + R('ai176.css') + R('strat179.css') + R('rcp180.css') + R('rcp181.css') + R('imp182.css') + R('plan184.css') + R('aibk185.css') + R('med186.css') + R('train205.css') + R('train206.css') + R('lab207.css') + R('todo223.css') + R('z229_pro.css') + R('zb_pro.css') + R('onb235.css') + R('flow246.css') + R('flow248.css') + R('kit.css') + kx_css() + nc_scope(R('nc.css'))).replace('/*ASSETS*/', R('assets.js')).replace('/*DATA*/', R('data.json')).replace('/*ATHLETE*/', R('athlete.json'))
+    t = R('template.html').replace('/*MODE*/', json.dumps(mode)).replace('/*TPL*/', tpl).replace('/*CSS*/', R('style.css')).replace('/*THEMECSS*/', R('theme_linear.css') + font_css() + R('theme_glass.css') + R('theme_cfile.css') + wala(R('theme_zenha_auto.css') + R('theme_zenha.css') + R('theme_mobile.css') + R('theme_gen.css')) + wala_fonts() + R('theme_wala.css') + R('theme_home.css') + R('theme_dw.css') + R('theme_layout.css') + R('zclick.css') + R('cf_wb.css') + R('pro148.css') + R('ntr150.css') + R('cf151.css') + R('gen152.css') + R('gen153.css') + R('home162.css') + R('protect164.css') + R('zds168.css') + R('ix169.css') + R('arch170.css') + R('gen171.css') + R('tabs172.css') + R('sleep174.css') + R('alt175.css') + R('ai176.css') + R('strat179.css') + R('rcp180.css') + R('rcp181.css') + R('imp182.css') + R('plan184.css') + R('aibk185.css') + R('med186.css') + R('train205.css') + R('train206.css') + R('lab207.css') + R('todo223.css') + R('z229_pro.css') + R('zb_pro.css') + R('onb235.css') + R('flow246.css') + R('flow248.css') + R('kit.css') + kx_css() + nc_scope(R('nc.css')) + R('nc263.css')).replace('/*ASSETS*/', R('assets.js')).replace('/*DATA*/', R('data.json')).replace('/*ATHLETE*/', R('athlete.json'))
     t = t.replace('<script>/*AUTH*/</script>', '<script>/*G161*/</script><script>/*AUTH*/</script>')      # 1.62 شاشة الدخول بتصميم صفحة الاستقبال (قبل auth.js)
     t = t.replace('/*ICONS*/', R('icons_lucide.js') + '\n/*ICONS*/')      # 1.40: بيانات Lucide قبل وحدة الأيقونات
     t = t.replace('/*ZIZO*/', '/*ZIZO*/\n' + R('zclick.js'))      # 1.40: مؤشر زنها Z-Click (زنها Pro فقط)
@@ -95,6 +96,11 @@ for _f in os.listdir(os.path.join(H, 'worker', 'site', 'static')):      # 2.07: 
     _src = os.path.join(H, 'worker', 'site', 'static', _f)
     if os.path.isdir(_src): shutil.copytree(_src, os.path.join(_sd, _f), dirs_exist_ok=True)
     else: shutil.copy(_src, os.path.join(_sd, _f))
+# 2.63 صفحة ضيوف «نيوترشن كوفي» (/nc/): نفس ملفات الغرفة + nc_guest.js، من غير «زنها Pro» ولا أي مفاتيح
+_nd = os.path.join(_sd, 'nc'); os.makedirs(_nd, exist_ok=True)
+open(os.path.join(_nd, 'app.js'), 'w', encoding='utf-8').write('\n'.join(R(f) for f in NC_JS + ('nc_guest.js',)))
+_ncss = font_css() + wala_fonts() + 'html,body{margin:0;height:100%;background:#FBF8F3}\n' + nc_scope(R('nc.css'))      # مضمّن: سياسة الأمان تسمح بالأنماط المضمّنة بس
+open(os.path.join(_nd, 'index.html'), 'w', encoding='utf-8').write('<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0F4D3C"><title>نيوترشن كوفي — Nutrition Coffee</title><meta name="description" content="دعوة لغرفة نيوترشن كوفي: صالون علمي صوتي لأخصائيي التغذية من «زنها Pro»."><link rel="icon" href="nc-cup.webp"><style>' + _ncss + '</style></head><body><div id="nc" role="application" aria-label="نيوترشن كوفي"><p style="font:16px system-ui;text-align:center;margin-top:40vh;color:#0F4D3C">بنجهّز الدعوة…</p></div><noscript><p style="text-align:center">الصفحة محتاجة JavaScript.</p></noscript><script src="app.js"></script></body></html>\n')
 # 0.95: واجهة الإدارة على الإنترنت (zenha-admin): نسخة admin.html أصلاً ثابتاً للخادم، مع ترويسات الأمان
 os.makedirs(os.path.join(H, 'worker', 'admin', 'public'), exist_ok=True)
 open(os.path.join(H, 'worker', 'admin', 'public', 'index.html'), 'w', encoding='utf-8').write(admin)

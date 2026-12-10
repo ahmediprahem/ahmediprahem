@@ -117,7 +117,7 @@ function homeGlass() {
       + zaCard() + '</div>'      // 1.48: «آخر نشاطات العملاء» بدل «آخر العملاء» (طلب المالك)
        + ctx + '</div>'
       : wkToday() + '<div class="ucard tdempty zhcard"><h3>ابدأ بأول عميل</h3><p class="small">أضف عميلاً لتبني خطته، وستظهر هنا مواعيده ورسائله ومتابعاته.</p>' + newMenu() + '</div>' + zhBackup())
-    + vtHomeCard() + proInstCard() + appCard() + '</div>';
+    + (typeof ncHomeCard === 'function' ? ncHomeCard() : '') + vtHomeCard() + proInstCard() + appCard() + '</div>';      // 2.63 تعريف «نيوترشن كوفي»
 }
 // ---- «العملاء»: القائمة والبحث وزر واحد «عميل جديد» (على الويب البحث في الترويسة، وعلى الجوال حقل الصفحة نفسه)
 function clPage() {

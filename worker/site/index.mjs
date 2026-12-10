@@ -3,7 +3,7 @@
 // ثم نبحث عن البريد في قائمة الأخصائيين في قاعدة الإدارة (D1 zenha_admin مربوطة باسم ADB، للقراءة وتحديث «آخر دخول» فقط)
 // ونعيد رخصته الموقّعة بمفتاح المدير. الخادم لا يوقّع شيئاً؛ «زنها Pro» يتحقق من الرخصة بالمفتاح العام.
 // بلا Access (أو قبل ضبطه) يرد /api/lic بـ401 فيعمل الدخول القديم (اسم المستخدم وكلمة السر والكود) كما هو.
-import { ncApi } from './nc_do.mjs';
+import { ncApi, ncGuestInfo, ncClean } from './nc_do.mjs';
 export { NcRoom, NcLobby } from './nc_do.mjs';
 const json = (o, s = 200, h) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }, h || {}) });
 const now = () => Math.floor(Date.now() / 1000);
@@ -104,6 +104,34 @@ async function setSession(env, em, via, extra) {
   return json(Object.assign({ ok: true, email: em }, extra || {}), 200, { 'set-cookie': 'zs=' + p + '.' + sig + '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=' + SES_DAYS * 86400 });
 }
 async function tooMany(db, k, lim, win) { const t = now(), r = await db.prepare('SELECT n, t FROM sptry WHERE k = ?').bind(k).first(); if (r && t - r.t < win && r.n >= lim) return true; await db.prepare('INSERT INTO sptry (k, n, t) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN ? - sptry.t >= ? THEN 1 ELSE sptry.n + 1 END, t = CASE WHEN ? - sptry.t >= ? THEN ? ELSE sptry.t END').bind(k, t, t, win, t, win, t).run(); return false; }
+// 2.63 ضيوف Nutrition Coffee: كوكي «zng» لغرفة واحدة ١٢ ساعة، موقّع بنفس مفتاح الجلسات مع بادئة مختلفة (مايتقبلش كجلسة أخصائي ولا العكس)
+const GUEST_H = 12;
+async function guestSession(req, env) {
+  if (!env.SESSION_KEY) return null; const m = /(?:^|;\s*)zng=([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)/.exec(req.headers.get('cookie') || ''); if (!m) return null;
+  if (!(await crypto.subtle.verify('HMAC', await hmacKey(env), b64uDec(m[2]), tenc.encode('ng.' + m[1])))) return null;
+  let p; try { p = JSON.parse(new TextDecoder().decode(b64uDec(m[1]))); } catch (e) { return null; }
+  return p && p.exp > now() && /^[a-z0-9]{10}$/.test(p.r || '') && /^g[a-z0-9]{15}$/.test(p.g || '') && /^[a-z0-9]{12}$/.test(p.id || '') ? { email: 'g:' + p.id, guest: true, room: p.r, gk: p.g, name: String(p.nm || 'ضيف').slice(0, 40) } : null;
+}
+async function guestApi(req, env, url) {
+  const ipk = b64uEnc(await crypto.subtle.digest('SHA-256', tenc.encode('ip|' + ipOf(req)))).slice(0, 16);
+  if (url.pathname === '/api/ncg/info' && req.method === 'GET') {
+    if (env.ADB) { await initAuth(env.ADB); if (await tooMany(env.ADB, 'ngi:' + ipk, 120, 3600)) return json({ ok: false, code: 'slow', error: 'محاولات كتير. استنى شوية.' }, 429); }
+    const j = await ncGuestInfo(env, url.searchParams.get('r'), url.searchParams.get('g')), g = await guestSession(req, env);
+    return json(Object.assign(j, { me: g && g.room === url.searchParams.get('r') && g.gk === url.searchParams.get('g') ? { name: g.name } : null }), j.ok ? 200 : j.code === 'ended' ? 410 : 403);
+  }
+  if (url.pathname === '/api/ncg/join' && req.method === 'POST') {
+    if (!env.SESSION_KEY) return json({ ok: false, code: 'off', error: 'دخول الضيوف مش متفعّل على الخادم' }, 503);
+    let J = {}; try { J = JSON.parse((await req.text()).slice(0, 2000) || '{}'); } catch (e) { return json({ ok: false, code: 'json' }, 400); }
+    const nm = ncClean(J.name, 40); if (nm.length < 2) return json({ ok: false, code: 'name', error: 'اكتب اسمك (حرفين على الأقل)' }, 400);
+    if (env.ADB) { await initAuth(env.ADB); if (await tooMany(env.ADB, 'ngj:' + ipk, 30, 3600)) return json({ ok: false, code: 'slow', error: 'محاولات دخول كتير من نفس الشبكة. جرّب بعد شوية.' }, 429); }
+    const j = await ncGuestInfo(env, J.r, J.g); if (!j.ok) return json(j, j.code === 'ended' ? 410 : 403);
+    const old = await guestSession(req, env), id = old && old.room === J.r && old.gk === J.g ? old.email.slice(2) : Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+    const p = b64uEnc(tenc.encode(JSON.stringify({ id, r: J.r, g: J.g, nm: nm + ' (ضيف)', exp: now() + GUEST_H * 3600 }))), sig = b64uEnc(await crypto.subtle.sign('HMAC', await hmacKey(env), tenc.encode('ng.' + p)));
+    return json({ ok: true, room: j.room }, 200, { 'set-cookie': 'zng=' + p + '.' + sig + '; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=' + GUEST_H * 3600 });
+  }
+  if (url.pathname === '/api/ncg/leave' && req.method === 'POST') return json({ ok: true }, 200, { 'set-cookie': 'zng=; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
+  return json({ ok: false, code: 'path' }, 404);
+}
 const ipOf = (req) => req.headers.get('cf-connecting-ip') || 'x';
 let gcerts = { at: 0, keys: null }, gOverride = null;
 async function googleKeys() {
@@ -172,11 +200,13 @@ export default {
     if (url.pathname === '/api/lic') { try { return await lic(req, env); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     if (url.pathname.startsWith('/api/nc/')) {                       // 2.61 Nutrition Coffee: غرف لحظية للأخصائيين المسجّلين فقط
       try {
-        const who = (await verifyAccess(req, env)) || (await session(req, env)); if (!who) return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401);
+        const who = (await verifyAccess(req, env)) || (await session(req, env));
+        if (!who) { const g = await guestSession(req, env); if (g) return await ncApi(req, env, url, g, g.name); return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401); }
         let nm = ''; try { const r = env.ADB ? await env.ADB.prepare('SELECT name, prof FROM specialists WHERE email = ?').bind(who.email).first() : null; const pf = r && r.prof ? JSON.parse(r.prof) : null; nm = (pf && pf.nm) || (r && r.name) || ''; } catch (e) { nm = ''; }
         return await ncApi(req, env, url, who, String(nm || who.email.split('@')[0]).slice(0, 40));
       } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); }
     }
+    if (url.pathname.startsWith('/api/ncg/')) { try { return await guestApi(req, env, url); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     if (url.pathname.startsWith('/api/auth/')) { try { return await authApi(req, env, url.pathname); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     return env.ASSETS.fetch(req);
   }

@@ -4,6 +4,8 @@
 //   حالة العرض (كتاب/سبورة/محتوى + الصفحة + المقدّم)، إشارات WebRTC للصوت (Mesh بين المتصفحات)، والكتاب PDF مقسّماً في SQLite.
 // - الخادم هو المرجع الوحيد للترتيب: كل تعديل يأخذ رقماً متزايداً (seq) ويُبث للجميع بنفس الترتيب، فلا تعارض بين المتصفحات.
 // - الهوية من جلسة «زنها Pro» (index.mjs يتحقق ثم يمرّر البريد والاسم في ترويسات داخلية لا يصل إليها المتصفح).
+// - 2.63 الضيوف: المضيف يفتح «رابط ضيوف» (gk) فيدخل أي حد من غير حساب باسم بس، لغرفة واحدة؛ هويته g:<عشوائي> وجلسته كوكي موقّع لـ /api/nc فقط.
+//   المضيف يقدر يقفل الرابط في أي وقت فيخرج الضيوف فوراً، والضيف مايشوفش دليل الغرف ولا يعمل غرف ولا يستخدم المساعد.
 const J = (o, s = 200, h) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, h || {}) });
 const now = () => Date.now();
 const rid = (n = 12) => { const a = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const b of a) s += 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]; return s; };
@@ -101,9 +103,16 @@ export class NcRoom {
     const u = new URL(req.url), em = req.headers.get('x-nc-email') || '', name = req.headers.get('x-nc-name') || em.split('@')[0];
     if (u.pathname === '/init' && req.method === 'POST') { if (this.kv('meta')) return J({ ok: false, error: 'exists' }, 409); const m = await req.json(); this.kv('meta', m); this.kv('state', { mode: m.type === 'book' ? 'book' : 'board', page: 1, presenter: '', follow: 0, vp: null }); return J({ ok: true }); }
     const m = this.kv('meta'); if (!m) return J({ ok: false, code: 'gone', error: 'الغرفة غير موجودة' }, 404);
-    const key = u.searchParams.get('k') || '', okKey = m.priv !== 'invite' || em === m.host || key === m.key || (this.kv('members') || []).includes(em);
+    if (u.pathname === '/ginfo') { const g = u.searchParams.get('g') || ''; if (!m.gk || g !== m.gk) return J({ ok: false, code: 'glink', error: 'رابط الضيوف ده اتقفل أو مش صحيح. اطلب رابط جديد من الأخصائي.' }, 403); if (m.ended) return J({ ok: false, code: 'ended', error: 'الجلسة دي خلصت' }, 410); return J({ ok: true, room: Object.assign(pub(m, this.peers().length), { perms: m.perms }) }); }
+    const gh = req.headers.get('x-nc-guest'); if (gh !== null && (!m.gk || gh !== m.gk)) return J({ ok: false, code: 'glink', error: 'المضيف قفل رابط الضيوف' }, 403);
+    const key = u.searchParams.get('k') || '', okKey = m.priv !== 'invite' || em === m.host || key === m.key || (!!m.gk && key === m.gk) || gh !== null || (this.kv('members') || []).includes(em);
     if (!okKey) return J({ ok: false, code: 'invite', error: 'الغرفة خاصة: افتحها من رابط الدعوة' }, 403);
-    if (u.pathname === '/info') return J({ ok: true, room: Object.assign(pub(m, this.peers().length), { host: m.hostName, isHost: em === m.host, key: em === m.host ? m.key : undefined, perms: m.perms }) });
+    if (u.pathname === '/info') return J({ ok: true, room: Object.assign(pub(m, this.peers().length), { host: m.hostName, isHost: em === m.host, key: em === m.host ? m.key : undefined, gk: em === m.host ? m.gk || '' : undefined, perms: m.perms }), guest: gh !== null });
+    if (u.pathname === '/glink' && req.method === 'POST') {          // المضيف يفتح رابط الضيوف أو يقفله (القفل يخرج الضيوف الموجودين)
+      if (em !== m.host) return J({ ok: false, code: 'host', error: 'المضيف بس يتحكم في رابط الضيوف' }, 403); let x = {}; try { x = await req.json(); } catch (e) { x = {}; }
+      if (x.on) { if (!m.gk || x.renew) m.gk = 'g' + rid(15); } else { m.gk = ''; for (const w of this.s.getWebSockets()) { const p = w.deserializeAttachment(); if (p && p.guest) { this.send(w, { t: 'err', code: 'glink', error: 'المضيف قفل رابط الضيوف' }); try { w.close(4003, 'glink'); } catch (e) { /* */ } } } }
+      this.kv('meta', m); return J({ ok: true, gk: m.gk });
+    }
     if (u.pathname === '/book' && req.method === 'GET') {
       const rows = this.sql.exec('SELECT d FROM book ORDER BY i').toArray(); if (!rows.length) return J({ ok: false, code: 'nobook', error: 'لا يوجد كتاب مرفوع' }, 404);
       const parts = rows.map((r) => new Uint8Array(r.d)), len = parts.reduce((a, p) => a + p.length, 0), all = new Uint8Array(len); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
@@ -132,11 +141,11 @@ export class NcRoom {
       if (req.headers.get('upgrade') !== 'websocket') return J({ ok: false, error: 'websocket' }, 426);
       if (m.ended) return J({ ok: false, code: 'ended', error: 'الجلسة انتهت' }, 410);
       const P = this.peers(); if (P.length >= NC.maxPeers) return J({ ok: false, code: 'full', error: 'الغرفة ممتلئة' }, 429);
-      if (m.priv === 'invite' && em !== m.host) { const mem = this.kv('members') || []; if (!mem.includes(em)) { mem.push(em); this.kv('members', mem); } }
-      const used = new Set(P.map((p) => p.color)), a = { id: rid(8), em, name: clean(name, 40) || 'ضيف', color: (COLORS.find((c) => !used.has(c)) || COLORS[P.length % COLORS.length]), mic: false, hand: false, at: now(), mode: '', page: 0 };
+      if (m.priv === 'invite' && em !== m.host && gh === null) { const mem = this.kv('members') || []; if (!mem.includes(em)) { mem.push(em); this.kv('members', mem); } }
+      const used = new Set(P.map((p) => p.color)), a = { id: rid(8), em, guest: gh !== null, name: clean(name, 40) || 'ضيف', color: (COLORS.find((c) => !used.has(c)) || COLORS[P.length % COLORS.length]), mic: false, hand: false, at: now(), mode: '', page: 0 };
       const [c, s] = Object.values(new WebSocketPair()); this.s.acceptWebSocket(s); s.serializeAttachment(a);
       const st = this.kv('state'), me = Object.assign({}, a, { host: this.isHost(a), canSpeak: this.can(a, 'speak'), canDraw: this.can(a, 'draw'), canNote: this.can(a, 'note') });
-      this.send(s, { t: 'init', me, room: Object.assign(pub(m, P.length + 1), { isHost: em === m.host, key: em === m.host ? m.key : undefined, perms: m.perms }), peers: P.map((p) => Object.assign({}, p, { em: undefined, host: this.isHost(p) })), state: st, els: this.rows('el'), hls: this.rows('hl'), chat: this.rows('chat').slice(-120), notes: this.rows('note'), seq: this.kv('seq') || 0, consent: this.kv('consent') || [] });
+      this.send(s, { t: 'init', me, room: Object.assign(pub(m, P.length + 1), { isHost: em === m.host, key: em === m.host ? m.key : undefined, gk: em === m.host ? m.gk || '' : undefined, perms: m.perms }), peers: P.map((p) => Object.assign({}, p, { em: undefined, host: this.isHost(p) })), state: st, els: this.rows('el'), hls: this.rows('hl'), chat: this.rows('chat').slice(-120), notes: this.rows('note'), seq: this.kv('seq') || 0, consent: this.kv('consent') || [] });
       this.cast({ t: 'join', peer: Object.assign({}, a, { em: undefined, host: this.isHost(a) }) }, s); await this.report();
       return new Response(null, { status: 101, webSocket: c });
     }
@@ -231,6 +240,12 @@ export async function ncApi(req, env, url, who, displayName) {
   if (!env.NC_ROOM || !env.NC_LOBBY) return J({ ok: false, code: 'off', error: 'Nutrition Coffee غير مفعّل على هذا الخادم بعد' }, 503);
   const p = url.pathname.replace(/^\/api\/nc/, ''), H = { 'x-nc-email': who.email, 'x-nc-name': displayName };
   const lobby = env.NC_LOBBY.get(env.NC_LOBBY.idFromName('lobby'));
+  if (who.guest) {                                                    // الضيف: غرفته بس، ومن غير دليل ولا إنشاء ولا رفع ولا إنهاء
+    if (p === '/me') return J({ ok: true, guest: true, name: displayName, room: who.room });
+    const g = /^\/room\/([a-z0-9]{10})\/(info|ws|book|av)$/.exec(p); if (!g || g[1] !== who.room || req.method !== 'GET') return J({ ok: false, code: 'guest', error: 'الضيف يدخل غرفته بس' }, 403);
+    const room = env.NC_ROOM.get(env.NC_ROOM.idFromName(g[1])), fwd = new URL('https://nc/' + g[2]); fwd.search = url.search;
+    return room.fetch(new Request(fwd, { method: 'GET', headers: Object.assign({}, H, { 'x-nc-guest': who.gk }, req.headers.get('upgrade') ? { upgrade: req.headers.get('upgrade') } : {}) }));
+  }
   if (p === '/me') return J({ ok: true, email: who.email, name: displayName });
   if (p === '/use' && req.method === 'GET') {                       // استهلاك الشهر من الصوت مقابل الحدود (أرقام بس، من غير أي بيانات حاضرين)
     const u = await (await lobby.fetch('https://nc/use')).json(); return J({ ok: true, month: u.month, lk: { on: lkOn(env), min: Math.round(u.lk), cap: lkCap(env) }, turn: { on: !!(env.CF_TURN_KEY_ID && env.CF_TURN_TOKEN), gb: +(u.turn / 1e9).toFixed(3), mb: +(u.turn / 1e6).toFixed(2), cap: turnCap(env) / 1e9 } });
@@ -244,7 +259,14 @@ export async function ncApi(req, env, url, who, displayName) {
     await lobby.fetch('https://nc/put', { method: 'POST', body: JSON.stringify(m) });
     return J({ ok: true, id, key: m.key });
   }
-  const mm = /^\/room\/([a-z0-9]{10})\/(info|ws|book|end|av)$/.exec(p); if (!mm) return J({ ok: false, code: 'path' }, 404);
+  const mm = /^\/room\/([a-z0-9]{10})\/(info|ws|book|end|av|glink)$/.exec(p); if (!mm) return J({ ok: false, code: 'path' }, 404);
   const room = env.NC_ROOM.get(env.NC_ROOM.idFromName(mm[1])), fwd = new URL('https://nc/' + mm[2]); fwd.search = url.search;
   return room.fetch(new Request(fwd, { method: req.method, headers: Object.assign({}, H, req.headers.get('upgrade') ? { upgrade: req.headers.get('upgrade') } : {}), body: req.method === 'PUT' || req.method === 'POST' ? req.body : undefined }));
 }
+
+// ---------- 2.63 واجهة الضيوف العامة (من غير جلسة): بيانات الغرفة من رابط الضيوف، والتحقق قبل الكوكي
+export async function ncGuestInfo(env, r, g) {
+  if (!env.NC_ROOM || !/^[a-z0-9]{10}$/.test(r || '') || !/^g[a-z0-9]{15}$/.test(g || '')) return { ok: false, code: 'glink', error: 'الرابط ناقص أو مش صحيح' };
+  const room = env.NC_ROOM.get(env.NC_ROOM.idFromName(r)); return (await room.fetch('https://nc/ginfo?g=' + g)).json();
+}
+export const ncClean = clean;
