@@ -23,7 +23,7 @@ function ncBookMount(view) {
 }
 function ncBookEmpty(view) {
   var r = NR; view.innerHTML = '<div class="nreader"><div class="nlobby"><div style="max-width:440px">' + '<svg viewBox="0 0 120 90" style="width:150px;margin:0 auto 14px;display:block" aria-hidden="true"><path d="M60 20C45 10 25 10 10 16v60c15-6 35-6 50 4 15-10 35-10 50-4V16C95 10 75 10 60 20z" fill="#FBF8F3" opacity=".12"/><path d="M60 20v60" stroke="#57C9B3" stroke-width="3" stroke-dasharray="4 5"/><circle cx="92" cy="22" r="12" fill="#E0533D"/><path d="M92 16v12M86 22h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'
-    + (r.me.host ? '<h2 style="font-family:var(--nc-head)">ارفع كتاب الجلسة</h2><p style="opacity:.75;margin:8px 0 18px">ملف PDF لحد ٤٠ ميجا. هيظهر للحاضرين بس، وكل تظليل وتعليق هيتزامن لحظياً.</p><button type="button" class="nb teal" data-nc="bkUp">' + nci('upload') + ' اختار ملف PDF</button><p style="opacity:.55;font-size:12px;margin-top:10px">أو اسحبه وأفلته على الغرفة</p>'
+    + (r.me.host ? '<h2 style="font-family:var(--nc-head)">ارفع كتاب الجلسة</h2><p style="opacity:.75;margin:8px 0 18px">ملف PDF لحد ١٥٠ ميجا. هيظهر للحاضرين بس، وكل تظليل وتعليق هيتزامن لحظياً.</p><button type="button" class="nb teal" data-nc="bkUp">' + nci('upload') + ' اختار ملف PDF</button><p style="opacity:.55;font-size:12px;margin-top:10px">أو اسحبه وأفلته على الغرفة</p>'
       : '<h2 style="font-family:var(--nc-head)">لسه مفيش كتاب</h2><p style="opacity:.75;margin-top:8px">المضيف هيرفع الكتاب، وهيفتح هنا عندك تلقائياً.</p>') + '</div></div></div>';
 }
 function ncBookLoad() {
@@ -31,8 +31,9 @@ function ncBookLoad() {
   ncScript(V + 'pdf.min.js', function () { return !!window.pdfjsLib; }).then(function () {
     pdfjsLib.GlobalWorkerOptions.workerSrc = V + 'pdf.worker.min.js';
     if (NB.doc && NB.book === r.room.book) return NB.doc;
-    return fetch(ncBase() + '/api/nc/room/' + r.id + '/book' + (r.key ? '?k=' + r.key : ''), { credentials: 'include' }).then(function (x) { if (!x.ok) throw new Error('تعذّر تحميل الكتاب (' + x.status + ')'); return x.arrayBuffer(); })
-      .then(function (buf) { return pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise; })
+    // 2.64: الصفحات بتتحمّل عند الحاجة (Range) بدل تنزيل الكتاب كله قبل أول صفحة
+    return pdfjsLib.getDocument({ url: ncBase() + '/api/nc/room/' + r.id + '/book?v=' + encodeURIComponent((r.room.bookAt || '') + '') + (r.key ? '&k=' + r.key : ''), withCredentials: true, rangeChunkSize: 524288, disableAutoFetch: true, disableStream: true, isEvalSupported: false }).promise
+      .catch(function (e) { throw new Error(e && e.status ? 'تعذّر تحميل الكتاب (' + e.status + ')' : 'تعذّر تحميل الكتاب. اتأكد من النت وجرب تاني.'); })
       .then(function (doc) { if (NB.doc) try { NB.doc.destroy(); } catch (e) { /* */ } NB.doc = doc; NB.book = r.room.book; NB.n = doc.numPages; NB.txt = {}; NB.img = {}; return ncBookDir().then(function () { return doc; }); });
   }).then(function () { if (tok !== NB.tok || !NB.view) return; NR.pages = NB.n; ncBookLayout(); }, function (e) {
     if (tok !== NB.tok) return; var w = NB.view && NB.view.querySelector('#ncbw'); if (w) w.innerHTML = '<div class="nlobby"><div><h2 style="font-family:var(--nc-head)">الكتاب مافتحش</h2><p style="opacity:.75;margin:8px 0 16px">' + ncEsc(e.message) + '</p><button type="button" class="nb" style="background:#fff !important;color:#172D43 !important" data-nc="bkRetry">حاول تاني</button></div></div>';

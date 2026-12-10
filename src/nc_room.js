@@ -64,7 +64,7 @@ function ncOn(x) {
     case 'hl': if (x.op === 'del') delete r.hls[x.id]; else r.hls[x.v.id] = x.v; if (typeof ncBookHls === 'function') ncBookHls(x.op === 'put' ? x.v : null); if (NCX.root.querySelector('.nsheet')) ncSheetUi(); return;
     case 'st': { var prev = r.state; r.state = x.state; if (x.state.mode !== prev.mode) ncSetMode(x.state.mode); if (typeof ncBookFollow === 'function' && x.state.page !== prev.page) ncBookFollow(); if (typeof ncBoardFollow === 'function') ncBoardFollow(); ncTopUi(); return; }
     case 'cur': case 'sel': if (typeof ncCursor === 'function') ncCursor(x); return;
-    case 'book': r.room.hasBook = 1; r.room.book = x.name; if (typeof ncBookReload === 'function') ncBookReload(); return ncToast('اترفع كتاب «' + x.name + '»', 'ok');
+    case 'book': r.room.hasBook = 1; r.room.book = x.name; r.room.bookAt = x.at; if (typeof ncBookReload === 'function') ncBookReload(); return ncToast('اترفع كتاب «' + x.name + '»', 'ok');
     case 'consent': r.consent = x.ids; if (typeof ncSrUpdate === 'function') ncSrUpdate(); return ncSideUi();
     case 'note': if (x.op === 'del') r.notes = r.notes.filter(function (n) { return n.id !== x.id; }); else { r.notes = r.notes.filter(function (n) { return n.id !== x.v.id; }); r.notes.push(x.v); } if (r.side === 'notes') ncSideUi(); return;
     case 'err': return ncToast(x.error, 'err');
@@ -206,7 +206,13 @@ function ncStageDrop() {
     if (/^image\//.test(f.type)) { if (typeof ncBoardImage === 'function') { if (NR.mode !== 'board') NCA.mode('board'); return ncBoardImage(f, e.clientX, e.clientY); } }
     ncToast('اسحب ملف PDF (للكتاب) أو صورة (للسبورة)', 'err'); });
 }
-function ncBookUpload(f) { if (f.size > 40 * 1048576) return ncToast('الملف أكبر من ٤٠ ميجابايت', 'err'); if (!confirm('هترفع «' + f.name + '» للحاضرين في الغرفة دي بس. عندك حق مشاركته لغرض الدراسة؟' + (NR.room.hasBook ? '\nهيحل محل الكتاب الحالي وتظليلاته.' : ''))) return; var t = ncToast('بنرفع الكتاب…'); ncUpload('/room/' + NR.id + '/book?name=' + encodeURIComponent(f.name.replace(/\.pdf$/i, '')), f, function (p) { var e = NCX.root.querySelector('.ntoast:last-child span'); if (e) e.textContent = 'بنرفع الكتاب ' + ncAr(Math.round(p * 100)) + '٪'; }).then(function () { if (NR.mode !== 'book') NCA.mode('book'); }, function (e) { ncToast(e.message, 'err'); }); return t; }
+function ncBookUpload(f) {                                            // 2.64: لحد ١٥٠ ميجا، على أجزاء (ncBookSend)
+  if (f.size > NC_BOOK_MAX) return ncToast(ncBookBig(), 'err');
+  if (!confirm('هترفع «' + f.name + '» للحاضرين في الغرفة دي بس. عندك حق مشاركته لغرض الدراسة؟' + (NR.room.hasBook ? '\nهيحل محل الكتاب الحالي وتظليلاته.' : ''))) return;
+  var t = ncToast('بنرفع الكتاب…'), id = NR.id;
+  ncBookSend(id, f, f.name.replace(/\.pdf$/i, ''), function (p) { var e = NCX.root && NCX.root.querySelector('.ntoast:last-child span'); if (e) e.textContent = 'بنرفع الكتاب ' + ncAr(Math.round(p * 100)) + '٪'; }, function () { return !!NR && NR.id === id; })
+    .then(function () { if (NR && NR.id === id && NR.mode !== 'book') NCA.mode('book'); }, function (e) { ncToast(e.message, 'err'); }); return t;
+}
 // ---------- تفاعلات عائمة وتنبيه صوتي خفيف
 function ncFly(e, id) { var st = NCX.root.querySelector('#ncstage'), seat = NCX.root.querySelector('.nseat[data-id="' + id + '"]'); if (!st) return; var b = st.getBoundingClientRect(), x = seat ? seat.getBoundingClientRect().left - b.left + 10 : b.width / 2 + (Math.random() - 0.5) * 200; var d = document.createElement('div'); d.className = 'nfly'; d.textContent = e; d.style.left = x + 'px'; d.style.bottom = '90px'; st.appendChild(d); setTimeout(function () { d.remove(); }, 2500); }
 function ncChime(up) { try { var r = NR; r.ac = r.ac || new (window.AudioContext || window.webkitAudioContext)(); if (r.ac.state !== 'running') return; var o = r.ac.createOscillator(), g = r.ac.createGain(); o.type = 'sine'; o.frequency.value = up ? 660 : 440; g.gain.value = 0.0001; o.connect(g); g.connect(r.ac.destination); var t = r.ac.currentTime; g.gain.exponentialRampToValueAtTime(0.05, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.frequency.exponentialRampToValueAtTime(up ? 990 : 330, t + 0.3); o.start(t); o.stop(t + 0.4); } catch (e) { /* */ } }

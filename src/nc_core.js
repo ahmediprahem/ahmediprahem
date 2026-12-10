@@ -84,10 +84,22 @@ function ncApi(method, path, body, raw) {
   return fetch(ncBase() + '/api/nc' + path, o).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.ok === false) { var e = new Error(j.error || ('تعذّر الاتصال (' + r.status + ')')); e.code = j.code || r.status; e.status = r.status; throw e; } return j; }); },
     function () { var e = new Error('مفيش اتصال بالإنترنت أو الخادم مش متاح.'); e.code = 'net'; throw e; });
 }
+var NC_BOOK_MAX = 150 * 1048576, NC_BOOK_PART = 8 * 1048576;           // 2.64: يطابق NC.maxBook وNC.part في الخادم
+function ncBookBig() { return 'الملف أكبر من ' + ncAr(NC_BOOK_MAX / 1048576) + ' ميجابايت. جرّب نسخة مضغوطة أو فصول أقل.'; }
+function ncBookSend(id, f, name, onp, alive) {                         // رفع الكتاب على أجزاء ٨ ميجا، بإعادة محاولة لكل جزء، والكتاب القديم يفضل لحد آخر جزء
+  var P = NC_BOOK_PART, n = Math.max(1, Math.ceil(f.size / P)), up = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), q = encodeURIComponent(String(name || 'الكتاب').slice(0, 120));
+  var send = function (k, tries) {
+    if (alive && !alive()) return Promise.reject(new Error('خرجت من الغرفة قبل ما الرفع يخلص'));
+    var blob = f.slice(k * P, Math.min(f.size, (k + 1) * P));
+    return ncUpload('/room/' + id + '/book?name=' + q + '&up=' + up + '&part=' + k + '&parts=' + n, blob, function (p) { if (onp) onp((k * P + p * blob.size) / f.size); })
+      .then(function (j) { return k + 1 < n ? send(k + 1, 0) : j; }, function (e) { if (tries < 3 && !e.hard) return new Promise(function (r) { setTimeout(r, 1500 * (tries + 1)); }).then(function () { return send(k, tries + 1); }); throw e; });
+  };
+  return send(0, 0);
+}
 function ncUpload(path, file, onp) {                                   // رفع بالتقدم (XHR لأن fetch مالوش تقدم رفع)
   return new Promise(function (res, rej) { var x = new XMLHttpRequest(); x.open('PUT', ncBase() + '/api/nc' + path); x.withCredentials = true;
     x.upload.onprogress = function (e) { if (e.lengthComputable && onp) onp(e.loaded / e.total); };
-    x.onload = function () { var j = {}; try { j = JSON.parse(x.responseText); } catch (e) { j = {}; } if (x.status >= 200 && x.status < 300 && j.ok !== false) res(j); else rej(new Error(j.error || 'تعذّر رفع الملف')); };
+    x.onload = function () { var j = {}; try { j = JSON.parse(x.responseText); } catch (e) { j = {}; } if (x.status >= 200 && x.status < 300 && j.ok !== false) res(j); else { var er = new Error(j.error || 'تعذّر رفع الملف (' + x.status + ')'); er.hard = x.status >= 400 && x.status < 500 && [408, 409, 429].indexOf(x.status) < 0; rej(er); } };
     x.onerror = function () { rej(new Error('انقطع الاتصال أثناء الرفع')); }; x.send(file); });
 }
 // ---------- فتح وإغلاق الطبقة والمسارات
@@ -200,7 +212,7 @@ function ncStepBind() {
   var w = q('#ncW'); if (w) w.addEventListener('change', function () { var t = new Date(w.value).getTime(); if (t) d.starts = t; ncPrev(); });
   var r = q('#ncR'); if (r) r.addEventListener('change', function () { W.rights = r.checked; });
   var dr = q('#ncdrop'), fi = q('#ncF'); if (dr) {
-    var pick = function (f) { if (!f) return; if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return ncToast('الملف لازم يكون PDF', 'err'); if (f.size > 40 * 1048576) return ncToast('الملف أكبر من ٤٠ ميجابايت', 'err'); W.file = f; if (!d.book) d.book = f.name.replace(/\.pdf$/i, '').slice(0, 120); ncStep(); };
+    var pick = function (f) { if (!f) return; if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return ncToast('الملف لازم يكون PDF', 'err'); if (f.size > NC_BOOK_MAX) return ncToast(ncBookBig(), 'err'); W.file = f; if (!d.book) d.book = f.name.replace(/\.pdf$/i, '').slice(0, 120); ncStep(); };
     dr.addEventListener('click', function () { fi.click(); }); dr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } }); fi.addEventListener('change', function () { pick(fi.files[0]); });
     dr.addEventListener('dragover', function (e) { e.preventDefault(); dr.classList.add('over'); }); dr.addEventListener('dragleave', function () { dr.classList.remove('over'); }); dr.addEventListener('drop', function (e) { e.preventDefault(); dr.classList.remove('over'); pick(e.dataTransfer.files[0]); });
   }
@@ -226,7 +238,7 @@ Object.assign(NCA, {
     ncApi('POST', '/rooms', d).then(function (j) {
       var go = function () { W.done = 1; NCX.cw = null; var c = ncLS('comms') || {}; c[d.comm] = (c[d.comm] || 0) + 1; ncLS('comms', c); ncGo('#nc/r/' + j.id + (j.key ? '?k=' + j.key : '')); };
       if (!W.file) return go();
-      return ncUpload('/room/' + j.id + '/book?name=' + encodeURIComponent(d.book || W.file.name), W.file, function (p) { btn.innerHTML = 'بنرفع الكتاب ' + ncAr(Math.round(p * 100)) + '٪'; }).then(go, function (e) { ncToast('الغرفة اتعملت بس الكتاب مارفعش: ' + e.message + '. تقدر ترفعه من جوه الغرفة.', 'err'); go(); });
+      return ncBookSend(j.id, W.file, d.book || W.file.name, function (p) { btn.innerHTML = 'بنرفع الكتاب ' + ncAr(Math.round(p * 100)) + '٪'; }).then(go, function (e) { ncToast('الغرفة اتعملت بس الكتاب مارفعش: ' + e.message + '. تقدر ترفعه من جوه الغرفة.', 'err'); go(); });
     }, function (e) { btn.disabled = false; btn.innerHTML = nci('door') + ' افتح الغرفة'; ncToast(e.message, 'err'); });
   }
 });

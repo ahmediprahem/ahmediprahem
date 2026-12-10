@@ -9,7 +9,7 @@
 const J = (o, s = 200, h) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, h || {}) });
 const now = () => Date.now();
 const rid = (n = 12) => { const a = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const b of a) s += 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]; return s; };
-export const NC = { maxBook: 40 * 1024 * 1024, chunk: 1024 * 1024, maxPeers: 24, maxSpeakers: 8, maxSpeakersLk: 20, chatKeep: 400, elMax: 6000, hlMax: 3000, msgMax: 90000, txtMax: 2000 };
+export const NC = { maxBook: 150 * 1024 * 1024, chunk: 1024 * 1024, part: 8 * 1024 * 1024, maxPeers: 24, maxSpeakers: 8, maxSpeakersLk: 20, chatKeep: 400, elMax: 6000, hlMax: 3000, msgMax: 90000, txtMax: 2000 };
 const COLORS = ['#287E91', '#E0785A', '#7B6CD9', '#2F9E6E', '#D9A13B', '#C2577E', '#3E7CC9', '#8A6B4E'];
 const TYPES = ['book', 'journal', 'case', 'open'], AUD = ['all', 'pro', 'students'], PRIV = ['public', 'invite'], PERM = ['all', 'host'];
 const COMM = ['clinical', 'sports', 'pediatric', 'weight', 'research', 'community', 'general'];
@@ -80,7 +80,7 @@ export class NcRoom {
   constructor(state, env) {
     this.s = state; this.env = env; this.sql = state.storage.sql;
     for (const q of ['CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)', 'CREATE TABLE IF NOT EXISTS el (id TEXT PRIMARY KEY, v TEXT, seq INTEGER)', 'CREATE TABLE IF NOT EXISTS hl (id TEXT PRIMARY KEY, v TEXT, seq INTEGER)',
-      'CREATE TABLE IF NOT EXISTS chat (id TEXT PRIMARY KEY, v TEXT, seq INTEGER)', 'CREATE TABLE IF NOT EXISTS note (id TEXT PRIMARY KEY, v TEXT, seq INTEGER)', 'CREATE TABLE IF NOT EXISTS book (i INTEGER PRIMARY KEY, d BLOB)']) this.sql.exec(q);
+      'CREATE TABLE IF NOT EXISTS chat (id TEXT PRIMARY KEY, v TEXT, seq INTEGER)', 'CREATE TABLE IF NOT EXISTS note (id TEXT PRIMARY KEY, v TEXT, seq INTEGER)', 'CREATE TABLE IF NOT EXISTS book (i INTEGER PRIMARY KEY, d BLOB)', 'CREATE TABLE IF NOT EXISTS bookup (i INTEGER PRIMARY KEY, d BLOB)']) this.sql.exec(q);
   }
   kv(k, v) { if (v === undefined) { const r = this.sql.exec('SELECT v FROM kv WHERE k = ?', k).toArray()[0]; return r ? JSON.parse(r.v) : null; } this.sql.exec('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, JSON.stringify(v)); return v; }
   seq() { const n = (this.kv('seq') || 0) + 1; this.kv('seq', n); return n; }
@@ -113,18 +113,43 @@ export class NcRoom {
       if (x.on) { if (!m.gk || x.renew) m.gk = 'g' + rid(15); } else { m.gk = ''; for (const w of this.s.getWebSockets()) { const p = w.deserializeAttachment(); if (p && p.guest) { this.send(w, { t: 'err', code: 'glink', error: 'المضيف قفل رابط الضيوف' }); try { w.close(4003, 'glink'); } catch (e) { /* */ } } } }
       this.kv('meta', m); return J({ ok: true, gk: m.gk });
     }
-    if (u.pathname === '/book' && req.method === 'GET') {
-      const rows = this.sql.exec('SELECT d FROM book ORDER BY i').toArray(); if (!rows.length) return J({ ok: false, code: 'nobook', error: 'لا يوجد كتاب مرفوع' }, 404);
-      const parts = rows.map((r) => new Uint8Array(r.d)), len = parts.reduce((a, p) => a + p.length, 0), all = new Uint8Array(len); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
-      return new Response(all, { headers: { 'content-type': 'application/pdf', 'cache-control': 'private, max-age=3600', 'content-length': String(len) } });
+    if (u.pathname === '/book' && req.method === 'GET') {          // 2.64: بالأجزاء (Range) ومتدفق، فالذاكرة ثابتة مهما كبر الكتاب وعدد الحاضرين
+      const C = NC.chunk, len = m.bookSize || 0, nRows = this.sql.exec('SELECT COUNT(*) AS n FROM book').toArray()[0].n;
+      if (!nRows || !len) return J({ ok: false, code: 'nobook', error: 'لا يوجد كتاب مرفوع' }, 404);
+      const tag = '"b' + (m.bookAt || 0) + '-' + len + '"', base = { 'content-type': 'application/pdf', 'accept-ranges': 'bytes', etag: tag, 'cache-control': 'private, max-age=3600, no-transform' };
+      let a = 0, b = len - 1, part = false; const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || ''), ir = req.headers.get('if-range');
+      if (rg && (!ir || ir === tag)) {
+        if (rg[1] === '' && rg[2] !== '') { a = Math.max(0, len - +rg[2]); } else if (rg[1] !== '') { a = +rg[1]; if (rg[2] !== '') b = Math.min(len - 1, +rg[2]); }
+        if (a >= len || a > b) return new Response(null, { status: 416, headers: Object.assign({}, base, { 'content-range': 'bytes */' + len }) });
+        part = true;
+      }
+      const sql = this.sql, r0 = Math.floor(a / C), r1 = Math.floor(b / C), fl = new FixedLengthStream(b - a + 1), w = fl.writable.getWriter();   // طول ثابت علشان Content-Length يوصل (PDF.js محتاجه للأجزاء)
+      (async () => { try { for (let r = r0; r <= r1; r++) {
+        const row = sql.exec('SELECT d FROM book WHERE i = ?', r).toArray()[0]; if (!row) throw new Error('chunk');
+        let d = new Uint8Array(row.d); const s0 = r === r0 ? a - r0 * C : 0, s1 = r === r1 ? b - r1 * C + 1 : d.length; if (s0 || s1 !== d.length) d = d.slice(s0, s1); await w.write(d);
+      } await w.close(); } catch (e) { try { await w.abort(e); } catch (e2) { /* */ } } })();
+      return new Response(fl.readable, { status: part ? 206 : 200, headers: Object.assign({}, base, part ? { 'content-range': 'bytes ' + a + '-' + b + '/' + len } : {}) });
     }
-    if (u.pathname === '/book' && req.method === 'PUT') {
+    if (u.pathname === '/book' && req.method === 'PUT') {          // 2.64: رفع على أجزاء ٨ ميجا (part/parts/up) ويتبدّل الكتاب بس بعد آخر جزء
       if (em !== m.host) return J({ ok: false, code: 'host', error: 'المضيف وحده يرفع الكتاب' }, 403);
-      const buf = new Uint8Array(await req.arrayBuffer()); if (buf.length > NC.maxBook) return J({ ok: false, code: 'size', error: 'الحد ٤٠ ميجابايت' }, 413);
-      if (!(buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46)) return J({ ok: false, code: 'pdf', error: 'الملف ليس PDF' }, 400);
-      this.sql.exec('DELETE FROM book'); for (let i = 0, k = 0; i < buf.length; i += NC.chunk, k++) this.sql.exec('INSERT INTO book (i, d) VALUES (?, ?)', k, buf.slice(i, i + NC.chunk).buffer);
-      this.sql.exec('DELETE FROM hl'); const name2 = clean(u.searchParams.get('name') || m.book || 'الكتاب', 120); Object.assign(m, { hasBook: 1, book: name2, bookSize: buf.length, bookAt: now() }); this.kv('meta', m); await this.lobby('/put', m);
-      this.cast({ t: 'book', name: name2, at: m.bookAt, size: buf.length }); return J({ ok: true, size: buf.length });
+      const MB = 'الحد ' + Math.round(NC.maxBook / 1048576) + ' ميجابايت', parts = +(u.searchParams.get('parts') || 1), part = +(u.searchParams.get('part') || 0), up = String(u.searchParams.get('up') || 'one').slice(0, 40);
+      if (!(parts >= 1 && parts <= Math.ceil(NC.maxBook / NC.part) && part >= 0 && part < parts)) return J({ ok: false, code: 'size', error: MB }, 413);
+      const buf = new Uint8Array(await req.arrayBuffer()); if (!buf.length || buf.length > (parts > 1 ? NC.part : NC.maxBook)) return J({ ok: false, code: 'size', error: parts > 1 ? 'جزء أكبر من المسموح' : MB }, 413);
+      if (part === 0) {
+        if (!(buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46)) return J({ ok: false, code: 'pdf', error: 'الملف ليس PDF' }, 400);
+        this.sql.exec('DELETE FROM bookup'); this.kv('up', { id: up, next: 0, size: 0, parts });
+      }
+      const st = this.kv('up'); if (!st || st.id !== up || st.parts !== parts) return J({ ok: false, code: 'up', error: 'الرفع اتقطع، ابدأ من الأول' }, 409);
+      if (part !== st.next) { if (part < st.next) return J({ ok: true, part, dup: true }); return J({ ok: false, code: 'up', error: 'جزء ناقص، ابدأ من الأول' }, 409); }
+      if (st.size + buf.length > NC.maxBook) { this.sql.exec('DELETE FROM bookup'); this.kv('up', null); return J({ ok: false, code: 'size', error: MB }, 413); }
+      if (st.size % NC.chunk) return J({ ok: false, code: 'up', error: 'حجم جزء غير صحيح' }, 400);
+      for (let i = 0, k = st.size / NC.chunk; i < buf.length; i += NC.chunk, k++) this.sql.exec('INSERT INTO bookup (i, d) VALUES (?, ?)', k, buf.slice(i, i + NC.chunk).buffer);
+      st.next++; st.size += buf.length; this.kv('up', st);
+      if (st.next < parts) return J({ ok: true, part, next: st.next });
+      this.s.storage.transactionSync(() => { this.sql.exec('DELETE FROM book'); this.sql.exec('INSERT INTO book (i, d) SELECT i, d FROM bookup'); this.sql.exec('DELETE FROM bookup'); this.sql.exec('DELETE FROM hl'); });
+      this.kv('up', null); const size = st.size;
+      const name2 = clean(u.searchParams.get('name') || m.book || 'الكتاب', 120); Object.assign(m, { hasBook: 1, book: name2, bookSize: size, bookAt: now() }); this.kv('meta', m); await this.lobby('/put', m);
+      this.cast({ t: 'book', name: name2, at: m.bookAt, size }); return J({ ok: true, size });
     }
     if (u.pathname === '/av' && req.method === 'GET') {               // طريقة الصوت لهذه الغرفة (واحدة للكل): LiveKit أو مباشر بـ TURN
       const pid = u.searchParams.get('pid') || '', ws = this.s.getWebSockets().find((w) => { const p = w.deserializeAttachment(); return p && p.id === pid && p.em === em; }); if (!ws) return J({ ok: false, code: 'pid', error: 'ادخل الغرفة الأول' }, 403);
@@ -244,7 +269,7 @@ export async function ncApi(req, env, url, who, displayName) {
     if (p === '/me') return J({ ok: true, guest: true, name: displayName, room: who.room });
     const g = /^\/room\/([a-z0-9]{10})\/(info|ws|book|av)$/.exec(p); if (!g || g[1] !== who.room || req.method !== 'GET') return J({ ok: false, code: 'guest', error: 'الضيف يدخل غرفته بس' }, 403);
     const room = env.NC_ROOM.get(env.NC_ROOM.idFromName(g[1])), fwd = new URL('https://nc/' + g[2]); fwd.search = url.search;
-    return room.fetch(new Request(fwd, { method: 'GET', headers: Object.assign({}, H, { 'x-nc-guest': who.gk }, req.headers.get('upgrade') ? { upgrade: req.headers.get('upgrade') } : {}) }));
+    return room.fetch(new Request(fwd, { method: 'GET', headers: Object.assign({}, H, { 'x-nc-guest': who.gk }, rh(req)) }));
   }
   if (p === '/me') return J({ ok: true, email: who.email, name: displayName });
   if (p === '/use' && req.method === 'GET') {                       // استهلاك الشهر من الصوت مقابل الحدود (أرقام بس، من غير أي بيانات حاضرين)
@@ -261,7 +286,7 @@ export async function ncApi(req, env, url, who, displayName) {
   }
   const mm = /^\/room\/([a-z0-9]{10})\/(info|ws|book|end|av|glink)$/.exec(p); if (!mm) return J({ ok: false, code: 'path' }, 404);
   const room = env.NC_ROOM.get(env.NC_ROOM.idFromName(mm[1])), fwd = new URL('https://nc/' + mm[2]); fwd.search = url.search;
-  return room.fetch(new Request(fwd, { method: req.method, headers: Object.assign({}, H, req.headers.get('upgrade') ? { upgrade: req.headers.get('upgrade') } : {}), body: req.method === 'PUT' || req.method === 'POST' ? req.body : undefined }));
+  return room.fetch(new Request(fwd, { method: req.method, headers: Object.assign({}, H, rh(req)), body: req.method === 'PUT' || req.method === 'POST' ? req.body : undefined }));
 }
 
 // ---------- 2.63 واجهة الضيوف العامة (من غير جلسة): بيانات الغرفة من رابط الضيوف، والتحقق قبل الكوكي
@@ -270,3 +295,4 @@ export async function ncGuestInfo(env, r, g) {
   const room = env.NC_ROOM.get(env.NC_ROOM.idFromName(r)); return (await room.fetch('https://nc/ginfo?g=' + g)).json();
 }
 export const ncClean = clean;
+function rh(req) { const o = {}; for (const k of ['upgrade', 'range', 'if-range']) { const v = req.headers.get(k); if (v) o[k] = v; } return o; }   // رؤوس بتعدّي للغرفة
