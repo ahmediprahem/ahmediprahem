@@ -32,13 +32,35 @@ function ncSfuGone(id) { var r = NR; if (!r || !r.sfuEls || !r.sfuEls[id]) retur
 function ncSfuEl(id) { var r = NR; r.sfuEls = r.sfuEls || {}; if (!r.sfuEls[id]) { var el = document.createElement('audio'); el.autoplay = true; el.setAttribute('playsinline', ''); el.style.display = 'none'; document.body.appendChild(el); r.sfuEls[id] = { el: el }; } return r.sfuEls[id]; }
 function ncWithin(p, ms) { return new Promise(function (res, rej) { var d = setTimeout(function () { rej(new Error('timeout')); }, ms); p.then(function (v) { clearTimeout(d); res(v); }, function (e) { clearTimeout(d); rej(e); }); }); }
 // ---------- Stream (نوع مكالمة «zenhanc»: صوت بس، والخادم بيدي ويسحب إذن الكلام)
+// ---------- تنقية صوت المايك الخارج (RNNoise داخل المتصفح؛ لو فشل لأي سبب بنبعت المايك زي ما هو). nc.nodn=1 يوقفها
+var NC_SIMD = [0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11], ncDnBin = null;
+function ncDn(ms) {
+  var none = { ms: ms, stop: function () { /* */ } }, AC = window.AudioContext || window.webkitAudioContext, ac;
+  try { if (localStorage.getItem('nc.nodn') === '1') return Promise.resolve(none); } catch (e) { /* */ }
+  if (!AC || !window.AudioWorkletNode || !window.WebAssembly || !ms || !ms.getAudioTracks().length) return Promise.resolve(none);
+  try { ac = new AC({ sampleRate: 48000 }); } catch (e) { return Promise.resolve(none); }
+  var close = function () { try { ac.close(); } catch (e) { /* */ } };
+  if (ac.sampleRate !== 48000 || !ac.audioWorklet) { close(); return Promise.resolve(none); }
+  if (!ncDnBin) { var simd = false; try { simd = WebAssembly.validate(new Uint8Array(NC_SIMD)); } catch (e) { /* */ }
+    ncDnBin = fetch(ncVendor() + (simd ? 'rnnoise_simd.wasm' : 'rnnoise.wasm')).then(function (x) { if (!x.ok) throw new Error('wasm'); return x.arrayBuffer(); });
+    ncDnBin['catch'](function () { ncDnBin = null; }); }
+  return ncWithin(Promise.all([ac.audioWorklet.addModule(ncVendor() + 'rnnoise-worklet.js'), ncDnBin, ac.resume()]), 6000).then(function (x) {
+    if (ac.state !== 'running') throw new Error('suspended');
+    var src = ac.createMediaStreamSource(ms), hp = ac.createBiquadFilter(), dst = ac.createMediaStreamDestination(),
+      dn = new AudioWorkletNode(ac, '@sapphi-red/web-noise-suppressor/rnnoise', { channelCount: 1, channelCountMode: 'explicit', processorOptions: { maxChannels: 1, wasmBinary: x[1].slice(0) } });
+    hp.type = 'highpass'; hp.frequency.value = 80; hp.channelCount = 1; hp.channelCountMode = 'explicit';
+    src.connect(hp); hp.connect(dn); dn.connect(dst); NC_DN = 1;
+    return { ms: dst.stream, stop: function () { try { dn.port.postMessage('destroy'); src.disconnect(); } catch (e) { /* */ } dst.stream.getTracks().forEach(function (t) { t.stop(); }); close(); } };
+  })['catch'](function () { close(); NC_DN = 0; return none; });
+}
+var NC_DN = -1;
 function ncStStart(j) {
   var r = NR; r.via = 'st'; r.sigq = []; Object.keys(r.pcs).forEach(ncPcClose); clearInterval(r.useT);
   ncScript(ncVendor() + 'stream-video.min.js', function () { return !!window.NcStream; }).then(function () {
     if (NR !== r) return; var client = new window.NcStream.StreamVideoClient({ apiKey: j.key, user: j.user, token: j.token, options: { logLevel: 'error' } }), call = client.call(j.type, j.call), subs = [], left = false;
     var stop = function () { left = true; subs.forEach(function (s) { try { s.unsubscribe(); } catch (e) { /* */ } }); call.leave()['catch'](function () { /* */ }).then(function () { return client.disconnectUser(); })['catch'](function () { /* */ }); };
     var mic = function (on) { var m = call.microphone; (on ? m.enable() : m.disable())['catch'](function () { if (on) ncToast('خادم الصوت لسه ماسمحلكش بالكلام — جرّب تاني بعد ثواني', 'err'); }); };
-    r.stCall = call;
+    r.stCall = call; try { call.microphone.registerFilter(function (ms) { var p = ncDn(ms); return { output: p.then(function (d) { return d.ms; }), stop: function () { p.then(function (d) { d.stop(); }); } }; }); } catch (e) { /* */ }
     return ncWithin(call.camera.disable()['catch'](function () { /* */ }).then(function () { return call.microphone.disable()['catch'](function () { /* */ }); }).then(function () { return call.join({ create: false }); }), 20000).then(function () {
       if (NR !== r) { stop(); return; } ncSfuOk(r, 'st', stop, mic);
       subs.push(call.state.participants$.subscribe(function (ps) {
@@ -59,7 +81,10 @@ function ncDyStart(j) {
   ncScript(ncVendor() + 'daily.js', function () { return !!window.DailyIframe; }).then(function () {
     if (NR !== r) return; var left = false, co = window.DailyIframe.createCallObject({ audioSource: true, videoSource: false, subscribeToTracksAutomatically: true, dailyConfig: { avoidEval: true, bundlePathOverride: new URL(ncVendor() + 'daily', location.href).href } });
     var stop = function () { left = true; co.leave()['catch'](function () { /* */ }).then(function () { co.destroy(); })['catch'](function () { /* */ }); };
-    var mic = function (on) { try { co.setLocalAudio(!!on); } catch (e) { /* */ } };
+    var dset = null, mic = function (on) {                              // المايك المتنقّي (r.mic) بدل اللي Daily كان هيفتحه لوحده
+      var tr = on && r.mic && r.mic.getAudioTracks()[0];
+      if (tr && !dset) dset = co.setInputDevicesAsync({ audioSource: tr })['catch'](function () { /* */ });
+      (dset || Promise.resolve()).then(function () { try { co.setLocalAudio(!!on); } catch (e) { /* */ } }); };
     co.on('track-started', function (e) { if (!e || !e.participant || e.participant.local || !e.track || e.track.kind !== 'audio') return; var id = e.participant.user_id, x = ncSfuEl(id), ms = new MediaStream([e.track]); x.el.srcObject = ms; x.ms = ms; var pl = x.el.play(); if (pl && pl['catch']) pl['catch'](ncAudioBlocked); ncAnalyse(id, ms); });
     co.on('track-stopped', function (e) { if (e && e.participant && !e.participant.local && e.track && e.track.kind === 'audio') ncSfuGone(e.participant.user_id); });
     co.on('participant-left', function (e) { if (e && e.participant) ncSfuGone(e.participant.user_id); });
@@ -98,7 +123,7 @@ function ncTurnUse() {
 }
 // تشخيص (للاختبار ولتبويب الحاضرين): نوع الاتصال الفعلي مع كل زميل
 function ncVoDiag() {
-  var r = NR; if (!r) return Promise.resolve(null); var out = { via: r.via, turn: !!r.turn, relayOnly: ncRelayOnly(), peers: {} };
+  var r = NR; if (!r) return Promise.resolve(null); var out = { via: r.via, turn: !!r.turn, relayOnly: ncRelayOnly(), dn: NC_DN, peers: {} };
   if (r.via === 'st' || r.via === 'dy') { out.sfu = r.sfu ? r.sfu.k : 'none'; out.remote = Object.keys(r.sfuEls || {}).length; out.net = ncVoNet(); return Promise.resolve(out); }
   if (r.via === 'lk') { out.lk = r.lk ? r.lk.state : 'none'; out.remote = r.lk ? r.lk.remoteParticipants.size : 0; out.pub = !!r.lkPub; return Promise.resolve(out); }
   return Promise.all(Object.keys(r.pcs).map(function (k) { var pc = r.pcs[k].pc; return pc.getStats().then(function (st) { var p = ncPairOf(st); out.peers[k] = { state: pc.connectionState, local: p ? p.local : '', remote: p ? p.remote : '', rx: p ? p.pair.bytesReceived || 0 : 0 }; }); })).then(function () { return out; });
@@ -142,4 +167,4 @@ function ncLkMic(on) {
   } else if (r.lkPub) r.lkPub.mute();
 }
 function ncVoStop(r) { clearInterval(r.useT); if (r.sfu) ncSfuStop(r); if (r.lk) { var lk = r.lk; r.lk = null; try { lk.disconnect(); } catch (e) { /* */ } } if (r.lkEls) Object.keys(r.lkEls).forEach(function (k) { (r.lkEls[k] || []).forEach(function (el) { try { el.remove(); } catch (e) { /* */ } }); }); }
-window.ncVoDiag = ncVoDiag;                                           // للـ console وللاختبار: نوع الاتصال الفعلي (relay = عدّى من TURN)
+window.ncVoDiag = ncVoDiag; window.ncDn = ncDn;                                           // للـ console وللاختبار: نوع الاتصال الفعلي (relay = عدّى من TURN)
