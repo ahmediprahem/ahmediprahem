@@ -22680,12 +22680,14 @@ function ncDn(ms) {
   if (!ncDnBin) { var simd = false; try { simd = WebAssembly.validate(new Uint8Array(NC_SIMD)); } catch (e) { /* */ }
     ncDnBin = fetch(ncVendor() + (simd ? 'rnnoise_simd.wasm' : 'rnnoise.wasm')).then(function (x) { if (!x.ok) throw new Error('wasm'); return x.arrayBuffer(); });
     ncDnBin['catch'](function () { ncDnBin = null; }); }
-  return ncWithin(Promise.all([ac.audioWorklet.addModule(ncVendor() + 'rnnoise-worklet.js'), ncDnBin, ac.resume()]), 6000).then(function (x) {
+  return ncWithin(Promise.all([ac.audioWorklet.addModule(ncVendor() + 'rnnoise-worklet.js'), ncDnBin, ac.resume(), ac.audioWorklet.addModule(ncVendor() + 'nc-gate-worklet.js').then(function () { return 1; }, function () { return 0; })]), 6000).then(function (x) {
     if (ac.state !== 'running') throw new Error('suspended');
     var src = ac.createMediaStreamSource(ms), hp = ac.createBiquadFilter(), dst = ac.createMediaStreamDestination(),
       dn = new AudioWorkletNode(ac, '@sapphi-red/web-noise-suppressor/rnnoise', { channelCount: 1, channelCountMode: 'explicit', processorOptions: { maxChannels: 1, wasmBinary: x[1].slice(0) } });
     hp.type = 'highpass'; hp.frequency.value = 80; hp.channelCount = 1; hp.channelCountMode = 'explicit';
-    src.connect(hp); hp.connect(dn); dn.connect(dst); NC_DN = 1;
+    var lp = ac.createBiquadFilter(), gt = null; lp.type = 'lowpass'; lp.frequency.value = 8000;   // الوش العالي أغلبه فوق ٨ كيلوهرتز
+    try { if (x[3] && localStorage.getItem('nc.nogate') !== '1') gt = new AudioWorkletNode(ac, 'nc-gate', { channelCount: 1, channelCountMode: 'explicit' }); } catch (e) { gt = null; }
+    src.connect(hp); hp.connect(dn); if (gt) { dn.connect(gt); gt.connect(lp); } else dn.connect(lp); lp.connect(dst); NC_DN = gt ? 2 : 1;
     return { ms: dst.stream, stop: function () { try { dn.port.postMessage('destroy'); src.disconnect(); } catch (e) { /* */ } dst.stream.getTracks().forEach(function (t) { t.stop(); }); close(); } };
   })['catch'](function () { close(); NC_DN = 0; return none; });
 }
