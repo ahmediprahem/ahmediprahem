@@ -22,7 +22,7 @@ It merges six schools (details and sources in `references/philosophy.md`):
 4. Leaders (the reasons to buy) are in every paid tier; fillers differentiate tiers; killers (costly or niche) become add-ons.
 5. Variable-cost features (AI requests, voice minutes, storage) are allowances per tier plus top-up packs, never unlimited.
 6. Localize by purchasing power: Egypt in EGP, Gulf in SAR, rest in USD; never a straight currency conversion of a US price.
-7. Annual = two months free (about 17%), shown as "شهرين هدية", not as a percent.
+7. Billing periods per tier: monthly, 3 months (≈5% off), 6 months (≈10% off), annual = two months free (≈17%, shown as "شهرين هدية"); always show the monthly equivalent.
 8. Charm endings (399, 799) on entry and middle tiers; round numbers for the premium/clinic tier.
 9. Never punish growth: hitting a limit blocks adding new clients, it never locks existing clients or data.
 10. Every price is a hypothesis: run Van Westendorp with 30–100 specialists, watch trial→paid, ARPU and churn, review every 6 months, and keep early adopters on their price (grandfathering).
