@@ -2048,6 +2048,16 @@
   • المهارتان: .agents/skills/human-centered-design-mastery و.agents/skills/visual-design-mastery (روابط في .claude/skills).
   • الملفات: src/flow246.js، src/flow246.css (تغليف للدوال القائمة، والمحرك بقرار «الخطة = التوزيع»). اختبار: tests/e2e_flow246.js (20)، وحُدّثت 12 اختباراً قديماً على المسار الجديد.
 
+الإصدار 2.60 — Nutrition Coffee: صالون علمي صوتي (2026-12-10، طلب المالك «NUTRITION COFFEE — ZENHA»)
+  - البحث أولاً: design-research/NUTRITION_COFFEE_REFERENCES.md (Gather، LiveKit Agents UI، Readwise Reader، tldraw، Miro، Granola، بلقطات في refs/)، ونظام التصميم في NUTRITION_COFFEE_DESIGN_SYSTEM.md، والفحص في NUTRITION_COFFEE_DESIGN_QA.md.
+  - الصالون: طاولات حية بمقاعد الحاضرين، جلسات قادمة، مجتمعات، نادي الكتاب، استكمال آخر جلسة. إنشاء غرفة على ٦ خطوات بمعاينة فورية.
+  - الغرفة: كتاب / سبورة / خلاصة من غير ما تسيب الغرفة. صوت WebRTC مباشر (إشارات عبر Durable Object)، حلقات صوت حقيقية، رفع يد، صلاحيات كلام، مقدّم و«اتبع»، محادثة، تفاعلات، اختصارات كيبورد.
+  - القارئ: PDF.js بطبقة نص، تظليل مثبت بمواضع الحروف (نفس المكان عند الكل)، تعليقات وردود، علامات، فهرس، تقدم ومواضع الزملاء، تقليب صفحة واقعي بالسحب واللمس.
+  - السبورة: Canvas لانهائي، قلم وأشكال وأوراق لاصقة وأسهم وخريطة ذهنية وقوالب وتصويت، مؤشرات وتحديد الزملاء لحظياً، تراجع/إعادة.
+  - Nutrition AI (اختياري، من المحطة 1.64): اسأل الصفحة، شرح بثلاث مستويات، أسئلة نقاش، مناظرة محايدة، مخطط على السبورة، ملاحظات الجلسة بالموافقة. التفاصيل في docs/ai_matrix_AR.md.
+  - الخادم: worker/site/nc_do.mjs (NcLobby + NcRoom، SQLite)، والعميل src/nc_core.js وnc_room.js وnc_book.js وnc_board.js وnc_ai.js وnc.css. اختبار: tests/test_ai_nc.js (٦).
+  - قيود: STUN بدون TURN، والـ mesh مناسب لحد ~٨ متكلمين، والتفريغ الصوتي على Chrome/Edge بس.
+
 الإصدار 2.59 — مصفوفة نماذج «اكتب موضوعك» من المفاتيح الموجودة (2026-12-09، طلب المالك)
   - وضع social في المحطة: Gemini ← Groq Qwen ← Groq gpt-oss-120b ← Groq Llama 3.3 ← Z.ai ← Cloudflare ← NVIDIA ← OpenRouter.
   - الجديد: نموذجان من Groq بحدود يومية مستقلة على نفس المفتاح، فتزيد السعة قبل النزول للأضعف. لا مزوّد ولا مفتاح جديد. التفاصيل في docs/ai_matrix_AR.md.

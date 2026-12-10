@@ -1,0 +1,229 @@
+https://docs.livekit.io/reference/components/agents-ui/component/agent-control-bar/ 200
+Skip to main content
+DOCS
+Search...
+Ctrl
+K
+to ask AI
+Ask AI
+Introduction
+Introduction
+Build Agents
+Build Agents
+Agent Frontends
+Agent Frontends
+Test & Evaluate
+Test & Evaluate
+Telephony
+Telephony
+Robotics
+Robotics
+WebRTC Transport
+WebRTC Transport
+Manage & Deploy
+Manage & Deploy
+References
+References
+Agents UI
+FRAMEWORK
+Overview
+BLOCKS
+AgentSessionView - 01
+Agent Popup - 01
+COMPONENTS
+Media controls
+AgentControlBar
+AgentTrackControl
+AgentTrackToggle
+Audio visualizers
+AgentAudioVisualizerBar
+AgentAudioVisualizerGrid
+AgentAudioVisualizerRadial
+AgentAudioVisualizerWave
+AgentAudioVisualizerAura
+Session management
+AgentSessionProvider
+AgentDisconnectButton
+StartAudioButton
+Chat components
+AgentChatIndicator
+AgentChatTranscript
+Miscellaneous
+NextJS API Token Route
+ReactShaderToy
+Agent Control Bar
+
+A control bar for managing media tracks (microphone, camera, screen share), opening the chat input, and disconnecting the agent session.
+
+Ask about this page
+Ask Claude
+Copy page
+View markdown
+Usage
+END
+CALL
+Code
+Props
+'use client';
+
+
+import { useSession } from '@livekit/components-react';
+import { AgentSessionProvider } from '@/components/agents-ui/agent-session-provider';
+import { AgentControlBar } from '@/components/agents-ui/agent-control-bar';
+
+
+const TOKEN_SOURCE = TokenSource.endpoint('/api/token');
+
+
+export function Demo() {
+  const session = useSession(TOKEN_SOURCE);
+
+
+  return (
+    <AgentSessionProvider session={session}>
+      <AgentControlBar
+        variant="livekit"
+        isChatOpen={false}
+        isConnected={true}
+        controls={{"leave":true,"microphone":true,"screenShare":true,"camera":true,"chat":true}}
+      />
+    </AgentSessionProvider>
+  );
+}
+Reveal code
+Features
+Configure which controls are visible: microphone, camera, screenShare, chat, and leave
+Select from three styles: default, outline, and livekit
+Control chat input visibility with isChatOpen and onIsChatOpenChange
+Persist user device preferences with saveUserChoices (enabled by default)
+Handle device errors
+Installation
+pnpm dlx shadcn@latest add @agents-ui/agent-control-bar
+Props
+PROP NAME	TYPE	DEFAULT
+
+variant?
+	
+enum
+	
+default
+
+
+controls?
+	
+AgentControlBarControls
+	
+{
+  leave: true,
+  microphone: true,
+  screenShare: true,
+  camera: true,
+  chat: true,
+}
+
+
+saveUserChoices?
+	
+boolean
+	
+true
+
+
+isConnected?
+	
+boolean
+	
+–
+
+
+isChatOpen?
+	
+boolean
+	
+–
+
+
+onDisconnect?
+	
+function
+	
+–
+
+
+onIsChatOpenChange?
+	
+function
+	
+–
+
+
+onDeviceError?
+	
+function
+	
+–
+
+
+ref?
+	
+Ref<HTMLDivElement>
+	
+–
+
+
+...props?
+	ComponentProps<'div'>
+
+On this page
+
+Usage
+Features
+Installation
+Props
+
+Previous
+
+Blocks: Agent Popup - 01
+
+Up Next
+
+AgentTrackControl
+
+The open source framework and cloud platform for voice, video, and physical AI agents.
+
+PRODUCTS
+Agent platform
+Media server
+SDKs
+Cloud dashboard
+Security
+Terms of service
+RESOURCES
+Documentation
+Community
+Startup Program
+Coding agent support
+Brand assets
+Video codecs
+Codec bitrates
+WebRTC browser test
+Connection test
+COMPANY
+About
+Blog
+Careers
+Open source
+KEEP IN TOUCH
+369 Sutter St, San Francisco, CA
+
+© 2026 LiveKit. Engineered and designed worldwide. All rights reserved.
+
+Terms of Service
+|
+Cookie Policy
+|
+Cookie Preferences
+|
+Privacy Policy
+|
+Security

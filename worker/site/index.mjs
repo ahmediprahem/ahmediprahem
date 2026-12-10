@@ -3,6 +3,8 @@
 // ثم نبحث عن البريد في قائمة الأخصائيين في قاعدة الإدارة (D1 zenha_admin مربوطة باسم ADB، للقراءة وتحديث «آخر دخول» فقط)
 // ونعيد رخصته الموقّعة بمفتاح المدير. الخادم لا يوقّع شيئاً؛ «زنها Pro» يتحقق من الرخصة بالمفتاح العام.
 // بلا Access (أو قبل ضبطه) يرد /api/lic بـ401 فيعمل الدخول القديم (اسم المستخدم وكلمة السر والكود) كما هو.
+import { ncApi } from './nc_do.mjs';
+export { NcRoom, NcLobby } from './nc_do.mjs';
 const json = (o, s = 200, h) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }, h || {}) });
 const now = () => Math.floor(Date.now() / 1000);
 const b64uDec = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
@@ -168,6 +170,13 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/api/profile') { try { return await profile(req, env); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     if (url.pathname === '/api/lic') { try { return await lic(req, env); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
+    if (url.pathname.startsWith('/api/nc/')) {                       // 2.60 Nutrition Coffee: غرف لحظية للأخصائيين المسجّلين فقط
+      try {
+        const who = (await verifyAccess(req, env)) || (await session(req, env)); if (!who) return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401);
+        let nm = ''; try { const r = env.ADB ? await env.ADB.prepare('SELECT name, prof FROM specialists WHERE email = ?').bind(who.email).first() : null; const pf = r && r.prof ? JSON.parse(r.prof) : null; nm = (pf && pf.nm) || (r && r.name) || ''; } catch (e) { nm = ''; }
+        return await ncApi(req, env, url, who, String(nm || who.email.split('@')[0]).slice(0, 40));
+      } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); }
+    }
     if (url.pathname.startsWith('/api/auth/')) { try { return await authApi(req, env, url.pathname); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     return env.ASSETS.fetch(req);
   }

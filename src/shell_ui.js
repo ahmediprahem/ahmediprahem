@@ -27,7 +27,7 @@ function glassSide() {
     + railBtn('genTab', 'sparkles', 'توليد الخطة', S.view === 'gen')
     + railBtn('zchat', 'message', 'شات زنها', n.chat, 1)
     + railBtn('zforms', 'file', 'استبيان زنها', S.view === 'zforms')      /* 1.99 */
-    + '<div class="rgrp" role="group" aria-label="المكتبة"><small class="rgl">المكتبة</small>' + railBtn('bank', 'utensils', 'بنك الوجبات', S.view === 'bank') + railBtn('ready', 'layers', 'الخطط الجاهزة', S.view === 'ready' || S.view === 'lib') + railBtn('feed', 'megaphone', 'التثقيف', S.view === 'feed', 1) + railBtn('kit', 'sparkles', 'الإبداع والسوشيال', S.view === 'kit') + '</div>'
+    + '<div class="rgrp" role="group" aria-label="المكتبة"><small class="rgl">المكتبة</small>' + railBtn('bank', 'utensils', 'بنك الوجبات', S.view === 'bank') + railBtn('ready', 'layers', 'الخطط الجاهزة', S.view === 'ready' || S.view === 'lib') + railBtn('feed', 'megaphone', 'التثقيف', S.view === 'feed', 1) + railBtn('kit', 'sparkles', 'الإبداع والسوشيال', S.view === 'kit') + railBtn('ncOpen', 'cup', 'Nutrition Coffee', false) + '</div>'
     + '<div class="rgrp" role="group" aria-label="الإدارة"><small class="rgl">الإدارة</small>' + railBtn('appts', 'calendar', 'المواعيد', S.view === 'appts', 1) + railBtn('subs', 'card', 'الاشتراكات', S.view === 'subs', 1) + railBtn('settings', 'settings', 'الإعدادات', S.view === 'settings' || S.view === 'users') + '</div>'
     + '<input type="file" id="impc" accept=".json" class="hide"><input type="file" id="imp" accept=".json" class="hide"></nav>';
   tabbar(); navBadge();
@@ -146,7 +146,7 @@ function toolsPage() {
 function secNav() {
   var n = navIs(), v = S.view, t = function (to, label, on, badge) { return '<button class="' + (on ? 'on' : '') + '" data-a="nav" data-v="' + to + '"' + (on ? ' aria-current="page"' : '') + '>' + label + (badge ? ' <em class="hxnb"></em>' : '') + '</button>'; };
   if (n.chat) return '<nav class="tabs secnav" aria-label="شات زنها">' + t('zchat', 'المحادثات', v === 'chat', 1) + t('hxv', 'طلبات زنها', v === 'hx', 1) + '</nav>';
-  if (n.lib) return '<nav class="tabs secnav seclib" aria-label="المكتبة">' + t('bank', 'بنك الوجبات', v === 'bank') + t('ready', 'الخطط الجاهزة', v === 'ready' || v === 'lib') + t('feed', 'التثقيف', v === 'feed') + t('kit', 'الإبداع والسوشيال', v === 'kit') + '</nav>';
+  if (n.lib) return '<nav class="tabs secnav seclib" aria-label="المكتبة">' + t('bank', 'بنك الوجبات', v === 'bank') + t('ready', 'الخطط الجاهزة', v === 'ready' || v === 'lib') + t('feed', 'التثقيف', v === 'feed') + t('kit', 'الإبداع والسوشيال', v === 'kit') + '<button data-a="ncOpen">Nutrition Coffee</button></nav>';
   if (v === 'users') return '<nav class="secnav secback" aria-label="رجوع"><button class="sec sm" data-a="setTools">› رجوع إلى الإعدادات</button></nav>';
   return '';
 }
