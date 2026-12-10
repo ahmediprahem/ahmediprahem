@@ -527,3 +527,126 @@
 #nc .ninvwa:hover{background:#178A49}#nc .ninvwa:disabled{opacity:.6}
 #nc .ninvwa svg{width:30px;height:30px;flex:none}
 #nc .ninvwa b{display:block;font-size:var(--nc-t5)}#nc .ninvwa small{display:block;font-size:var(--nc-t7);opacity:.9;line-height:1.6}
+/* ---------- 2.68 غرفة «نيوترشن كوفي» بألوان فيديو المرجع: كحلي عميق + أخضر نعناعي + بنفسجي للمساعد.
+   الكمبيوتر: الألوان بس. الموبايل (≤720): رأس فيه العنوان والوسوم وصف الحاضرين، وشريط سفلي بخمس زراير عليها أسماء، والشات نص شاشة. */
+#nc.inroom{--nc-stage:#0D1745;--nc-stage2:#1B2664;--nc-go:#46E4A1;--nc-go-ink:#0B1F3A;--nc-navy2:#111B51;--nc-navy3:#0B1238;--nc-live:#E54848;--nc-ai:#6D5BE0;--nc-aib:#8B7CF6}
+#nc .mo,#nc .ndock .lb,#nc .ndock .dot{display:none}
+#nc .nreader{background:radial-gradient(120% 80% at 50% 0,#1A2565,var(--nc-stage) 60%)}
+#nc .nrtop .nlive{background:var(--nc-live);color:#fff}#nc .nrtop .nlive i{background:#fff}
+#nc .nttl{display:flex;flex-direction:column;min-width:0}
+#nc .ndock .in{background:rgba(11,19,65,.94);box-shadow:0 20px 50px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08)}
+#nc .nmic.on{background:var(--nc-go);color:var(--nc-go-ink)}
+#nc .ndock .nic.on,#nc .nrtop .nic.on{background:var(--nc-go);color:var(--nc-go-ink)}
+#nc .nmodes .ind{background:var(--nc-go)}#nc .nmodes button.on{color:var(--nc-go-ink)}
+/* اللوحة (الشات والملاحظات والحاضرين والمساعد) كحلي بنفس الرموز */
+#nc .nside{--nc-paper:#111B51;--nc-surface:#16205A;--nc-raise:#1B2664;--nc-crema:#0B1238;--nc-latte:#24306F;--nc-ink:#FFFFFF;--nc-ink2:#D5DAF3;--nc-mut:#A3ACD6;--nc-faint:#7E88B8;--nc-line:rgba(255,255,255,.10);--nc-line2:rgba(255,255,255,.2);--nc-ai-soft:#28226F;--nc-ice:#1B2664;--nc-teal:#2FBF85;--nc-teal-d:#24A673;background:var(--nc-paper);color:#fff;border-inline-start-color:rgba(255,255,255,.08)}
+#nc .nside b,#nc .nside small,#nc .nside h3,#nc .nside h4,#nc .nside p,#nc .nside li,#nc .nside label{color:inherit}
+#nc .nside .nin,#nc .nside textarea,#nc .nside input{background:var(--nc-navy3)!important;color:#fff!important;border-color:rgba(255,255,255,.18)!important}
+#nc .nside .nin::placeholder,#nc .nside textarea::placeholder{color:#8F98C8}
+#nc .nstabs button.on::after{background:var(--nc-go)}
+/* الرسايل: فقاعة كحلي، اسم أخضر، رأس الاقتباس دهبي، والمساعد كارت بنفسجي */
+#nc .nmsg .b{padding:9px 12px;border-radius:14px;background:#192666}
+#nc .nmsg .h b{color:var(--nc-go)!important}
+#nc .nmsg .qh{margin:4px 0 4px;font-size:var(--nc-t7);font-weight:700;color:#F5C451}
+#nc .nmsg .ref{display:block;width:100%;text-align:start;margin:0 0 6px;padding:7px 12px;border:0;border-inline-start:3px solid #FFD258;background:var(--nc-navy3);border-radius:8px;font-size:var(--nc-t6);font-style:italic;color:#E6E9FA}
+#nc .nmsg.ai .b{background:#28226F;border:1.5px solid var(--nc-aib)}
+#nc .nmsg.ai .h b{color:#C9BDFF!important}
+#nc .nmsg.think .nthink{color:#C9BDFF;font-size:var(--nc-t6)}
+#nc .nsfoot{position:relative}
+#nc .nqref{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:8px;background:var(--nc-navy3);border-inline-start:3px solid #FFD258;font-size:var(--nc-t7)}
+#nc .nqref span{color:#F5C451;font-weight:700;white-space:nowrap}#nc .nqref q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:italic;color:#E6E9FA}
+#nc .nqref button{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:#fff}#nc .nqref svg{width:14px;height:14px}
+#nc .ncompose .cb{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#1B2664;color:#fff}
+#nc .ncompose .cb svg{width:20px;height:20px}
+#nc .ncompose .cb.ai{color:#C9BDFF}#nc .ncompose .cb.ai.on{background:var(--nc-ai);color:#fff;box-shadow:0 0 0 3px rgba(139,124,246,.35)}
+#nc .ncompose.aion textarea{border-color:var(--nc-aib)!important}
+#nc .ncompose .nb.teal{background:var(--nc-go);color:var(--nc-go-ink)}
+#nc .nreact{background:#1B2664;box-shadow:0 16px 40px -12px rgba(0,0,0,.6)}#nc .nreact button:hover{background:rgba(255,255,255,.1)}
+#nc .nreact.up{bottom:100%;margin-bottom:8px}
+/* التوست: كبسولة؛ «تمام» أخضر بعلامة صح */
+#nc .ntoast{border-radius:var(--nc-rf);background:#1B2664;border:1px solid rgba(255,255,255,.12)}
+#nc .ntoast.ok{background:var(--nc-go);color:var(--nc-go-ink);font-weight:700;border-color:transparent}#nc .ntoast.ok>span::before{content:'✓ '}
+/* التظليل بلون صاحبه + اسمه على الهامش */
+#nc .npage .pins .who{position:absolute;right:4px;z-index:3;padding:0 6px;border-radius:5px;color:#fff;font:700 10px/16px var(--nc-body);pointer-events:none;opacity:.95;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+#nc .nsel button.mine{gap:6px}#nc .nsel button.mine i{width:18px;height:18px;border-radius:50%;border:2px solid #fff;flex:none}
+#nc .nsel button.ai{color:#C9BDFF}
+@media (max-width:720px){
+  #nc .nroom{grid-template-rows:auto minmax(0,1fr)}
+  /* الرأس: رجوع • العنوان • مباشر، بعدين الوسوم، بعدين أزرار صغيرة، بعدين صف الحاضرين */
+  #nc .nrtop{flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px 10px;border-bottom:0}
+  #nc .nrtop>.sp,#nc .nrtop>.nmodes,#nc .nrtop>[data-nc=follow],#nc .nrtop>[data-nc=invite],#nc .nrtop>[data-nc=keys],#nc .nrtop>[data-nc=side],#nc .nrtop>.nconn{display:none!important}
+  #nc .nrtop .nback{width:40px;height:40px;border-radius:50%;background:#1B2664;color:#fff}
+  #nc .nttl{flex:1}#nc .nttl small.mo{display:block;font-size:12px;font-weight:700;color:#75E0CA!important;line-height:1.3}
+  #nc .nrtop h1{display:block;max-width:none;font-size:20px;font-weight:800;line-height:1.3}
+  #nc .nrtop .nlive{align-self:flex-start;gap:6px;padding:4px 12px;font-size:12.5px}#nc .nrtop .nlive b.mo{display:inline;color:#fff!important}
+  #nc .nmtags,#nc .nmacts{display:flex;flex-basis:100%;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+  #nc .nmtags::-webkit-scrollbar,#nc .nmacts::-webkit-scrollbar,#nc .nmseats::-webkit-scrollbar{display:none}
+  #nc .nmtags span{flex:none;display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:var(--nc-rf);background:#1B2660;color:#D5DAF3;font-size:12px;font-weight:600}
+  #nc .nmtags svg{width:14px;height:14px}#nc .nmtags i{width:8px;height:8px;border-radius:50%}
+  #nc .nmacts button{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:var(--nc-rf);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:12.5px;font-weight:700}
+  #nc .nmacts button svg{width:16px;height:16px}#nc .nmacts button.on{background:var(--nc-go);border-color:var(--nc-go);color:var(--nc-go-ink)}
+  #nc .nmseats{display:flex;flex-basis:100%;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:12px 14px 2px}
+  #nc .nms{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff}
+  #nc .nms .rg{position:relative;width:58px;height:58px}
+  #nc .nms .rg::before{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid var(--pc);transition:box-shadow var(--nc-d2)}
+  #nc .nms .nav{position:absolute;inset:6px;width:auto;height:auto;font-size:21px;font-weight:800;background:#16205A!important;color:#fff!important}
+  #nc .nms canvas{position:absolute;inset:-7px;width:72px;height:72px;pointer-events:none}
+  #nc .nms.spk .rg::before{box-shadow:0 0 0 4px rgba(70,228,161,.28),0 0 22px 2px var(--pc)}
+  #nc .nms em{position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:2;padding:0 7px;border-radius:var(--nc-rf);background:var(--nc-go);color:var(--nc-go-ink);font:800 10.5px/17px var(--nc-body);font-style:normal;white-space:nowrap}
+  #nc .nms .mc{position:absolute;bottom:-2px;inset-inline-end:-3px;z-index:2;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:var(--nc-stage);color:#FF7A7A}
+  #nc .nms .mc.on{color:var(--nc-go)}#nc .nms .mc svg{width:13px;height:13px}
+  #nc .nms .hd{position:absolute;top:-6px;inset-inline-start:-8px;z-index:2;font-size:17px;animation:ncWave 1s ease-in-out infinite;transform-origin:70% 70%}
+  #nc .nms b{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;color:#D5DAF3!important}
+  #nc .nspeaking,#nc .nmobppl{display:none!important}
+  /* الكتاب كارت ورق فوق الشريط السفلي */
+  #nc .nview{bottom:calc(80px + env(safe-area-inset-bottom))}
+  /* الشريط السفلي: ٥ زراير مدورة عليها أسماء — ارفع إيدك • الميك • الشات • السبورة • الملاحظات */
+  #nc .ndock{bottom:0}
+  #nc .ndock .in{gap:0;justify-content:space-around;padding:8px 4px calc(6px + env(safe-area-inset-bottom));border-radius:0;background:#0A1341;box-shadow:none;border-top:1px solid rgba(255,255,255,.07);backdrop-filter:none}
+  #nc .ndock .in>[data-nc=reacts],#nc .ndock .in>.nic.ai,#nc .ndock .leave,#nc .ndock .div,#nc .ndock .npeople,#nc .nmic .tx,#nc .nmic .lvl{display:none!important}
+  #nc .ndock .nic,#nc .ndock .nmic{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;width:auto;height:auto;min-width:0;padding:0;border-radius:0;background:none!important;color:#fff}
+  #nc .ndock .nic>svg,#nc .ndock .nmic>svg{width:48px;height:48px;padding:13px;border-radius:50%;background:#1B2664;transition:background var(--nc-d2),color var(--nc-d2)}
+  #nc .ndock .on>svg,#nc .ndock .nmic.on>svg{background:var(--nc-go);color:var(--nc-go-ink)}
+  #nc .ndock .nmic.blocked>svg{background:rgba(229,72,72,.35)}
+  #nc .ndock .lb{display:block;font-size:11.5px;font-weight:700;color:#AEB6E2;white-space:nowrap}#nc .ndock .on .lb{color:var(--nc-go)}
+  #nc .ndock .mo{display:flex}
+  #nc .ndock .dot:not([hidden]){display:block;position:absolute;top:0;left:calc(50% + 12px);width:10px;height:10px;border-radius:50%;background:var(--nc-live);border:2px solid #0A1341}
+  #nc #nchand{order:1}#nc #ncmic{order:2}#nc #ncchatb{order:3}#nc #ncbdb{order:4}#nc #ncnotesb{order:5}
+  /* الشات وباقي اللوحة: نص الشاشة فوق الشريط، والكتاب باين فوقه */
+  #nc .nside{inset-block:auto calc(80px + env(safe-area-inset-bottom));height:min(58vh,520px);z-index:25;border-radius:22px 22px 0 0;box-shadow:0 -18px 40px -12px rgba(0,0,0,.55)}
+  #nc .nside.shut{transform:translateY(calc(100% + 100px))}
+  #nc .ntoasts{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+  #nc .nsel .alt{display:none}
+}
+/* 2.68 تصحيحات فوق الثيم العام */
+#nc .nlobby h2{color:#fff}
+#nc .nmsg .t{background:none;padding:0;border:0;border-radius:0;box-shadow:none;color:#fff}
+#nc .nconsent .who span{background:#1B2664;color:#fff}
+#nc .nside .nb.ai{background:var(--nc-ai);color:#fff}
+#nc .nside .nconsent{border:1px solid rgba(139,124,246,.35)}
+#nc:has(.nside:not(.shut)) .ntoasts{top:12px;bottom:auto}
+@media (max-width:720px){
+  #nc .ndock .in .nic,#nc .ndock .in .nic.on,#nc .ndock .in .nmic,#nc .ndock .in .nmic.on,#nc .ndock .in .nmic.blocked{background:none;box-shadow:none}
+}
+#nc .nside .nempty h3{color:#fff}
+#nc .nreader .nrbar input{background:rgba(255,255,255,.12)!important;color:#fff!important;border:0!important}
+#nc .npage .pins .who{max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:720px){
+  #nc .nreader #ncbw{padding:4px 0 70px}
+  #nc .npage{border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -20px rgba(0,0,0,.6)}
+  #nc .nflip{top:auto;bottom:calc(14px);margin-top:0;width:44px;height:44px;background:rgba(13,23,69,.75);backdrop-filter:blur(6px)}
+  /* أدوات التحديد: شريط ثابت فوق الشريط السفلي، كل زرار باسمه */
+  #nc .nsel{position:fixed;inset-inline:8px;left:8px!important;right:8px;top:auto!important;bottom:calc(92px + env(safe-area-inset-bottom));transform:none;justify-content:space-between;max-width:none;padding:6px;border-radius:16px;background:#1B2664;box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
+  #nc .nsel::after{display:none}
+  #nc .nsel button{flex:1;justify-content:center;padding:0 6px;min-height:42px;font-size:12.5px}
+  #nc .nsel .div{display:none}
+}
+#nc:has(.nsel) .ntoasts{top:12px;bottom:auto}
+@media (max-width:720px){
+  #nc .nsel button{flex-direction:column;gap:2px;min-height:52px;font-size:11px;line-height:1.2}
+  #nc .nsel button svg{width:20px;height:20px}
+  #nc .nsel button.mine i{width:20px;height:20px}
+}
+#nc .nrbar .pg{background:none;border:0;box-shadow:none;color:rgba(255,255,255,.85);min-height:0;padding:0 6px}
+#nc .nqref q{quotes:none}#nc .nqref q::before,#nc .nqref q::after{content:none}
+#nc .ndock .leave{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}

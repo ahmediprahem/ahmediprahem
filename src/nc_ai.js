@@ -65,9 +65,16 @@ function ncAiRun() {
   hxFetch('POST', '/v1/ai/food', body, true).then(function (j) {
     if (NR !== r) return; st.busy = 0; if (j.ok === false) { st.err = j.reason || 'المساعد ماقدرش يرد على الطلب ده'; return ncSideUi(); }
     j._k = st.tool === 'v2v' ? 'board' : st.tool; j._book = cx.book; if (st.tool === 'ask') j._ask = q; st.res = j; st.input = '';
+    if (st.auto) { st.auto = 0; ncSend({ t: 'aimsg', text: ncAiText(j), kind: j._k, ref: r.ref ? { p: r.ref.p, q: r.ref.q } : j.quote ? { p: j.p, q: j.quote.slice(0, 200) } : null }); r.ref = null; }
     if (j._k === 'board') { if (r.mode !== 'board') NCA.mode('board'); setTimeout(function () { var n = typeof ncBoardDiagram === 'function' ? ncBoardDiagram(j, j.title) : 0; if (!n) ncToast('المخطط رجع فاضي', 'err'); }, 120); }
     ncSideUi();
-  }, function (e) { if (NR !== r) return; st.busy = 0; st.err = e.message; ncSideUi(); });
+  }, function (e) { if (NR !== r) return; st.busy = 0; st.err = e.message; if (st.auto) { st.auto = 0; ncToast(e.message, 'err'); } ncSideUi(); });
+}
+function ncAiAsk(q) {                                                  // 2.68 المساعد جوه الشات: السؤال يروح للمساعد والرد يتنشر للكل ككارت بنفسجي
+  var r = NR, why = ncAiReady(); if (why) { ncToast(NCX.guest ? 'Nutrition AI متاح لأخصائيي «زنها Pro»' : 'المساعد محتاج ربط «محطة زنها» — التفاصيل في تبويب المساعد', 'err'); return NCA.side('ai'); }
+  var st = r.ai || (r.ai = { tool: 'ask', level: 'int', res: null, busy: 0, err: '' }); if (st.busy) return ncToast('المساعد لسه بيرد على السؤال اللي قبله', '');
+  if (r.ref) r.aiCtx = { p: r.ref.p, q: r.ref.q }; st.tool = 'ask'; st.input = q; st.err = ''; st.auto = 1; ncAiRun();
+  if (!st.busy) { st.auto = 0; if (st.err) { ncToast(st.err, 'err'); st.err = ''; } }
 }
 function ncAiDone() { /* ناتج المساعد وصل للمحادثة */ }
 // ---------- تبويب الملاحظات: الموافقة + التفريغ + ملاحظات يدوية + «لخّص»

@@ -4,6 +4,7 @@
 // والوجه الخلفي يُرسم بانعكاس على خط الطي) مع ظلال، بالسحب من الحافة أو بالنقر أو بالأسهم. اتجاه الكتاب (يمين←يسار أو العكس) يُكتشف من نصه.
 var NB = null;
 var NB_COL = ['#F6D76B', '#9FD8C9', '#F4B3A6', '#B9C9F2'];
+function ncTint(hex) { var m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return NB_COL[0]; var n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { v = Math.round(v + (255 - v) * 0.5); return ('0' + v.toString(16)).slice(-2); }); return '#' + c.join('').toUpperCase(); }
 function ncScript(src, test) { return test() ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = function () { res(); }; s.onerror = function () { rej(new Error('تعذّر تحميل قارئ PDF')); }; document.head.appendChild(s); }); }
 function ncVendor() { return location.protocol === 'file:' ? 'https://hessanu.ah6171317.workers.dev/vendor/' : '/vendor/'; }
 function ncReduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -50,7 +51,8 @@ function ncBookLayout() {
   NB.doc.getPage(1).then(function (pg) {
     var vp = pg.getViewport({ scale: 1 }), ar = vp.height / vp.width, W = w.clientWidth - (innerWidth > 720 ? 120 : 24), H = w.clientHeight - 28;
     var two = NB.two != null ? NB.two : W > 900 && W / H > 1.1; if (innerWidth <= 720) two = false; NB.isTwo = two;
-    var pw = Math.min(two ? W / 2 : W, H / ar) * NB.zoom; NB.pw = Math.floor(pw); NB.ph = Math.floor(pw * ar); NB.edge = Math.max(22, Math.min(40, Math.round(NB.pw * 0.06)));      // شريط رفيع على الحافة الخارجية فقط، فبداية السطر العربي تفضل قابلة للتحديد
+    // 2.68 الموبايل: الصفحة بعرض الشاشة (كارت ورق) وتتسكرول
+    var pw = (innerWidth <= 720 ? W : Math.min(two ? W / 2 : W, H / ar)) * NB.zoom; NB.pw = Math.floor(pw); NB.ph = Math.floor(pw * ar); NB.edge = Math.max(22, Math.min(40, Math.round(NB.pw * 0.06)));      // شريط رفيع على الحافة الخارجية فقط، فبداية السطر العربي تفضل قابلة للتحديد
     if (two && NB.cur % 2 === 0) NB.cur--; NB.cur = Math.max(1, Math.min(NB.n, NB.cur)); NB.img = {}; ncBookShow();
   });
 }
@@ -58,7 +60,7 @@ function ncBookVis() { return NB.isTwo ? [NB.cur, NB.cur + 1].filter(function (p
 function ncBookShow() {
   var w = NB.view.querySelector('#ncbw'); if (!w) return; var vis = ncBookVis(), order = NB.dir === 'rtl' ? vis.slice().reverse() : vis, tok = ++NB.tok;
   if (NB.isTwo && vis.length === 1) order = NB.dir === 'rtl' ? [vis[0], null] : [null, vis[0]];
-  w.style.overflow = NB.zoom > 1 ? 'auto' : ''; w.style.placeItems = NB.zoom > 1 ? 'start center' : '';
+  var fw = NB.zoom > 1 || innerWidth <= 720; w.style.overflow = fw ? 'auto' : ''; w.style.placeItems = fw ? 'start center' : '';
   w.innerHTML = '<div class="nspread' + (NB.isTwo ? '' : ' single') + '" id="ncsp" style="width:' + (NB.pw * (NB.isTwo ? 2 : 1)) + 'px;height:' + NB.ph + 'px">' + order.map(function (p) { return p ? '<div class="npage" data-p="' + p + '" style="width:' + NB.pw + 'px;height:' + NB.ph + 'px"><div class="ph">ص ' + ncAr(p) + '</div></div>' : '<div class="npage" style="width:' + NB.pw + 'px;height:' + NB.ph + 'px;background:transparent"></div>'; }).join('')
     + '<div class="nedge" data-e="l" title="اسحب لتقليب الصفحة" style="left:0;width:' + NB.edge + 'px;--dir:270deg"></div><div class="nedge" data-e="r" title="اسحب لتقليب الصفحة" style="right:0;width:' + NB.edge + 'px;--dir:90deg"></div></div>'
     + '<button type="button" class="nflip" data-nc="bkSide" data-v="l" style="left:12px" aria-label="' + (NB.dir === 'rtl' ? 'التالية' : 'السابقة') + '">' + nci('back').replace('class="ni"', 'class="ni" style="transform:scaleX(-1)"') + '</button><button type="button" class="nflip" data-nc="bkSide" data-v="r" style="right:12px" aria-label="' + (NB.dir === 'rtl' ? 'السابقة' : 'التالية') + '">' + nci('back') + '</button><canvas class="ncurl" id="nccurl"></canvas>';
@@ -142,6 +144,7 @@ function ncBookPaint(p) {
   Object.keys(r.hls).map(function (k) { return r.hls[k]; }).filter(function (h) { return h.p === p && h.k !== 'mark'; }).sort(function (a, b) { return a.s - b.s; }).forEach(function (h) {
     var se = ncAnchor(tl, h), rg = ncRangeOf(tl, se[0], se[1]); if (!rg) return; var rs = [].filter.call(rg.getClientRects(), function (q) { return q.width > 1 && q.height > 2; }), last = null;
     rs.forEach(function (q) { last = q; hh += '<i data-h="' + h.id + '" style="left:' + (q.left - box.left) + 'px;top:' + (q.top - box.top) + 'px;width:' + q.width + 'px;height:' + q.height + 'px;background:' + ncEsc(h.col) + '"></i>'; });
+    if (h.k === 'hl' && rs.length && h.name) { var f0 = rs[0]; ph += '<span class="who" style="top:' + (f0.top - box.top - 2) + 'px;background:' + ncEsc(h.color || '#287E91') + ' !important">' + ncEsc(h.by === r.me.id ? 'انت' : ncFirst(h.name)) + '</span>'; }
     if ((h.txt || (h.rep && h.rep.length) || h.k === 'note') && rs.length) { n++; var f = rs[0]; ph += '<button type="button" class="pin" data-nc="bkNote" data-v="' + h.id + '" style="left:' + (f.left - box.left + (NB.dir === 'rtl' ? f.width : 0)) + 'px;top:' + (f.top - box.top) + 'px;background:' + ncEsc(h.color) + ' !important" title="' + ncEsc(h.name + ': ' + (h.txt || '')) + '">' + (h.rep && h.rep.length ? ncAr(h.rep.length + 1) : '💬') + '</button>'; }
   });
   L.innerHTML = hh; P.innerHTML = ph;
@@ -168,8 +171,9 @@ function ncBookSel() {
   if (a < 0 || e <= a) return; var txt = tl._divs.map(function (d) { return d.textContent; }).join('').slice(a, e).replace(/\s+/g, ' ').trim(); if (txt.length < 2) return;
   NB.sel = { p: tl._p, s: a, e: e, q: txt.slice(0, 600) }; var b = rg.getBoundingClientRect(), wb = NB.view.querySelector('.nreader').getBoundingClientRect(), r = NR, canNote = r.room.perms.note === 'all' || r.me.host;
   if (old) old.remove(); var d = document.createElement('div'); d.className = 'nsel'; d.setAttribute('role', 'toolbar'); d.setAttribute('aria-label', 'أدوات النص المحدد');
-  d.innerHTML = (canNote ? NB_COL.map(function (c, i) { return '<button type="button" class="sw" style="background:' + c + ' !important" data-nc="bkHl" data-v="' + c + '" aria-label="ظلل باللون ' + (i + 1) + '"></button>'; }).join('') + '<span class="div"></span><button type="button" data-nc="bkCom">' + nci('note') + ' علّق</button>' : '')
-    + (r.room.perms.ai ? '<button type="button" class="ai" data-nc="bkAsk">' + nci('spark') + ' اسأل المساعد</button>' : '') + '<button type="button" data-nc="bkChat">' + nci('chat') + ' للمحادثة</button><button type="button" data-nc="bkCopy" aria-label="نسخ">' + nci('copy') + '</button>';
+  var my = ncTint(r.me.color);                                            // 2.68 كل واحد بيظلل بلونه (نفس لون دايرته في صف الحاضرين)
+  d.innerHTML = (canNote ? '<button type="button" class="mine" data-nc="bkHl" data-v="' + my + '"><i style="background:' + my + ' !important;border-color:' + ncEsc(r.me.color) + ' !important"></i>ظلل</button>' + NB_COL.map(function (c, i) { return '<button type="button" class="sw alt" style="background:' + c + ' !important" data-nc="bkHl" data-v="' + c + '" aria-label="ظلل باللون ' + (i + 1) + '"></button>'; }).join('') + '<span class="div"></span><button type="button" data-nc="bkCom">' + nci('note') + ' علّق</button>' : '')
+    + (r.room.perms.ai ? '<button type="button" class="ai" data-nc="bkAsk">' + nci('spark') + ' اسأل Nutrition AI</button>' : '') + '<button type="button" data-nc="bkChat">' + nci('chat') + ' للمحادثة</button><button type="button" data-nc="bkCopy" aria-label="نسخ">' + nci('copy') + ' نسخ</button>';
   NB.view.querySelector('.nreader').appendChild(d); var x = b.left + b.width / 2 - wb.left, y = b.top - wb.top - d.offsetHeight - 10;
   d.style.left = Math.max(8, Math.min(wb.width - d.offsetWidth - 8, x - d.offsetWidth / 2)) + 'px'; d.style.top = (y < 8 ? b.bottom - wb.top + 10 : y) + 'px';
 }
@@ -287,7 +291,7 @@ Object.assign(NCA, {
   bkHl: function (c) { var s = NB.sel; if (!s) return; ncSend({ t: 'hl', op: 'put', id: ncHlId(), v: { k: 'hl', p: s.p, s: s.s, e: s.e, q: s.q, col: c } }); ncSelDone(); },
   bkCom: function () { var s = NB.sel; if (!s) return; var h = { id: ncHlId(), k: 'note', p: s.p, s: s.s, e: s.e, q: s.q, col: NB_COL[0] }; ncSelDone(); ncNoteForm(h, true); },
   bkNote: function (id) { var h = NR.hls[id]; if (h) ncNoteForm(h, false); },
-  bkAsk: function () { var s = NB.sel; if (!s) return; NR.aiCtx = { p: s.p, q: s.q, s: s.s, e: s.e }; ncSelDone(); NR.side = ''; NCA.side('ai'); },
+  bkAsk: function () { var s = NB.sel; if (!s) return; NR.aiCtx = { p: s.p, q: s.q, s: s.s, e: s.e }; NR.ref = { p: s.p, q: s.q.slice(0, 200) }; NR.chatAi = true; ncSelDone(); NR.side = ''; NCA.side('chat'); var t = NCX.root.querySelector('#ncmsg'); if (t) t.focus(); },
   bkChat: function () { var s = NB.sel; if (!s) return; NR.ref = { p: s.p, q: s.q.slice(0, 200) }; ncSelDone(); NR.side = ''; NCA.side('chat'); var t = NCX.root.querySelector('#ncmsg'); if (t) { t.placeholder = 'تعليقك على «' + s.q.slice(0, 40) + '…» (ص ' + ncAr(s.p) + ')'; t.focus(); } },
   bkCopy: function () { var s = NB.sel; if (!s) return; (navigator.clipboard ? navigator.clipboard.writeText(s.q) : Promise.reject())['catch'](function () { /* */ }).then(function () { ncToast('اتنسخ النص (ص ' + ncAr(s.p) + ')', 'ok'); }); ncSelDone(); }
 });
