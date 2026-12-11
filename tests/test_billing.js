@@ -21,7 +21,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   const L = r.j.live.data; assert.strictEqual(r.j.live.ver, 1); assert.strictEqual(r.j.visible, false); assert.strictEqual(r.j.draft, null);
   assert.deepStrictEqual(L.prices.pro.EGP, { 1: 799, 3: 2279, 6: 4299, 12: 7990 }); assert.deepStrictEqual(L.prices.basic.SAR, { 1: 99, 3: 285, 6: 535, 12: 990 }); assert.deepStrictEqual(L.prices.clinic.USD, { 1: 99, 3: 282, 6: 535, 12: 990 });
   assert.deepStrictEqual(L.plans.map((p) => p.limits.clients), [3, 25, 80, 250]); assert.deepStrictEqual(L.plans.map((p) => p.limits.ai), [20, 150, 600, 2000]);
-  assert.strictEqual(L.trialDays, 14); assert.strictEqual(L.trialPlan, 'pro'); assert.deepStrictEqual(L.durations, [12, 6, 3, 1]); assert.deepStrictEqual(L.founders, { on: false, limit: 100 }); assert.strictEqual(L.vatIncluded, true);
+  assert.strictEqual(L.trialDays, 14); assert.strictEqual(L.trialPlan, 'pro'); assert.deepStrictEqual(L.durations, [12, 6, 3, 1]); assert.deepStrictEqual(L.founders, { on: true, limit: 100 }); assert.strictEqual(L.vatIncluded, true);
   assert.strictEqual(L.addons.find((a) => a.id === 'clients10').prices.EGP, 99); assert.strictEqual(L.addons.find((a) => a.id === 'clients10').prices.USD, null, 'دولار الإضافات مش في الملف = مش معروض'); assert.strictEqual(L.contactWa, '');
   ok('ترحيل واحد (billing_v1) بيتسجل ومايتكررش، والكتالوج الأول = أرقام ملف الأسعار بالظبط، مخفي، ومفيش رقم واتساب مخترع');
   // المسودة والنشر والسجل

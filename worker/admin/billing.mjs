@@ -55,7 +55,7 @@ export function defaultCatalog() {
       { id: 'coffee5', name: '+5 ساعات «نيوترشن كوفي»', kind: 'once', on: true, prices: { EGP: 149, SAR: 39, USD: null } },
       { id: 'seat', name: '+أخصائي في «عيادة»', kind: 'monthly', on: true, prices: { EGP: 499, SAR: 129, USD: 25 } }
     ],
-    trialDays: 14, trialPlan: 'pro', durations: [12, 6, 3, 1], founders: { on: false, limit: 100 }, vatIncluded: true,
+    trialDays: 14, trialPlan: 'pro', durations: [12, 6, 3, 1], founders: { on: true, limit: 100 }, vatIncluded: true,
     currencyByCountry: { EG: 'EGP', SA: 'SAR', AE: 'SAR', KW: 'SAR', QA: 'SAR', BH: 'SAR', OM: 'SAR', '*': 'USD' },
     contactWa: ''      // رقم واتساب الدعم: المالك بيكتبه
   };
