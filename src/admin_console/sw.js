@@ -1,5 +1,5 @@
 // عامل خدمة «إدارة زنها» (للتثبيت على سطح المكتب): الشبكة أولاً دائماً (بيانات الإدارة حيّة)، والواجهة المحفوظة تظهر فقط بلا اتصال
-const C = 'zadmin-shell-v1';
+const C = 'zadmin-shell-v2';      // 0.9: الواجهة القديمة المحفوظة بتتمسح
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.add(new Request('./', { credentials: 'include' }))).catch(() => { })); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
