@@ -3,6 +3,7 @@ name = "zenha-admin"
 main = "index.mjs"
 compatibility_date = "2026-10-01"
 workers_dev = true
+routes = [{ pattern = "admin.zenhapro.com", custom_domain = true }]      # 2.80 بطلب المالك؛ نفس تطبيق Access (نفس AUD)، والعنوان القديم شغّال
 
 [vars]
 OWNER_EMAIL = "ah6171317@gmail.com"

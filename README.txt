@@ -2314,4 +2314,6 @@
   • الخادم: worker/admin/billing.mjs (جداول جديدة بترحيل رقم 1 بيتطبّق مرة واحدة: plan_catalog، pay_methods، subscriptions، payments، payment_events، billing_kv)، وhessanu: GET /api/billing/catalog للأخصائي المسجّل بس.
   • الملفات: worker/admin/billing.mjs، worker/admin/index.mjs، worker/site/index.mjs، src/admin_console/billing_ui.js، console.js، console.css، src/sbp280.js، src/sbp280.css، build_web.py.
   • الاختبارات: test_billing (8)، e2e_billing_console (5)، e2e_sbp280 (4)، وفضلوا ناجحين: test_admin، test_admin_backup، e2e_console، e2e_admincloud، e2e_console_install، test_site.
+  • النشر (بإذن المالك 2026-12-11): المحطة hissati 1.70، وhessanu، وzenha-admin 0.7، والإدارة على admin.zenhapro.com ورا نفس Access. الأسعار لسه مخفية.
+  • قرارات المالك: الأسعار معتمدة وشاملة الضريبة، عرض المؤسسين لأول 100، الإيصالات سنة، مفيش بوابة دلوقتي، والحسابات القديمة «احترافي» لحد انتهاء رخصتها.
   • لسه: المرحلة 2 (الدفع اليدوي والإيصالات وطابور «المدفوعات» والموافقة اللي بتطلّع رخصة بالباقة)، 3 (العدّادات والحدود)، 4 (Paymob). مفيش نشر غير بإذن المالك.
