@@ -2777,6 +2777,23 @@ html.dtoff #dtfab,html.dtoff #hd .hdast,html.dtoff .dtpanel,html.dtoff #dtp,html
 html:not(#mxz):not(#mxy) #flxbar button{background:#fff!important;color:#0E3A40!important;border:0!important;box-shadow:none!important;white-space:nowrap;flex:none}
 .rotl{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:12.5px}.rotl input{width:140px;padding:3px 8px;font-size:12.5px;min-height:0}
 .rotinfo .rotchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.rotinfo .chip{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:999px;background:var(--zh-tint,#DCECEB);font-size:13px}
+/* 2.74 الاشتراكات: خانة «مؤرشفة» + تبويبات مرتبط/غير مرتبط + فلاتر الحالة + التجميد */
+.ghome .zscard .zsgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){.ghome .zscard .zsgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ghome .zscell.t-mute b{color:var(--zh-ink2,#5B6670)}
+.sbtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:10px 0 8px;border-radius:12px;background:var(--zh-bg,#F3F5F4)}
+.sbtabs button,.sbflt button{min-height:36px;box-shadow:none!important;transform:none!important;font:inherit;cursor:pointer}
+.sbtabs button{border:0!important;background:transparent!important;color:var(--zh-ink2,#5B6670)!important;padding:6px 4px!important;border-radius:9px!important;font-weight:600;font-size:13px;line-height:1.3;text-align:center;white-space:normal}
+.sbtabs button.on{background:#fff!important;color:var(--zh-ink,#1B2A33)!important;box-shadow:0 1px 3px rgba(0,0,0,.1)!important}
+.sbtabs button:focus-visible,.sbflt button:focus-visible{outline:2.5px solid var(--zh-mint,#2BB39A);outline-offset:2px}
+.sbtabs em,.sbflt em{font-style:normal;font-variant-numeric:tabular-nums;opacity:.7;margin-inline-start:4px}
+.sbflt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.sbflt button{padding:5px 12px!important;border-radius:999px!important;border:1px solid var(--zh-line,#DDE3E1)!important;background:#fff!important;font-size:13px;font-weight:500;color:var(--zh-ink,#1B2A33)!important}
+.sbflt button.on{background:var(--zh-ink,#1B2A33)!important;border-color:var(--zh-ink,#1B2A33)!important;color:#fff!important}
+html.dark .sbtabs{background:rgba(255,255,255,.06)}html.dark .sbtabs button.on,html.dark .sbflt button{background:rgba(255,255,255,.1)!important;color:inherit!important}
+.ucard.sbfrz,.ucard.sbarch{border-inline-start:3px solid var(--zh-sky,#2A6FBA)}
+.ucard.sbarch{border-inline-start-color:var(--zh-ink2,#5B6670)}
+.cfhead .cfact{z-index:3}
 /* ================= 1.50: شكل 1.49 الزجاجي كما هو + طيّ الشريط الجانبي وقائمة المحادثات + حذف المكرر */
 /* زر الطي بجانب الشعار */
 html:not(#mxz):not(#mxy) #hd .ntrcol{width:34px!important;height:34px!important;min-width:0!important;padding:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center;flex:none;box-shadow:none!important;order:0;background:rgba(23,45,67,.06)!important;border:1px solid rgba(23,45,67,.10)!important;color:inherit!important}
@@ -11516,7 +11533,7 @@ function wkItems() {
       if (x.health) add(c, 0, '🩺', 'يطلب تعديل حالته الصحية من «زنها»', 'link', 'health');
       if (c.plan && !x.planV) add(c, 1, '📤', 'لديه خطة لم تُرسل إلى «زنها»', 'link', 'send');
       var ks = Object.keys(x.logs || {}).sort(), last = ks.length ? new Date(ks[ks.length - 1] + 'T12:00').getTime() : 0, recent = ks.filter(function (k) { return k >= wkAddDays(-3) && k < today; }).map(function (k) { var l = x.logs[k]; return l.n ? l.done / l.n : 0; });
-      var p1 = x.logs[wkAddDays(-1)], p2 = x.logs[wkAddDays(-2)], pc = function (l) { return l && l.n ? l.done / l.n : 0; };   // 0.50: يومان متتاليان تحت 60%
+      var lg = x.logs || {}, p1 = lg[wkAddDays(-1)], p2 = lg[wkAddDays(-2)], pc = function (l) { return l && l.n ? l.done / l.n : 0; };   // 0.50: يومان متتاليان تحت 60%
       if (p1 && p2 && pc(p1) < 0.6 && pc(p2) < 0.6) add(c, 1, '📉', 'التزام منخفض يومين متتاليين: ' + Math.round(pc(p2) * 100) + '% ثم ' + Math.round(pc(p1) * 100) + '%', 'ci', 'low');
       else if (recent.length >= 2) { var avg = recent.reduce(function (s, v) { return s + v; }, 0) / recent.length; if (avg < 0.5) add(c, 1, '📉', 'التزام منخفض في «زنها»: ' + Math.round(avg * 100) + '% آخر ' + recent.length + ' أيام', 'ci', 'low'); }
       ks.filter(function (k) { return k >= wkAddDays(-3); }).forEach(function (k) { var l = x.logs[k], o = l.off || {}; if (o.sym) add(c, 0, '🤒', 'سجّل أعراضاً (' + wkDate(k) + ')' + (l.offT ? ': ' + l.offT.slice(0, 80) : ''), 'ci', 'sym' + k); if (o.change) add(c, 0, '✏️', 'يطلب تعديل النظام (' + wkDate(k) + ')' + (l.offT && !o.sym ? ': ' + l.offT.slice(0, 80) : ''), 'ci', 'chg' + k); });
@@ -11598,7 +11615,8 @@ window.DPApp.wk = { tick: wkTick, items: wkItems };                // للاخت
 // لكل عميل c.sub = { end:'YYYY-MM-DD', status:'active'|'paused'|'stopped', pkg, price, left (الأيام المتبقية وقت الإيقاف المؤقت), history:[{id,ts,type,days,amount,method,note,end,pkg}] }
 // السجل يضم: start (بداية اشتراك)، renew (تجديد بدفع)، extend (تمديد بلا دفع)، pause/resume (إيقاف مؤقت واستئناف)، stop (إيقاف البرنامج).
 // ملاحظة: هذه المرحلة للأخصائي فقط (تسجيل ومتابعة)، ولا يُرسَل الاشتراك إلى «زنها» بعد.
-var SUBS = { form: null, open: null };
+var SUBS = { form: null, open: null, flt: 'all', link: 'all' };
+var SB_SOON = 8;      // 2.74 (طلب المالك): التنبيه قبل الانتهاء بـ ٨ أيام بدل ٥
 var SUB_METHODS = ['فودافون كاش', 'نقداً', 'تحويل بنكي', 'إنستاباي', 'أخرى'];
 function sbDay(t) { var d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function sbDiff(a, b) { return Math.round((new Date(a + 'T12:00') - new Date(b + 'T12:00')) / 86400000); }
@@ -11612,12 +11630,15 @@ function sbLeft(c) {                                                   // الأ
   if (s.status === 'paused') return s.left || 0; if (s.status === 'stopped') return null;
   return sbDiff(s.end, sbDay());
 }
+function sbFrz(c) { var z = c && c.sub && c.sub.frz, t = sbDay(); return z && z.from <= t && t <= z.to ? z : null; }      // 2.74 تجميد بتاريخين: الانتهاء اتأجّل بعدد أيامه
 function sbState(c) {                                                  // [مفتاح، نص، صنف الشارة]
-  if (!sbHas(c)) return ['none', 'بلا اشتراك', 'n']; var s = c.sub, d = sbLeft(c);
+  if (c && c.arch) return ['arch', 'مؤرشف', 'n'];
+  if (!sbHas(c)) return ['none', 'بلا اشتراك', 'n']; var s = c.sub, d = sbLeft(c), fz = s.status === 'active' && sbFrz(c);
+  if (fz) return ['frozen', 'مجمّد لحد ' + sbDate(fz.to), 'w'];
   if (s.status === 'stopped') return ['stopped', 'البرنامج متوقف', 'no'];
   if (s.status === 'paused') return ['paused', 'موقوف مؤقتاً', 'w'];
   if (d < 0) return ['expired', 'منتهٍ منذ ' + sbFmt(-d) + (d === -1 ? ' يوم' : ' أيام'), 'no'];
-  if (d === 0) return ['last', 'ينتهي اليوم', 'w']; if (d <= 5) return ['soon', 'متبقي ' + sbFmt(d) + (d === 1 ? ' يوم' : d === 2 ? ' يومان' : ' أيام'), 'w'];
+  if (d === 0) return ['last', 'ينتهي اليوم', 'w']; if (d <= SB_SOON) return ['soon', 'متبقي ' + sbFmt(d) + (d === 1 ? ' يوم' : d === 2 ? ' يومان' : ' أيام'), 'w'];
   return ['ok', 'متبقي ' + sbFmt(d) + ' يوماً', 'ok'];
 }
 function sbPaid(c) { return ((c.sub && c.sub.history) || []).reduce(function (a, h) { return a + (+h.amount || 0); }, 0); }
@@ -11637,10 +11658,20 @@ function sbExtend(c, days, note) {                                     // تمد
   s.end = sbAdd(from, days); if (s.status !== 'paused') s.status = 'active'; s.history[s.history.length - 1].end = s.end;
   if (s.status === 'paused') s.left = (s.left || 0) + days;
 }
-function sbPause(c, note) { var s = c.sub; s.left = Math.max(0, sbDiff(s.end, sbDay())); s.status = 'paused'; sbLog(c, { type: 'pause', days: 0, amount: 0, note: note, end: s.end }); }
+function sbPause(c, note) { var s = c.sub; if (s.frz) sbUnfreeze(c); s.left = Math.max(0, sbDiff(s.end, sbDay())); s.status = 'paused'; sbLog(c, { type: 'pause', days: 0, amount: 0, note: note, end: s.end }); }
 function sbResume(c) { var s = c.sub; s.end = sbAdd(sbDay(), s.left || 0); s.status = 'active'; sbLog(c, { type: 'resume', days: s.left || 0, amount: 0, note: '', end: s.end }); delete s.left; }
+function sbArch(c, note) { c.arch = { at: Date.now(), note: note || '' }; if (sbHas(c)) sbLog(c, { type: 'arch', days: 0, amount: 0, note: note, end: c.sub.end }); }
+function sbUnarch(c) { delete c.arch; if (sbHas(c)) sbLog(c, { type: 'unarch', days: 0, amount: 0, note: '', end: c.sub.end }); }
+function sbFreeze(c, from, to, note) {                                 // من يوم لِيوم (شاملين)، ويتأجّل الانتهاء بنفس العدد
+  var s = c.sub, n = sbDiff(to, from) + 1; if (!(n > 0) || s.status !== 'active') return 0; if (s.frz) sbUnfreeze(c, 1);
+  s.end = sbAdd(s.end, n); s.frz = { from: from, to: to, n: n }; sbLog(c, { type: 'freeze', days: n, amount: 0, note: (note ? note + ' • ' : '') + 'من ' + from + ' لـ ' + to, end: s.end }); return n;
+}
+function sbUnfreeze(c, quiet) {                                        // فك بدري: الأيام اللي ماتجمّدتش ترجع من الانتهاء
+  var s = c.sub, z = s && s.frz; if (!z) return 0; var t = sbDay(), back = z.from > t ? z.n : t <= z.to ? sbDiff(z.to, t) : 0;
+  if (back > 0) s.end = sbAdd(s.end, -back); delete s.frz; if (!quiet) sbLog(c, { type: 'unfreeze', days: back, amount: 0, note: '', end: s.end }); return back;
+}
 function sbStop(c, note) { var s = c.sub; s.status = 'stopped'; sbLog(c, { type: 'stop', days: 0, amount: 0, note: note, end: s.end }); }
-var SB_TYPES = { start: ['🟢', 'بدء اشتراك'], renew: ['💳', 'تجديد بدفع'], extend: ['🎁', 'تمديد بلا دفع'], pause: ['⏸', 'إيقاف مؤقت'], resume: ['▶', 'استئناف'], stop: ['⛔', 'إيقاف البرنامج'] };
+var SB_TYPES = { start: ['🟢', 'بدء اشتراك'], renew: ['💳', 'تجديد بدفع'], extend: ['🎁', 'تمديد بلا دفع'], pause: ['⏸', 'إيقاف مؤقت'], resume: ['▶', 'استئناف'], stop: ['⛔', 'إيقاف البرنامج'], freeze: ['🧊', 'تجميد'], unfreeze: ['☀️', 'فك التجميد'], arch: ['🗄', 'أرشفة'], unarch: ['↩', 'رجوع للنشطين'] };
 function sbHistoryHtml(c) {
   var H = ((c.sub && c.sub.history) || []).slice().reverse();
   if (!H.length) return '<p class="small">لا سجل بعد. سجّل أول اشتراك للعميل من الأعلى.</p>';
@@ -11667,7 +11698,20 @@ function sbForm(c) {
       + '<label class="wide">السبب (اختياري)<input id="sb_en" data-sbf="extNote" value="' + esc(f.extNote) + '" placeholder="مثال: ظرف طارئ أو مكافأة التزام"></label></div><p><button class="sec" data-a="sbExt">تمديد المدة بلا شرط دفع</button> <small class="small">يُسجَّل كمنحة مبلغها صفر.</small></p></div>'
       + '<div class="ucard"><h3>⏯ إيقاف الاشتراك</h3><p class="small">الإيقاف المؤقت يجمّد الأيام المتبقية ولا تُحتسب حتى تستأنف. إيقاف البرنامج يعني انتهاء المتابعة مع بقاء بيانات العميل.</p><p>'
       + (paused ? '<button data-a="sbResume">▶ استئناف الاشتراك (' + sbFmt(s.left || 0) + ' يوماً متبقياً)</button> ' : act ? '<button class="sec" data-a="sbPause">⏸ إيقاف مؤقت</button> ' : '')
-      + (stopped ? '' : '<button class="sec" data-a="sbStop">⛔ إيقاف البرنامج</button>') + (stopped ? '<span class="small">البرنامج متوقف. سجّل دفعاً جديداً من الأعلى لإعادة التفعيل.</span>' : '') + '</p></div>' : '');
+      + (stopped ? '' : '<button class="sec" data-a="sbStop">⛔ إيقاف البرنامج</button>') + (stopped ? '<span class="small">البرنامج متوقف. سجّل دفعاً جديداً من الأعلى لإعادة التفعيل.</span>' : '') + '</p></div>'
+      + (act ? sbFrzCard(c) : '') : '') + sbArchCard(c);
+}
+function sbFrzCard(c) {
+  var z = c.sub.frz, f = SUBS.form || {}, t = sbDay();
+  if (z) return '<div class="ucard sbfrz"><h3>🧊 التجميد</h3><p>' + (z.from > t ? 'هيتجمّد' : z.to >= t ? 'متجمّد' : 'اتجمّد') + ' من <b>' + esc(sbDate(z.from)) + '</b> لحد <b>' + esc(sbDate(z.to)) + '</b> (' + sbFmt(z.n) + ' يوم)، والانتهاء اتأجّل لـ <b>' + esc(sbDate(c.sub.end)) + '</b>.</p>'
+    + (z.to >= t ? '<p><button class="sec" data-a="sbUnfrz">☀️ فك التجميد' + (z.from > t ? ' (إلغاؤه)' : ' دلوقتي') + '</button> <small class="small">الأيام اللي ماتجمّدتش بترجع من تاريخ الانتهاء.</small></p>' : '') + '</div>';
+  return '<div class="ucard sbfrz"><h3>🧊 تجميد لفترة محددة</h3><p class="small">العميل مسافر أو تعبان؟ جمّد الاشتراك من يوم لِيوم، والأيام دي بتتضاف على تاريخ الانتهاء.</p><div class="sbf">'
+    + '<label>من<input type="date" data-sbf="fzFrom" value="' + esc(f.fzFrom || t) + '" min="' + t + '"></label><label>لحد<input type="date" data-sbf="fzTo" value="' + esc(f.fzTo || '') + '" min="' + t + '"></label>'
+    + '<label class="wide">السبب (اختياري)<input data-sbf="fzNote" value="' + esc(f.fzNote || '') + '" placeholder="مثال: سفر"></label></div><p><button class="sec" data-a="sbFrz">🧊 جمّد الاشتراك</button></p></div>';
+}
+function sbArchCard(c) {
+  return c.arch ? '<div class="ucard sbarch"><h3>🗄 العميل في الأرشيف</h3><p class="small">اتأرشف ' + esc(sbDate(sbDay(c.arch.at))) + (c.arch.note ? ' • ' + esc(c.arch.note) : '') + '. مابيظهرش في التنبيهات ولا في الاشتراكات السارية.</p><p><button data-a="sbUnarch">↩ رجّعه للاشتراكات النشطة</button></p></div>'
+    : '<div class="ucard sbarch"><h3>🗄 أرشفة</h3><p class="small">العميل وقف المتابعة؟ أرشفه علشان يخرج من التنبيهات والأرقام. بياناته كلها بتفضل، وترجّعه بدوسة لما يرجع.</p><p><button class="sec" data-a="sbArch">🗄 أرشف العميل</button></p></div>';
 }
 function subTab(c) {
   var st = sbState(c), s = c.sub || {}, d = sbLeft(c), total = sbPaid(c), n = ((s.history || []).filter(function (h) { return h.amount > 0; })).length;
@@ -11677,22 +11721,34 @@ function subTab(c) {
     + sbForm(c) + '<div class="ucard"><h3>سجل الاشتراكات والمدفوعات</h3>' + sbHistoryHtml(c) + '</div></div>';
 }
 function sbRows() {
-  var order = { expired: 0, last: 1, soon: 2, paused: 3, ok: 4, stopped: 5, none: 6 };
+  var order = { expired: 0, last: 1, soon: 2, frozen: 3, paused: 3, ok: 4, stopped: 5, none: 6, arch: 7 };
   return S.clients.map(function (c) { return [c, sbState(c), sbLeft(c)]; }).sort(function (a, b) { return (order[a[1][0]] - order[b[1][0]]) || ((a[2] == null ? 9e9 : a[2]) - (b[2] == null ? 9e9 : b[2])); });
 }
+function sbLinked(c) { return !!(c && c.hx && c.hx.cid); }
+var SB_FLT = [['all', 'الكل'], ['act', 'السارية'], ['soon', 'قاربت تنتهي'], ['exp', 'المنتهية'], ['arch', 'المؤرشفة']];
+function sbIn(k, f) { return f === 'all' ? k !== 'arch' : f === 'act' ? (k === 'ok' || k === 'soon' || k === 'last' || k === 'frozen') : f === 'soon' ? (k === 'soon' || k === 'last') : f === 'exp' ? k === 'expired' : k === f; }
 function sbOverview() {
-  var rows = sbRows(), cnt = function (k) { return rows.filter(function (r) { return k.indexOf(r[1][0]) >= 0; }).length; }, month = sbDay().slice(0, 7), mt = 0, all = 0;
+  var rows0 = sbRows().filter(function (r) { return SUBS.link === 'all' || (SUBS.link === 'y') === sbLinked(r[0]); }), rows = rows0.filter(function (r) { return sbIn(r[1][0], SUBS.flt); }), cnt = function (k) { return rows0.filter(function (r) { return k.indexOf(r[1][0]) >= 0; }).length; }, month = sbDay().slice(0, 7), mt = 0, all = 0;
   S.clients.forEach(function (c) { ((c.sub && c.sub.history) || []).forEach(function (h) { all += +h.amount || 0; if (sbDay(h.ts).slice(0, 7) === month) mt += +h.amount || 0; }); });
   return '<div class="subpage"><div class="hxtop"><h2>💳 الاشتراكات</h2><small class="small">المتبقي لكل عميل، وتاريخ الاشتراكات والمدفوعات. اضغط على عميل لتجديده أو تمديده أو إيقافه.</small></div>'
-    + '<div class="stats sbstats"><div><b>' + sbFmt(cnt(['ok', 'soon', 'last'])) + '</b><small>فعّال</small></div><div><b>' + sbFmt(cnt(['soon', 'last', 'expired'])) + '</b><small>يحتاج تجديداً</small></div><div><b>' + sbFmt(mt) + '</b><small>جنيه هذا الشهر (إجمالي ' + sbFmt(all) + ')</small></div></div>'
+    + '<div class="stats sbstats"><div><b>' + sbFmt(cnt(['ok', 'soon', 'last', 'frozen'])) + '</b><small>فعّال</small></div><div><b>' + sbFmt(cnt(['soon', 'last', 'expired'])) + '</b><small>يحتاج تجديداً</small></div><div><b>' + sbFmt(mt) + '</b><small>جنيه هذا الشهر (إجمالي ' + sbFmt(all) + ')</small></div></div>'
+    + '<div class="sbtabs" role="tablist" aria-label="نوع العملاء">' + [['all', 'كل العملاء'], ['y', 'مرتبطين بزنها'], ['n', 'مش مرتبطين']].map(function (o) { var n = S.clients.filter(function (c) { return o[0] === 'all' || (o[0] === 'y') === sbLinked(c); }).length; return '<button role="tab" aria-selected="' + (SUBS.link === o[0]) + '" class="' + (SUBS.link === o[0] ? 'on' : '') + '" data-a="sbLink" data-v="' + o[0] + '">' + o[1] + ' <em>' + sbFmt(n) + '</em></button>'; }).join('') + '</div>'
+    + '<div class="sbflt" role="tablist" aria-label="حالة الاشتراك">' + SB_FLT.map(function (o) { var n = rows0.filter(function (r) { return sbIn(r[1][0], o[0]); }).length; return '<button role="tab" aria-selected="' + (SUBS.flt === o[0]) + '" class="chip' + (SUBS.flt === o[0] ? ' on' : '') + '" data-a="sbFlt" data-v="' + o[0] + '">' + o[1] + ' <em>' + sbFmt(n) + '</em></button>'; }).join('') + '</div>'
     + '<div class="ucard">' + (rows.length ? rows.map(function (r) {
       var c = r[0], st = r[1], s = c.sub || {};
       return '<button class="sbrow" data-a="sbOpen" data-v="' + esc(c.code) + '"><span class="cav">' + esc(initial(c.name)) + '</span><span class="sbn"><b>' + esc(c.name || c.code) + '</b><small>' + (s.pkg ? esc(s.pkg) + ' • ' : '') + (sbHas(c) && s.status !== 'stopped' ? 'ينتهي ' + esc(sbDate(s.status === 'paused' ? '' : s.end)) : sbHas(c) ? 'آخر دفعة: ' + sbFmt(((s.history || []).filter(function (h) { return h.amount; }).pop() || {}).amount || 0) + ' جنيه' : 'لا اشتراك مسجّل') + '</small></span><span class="sbchip ' + st[2] + '">' + esc(st[1]) + '</span></button>';
-    }).join('') : '<p class="small">لا عملاء بعد.</p>') + '</div></div>';
+    }).join('') : '<p class="small">' + (S.clients.length ? 'مفيش عملاء في القسم ده.' : 'لا عملاء بعد.') + '</p>') + '</div></div>';
 }
 function sbRe() { if (S.view === 'subs' || (cur() && S.tab === 'sub')) main(); }
 Object.assign(A, {
-  subs: function () { S.view = 'subs'; S.cur = null; render(); },
+  subs: function (v) { if (v && /^(all|act|soon|exp|arch)$/.test(v)) SUBS.flt = v; S.view = 'subs'; S.cur = null; render(); },
+  sbFlt: function (v) { SUBS.flt = v; main(); },
+  sbLink: function (v) { SUBS.link = v; main(); },
+  sbArch: function () { var c = cur(); if (!c) return; var r = prompt('أرشفة «' + (c.name || c.code) + '». السبب (اختياري):', ''); if (r === null) return; sbArch(c, String(r).trim().slice(0, 200)); persist(c); toast('🗄 العميل اتأرشف'); sbRe(); sbRail(); },
+  sbUnarch: function () { var c = cur(); if (!c) return; sbUnarch(c); persist(c); toast('↩ رجع للاشتراكات النشطة'); sbRe(); sbRail(); },
+  sbFrz: function () { var c = cur(), f = SUBS.form || {}, t = sbDay(), a = f.fzFrom || t, b = f.fzTo; if (!c || !sbHas(c)) return; if (!b || b < a || a < t) { toast('اختار تاريخ البداية والنهاية (النهاية بعد البداية)'); return; }
+    var n = sbFreeze(c, a, b, String(f.fzNote || '').trim().slice(0, 120)); if (!n) { toast('التجميد للاشتراك الفعّال بس'); return; } persist(c); SUBS.form = null; toast('🧊 اتجمّد ' + sbFmt(n) + ' يوم، والانتهاء بقى ' + sbDate(c.sub.end)); sbRe(); sbRail(); },
+  sbUnfrz: function () { var c = cur(); if (!c || !c.sub || !c.sub.frz) return; var n = sbUnfreeze(c); persist(c); toast('☀️ اتفك التجميد' + (n ? ' ورجع ' + sbFmt(n) + ' يوم من الانتهاء' : '')); sbRe(); sbRail(); },
   sbOpen: function (v) { var c = S.clients.filter(function (x) { return x.code === v; })[0]; if (!c) return; S.cur = c.code; S.view = 'client'; S.tab = 'sub'; render(); window.scrollTo(0, 0); },
   sbPay: function () {
     var c = cur(), f = SUBS.form || {}; if (!c) return; var pk = (S.settings.sbPkgs || [])[+f.pk], mo = +f.months, days = f.months === '0' ? sbNum(f.days) : mo * 30, amount = sbNum(f.amount), name = String(f.name != null ? f.name : (pk ? pk.n : '')).trim() || (mo ? ['', 'شهري', 'شهران', '3 أشهر', '', '', '6 أشهر'][mo] || mo + ' أشهر' : 'مخصّصة');
@@ -11727,7 +11783,7 @@ function sbRail() { var b = document.querySelector('[data-a="subs"] em'), n = S.
     return out.sort(function (a, b) { return a.pri - b.pri; });
   };
 })(wkItems);
-window.SBX = { left: sbLeft, paid: sbPaid, renew: sbRenew, extend: sbExtend, day: sbDay, state: sbState };       // للاختبارات
+window.SBX = { left: sbLeft, paid: sbPaid, renew: sbRenew, extend: sbExtend, day: sbDay, state: sbState, freeze: sbFreeze, unfreeze: sbUnfreeze, arch: sbArch, unarch: sbUnarch, add: sbAdd };       // للاختبارات
 (function (f) { wkRail = function () { f.apply(this, arguments); sbRail(); }; })(wkRail);
 
 // ================= «شات زنها» في «زنها Pro» (0.91) — يُدمج داخل app.js عند /*CHATUI*/
@@ -13435,7 +13491,7 @@ function cfHead(c) {
     + '<div class="cfact">' + (x ? '<button class="sec cfchk" data-a="hxCheck" title="تحقق من «زنها» الآن" aria-label="تحقق من زنها الآن">' + IC('repeat') + '</button>' : '') + ''
     + (x ? '<button class="sec cfchat" data-a="cfChat" title="افتح محادثة العميل في «شات زنها»">' + IC('message') + '<span>افتح المحادثة</span>' + (un ? '<em class="hxnb">' + un + '</em>' : '') + '</button>' : '')
     + '<details class="tbm cmore"><summary class="sec sm" aria-label="المزيد من إجراءات العميل" title="المزيد">' + IC('more') + '</summary><div class="tbp">'
-    + '<button data-a="tab" data-v="link">' + IC('phone') + ' إدارة ربط «زنها»</button><button class="r" data-a="del">' + IC('trash') + ' حذف العميل</button></div></details></div></div>';
+    + '<button data-a="tab" data-v="link">' + IC('phone') + ' إدارة ربط «زنها»</button>' + (typeof sbArch === 'function' ? (c.arch ? '<button data-a="sbUnarch">↩ رجّعه للنشطين</button>' : '<button data-a="sbArch">🗄 أرشف العميل</button>') : '') + '<button class="r" data-a="del">' + IC('trash') + ' حذف العميل</button></div></details></div></div>';
 }
 function cfMob() { try { return matchMedia('(max-width:900px)').matches && isGlass(); } catch (e) { return false; } }
 // 1.25 الجوال (الاجتماع 04): طبقة تنقل واحدة — شريط أفقي قابل للتمرير يجمع المجموعات وأقسامها، والحالي في المنتصف
@@ -13509,6 +13565,14 @@ Object.assign(A, {
 (function (f) { main0 = function () { var r = f.apply(this, arguments); if (S.view === 'client' && cur()) cfCenter(); return r; }; })(main0);
 document.addEventListener('input', function (e) { var t = e.target; if (t && t.dataset && t.dataset.f === 'name') { var n = $('main .cfname'), a = $('main .cfhead .cav'); if (n) n.textContent = t.value.trim() || 'عميل بلا اسم'; if (a) a.textContent = initial(t.value); } });
 try { matchMedia('(max-width:900px)').addEventListener('change', function () { if (S.view === 'client' && cur()) main(); }); } catch (e) { }      // 1.25: عبور حد الجوال يعيد رسم ملف العميل بالتنقل المناسب
+// 2.74 (طلب المالك): قائمة «⋯» في رأس ملف العميل كانت بتتقص جوّه الرأس (overflow:hidden) فالنص مايبانش — نطلعها fixed جنب الزرار
+document.addEventListener('toggle', function (e) {
+  var d = e.target; if (!d || !d.classList || !d.classList.contains('cmore') || !d.closest('.cfhead')) return; var p = d.querySelector('.tbp'); if (!p) return;
+  if (!d.open) { p.removeAttribute('style'); return; }
+  var r = d.querySelector('summary').getBoundingClientRect(), w = Math.max(230, p.offsetWidth || 230), l = Math.max(8, Math.min(innerWidth - w - 8, r.left));
+  p.style.cssText = 'position:fixed;top:' + Math.round(r.bottom + 6) + 'px;left:' + Math.round(l) + 'px;right:auto;z-index:60;min-width:' + w + 'px';
+}, true);
+window.addEventListener('scroll', function () { var d = document.querySelector('.cfhead details.cmore[open]'); if (d) d.open = false; }, { passive: true });
 
 // ================= 1.42 ملف العميل بنمط Wellbeing (قرار المالك 2026-11-22) — يُدمج بعد cfile_ui.js
 // على الحاسوب (1100 فأكثر): ثلاثة أعمدة — قائمة العملاء (1400 فأكثر) | المحتوى بتبويباته | عمود معلومات العميل (رأس الملف نفسه + أقسام قابلة للطي).
@@ -13841,15 +13905,15 @@ try { DPApp.MX = { LAB: LAB, LAB_CAT: LAB_CAT, flag: medLabFlag, series: mxSerie
 
 // ---------- أرقام الاشتراكات
 function zsCounts() {
-  var r = { act: 0, soon: 0, exp: 0, none: 0 };
+  var r = { act: 0, soon: 0, exp: 0, none: 0, arch: 0 };
   if (typeof sbState !== 'function') return r;
-  S.clients.forEach(function (c) { var k = sbState(c)[0]; if (k === 'ok') r.act++; else if (k === 'soon' || k === 'last') { r.act++; r.soon++; } else if (k === 'expired') r.exp++; else r.none++; });
+  S.clients.forEach(function (c) { var k = sbState(c)[0]; if (k === 'arch') r.arch++; else if (k === 'ok' || k === 'frozen') r.act++; else if (k === 'soon' || k === 'last') { r.act++; r.soon++; } else if (k === 'expired') r.exp++; else r.none++; });
   return r;
 }
 function zsCard() {
-  var z = zsCounts(), cell = function (n, label, sub, tone) { return '<button class="zscell t-' + tone + (n ? '' : ' zero') + '" data-a="subs"><b>' + n + '</b><span>' + label + '</span><small>' + sub + '</small></button>'; };
+  var z = zsCounts(), cell = function (n, label, sub, tone, f) { return '<button class="zscell t-' + tone + (n ? '' : ' zero') + '" data-a="subs" data-v="' + f + '"><b>' + n + '</b><span>' + label + '</span><small>' + sub + '</small></button>'; };
   return '<section class="zhcard zscard" aria-label="الاشتراكات"><div class="zhh"><h3>' + IC('card') + ' الاشتراكات</h3><button class="link" data-a="subs">إدارة الاشتراكات</button></div>'
-    + '<div class="zsgrid">' + cell(z.act, 'سارية', 'عميل اشتراكه فعّال', 'ok') + cell(z.soon, 'قاربت الانتهاء', 'خلال 5 أيام', 'warn') + cell(z.exp, 'منتهية', 'تحتاج تجديداً', 'bad') + '</div>'
+    + '<div class="zsgrid">' + cell(z.act, 'سارية', 'عميل اشتراكه فعّال', 'ok', 'act') + cell(z.soon, 'قاربت الانتهاء', 'خلال ' + (typeof SB_SOON !== 'undefined' ? SB_SOON : 8) + ' أيام', 'warn', 'soon') + cell(z.exp, 'منتهية', 'تحتاج تجديداً', 'bad', 'exp') + cell(z.arch, 'مؤرشفة', 'عملاء مش نشطين', 'mute', 'arch') + '</div>'
     + (z.none ? '<p class="small zsnone">' + z.none + ' عميل بلا اشتراك مسجّل</p>' : '') + '</section>';
 }
 

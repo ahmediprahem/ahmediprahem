@@ -38,7 +38,7 @@ function cfHead(c) {
     + '<div class="cfact">' + (x ? '<button class="sec cfchk" data-a="hxCheck" title="تحقق من «زنها» الآن" aria-label="تحقق من زنها الآن">' + IC('repeat') + '</button>' : '') + ''
     + (x ? '<button class="sec cfchat" data-a="cfChat" title="افتح محادثة العميل في «شات زنها»">' + IC('message') + '<span>افتح المحادثة</span>' + (un ? '<em class="hxnb">' + un + '</em>' : '') + '</button>' : '')
     + '<details class="tbm cmore"><summary class="sec sm" aria-label="المزيد من إجراءات العميل" title="المزيد">' + IC('more') + '</summary><div class="tbp">'
-    + '<button data-a="tab" data-v="link">' + IC('phone') + ' إدارة ربط «زنها»</button><button class="r" data-a="del">' + IC('trash') + ' حذف العميل</button></div></details></div></div>';
+    + '<button data-a="tab" data-v="link">' + IC('phone') + ' إدارة ربط «زنها»</button>' + (typeof sbArch === 'function' ? (c.arch ? '<button data-a="sbUnarch">↩ رجّعه للنشطين</button>' : '<button data-a="sbArch">🗄 أرشف العميل</button>') : '') + '<button class="r" data-a="del">' + IC('trash') + ' حذف العميل</button></div></details></div></div>';
 }
 function cfMob() { try { return matchMedia('(max-width:900px)').matches && isGlass(); } catch (e) { return false; } }
 // 1.25 الجوال (الاجتماع 04): طبقة تنقل واحدة — شريط أفقي قابل للتمرير يجمع المجموعات وأقسامها، والحالي في المنتصف
@@ -112,3 +112,11 @@ Object.assign(A, {
 (function (f) { main0 = function () { var r = f.apply(this, arguments); if (S.view === 'client' && cur()) cfCenter(); return r; }; })(main0);
 document.addEventListener('input', function (e) { var t = e.target; if (t && t.dataset && t.dataset.f === 'name') { var n = $('main .cfname'), a = $('main .cfhead .cav'); if (n) n.textContent = t.value.trim() || 'عميل بلا اسم'; if (a) a.textContent = initial(t.value); } });
 try { matchMedia('(max-width:900px)').addEventListener('change', function () { if (S.view === 'client' && cur()) main(); }); } catch (e) { }      // 1.25: عبور حد الجوال يعيد رسم ملف العميل بالتنقل المناسب
+// 2.74 (طلب المالك): قائمة «⋯» في رأس ملف العميل كانت بتتقص جوّه الرأس (overflow:hidden) فالنص مايبانش — نطلعها fixed جنب الزرار
+document.addEventListener('toggle', function (e) {
+  var d = e.target; if (!d || !d.classList || !d.classList.contains('cmore') || !d.closest('.cfhead')) return; var p = d.querySelector('.tbp'); if (!p) return;
+  if (!d.open) { p.removeAttribute('style'); return; }
+  var r = d.querySelector('summary').getBoundingClientRect(), w = Math.max(230, p.offsetWidth || 230), l = Math.max(8, Math.min(innerWidth - w - 8, r.left));
+  p.style.cssText = 'position:fixed;top:' + Math.round(r.bottom + 6) + 'px;left:' + Math.round(l) + 'px;right:auto;z-index:60;min-width:' + w + 'px';
+}, true);
+window.addEventListener('scroll', function () { var d = document.querySelector('.cfhead details.cmore[open]'); if (d) d.open = false; }, { passive: true });

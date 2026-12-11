@@ -4,15 +4,15 @@
 
 // ---------- أرقام الاشتراكات
 function zsCounts() {
-  var r = { act: 0, soon: 0, exp: 0, none: 0 };
+  var r = { act: 0, soon: 0, exp: 0, none: 0, arch: 0 };
   if (typeof sbState !== 'function') return r;
-  S.clients.forEach(function (c) { var k = sbState(c)[0]; if (k === 'ok') r.act++; else if (k === 'soon' || k === 'last') { r.act++; r.soon++; } else if (k === 'expired') r.exp++; else r.none++; });
+  S.clients.forEach(function (c) { var k = sbState(c)[0]; if (k === 'arch') r.arch++; else if (k === 'ok' || k === 'frozen') r.act++; else if (k === 'soon' || k === 'last') { r.act++; r.soon++; } else if (k === 'expired') r.exp++; else r.none++; });
   return r;
 }
 function zsCard() {
-  var z = zsCounts(), cell = function (n, label, sub, tone) { return '<button class="zscell t-' + tone + (n ? '' : ' zero') + '" data-a="subs"><b>' + n + '</b><span>' + label + '</span><small>' + sub + '</small></button>'; };
+  var z = zsCounts(), cell = function (n, label, sub, tone, f) { return '<button class="zscell t-' + tone + (n ? '' : ' zero') + '" data-a="subs" data-v="' + f + '"><b>' + n + '</b><span>' + label + '</span><small>' + sub + '</small></button>'; };
   return '<section class="zhcard zscard" aria-label="الاشتراكات"><div class="zhh"><h3>' + IC('card') + ' الاشتراكات</h3><button class="link" data-a="subs">إدارة الاشتراكات</button></div>'
-    + '<div class="zsgrid">' + cell(z.act, 'سارية', 'عميل اشتراكه فعّال', 'ok') + cell(z.soon, 'قاربت الانتهاء', 'خلال 5 أيام', 'warn') + cell(z.exp, 'منتهية', 'تحتاج تجديداً', 'bad') + '</div>'
+    + '<div class="zsgrid">' + cell(z.act, 'سارية', 'عميل اشتراكه فعّال', 'ok', 'act') + cell(z.soon, 'قاربت الانتهاء', 'خلال ' + (typeof SB_SOON !== 'undefined' ? SB_SOON : 8) + ' أيام', 'warn', 'soon') + cell(z.exp, 'منتهية', 'تحتاج تجديداً', 'bad', 'exp') + cell(z.arch, 'مؤرشفة', 'عملاء مش نشطين', 'mute', 'arch') + '</div>'
     + (z.none ? '<p class="small zsnone">' + z.none + ' عميل بلا اشتراك مسجّل</p>' : '') + '</section>';
 }
 

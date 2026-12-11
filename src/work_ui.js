@@ -126,7 +126,7 @@ function wkItems() {
       if (x.health) add(c, 0, '🩺', 'يطلب تعديل حالته الصحية من «زنها»', 'link', 'health');
       if (c.plan && !x.planV) add(c, 1, '📤', 'لديه خطة لم تُرسل إلى «زنها»', 'link', 'send');
       var ks = Object.keys(x.logs || {}).sort(), last = ks.length ? new Date(ks[ks.length - 1] + 'T12:00').getTime() : 0, recent = ks.filter(function (k) { return k >= wkAddDays(-3) && k < today; }).map(function (k) { var l = x.logs[k]; return l.n ? l.done / l.n : 0; });
-      var p1 = x.logs[wkAddDays(-1)], p2 = x.logs[wkAddDays(-2)], pc = function (l) { return l && l.n ? l.done / l.n : 0; };   // 0.50: يومان متتاليان تحت 60%
+      var lg = x.logs || {}, p1 = lg[wkAddDays(-1)], p2 = lg[wkAddDays(-2)], pc = function (l) { return l && l.n ? l.done / l.n : 0; };   // 0.50: يومان متتاليان تحت 60%
       if (p1 && p2 && pc(p1) < 0.6 && pc(p2) < 0.6) add(c, 1, '📉', 'التزام منخفض يومين متتاليين: ' + Math.round(pc(p2) * 100) + '% ثم ' + Math.round(pc(p1) * 100) + '%', 'ci', 'low');
       else if (recent.length >= 2) { var avg = recent.reduce(function (s, v) { return s + v; }, 0) / recent.length; if (avg < 0.5) add(c, 1, '📉', 'التزام منخفض في «زنها»: ' + Math.round(avg * 100) + '% آخر ' + recent.length + ' أيام', 'ci', 'low'); }
       ks.filter(function (k) { return k >= wkAddDays(-3); }).forEach(function (k) { var l = x.logs[k], o = l.off || {}; if (o.sym) add(c, 0, '🤒', 'سجّل أعراضاً (' + wkDate(k) + ')' + (l.offT ? ': ' + l.offT.slice(0, 80) : ''), 'ci', 'sym' + k); if (o.change) add(c, 0, '✏️', 'يطلب تعديل النظام (' + wkDate(k) + ')' + (l.offT && !o.sym ? ': ' + l.offT.slice(0, 80) : ''), 'ci', 'chg' + k); });

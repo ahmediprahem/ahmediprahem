@@ -12,7 +12,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
     Object.assign(C('ليلى حسن'), { sub: { end: d(4), status: 'active', history: [] } });
     DPApp.A.home(); });
   await p.waitForSelector('.zscard');
-  const sub = await p.$$eval('.zscell b', (x) => x.map((e) => +e.textContent)); assert.deepStrictEqual(sub, [2, 1, 1], 'سارية/قاربت/منتهية ' + sub);
+  const sub = await p.$$eval('.zscell b', (x) => x.map((e) => +e.textContent)); assert.deepStrictEqual(sub, [2, 1, 1, 0], 'سارية/قاربت/منتهية/مؤرشفة (2.74) ' + sub);
   ok('بطاقة الاشتراكات: سارية 2 (منها 1 قاربت الانتهاء خلال 5 أيام) ومنتهية 1، والضغط يفتح الاشتراكات');
   const acts = await p.$$eval('.zalist li', (x) => x.map((e) => e.innerText.replace(/\s+/g, ' ')));
   assert(!(await p.$('.zhrec .recent')), 'آخر العملاء استُبدل'); assert(/محمد علي أرسل إليك رسالة/.test(acts[0]), acts[0]);

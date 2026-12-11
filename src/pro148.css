@@ -117,3 +117,20 @@ html.dtoff #dtfab,html.dtoff #hd .hdast,html.dtoff .dtpanel,html.dtoff #dtp,html
 html:not(#mxz):not(#mxy) #flxbar button{background:#fff!important;color:#0E3A40!important;border:0!important;box-shadow:none!important;white-space:nowrap;flex:none}
 .rotl{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:12.5px}.rotl input{width:140px;padding:3px 8px;font-size:12.5px;min-height:0}
 .rotinfo .rotchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.rotinfo .chip{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:999px;background:var(--zh-tint,#E7F7F1);font-size:13px}
+/* 2.74 الاشتراكات: خانة «مؤرشفة» + تبويبات مرتبط/غير مرتبط + فلاتر الحالة + التجميد */
+.ghome .zscard .zsgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){.ghome .zscard .zsgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ghome .zscell.t-mute b{color:var(--zh-ink2,#5B6670)}
+.sbtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:10px 0 8px;border-radius:12px;background:var(--zh-bg,#F3F5F4)}
+.sbtabs button,.sbflt button{min-height:36px;box-shadow:none!important;transform:none!important;font:inherit;cursor:pointer}
+.sbtabs button{border:0!important;background:transparent!important;color:var(--zh-ink2,#5B6670)!important;padding:6px 4px!important;border-radius:9px!important;font-weight:600;font-size:13px;line-height:1.3;text-align:center;white-space:normal}
+.sbtabs button.on{background:#fff!important;color:var(--zh-ink,#1B2A33)!important;box-shadow:0 1px 3px rgba(0,0,0,.1)!important}
+.sbtabs button:focus-visible,.sbflt button:focus-visible{outline:2.5px solid var(--zh-mint,#2BB39A);outline-offset:2px}
+.sbtabs em,.sbflt em{font-style:normal;font-variant-numeric:tabular-nums;opacity:.7;margin-inline-start:4px}
+.sbflt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.sbflt button{padding:5px 12px!important;border-radius:999px!important;border:1px solid var(--zh-line,#DDE3E1)!important;background:#fff!important;font-size:13px;font-weight:500;color:var(--zh-ink,#1B2A33)!important}
+.sbflt button.on{background:var(--zh-ink,#1B2A33)!important;border-color:var(--zh-ink,#1B2A33)!important;color:#fff!important}
+html.dark .sbtabs{background:rgba(255,255,255,.06)}html.dark .sbtabs button.on,html.dark .sbflt button{background:rgba(255,255,255,.1)!important;color:inherit!important}
+.ucard.sbfrz,.ucard.sbarch{border-inline-start:3px solid var(--zh-sky,#3D7FB0)}
+.ucard.sbarch{border-inline-start-color:var(--zh-ink2,#5B6670)}
+.cfhead .cfact{z-index:3}
