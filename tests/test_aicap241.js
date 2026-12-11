@@ -23,7 +23,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   ok('بسقف 40 و80٪: العملاء والتجربة يقفوا عند 32، والأخصائي يكمل لحد 40، والرسالة «المساعد مشغول النهارده»، والحد الشخصي برسالته');
   const st = await (await rcall('/v1/admin/stats', { 'x-admin-key': 'k'.repeat(40) })).json(); assert.deepStrictEqual(st.aiAll, { used: 40, cap: 40, pri: 80 });
   // الإدارة
-  const af = path.join(TMP, 'admin_aicap241.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), af); const A = await import(fileUrl(af)); A._test.reset(); A._test.setVerifier(async () => ({ email: 'owner@x.com' }));
+  const af = path.join(TMP, 'admin_aicap241.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), af); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/billing.mjs'), path.join(path.dirname(af), 'billing.mjs')); const A = await import(fileUrl(af)); A._test.reset(); A._test.setVerifier(async () => ({ email: 'owner@x.com' }));
   const aenv = { DB: d1(), OWNER_EMAIL: 'owner@x.com', ADMIN_STATS_KEY: 'k'.repeat(40), RELAY: { fetch: (u, i) => R.default.fetch(new Request(u, i), renv) } };
   const acall = async (p, b) => (await A.default.fetch(new Request('https://admin.x' + p, b ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) } : undefined), aenv)).json();
   await acall('/api/me'); assert.deepStrictEqual((await acall('/api/resources')).aiAll, { used: 40, cap: 40, pri: 80 });

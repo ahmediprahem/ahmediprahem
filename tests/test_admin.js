@@ -3,7 +3,7 @@ const assert = require('assert'), path = require('path'), d1 = require('./d1_shi
 let n = 0; const ok = (m) => { n++; console.log('✔', m); };
 const b64u = (b) => Buffer.from(b).toString('base64url');
 (async () => {
-  const wf = path.join(TMP, 'admin_worker_test.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf);
+  const wf = path.join(TMP, 'admin_worker_test.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/billing.mjs'), path.join(path.dirname(wf), 'billing.mjs'));
   const W = await import(fileUrl(wf)), S = globalThis.crypto.subtle;
   const kp = await S.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
   const jwk = await S.exportKey('jwk', kp.publicKey); jwk.kid = 'k1';
@@ -58,7 +58,7 @@ const b64u = (b) => Buffer.from(b).toString('base64url');
   const id = await W.default.scheduled({}, env, {}); assert(id > 0); const bk = await call(owner, 'GET', '/api/backups'); assert.strictEqual(bk.j.backups.length, 1);
   const data = JSON.parse((await raw.prepare('SELECT data FROM backups').first()).data); assert.strictEqual(data.store[0].k, 'users'); assert(!JSON.stringify(data).includes('سارة'));
   ok('كل تعديل في سجل التدقيق (من ومتى وماذا)، والنسخة الاحتياطية اليومية تلتقط التخزين المشفّر والأعضاء');
-  const h = await W.default.fetch(new Request('https://zenha-admin.example/health'), env); assert.deepStrictEqual(await h.json(), { ok: true, ver: '0.6', access: true, owner: true, offsite: false });
+  const h = await W.default.fetch(new Request('https://zenha-admin.example/health'), env); assert.deepStrictEqual(await h.json(), { ok: true, ver: '0.7', access: true, owner: true, offsite: false });
   assert.strictEqual((await W.default.fetch(new Request('https://zenha-admin.example/health'), { DB: d1() })).status, 200); ok('/health يبيّن هل Access والمالك مضبوطان');
   // 6) الأخصائيون بالبريد: صلاحية users للقائمة، وlic لإرفاق رخصة
   await call(owner, 'POST', '/api/members', { email: 'u2@gmail.com', role: 'member', perms: ['users'] }); const u2 = await jwt({ email: 'u2@gmail.com' });

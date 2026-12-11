@@ -194,6 +194,25 @@ async function authApi(req, env, path) {
   if (path === '/api/auth/logout') return json({ ok: true }, 200, { 'set-cookie': 'zs=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
   return json({ ok: false, code: 'path' }, 404);
 }
+// 2.80 اشتراكات «زنها Pro» (المرحلة 1): الكتالوج المنشور بعملة البلد — للأخصائي المسجّل بس. مخفي لحد ما المالك يشغّل «اظهر الأسعار»
+// (أو بريده في قايمة التجربة). الجداول بيعملها خادم الإدارة؛ لو مش موجودة = مخفي. ومفيش أي بيانات دفع هنا (دي في المرحلة 2 وقت الشراء)
+const BCURS = ['EGP', 'SAR', 'USD'];
+const BGATE = { paymob: 'PAYMOB_SECRET_KEY', fawry: 'FAWRY_SECRET_KEY', stripe: 'STRIPE_SECRET_KEY', moyasar: 'MOYASAR_SECRET_KEY', tap: 'TAP_SECRET_KEY' };      // البوابة ماتظهرش غير لو سرّها متظبط على الخادم ده كمان
+async function billCatalog(req, env, who) {
+  const db = env.ADB; if (!db) return json({ ok: true, hidden: true });
+  let vis = '0', prev = [], row = null; try { const k = (await db.prepare("SELECT k, v FROM billing_kv WHERE k IN ('visible', 'preview')").all()).results || []; k.forEach((r) => { if (r.k === 'visible') vis = r.v; else prev = JSON.parse(r.v || '[]'); }); row = await db.prepare("SELECT ver, data FROM plan_catalog WHERE status = 'live' ORDER BY ver DESC LIMIT 1").first(); } catch (e) { return json({ ok: true, hidden: true }); }
+  const pv = Array.isArray(prev) && prev.indexOf(who.email) >= 0; if (!row || (vis !== '1' && !pv)) return json({ ok: true, hidden: true });
+  let C; try { C = JSON.parse(row.data); } catch (e) { return json({ ok: true, hidden: true }); }
+  const u = new URL(req.url), ctry = String((req.cf && req.cf.country) || req.headers.get('cf-ipcountry') || '').toUpperCase(), cbc = C.currencyByCountry || {}, want = String(u.searchParams.get('cur') || '').toUpperCase();
+  const cur = BCURS.indexOf(want) >= 0 ? want : cbc[ctry] || cbc['*'] || 'USD', durs = Array.isArray(C.durations) ? C.durations : [12, 6, 3, 1];
+  const plans = (C.plans || []).filter((p) => p.visible !== false).sort((a, b) => (a.order || 0) - (b.order || 0)).map((p) => {
+    const pr = ((C.prices || {})[p.id] || {})[cur] || {}, price = {}; durs.forEach((m) => { if (pr[m] != null) price[m] = +pr[m]; });
+    return { id: p.id, name: p.name, tagline: p.tagline, badge: p.badge, highlight: !!p.highlight, buy: p.buy !== false, limits: p.limits, points: p.points, support: p.support, features: p.features, price };
+  });
+  const addons = (C.addons || []).filter((a) => a.on !== false && a.prices && a.prices[cur] != null).map((a) => ({ id: a.id, name: a.name, kind: a.kind, price: +a.prices[cur] }));
+  let methods = []; try { methods = ((await db.prepare('SELECT id, kind, label, countries, eta FROM pay_methods WHERE enabled = 1 ORDER BY ord').all()).results || []).filter((m) => { const c = String(m.countries || '').split(','); return (!BGATE[m.kind] || !!env[BGATE[m.kind]]) && (c.indexOf('*') >= 0 || c.indexOf(ctry) >= 0); }).map((m) => ({ id: m.id, kind: m.kind, label: m.label, eta: m.eta || '' })); } catch (e) { methods = []; }
+  return json({ ok: true, hidden: false, preview: vis !== '1' ? 1 : 0, ver: row.ver, cur, curs: BCURS, country: ctry, durations: durs, plans, addons, trialDays: C.trialDays, trialPlan: C.trialPlan, founders: C.founders || { on: false }, vatIncluded: C.vatIncluded !== false, contactWa: C.contactWa || '', methods });
+}
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -208,6 +227,7 @@ export default {
       } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); }
     }
     if (url.pathname.startsWith('/api/ncg/')) { try { return await guestApi(req, env, url); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
+    if (url.pathname === '/api/billing/catalog' && req.method === 'GET') { try { const who = (await verifyAccess(req, env)) || (await session(req, env)); if (!who) return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401); return await billCatalog(req, env, who); } catch (e) { return json({ ok: true, hidden: true }); } }
     if (url.pathname.startsWith('/api/auth/')) { try { return await authApi(req, env, url.pathname); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     return env.ASSETS.fetch(req);
   },

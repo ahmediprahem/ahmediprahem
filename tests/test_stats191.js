@@ -20,7 +20,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   assert(!JSON.stringify(st).includes('"body"') && !JSON.stringify(st).includes('yyyy'));
   ok('المحطة: /v1/admin/stats بالمفتاح السري فقط (الخاطئ 401)، تعطي المساحة لكل وظيفة، وعملاء كل أخصائي (المبلَّغ + المرتبطون بزنها + خزنته)، واستهلاك الذكاء الاصطناعي اليوم لكل خدمة (لا أيام سابقة)، بلا أي محتوى');
   // الإدارة عبر الوصلة الداخلية
-  const af = path.join(TMP, 'admin_stats191.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), af); const A = await import(fileUrl(af)); A._test.reset(); A._test.setVerifier(async () => ({ email: 'owner@x.com' }));
+  const af = path.join(TMP, 'admin_stats191.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), af); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/billing.mjs'), path.join(path.dirname(af), 'billing.mjs')); const A = await import(fileUrl(af)); A._test.reset(); A._test.setVerifier(async () => ({ email: 'owner@x.com' }));
   const aenv = { DB: d1(), OWNER_EMAIL: 'owner@x.com', ADMIN_STATS_KEY: 'k'.repeat(40), RELAY: { fetch: (u, i) => R.default.fetch(new Request(u, i), renv) } };
   const acall = async (p) => { const r = await A.default.fetch(new Request('https://admin.x' + p), aenv); return r.json(); };
   await acall('/api/me'); await aenv.DB.prepare("INSERT INTO specialists (email, name, exp, status, created, devmax) VALUES ('salma@x.com', 'د. سلمى', 0, 'active', 1, 2), ('nour@x.com', 'د. نور', 0, 'trial', 1, 2)").run();

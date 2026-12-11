@@ -2,7 +2,7 @@
 const assert = require('assert'), path = require('path'), fs = require('fs'), http = require('http'), { chromium } = require('playwright'), d1 = require('./d1_shim.js'), { fileUrl, TMP } = require('./_tmp.js');
 const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
-  const wf = path.join(TMP, 'admin_worker_inst.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf); const W = await import(fileUrl(wf)); W._test.reset(); W._test.setVerifier(async () => ({ email: 'owner@zenha.test' }));
+  const wf = path.join(TMP, 'admin_worker_inst.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/billing.mjs'), path.join(path.dirname(wf), 'billing.mjs')); const W = await import(fileUrl(wf)); W._test.reset(); W._test.setVerifier(async () => ({ email: 'owner@zenha.test' }));
   const env = { DB: d1(), OWNER_EMAIL: 'owner@zenha.test' }, DIR = path.resolve(__dirname, '../worker/admin/public/console'), TYPES = { '': 'text/html; charset=utf-8', 'manifest.webmanifest': 'application/manifest+json', 'sw.js': 'text/javascript' };
   const srv = http.createServer(async (q, r) => {
     const u = q.url.split('?')[0]; if (u.startsWith('/api/')) { const res = await W.default.fetch(new Request('http://127.0.0.1' + q.url, { method: q.method, headers: q.headers }), env); r.writeHead(res.status, { 'content-type': 'application/json' }); return r.end(Buffer.from(await res.arrayBuffer())); }

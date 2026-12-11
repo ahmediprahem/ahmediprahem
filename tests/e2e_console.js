@@ -3,7 +3,7 @@
 const assert = require('assert'), path = require('path'), fs = require('fs'), http = require('http'), { chromium } = require('playwright'), d1 = require('./d1_shim.js'), { fileUrl, TMP } = require('./_tmp.js');
 const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
-  const wf = path.join(TMP, 'admin_worker_console.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf);
+  const wf = path.join(TMP, 'admin_worker_console.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/billing.mjs'), path.join(path.dirname(wf), 'billing.mjs'));
   const W = await import(fileUrl(wf)), html = fs.readFileSync(path.resolve(__dirname, '../worker/admin/public/console/index.html'));
   const store = new Map(), BK = { put: async (k, v) => store.set(k, { v: String(v), up: new Date() }), get: async (k) => store.has(k) ? { text: async () => store.get(k).v } : null, list: async ({ prefix }) => ({ objects: [...store.keys()].filter((k) => k.startsWith(prefix)).map((k) => ({ key: k, size: store.get(k).v.length, uploaded: store.get(k).up })) }), delete: async (k) => store.delete(k) };
   // 1.91 محطة حقيقية عبر «الوصلة الداخلية» ببيانات اختبار (أعداد العملاء واستهلاك يتجاوز الحدود)

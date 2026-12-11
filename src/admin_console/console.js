@@ -17,11 +17,11 @@
   const S = { me: null, ov: null, sp: null, bk: null, q: '', f: 'all', err: '' };
   const NAV = [
     ['المتابعة', [['ov', 'home', 'نظرة عامة'], ['sp', 'users', 'الأخصائيون'], ['zu', 'phone', 'مستخدمو «زنها»'], ['org', 'building', 'العيادات والفرق', 1]]],
-    ['المال', [['bill', 'card', 'الاشتراكات والفوترة', 1], ['plans', 'tag', 'الخطط والأسعار', 1]]],
+    ['المال', [['pays', 'receipt', 'المدفوعات', 1], ['plans', 'tag', 'الخطط والأسعار'], ['pm', 'card', 'وسائل الدفع']]],      // 2.80 الاشتراكات (المرحلة 1): الخطط ووسائل الدفع؛ المدفوعات في المرحلة 2
     ['المنتج', [['use', 'chart', 'الاستخدام', 1], ['ai', 'sparkles', 'الذكاء الاصطناعي', 1], ['content', 'book', 'المحتوى المشترك', 1], ['news', 'megaphone', 'الإعلانات والدعم', 1]]],
     ['النظام', [['res', 'gauge', 'الموارد والحدود'], ['bk', 'shield', 'النسخ والاسترجاع'], ['audit', 'receipt', 'سجل التدقيق', 1]]]
   ];
-  const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع', res: 'الموارد والحدود', zu: 'مستخدمو «زنها»' };
+  const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع', res: 'الموارد والحدود', zu: 'مستخدمو «زنها»', plans: 'الخطط والأسعار', pm: 'وسائل الدفع' };
   const LOC = 'ar-EG-u-nu-latn';      // أرقام لاتينية في التواريخ أيضاً، فلا يختلط ٢٨ مع 28
   const ST_L = { trial: 'في التجربة', trial_ended: 'انتهت التجربة', active: 'نشط', expired: 'انتهى اشتراكه', off: 'موقوف' };
   const fmtD = (ts) => { if (!ts) return '—'; const d = new Date(ts * 1000), o = { day: 'numeric', month: 'long' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString(LOC, o); };      // السنة تظهر إن لم تكن الحالية
@@ -217,7 +217,7 @@
   async function doInstall() { if (!instEv) { toast('من قائمة المتصفح اختر «تثبيت إدارة زنها»'); return; } instEv.prompt(); const r = await instEv.userChoice.catch(() => null); instEv = null; S.canInstall = false; render(); if (r && r.outcome === 'accepted') toast('جارٍ التثبيت…'); }
 
   function render() {
-    const pg = page(), body = pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : pg === 'res' ? resPage() : pg === 'zu' ? zuPage() : ovPage();
+    const pg = page(), X = (window.ZCP || {})[pg], body = X ? X.page() : pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : pg === 'res' ? resPage() : pg === 'zu' ? zuPage() : ovPage();
     document.title = TITLE[pg] + ' — إدارة زنها';
     $('#app').innerHTML = '<div class="shell">' + side() + '<main id="main" tabindex="-1">' + (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') + body + '</main></div>';
   }
@@ -230,6 +230,7 @@
       if (pg === 'bk' && !S.bk) S.bk = await api('GET', '/api/backups');
       if (pg === 'res' && !S.res) S.res = await api('GET', '/api/resources');
       if (pg === 'zu' && !S.zu) S.zu = await api('GET', '/api/zusers');
+      if ((window.ZCP || {})[pg] && window.ZCP[pg].load) await window.ZCP[pg].load();
     } catch (e) { S.err = e.status === 401 ? 'انتهت جلسة الدخول. أعد تحميل الصفحة لتدخل من جديد.' : e.status === 403 ? 'هذا القسم لا يتاح بصلاحياتك.' : e.message; }
     render();
   }
@@ -263,5 +264,6 @@
   });
   document.addEventListener('input', (e) => { if (e.target.id !== 'q') return; S.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); });
   window.addEventListener('hashchange', () => { load().then(() => { const m = $('#main'); if (m) m.focus({ preventScroll: true }); window.scrollTo(0, 0); }); });
+  window.ZC = { S, api, esc, ic, n, toast, render, head, load, LOC, fmtDT };      // 2.80 للشاشات الإضافية (billing_ui.js)
   load();
 })();

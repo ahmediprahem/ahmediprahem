@@ -3,7 +3,7 @@
 const assert = require('assert'), path = require('path'), fs = require('fs'), http = require('http'), { chromium } = require('playwright'), login = require('./auth_helper'), d1 = require('./d1_shim.js'), { fileUrl, TMP } = require('./_tmp.js');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
-  const wf = path.join(TMP, 'admin_worker_e2e.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf);
+  const wf = path.join(TMP, 'admin_worker_e2e.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/billing.mjs'), path.join(path.dirname(wf), 'billing.mjs'));
   const W = await import(fileUrl(wf)), env = { DB: d1(), OWNER_EMAIL: 'ah6171317@gmail.com' };
   W._test.setVerifier((req) => { const m = /(?:^|;\s*)testemail=([^;]+)/.exec(req.headers.get('cookie') || ''); return m ? { email: decodeURIComponent(m[1]) } : null; });   // بديل Access في الاختبار: البريد من كوكي
   const html = fs.readFileSync(path.resolve(__dirname, '../admin.html'));

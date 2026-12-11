@@ -7,8 +7,9 @@
 // (تحكّم تفاؤلي بالتزامن: الكتابة على إصدار قديم تُرفض 409 بدل أن تمحو تعديل غيرك). كل كتابة في سجل التدقيق، ونسخة احتياطية يومية.
 // الإعداد (متغيرات Worker): ACCESS_TEAM = اسم الفريق (xxx في xxx.cloudflareaccess.com)، ACCESS_AUD = رمز الجمهور لتطبيق Access،
 // OWNER_EMAIL = بريد المالك الأول (يُضاف تلقائياً مالكاً ولا يمكن حذفه أو تخفيضه). D1 باسم DB.
-const VER = '0.6';
-export const PERMS = ['users', 'lic', 'settings', 'publish', 'clients', 'audit'];   // الأخصائيون والأجهزة | إصدار الرخص والأكواد | الإعدادات الرئيسية | النشر | العملاء والخطط | سجل التدقيق
+const VER = '0.7';
+import { billingApi } from './billing.mjs';      // 2.80 اشتراكات «زنها Pro» (المرحلة 1)
+export const PERMS = ['users', 'lic', 'settings', 'publish', 'clients', 'audit', 'billing'];   // الأخصائيون والأجهزة | إصدار الرخص والأكواد | الإعدادات الرئيسية | النشر | العملاء والخطط | سجل التدقيق
 const KEY_PERM = { users: 'users', keys: 'lic', lic: 'lic', settings: 'settings', site: 'publish', clients: 'clients' };   // بادئة المفتاح ← الصلاحية المطلوبة
 const LIM = { box: 4 * 1024 * 1024, keyLen: 80, members: 50, auditPage: 100, backups: 30, skew: 60, hist: 20, r2daily: 35, r2manual: 50, r2monthly: 13 };
 const SCHEMA = [
@@ -199,6 +200,7 @@ async function api(req, env, url) {
     const cl = { total: 0, active: 0, reported: 0, linked: R && R.relay ? R.relay.linkedTotal : null }; rows.forEach((r) => { const d = byEm[r.email]; if (d && d.cnt != null) { cl.total += d.cnt; cl.active += d.act || 0; cl.reported++; } });
     return json({ ok: true, at: t, counts: cnt, clients: cl, alerts: R ? R.alerts : [], relayOk: !!(R && R.relay), soon, months, recent, backup: { last: bk ? bk.ts : 0, id: bk ? bk.id : 0, offsite: !!env.BK, lastDetail: fail ? fail.detail : '' }, ver: VER, role: me.role });
   }
+  if (p.startsWith('/api/billing/')) return billingApi({ db, env, me, p, method, J, url, json, err, audit, can });      // 2.80
   // ---- سجل التدقيق والنسخ الاحتياطية
   if (p === '/api/audit' && method === 'GET') {
     if (!can(me, 'audit')) return err(403, 'perm', 'لا تملك صلاحية سجل التدقيق'); const before = parseInt(url.searchParams.get('before') || '0', 10) || 2e9;

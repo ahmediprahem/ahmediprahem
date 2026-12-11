@@ -11,7 +11,7 @@ function r2() {   // حاوية R2 مبسّطة بالواجهة نفسها (put
     delete: async (k) => { if ([...locked].some((p) => k.startsWith(p))) throw new Error('locked'); m.delete(k); } };
 }
 (async () => {
-  const wf = path.join(TMP, 'admin_worker_bk.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf);
+  const wf = path.join(TMP, 'admin_worker_bk.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/index.mjs'), wf); fs.copyFileSync(path.resolve(__dirname, '../worker/admin/billing.mjs'), path.join(path.dirname(wf), 'billing.mjs'));
   const W = await import(fileUrl(wf) + '?bk'); W._test.reset(); W._test.setVerifier(async (req) => { const e = req.headers.get('x-who'); return e ? { email: e } : null; });
   const BK = r2(), env = { DB: d1(), ACCESS_TEAM: 't', ACCESS_AUD: 'a', OWNER_EMAIL: 'owner@gmail.com', BK };
   const call = async (who, method, p, body) => { const h = { 'x-who': who }; if (body !== undefined) h['content-type'] = 'application/json'; const r = await W.default.fetch(new Request('https://admin.example' + p, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) }), env); const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (e) { } return { s: r.status, j, t, cd: r.headers.get('content-disposition') }; };
@@ -25,7 +25,7 @@ function r2() {   // حاوية R2 مبسّطة بالواجهة نفسها (put
   assert(BK.m.has('daily/' + day + '.json') && BK.m.has('monthly/' + mon + '.json')); const snap = JSON.parse(BK.m.get('daily/' + day + '.json').v);
   assert.strictEqual(snap.app, 'zenha-admin'); assert.strictEqual(snap.store[0].k, 'users'); assert.strictEqual(snap.specialists[0].email, 'dr.a@gmail.com'); assert(snap.audit.length > 0);
   assert(/^[0-9a-f]{64}$/.test(BK.m.get('daily/' + day + '.json').meta.sha256));
-  const h = await (await W.default.fetch(new Request('https://admin.example/health'), env)).json(); assert.strictEqual(h.offsite, true); assert.strictEqual(h.ver, '0.6');
+  const h = await (await W.default.fetch(new Request('https://admin.example/health'), env)).json(); assert.strictEqual(h.offsite, true); assert.strictEqual(h.ver, '0.7');
   ok('النسخة اليومية: في القاعدة وفي R2 (daily + monthly) ببصمة SHA-256، وتشمل التخزين المشفّر والأعضاء والأخصائيين وسجل التدقيق، و/health يعلن offsite');
   // 2) القائمة والتنزيل للمالك وحده
   const m1 = await call(O, 'POST', '/api/backup'); assert(m1.j.r2 && /^manual\//.test(m1.j.r2)); const L = await call(O, 'GET', '/api/backups');

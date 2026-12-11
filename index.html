@@ -3851,6 +3851,33 @@ html.onbon,html.onbon body{overflow:hidden!important}
 #onb .onbsec{background:rgba(127,140,136,.15)!important;color:inherit!important;box-shadow:none!important}#onb .onbskip{background:none!important;box-shadow:none!important;width:auto}
 #onb .onbavb input,#onb .onbup input{display:none}
 #onb h2[tabindex]:focus,#onb h2[tabindex]:focus-visible{outline:none!important;box-shadow:none!important}
+/* 2.80 «اشتراكي» */
+.sbp h3{display:flex;align-items:center;gap:8px}
+.sbp .sbpnote{background:rgba(232,168,40,.14);border:1px solid rgba(232,168,40,.4);border-radius:12px;padding:8px 12px;font-size:13.5px}
+.sbp .sbpbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0 16px}
+.sbp .sbpbar [role=group]{display:flex;flex-wrap:wrap;gap:6px}
+.sbp .sbpch{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,140,136,.35);background:var(--card,#fff);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.sbp .sbpch small{font-weight:500;color:var(--c-primary,var(--accent,#246F80))}
+.sbp .sbpch.on{background:var(--c-primary,var(--accent,#246F80));border-color:transparent;color:#fff}.sbp .sbpch.on small{color:#fff;opacity:.9}
+.sbp .sbpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.sbp .sbpc{display:flex;flex-direction:column;gap:8px;border:1px solid rgba(127,140,136,.28);border-radius:18px;padding:16px;background:var(--card,#fff)}
+.sbp .sbpc.hi{border:2px solid var(--c-primary,var(--accent,#246F80));box-shadow:0 6px 22px rgba(15,159,115,.12)}
+.sbp .sbpc header{display:flex;align-items:center;justify-content:space-between;gap:8px}.sbp .sbpc h4{margin:0;font-size:18px}
+.sbp .sbpbg{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(15,159,115,.12);color:var(--c-primary,var(--accent,#246F80))}
+.sbp .sbpc p{margin:0}
+.sbp .sbpp{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;padding:6px 0}.sbp .sbpp b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.sbp .sbpp small{flex-basis:100%;opacity:.7;font-size:12.5px}
+.sbp .sbpl,.sbp .sbpx{margin:0;padding:0 18px 0 0;font-size:13.5px;line-height:1.8}.sbp .sbpx{opacity:.85}
+.sbp .sbpbt{margin-top:auto;min-height:44px;width:100%;text-align:center;justify-content:center}
+.sbp .sbpbt[disabled]{opacity:.6;cursor:not-allowed}
+.sbp .sbps{margin-top:18px}.sbp .sbps h4{margin:0 0 8px}
+.sbp .sbpad,.sbp .sbpm{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sbp .sbpad li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed rgba(127,140,136,.3);padding:6px 0}
+.sbp .sbpft{margin-top:16px;opacity:.75}
+@media (max-width:600px){.sbp .sbpg{grid-template-columns:1fr}.sbp .sbpch{min-height:44px}}
+.sbp .sbpbar button.sbpch{background:var(--card,#fff)!important;color:var(--ink,#16302a)!important;border:1px solid rgba(127,140,136,.4)!important;box-shadow:none!important}
+.sbp .sbpbar button.sbpch.on{background:var(--c-primary,var(--accent,#246F80))!important;color:#fff!important;border-color:transparent!important}
+.sbp .sbpbar button.sbpch:focus-visible{outline:2px solid var(--c-primary,var(--accent,#246F80));outline-offset:2px}
+.sbp .sbpc header{border:0!important;padding:0!important;background:none!important;box-shadow:none!important;position:static!important}
 /* ================= 2.47 مسار «ولّد خطة» بلا تكرار — شريط أهداف واحد، وزر توليد رئيسي واحد، ووجبة جاهزة بزر واحد */
 .f246steps{grid-template-columns:repeat(5,minmax(0,1fr))}
 .f246bar{position:sticky;top:8px;z-index:6;display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;margin:0 0 14px;padding:8px;border:1px solid var(--g5-line,#E3EAEA);border-radius:14px;background:var(--g5-card,#fff);box-shadow:0 4px 14px rgba(23,45,67,.06)}
@@ -18111,6 +18138,75 @@ main0 = (function (f) { return function () { var r = f.apply(this, arguments); i
 meProfile = (function (f) { return function () { return f.apply(this, arguments).replace('<div class="fbact">', '<div class="fbact"><button class="sec" data-a="onbEdit">' + IC('user') + ' بيانات ملفي</button>'); }; })(meProfile);
 A.onbEdit = function () { onbOpen(1); };
 if (window.DPApp) window.DPApp.ONB = { adopt: onbAdopt, open: onbOpen, st: function () { return ONB; }, need: onbNeed, pub: onbPub, dn: onbDn };
+
+// 2.80 «اشتراكي» — عرض الخطط والأسعار للأخصائي (المرحلة 1: عرض بس، الدفع بيتفتح في المرحلة 2)
+// الكتالوج من /api/billing/catalog على hessanu (المنشور بس). لو الأسعار مخفية أو مفيش اتصال: التبويب مش بيظهر خالص.
+var SBP = { cat: null, ld: 0, cur: '', dur: 0 };
+var SBP_CN = { EGP: 'ج.م', SAR: 'ر.س', USD: '$' }, SBP_LIM = [['clients', 'عميل نشط'], ['ai', 'طلب ذكي في الشهر'], ['coffeeHours', 'ساعة «نيوترشن كوفي»'], ['seats', 'أخصائي']];
+function sbpOn() { return !!(SBP.cat && !SBP.cat.hidden && SBP.cat.plans && SBP.cat.plans.length); }
+function sbpN(v) { return Number(v || 0).toLocaleString('en-US'); }
+function sbpDurT(m) { return m === 1 ? 'شهر' : m === 12 ? 'سنة' : m + ' شهور'; }
+function sbpLoad(cur) {
+  if (location.protocol === 'file:' || !window.fetch || SBP.ld === 1) return Promise.resolve(SBP.cat);
+  SBP.ld = 1;
+  return fetch('/api/billing/catalog' + (cur ? '?cur=' + encodeURIComponent(cur) : ''), { cache: 'no-store', credentials: 'same-origin' })
+    .then(function (r) { return r.ok ? r.json() : { hidden: true }; })
+    .catch(function () { return { hidden: true }; })
+    .then(function (j) {
+      var had = sbpOn(); SBP.ld = 2; SBP.cat = j && j.ok && !j.hidden ? j : null;
+      if (SBP.cat) { SBP.cur = j.cur; var d = j.durations || []; if (d.indexOf(SBP.dur) < 0) SBP.dur = d.indexOf(12) >= 0 ? 12 : d[0]; }
+      if (S.view === 'settings' && (had || sbpOn())) { if (!sbpOn() && S.setTab === 'mysub') S.setTab = 'portions'; main(); }
+      return SBP.cat;
+    });
+}
+function sbpPrice(p, m) { var v = p.price ? p.price[m] : null; return v == null ? null : +v; }
+function sbpPage() {
+  var C = SBP.cat; if (!C) return '<div class="sbp"><p class="small">الخطط مش متاحة دلوقتي.</p></div>';
+  var cn = SBP_CN[C.cur] || C.cur, m = SBP.dur, durs = C.durations || [12, 6, 3, 1];
+  var curs = (C.curs || []).map(function (c) { var on = c === C.cur; return '<button type="button" class="sec sbpch' + (on ? ' on' : '') + '" data-a="sbpCur" data-v="' + c + '" aria-pressed="' + on + '" aria-label="العملة ' + esc(SBP_CN[c] || c) + '">' + esc(SBP_CN[c] || c) + '</button>'; }).join('');
+  var base = C.plans.filter(function (p) { return sbpPrice(p, 1) != null; })[0];
+  var dch = durs.slice().sort(function (a, b) { return a - b; }).map(function (d) {
+    var on = d === m, sv = 0; if (base && d > 1 && sbpPrice(base, d) != null) sv = Math.round((1 - sbpPrice(base, d) / (sbpPrice(base, 1) * d)) * 100);
+    return '<button type="button" class="sec sbpch' + (on ? ' on' : '') + '" data-a="sbpDur" data-v="' + d + '" aria-pressed="' + on + '" aria-label="مدة ' + sbpDurT(d) + '">' + sbpDurT(d) + (sv > 0 ? ' <small>وفّر ' + sv + '٪</small>' : '') + '</button>';
+  }).join('');
+  var cards = C.plans.map(function (p) {
+    var pr = sbpPrice(p, m), mo = pr != null && m > 1 ? Math.round(pr / m) : null, free = p.buy !== false && (!p.price || !Object.keys(p.price).length), ask = p.buy === false && (!p.price || !Object.keys(p.price).length);
+    var price = free ? '<div class="sbpp"><b>مجاني</b></div>' : ask ? '<div class="sbpp"><b>بالتواصل</b></div>' : pr == null ? '<div class="sbpp"><span class="small">مش متاحة لمدة ' + sbpDurT(m) + '</span></div>'
+      : '<div class="sbpp"><b>' + sbpN(pr) + '</b> <span>' + esc(cn) + ' / ' + sbpDurT(m) + '</span>' + (mo != null ? '<small>≈ ' + sbpN(mo) + ' ' + esc(cn) + ' في الشهر</small>' : '') + '</div>';
+    var L = p.limits || {}, lim = SBP_LIM.filter(function (x) { return x[0] !== 'coffeeHours' || L.coffeeHours !== 0; }).map(function (x) { var v = L[x[0]]; return '<li>' + (v == null ? 'بلا حد' : sbpN(v)) + ' ' + x[1] + '</li>'; }).join('');
+    var pts = (p.points || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    var act = p.buy === false
+      ? (C.contactWa ? '<a class="btn sec sbpbt" href="https://wa.me/' + esc(String(C.contactWa).replace(/\D/g, '')) + '" target="_blank" rel="noopener" aria-label="كلّمنا عن باقة ' + esc(p.name) + '">كلّمنا</a>' : '<button type="button" class="sec sbpbt" disabled aria-label="باقة ' + esc(p.name) + ': كلّمنا قريباً">كلّمنا (قريباً)</button>')
+      : free ? '' : '<button type="button" class="sbpbt" disabled aria-label="اشترك في ' + esc(p.name) + ': الدفع بيتفتح قريباً">الدفع بيتفتح قريباً</button>';
+    return '<article class="sbpc' + (p.highlight ? ' hi' : '') + '" data-plan="' + esc(p.id) + '"><header><h4>' + esc(p.name) + '</h4>' + (p.badge ? '<span class="sbpbg">' + esc(p.badge) + '</span>' : '') + '</header>'
+      + (p.tagline ? '<p class="small">' + esc(p.tagline) + '</p>' : '') + price + '<ul class="sbpl">' + lim + '</ul>' + (pts ? '<ul class="sbpx">' + pts + '</ul>' : '') + (p.support ? '<p class="small">الدعم: ' + esc(p.support) + '</p>' : '') + act + '</article>';
+  }).join('');
+  var ad = (C.addons || []).map(function (a) { return '<li><span>' + esc(a.name) + '</span><b>' + sbpN(a.price) + ' ' + esc(cn) + (a.kind === 'monthly' ? ' / شهر' : '') + '</b></li>'; }).join('');
+  var me = (C.methods || []).map(function (x) { return '<li><b>' + esc(x.label) + '</b>' + (x.eta ? ' <span class="small">· ' + esc(x.eta) + '</span>' : '') + '</li>'; }).join('');
+  var left = typeof CFG !== 'undefined' && CFG.exp ? Math.ceil((CFG.exp * 1000 - Date.now()) / 86400000) : null;
+  return '<div class="sbp"><h3>' + IC('card') + ' اشتراكي</h3>'
+    + (C.preview ? '<p class="sbpnote">معاينة: الأسعار دي لسه مش ظاهرة لباقي الأخصائيين.</p>' : '')
+    + (left !== null ? '<p class="small">التفعيل الحالي شغال ' + (left > 0 ? 'لمدة ' + left + ' يوم' : '— انتهى') + '.</p>' : '')
+    + '<div class="sbpbar"><div role="group" aria-label="العملة">' + curs + '</div><div role="group" aria-label="مدة الاشتراك">' + dch + '</div></div>'
+    + '<div class="sbpg">' + cards + '</div>'
+    + (ad ? '<section class="sbps"><h4>إضافات</h4><ul class="sbpad">' + ad + '</ul></section>' : '')
+    + '<section class="sbps"><h4>وسائل الدفع في بلدك</h4>' + (me ? '<ul class="sbpm">' + me + '</ul>' : '<p class="small">وسائل الدفع هتتعلن قريباً.</p>') + '</section>'
+    + '<p class="small sbpft">' + (C.vatIncluded ? 'الأسعار شاملة الضريبة. ' : '') + (C.trialDays ? 'أي حساب جديد بيبدأ بتجربة ' + C.trialDays + ' يوم. ' : '') + 'الاشتراك الشغال سعره ثابت لحد ما يخلص حتى لو الأسعار اتغيّرت.</p></div>';
+}
+A.sbpCur = function (v) { if (!SBP.cat || v === SBP.cat.cur) return; SBP.ld = 0; sbpLoad(v); };
+A.sbpDur = function (v) { SBP.dur = +v; main(); };
+setPage = (function (f) {
+  return function () {
+    var on = sbpOn(), t = S.setTab;
+    if (t === 'mysub' && !on) S.setTab = 'portions';
+    if (S.setTab !== 'mysub') { var h = f.apply(this, arguments); return on ? h.replace('<div class="stgs">', '<div class="stgs"><div class="stg"><small>حسابي</small><div class="tabs"><button class="" data-a="setTab" data-v="mysub">' + IC('card') + ' اشتراكي</button></div></div>') : h; }
+    S.setTab = 'tools'; var r = f.apply(this, arguments).replace('class="on" data-a="setTab" data-v="tools"', 'class="" data-a="setTab" data-v="tools"'); S.setTab = 'mysub';      // «الأدوات» أخف صفحة؛ بناخد العنوان والتبويبات بس
+    var i = r.indexOf('</div></div></div>', r.indexOf('<div class="stgs">')), head = r.slice(0, i + 18);       // العنوان + التبويبات فقط، والمحتوى «اشتراكي»
+    return head.replace('<div class="stgs">', '<div class="stgs"><div class="stg"><small>حسابي</small><div class="tabs"><button class="on" data-a="setTab" data-v="mysub" aria-current="page">' + IC('card') + ' اشتراكي</button></div></div>') + sbpPage();
+  };
+})(setPage);
+main0 = (function (f) { return function () { var r = f.apply(this, arguments); if (!SBP.ld) sbpLoad(); return r; }; })(main0);
+if (window.DPApp) window.DPApp.SBP = { st: function () { return SBP; }, load: function (c) { SBP.ld = 0; return sbpLoad(c); }, on: sbpOn };
 
 // ================= 2.47 (طلب المالك 2026-12-08، بمهارة human-centered-design-mastery): مسار «ولّد خطة» بلا تكرار — نظام الحصص فقط، والجرامات كما هي
 // لا يتغير أي حساب ولا بيانات: الوحدات السابقة كما هي، وهذه الطبقة تعيد ترتيب العرض.
