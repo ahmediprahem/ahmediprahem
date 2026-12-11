@@ -3,6 +3,7 @@
 // ثم نبحث عن البريد في قائمة الأخصائيين في قاعدة الإدارة (D1 zenha_admin مربوطة باسم ADB، للقراءة وتحديث «آخر دخول» فقط)
 // ونعيد رخصته الموقّعة بمفتاح المدير. الخادم لا يوقّع شيئاً؛ «زنها Pro» يتحقق من الرخصة بالمفتاح العام.
 // بلا Access (أو قبل ضبطه) يرد /api/lic بـ401 فيعمل الدخول القديم (اسم المستخدم وكلمة السر والكود) كما هو.
+import { billSite } from './bill_site.mjs';      // 2.81 الاشتراك بالدفع اليدوي
 import { ncApi, ncGuestInfo, ncHealth, ncClean, ncSweep } from './nc_do.mjs';
 export { NcRoom, NcLobby } from './nc_do.mjs';
 const json = (o, s = 200, h) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }, h || {}) });
@@ -228,6 +229,7 @@ export default {
     }
     if (url.pathname.startsWith('/api/ncg/')) { try { return await guestApi(req, env, url); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     if (url.pathname === '/api/billing/catalog' && req.method === 'GET') { try { const who = (await verifyAccess(req, env)) || (await session(req, env)); if (!who) return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401); return await billCatalog(req, env, who); } catch (e) { return json({ ok: true, hidden: true }); } }
+    if (/^\/api\/billing\/(mine|order|receipt|cancel)$/.test(url.pathname)) { try { const who = (await verifyAccess(req, env)) || (await session(req, env)); if (!who) return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401); return await billSite(req, env, url, who); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     if (url.pathname.startsWith('/api/auth/')) { try { return await authApi(req, env, url.pathname); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     return env.ASSETS.fetch(req);
   },

@@ -7,8 +7,8 @@
 // (تحكّم تفاؤلي بالتزامن: الكتابة على إصدار قديم تُرفض 409 بدل أن تمحو تعديل غيرك). كل كتابة في سجل التدقيق، ونسخة احتياطية يومية.
 // الإعداد (متغيرات Worker): ACCESS_TEAM = اسم الفريق (xxx في xxx.cloudflareaccess.com)، ACCESS_AUD = رمز الجمهور لتطبيق Access،
 // OWNER_EMAIL = بريد المالك الأول (يُضاف تلقائياً مالكاً ولا يمكن حذفه أو تخفيضه). D1 باسم DB.
-const VER = '0.7';
-import { billingApi } from './billing.mjs';      // 2.80 اشتراكات «زنها Pro» (المرحلة 1)
+const VER = '0.8';
+import { billSweep, billingApi } from './billing.mjs';      // 2.80 اشتراكات «زنها Pro» (المرحلة 1)
 export const PERMS = ['users', 'lic', 'settings', 'publish', 'clients', 'audit', 'billing'];   // الأخصائيون والأجهزة | إصدار الرخص والأكواد | الإعدادات الرئيسية | النشر | العملاء والخطط | سجل التدقيق
 const KEY_PERM = { users: 'users', keys: 'lic', lic: 'lic', settings: 'settings', site: 'publish', clients: 'clients' };   // بادئة المفتاح ← الصلاحية المطلوبة
 const LIM = { box: 4 * 1024 * 1024, keyLen: 80, members: 50, auditPage: 100, backups: 30, skew: 60, hist: 20, r2daily: 35, r2manual: 50, r2monthly: 13 };
@@ -287,6 +287,6 @@ export default {
     if (env.ASSETS) return env.ASSETS.fetch(req);     // واجهة الإدارة (admin.html) كأصل ثابت خلف Access
     return new Response(SETUP_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" } });
   },
-  async scheduled(event, env, ctx) { if (!env.DB) return 0; await init(env.DB, env); const r = await backup(env.DB, env, 'daily'); await audit(env.DB, 'system', 'backup', 'daily #' + r.id + (r.r2 ? ' +R2 ' + r.r2 : ' (بلا R2)')); return r.id; }
+  async scheduled(event, env, ctx) { if (!env.DB) return 0; await init(env.DB, env); const r = await backup(env.DB, env, 'daily'); try { const n = await billSweep(env.DB, env); if (n) await audit(env.DB, 'system', 'billing.sweep', n + ' إيصال اتمسح بعد سنة'); } catch (e) { } await audit(env.DB, 'system', 'backup', 'daily #' + r.id + (r.r2 ? ' +R2 ' + r.r2 : ' (بلا R2)')); return r.id; }
 };
 export const _test = { reset: () => { ready = null; certs = { at: 0, keys: null }; rsCache = { at: 0, v: null }; }, setVerifier: (f) => { verifierOverride = f; } };

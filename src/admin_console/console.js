@@ -17,11 +17,11 @@
   const S = { me: null, ov: null, sp: null, bk: null, q: '', f: 'all', err: '' };
   const NAV = [
     ['المتابعة', [['ov', 'home', 'نظرة عامة'], ['sp', 'users', 'الأخصائيون'], ['zu', 'phone', 'مستخدمو «زنها»'], ['org', 'building', 'العيادات والفرق', 1]]],
-    ['المال', [['pays', 'receipt', 'المدفوعات', 1], ['plans', 'tag', 'الخطط والأسعار'], ['pm', 'card', 'وسائل الدفع']]],      // 2.80 الاشتراكات (المرحلة 1): الخطط ووسائل الدفع؛ المدفوعات في المرحلة 2
+    ['المال', [['pays', 'receipt', 'المدفوعات'], ['plans', 'tag', 'الخطط والأسعار'], ['pm', 'card', 'وسائل الدفع']]],      // 2.80 الاشتراكات (المرحلة 1): الخطط ووسائل الدفع؛ المدفوعات في المرحلة 2
     ['المنتج', [['use', 'chart', 'الاستخدام', 1], ['ai', 'sparkles', 'الذكاء الاصطناعي', 1], ['content', 'book', 'المحتوى المشترك', 1], ['news', 'megaphone', 'الإعلانات والدعم', 1]]],
     ['النظام', [['res', 'gauge', 'الموارد والحدود'], ['bk', 'shield', 'النسخ والاسترجاع'], ['audit', 'receipt', 'سجل التدقيق', 1]]]
   ];
-  const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع', res: 'الموارد والحدود', zu: 'مستخدمو «زنها»', plans: 'الخطط والأسعار', pm: 'وسائل الدفع' };
+  const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع', res: 'الموارد والحدود', zu: 'مستخدمو «زنها»', plans: 'الخطط والأسعار', pm: 'وسائل الدفع', pays: 'المدفوعات' };
   const LOC = 'ar-EG-u-nu-latn';      // أرقام لاتينية في التواريخ أيضاً، فلا يختلط ٢٨ مع 28
   const ST_L = { trial: 'في التجربة', trial_ended: 'انتهت التجربة', active: 'نشط', expired: 'انتهى اشتراكه', off: 'موقوف' };
   const fmtD = (ts) => { if (!ts) return '—'; const d = new Date(ts * 1000), o = { day: 'numeric', month: 'long' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString(LOC, o); };      // السنة تظهر إن لم تكن الحالية
@@ -164,7 +164,7 @@
     const box = JSON.parse(decodeURIComponent(escape(atob(ra.v.ct)))), auth = box.auth;
     try { K.priv = await window.HSec.unwrapPriv(auth.wrap, pw); } catch (e) { throw new Error('كلمة سر المدير غير صحيحة'); } K.pub = auth.pub; K.t = Date.now();
   }
-  async function license(x) { const t = Math.floor(Date.now() / 1000), lu = /^lu:(.+)$/.exec(x.note || ''), pl = { v: 1, t: 'em', u: 'em:' + x.email, em: x.email, n: x.name, iat: t, exp: x.exp || 0 }; if (lu) pl.lu = lu[1]; K.t = Date.now(); return window.HSec.sign(K.priv, pl); }
+  async function license(x) { const t = Math.floor(Date.now() / 1000), lu = /^lu:(.+)$/.exec(x.note || ''), pl = { v: 1, t: 'em', u: 'em:' + x.email, em: x.email, n: x.name, iat: t, exp: x.exp || 0 }; if (lu) pl.lu = lu[1]; if (x.pl) pl.pl = x.pl; if (x.lim) pl.lim = x.lim; K.t = Date.now(); return window.HSec.sign(K.priv, pl); }
   async function spSave(x, resign) { const body = { email: x.email, name: x.name, exp: x.exp || 0, status: x.status || 'active', note: x.note || '', devmax: x.devmax == null ? 2 : x.devmax }; if (x.wa !== undefined) body.wa = x.wa; if (resign) body.lic = await license(x); await api('POST', '/api/specialists', body); }
   const dlgOpen = (html) => { let d = $('#dlg'); if (!d) { d = document.createElement('dialog'); d.id = 'dlg'; d.className = 'drawer'; document.body.appendChild(d); d.addEventListener('close', () => { S.open = null; }); } d.innerHTML = html; if (!d.open) d.showModal(); };
   const keyBox = (msg) => keyOn() ? '<div class="keyst on">' + ic('lock') + 'مفتاح التوقيع مفتوح لهذه الجلسة</div>' : '<div class="keybox"><div class="keyst">' + ic('lock') + (msg || 'تفعيل الاشتراك والتمديد يحتاجان مفتاح التوقيع') + '</div><div class="kr"><input id="kpw" type="password" autocomplete="current-password" placeholder="كلمة سر المدير" aria-label="كلمة سر المدير"><button class="btn sm" data-a="unlock">فتح المفتاح</button></div><div id="kerr" class="small" style="color:var(--err)"></div></div>';
@@ -189,7 +189,7 @@
   async function spReload() { S.sp = (await api('GET', '/api/specialists')).specialists; S.ov = null; S.ov = await api('GET', '/api/overview'); render(); if (S.open) drawer(S.open); }
   async function act(name, el) {
     const r = (S.sp || []).find((x) => x.email === S.open), t = Math.floor(Date.now() / 1000);
-    if (name === 'unlock') { const pw = ($('#kpw') || {}).value || ''; if (!pw) return; try { await unlock(pw); } catch (e) { $('#kerr').textContent = e.message; return; } if (S.open) drawer(S.open); else newForm(); toast('فُتح مفتاح التوقيع لمدة 15 دقيقة'); return; }
+    if (name === 'unlock') { const pw = ($('#kpw') || {}).value || ''; if (!pw) return; try { await unlock(pw); } catch (e) { $('#kerr').textContent = e.message; return; } if (S.open) drawer(S.open); else if ((window.ZCP || {})[page()]) render(); else newForm(); toast('فُتح مفتاح التوقيع لمدة 15 دقيقة'); return; }
     if (name === 'spNew') return newForm();
     if (name === 'spAdd') {
       const em = $('#nem').value.trim().toLowerCase(), nm = $('#nnm').value.trim(), d = +$('#nd').value, wa = $('#nwa').value.trim();
@@ -264,6 +264,6 @@
   });
   document.addEventListener('input', (e) => { if (e.target.id !== 'q') return; S.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); });
   window.addEventListener('hashchange', () => { load().then(() => { const m = $('#main'); if (m) m.focus({ preventScroll: true }); window.scrollTo(0, 0); }); });
-  window.ZC = { S, api, esc, ic, n, toast, render, head, load, LOC, fmtDT };      // 2.80 للشاشات الإضافية (billing_ui.js)
+  window.ZC = { S, api, esc, ic, n, toast, render, head, load, LOC, fmtDT, keyOn, keyBox, license };      // 2.81 + مفتاح التوقيع لـ«المدفوعات»      // 2.80 للشاشات الإضافية (billing_ui.js)
   load();
 })();

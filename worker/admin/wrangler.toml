@@ -21,6 +21,10 @@ binding = "BK"
 bucket_name = "zenha-admin-backups"
 
 # 0.5: وصلة داخلية بالمحطة لقراءة أرقام «الموارد والحدود» (مع السر ADMIN_STATS_KEY على الخادمين)
+[[r2_buckets]]
+binding = "RC"      # 2.81 إيصالات الدفع اليدوي (بتتمسح بعد سنة: billSweep في الـCron)
+bucket_name = "zenha-pay-receipts"
+
 [[services]]
 binding = "RELAY"
 service = "hissati"

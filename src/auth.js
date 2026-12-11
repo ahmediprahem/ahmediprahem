@@ -138,6 +138,7 @@
       var p; try { p = await H.verify(window.ADMIN_PUB, x.lic); } catch (e) { try { p = window.TRIAL_PUB ? await H.verify(window.TRIAL_PUB, x.lic) : null; if (!p || p.trial !== 1 || !p.exp || p.exp - (p.iat || 0) > 15 * 86400) p = null; } catch (e2) { p = null; } if (!p) return emNo({ error: 'رخصة حسابك غير صالحة. تواصل مع الإدارة.', email: x.email }); }      // 1.65 رخصة التجربة المجانية: مفتاح التجارب فقط، trial:1 ومدتها ≤ 15 يوماً
       var em = String(x.email || '').toLowerCase(); if (p.t !== 'em' || String(p.em || '').toLowerCase() !== em) return emNo({ error: 'الرخصة لا تخص هذا البريد.', email: em });
       if (p.exp && p.exp * 1000 < Date.now()) return emNo({ error: 'انتهى اشتراكك في «زنها Pro». تواصل مع الإدارة للتجديد.', email: em });
+      x.pl = typeof p.pl === 'string' ? p.pl : ''; x.lim = p.lim && typeof p.lim === 'object' ? p.lim : null; x.ltrial = p.trial === 1 ? 1 : 0;      // 2.82 الباقة وحدودها من الرخصة الموقّعة نفسها (مش من رد الخادم)
       var acct = await kvGet(db, 'kv', 'emacct:' + em), rs = acct ? null : await kvGet(db, 'kv', 'emreset:' + em), u = acct ? acct.u : rs ? rs.u : (p.lu ? String(p.lu) : 'em_' + em);      // 1.64 rs: بدء جديد بعد «نسيت كلمة السر» (قاعدة بيانات جديدة، والقديمة تبقى)
       var P = function (a) { return { u: a.u, n: p.n, exp: p.exp, sd: a.sd, it: a.it }; };
       var keep = async function (a) { EMCUR = { a: a, em: em, x: x }; a.at = Date.now(); await kvPut(db, 'kv', a); await kvPut(db, 'kv', { key: 'token:' + a.u.toLowerCase(), token: x.lic, u: a.u, em: 1 }); };

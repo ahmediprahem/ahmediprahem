@@ -25,3 +25,24 @@
 .sbp .sbpbar button.sbpch.on{background:var(--c-primary,var(--accent,#0f9f73))!important;color:#fff!important;border-color:transparent!important}
 .sbp .sbpbar button.sbpch:focus-visible{outline:2px solid var(--c-primary,var(--accent,#0f9f73));outline-offset:2px}
 .sbp .sbpc header{border:0!important;padding:0!important;background:none!important;box-shadow:none!important;position:static!important}
+/* 2.81 الاشتراك بالدفع اليدوي */
+.sbp .sbpnow{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;border:1px solid rgba(127,140,136,.28);border-radius:14px;padding:10px 14px;margin:6px 0 10px}
+.sbp .sbpnow small{display:block;opacity:.7;font-size:12px}.sbp .sbpnow b{font-size:16px}
+.sbp .sbpok{background:rgba(15,159,115,.1);border:1px solid rgba(15,159,115,.35);border-radius:12px;padding:8px 12px;font-size:13.5px}
+.sbp .sbperr{background:rgba(200,70,58,.08);border:1px solid rgba(200,70,58,.35);color:#a8352b;border-radius:12px;padding:8px 12px;font-size:13.5px}
+.sbp .sbpco{border:2px solid var(--c-primary,var(--accent,#0f9f73));border-radius:18px;padding:16px;margin:0 0 16px;background:var(--card,#fff);display:grid;gap:8px}
+.sbp .sbpco h4{margin:0;font-size:17px}
+.sbp .sbpdet{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;background:rgba(127,140,136,.08);border-radius:12px;padding:10px 12px}
+.sbp .sbpdet small{display:block;opacity:.7;font-size:12px}.sbp .sbpdet b,.sbp .sbpdet a{font-size:16px;word-break:break-all;user-select:all}
+.sbp .sbpl2{font-weight:700;font-size:13.5px;margin-top:4px}.sbp .sbpl2 small{font-weight:400;opacity:.7}
+.sbp .sbpin{width:100%;box-sizing:border-box;border:1px solid rgba(127,140,136,.35);border-radius:11px;padding:10px 12px;font:inherit;min-height:44px;background:var(--bg2,#fff);color:inherit}
+.sbp .sbpbts{display:flex;gap:8px;flex-wrap:wrap}.sbp .sbpbts button{min-height:44px;padding:0 18px}
+.sbp .sbpfs{border:0;padding:0;margin:0;display:grid;gap:6px}.sbp .sbpfs legend{font-weight:700;font-size:13.5px;margin-bottom:6px}
+.sbp .sbpr{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid rgba(127,140,136,.3);border-radius:12px;padding:6px 12px;cursor:pointer}
+.sbp .sbpr input{width:18px;height:18px;margin:0}
+/* 2.82 الاستهلاك مقابل حدود الباقة */
+.sbp .limuse{display:grid;gap:8px;border:1px solid rgba(127,140,136,.28);border-radius:14px;padding:10px 14px;margin:0 0 12px}.sbp .limuse>small{opacity:.7;font-size:12px}
+.sbp .limrow{display:grid;grid-template-columns:minmax(120px,auto) auto 1fr;align-items:center;gap:10px;font-size:13.5px}.sbp .limrow small{opacity:.7}
+.sbp .limbar{display:block;height:8px;border-radius:4px;background:rgba(127,140,136,.2);overflow:hidden}.sbp .limbar i{display:block;height:100%;background:var(--c-primary,var(--accent,#0f9f73))}
+.sbp .limbar.near i{background:#d99a1e}.sbp .limbar.full i{background:#c8463a}
+@media (max-width:600px){.sbp .limrow{grid-template-columns:1fr auto}.sbp .limrow .limbar{grid-column:1/-1}}

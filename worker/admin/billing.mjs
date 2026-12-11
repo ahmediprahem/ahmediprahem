@@ -13,6 +13,17 @@ export const BILL_MIG = [      // ترحيل مرقّم واحد، بيتطبق 
   'CREATE TABLE IF NOT EXISTS payment_events (id TEXT PRIMARY KEY, provider TEXT, type TEXT, payload TEXT, processed_at INTEGER)',
   'CREATE TABLE IF NOT EXISTS billing_kv (k TEXT PRIMARY KEY, v TEXT)'
 ];
+export const BILL_MIG2 = [      // 2.81 المرحلة 2: علامة المؤسس ولقطة الحدود وقت الشراء، والباقة على الدفعة
+  'ALTER TABLE subscriptions ADD COLUMN founder INTEGER DEFAULT 0',
+  'ALTER TABLE subscriptions ADD COLUMN lim TEXT',
+  'CREATE INDEX IF NOT EXISTS payments_em ON payments (email, created)'
+];
+export const RECEIPT_DAYS = 365;      // قرار المالك 2026-12-11: الإيصالات بتتحفظ سنة وبعدها بتتمسح
+// إضافة شهور بالتقويم (UTC): 31 يناير + شهر = آخر فبراير
+export function addMonths(ts, m) { const d = new Date(ts * 1000), day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + m); const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); return Math.floor(d.getTime() / 1000); }
+// بداية الاشتراك الجديد: لو عنده اشتراك مدفوع شغال بيتمد من آخره، غير كده (تجربة/منتهي/قديم) من النهارده
+export function newEnd(spec, months, t) { t = t || now(); const base = spec && spec.status === 'active' && spec.exp && spec.exp > t ? spec.exp : t; return { starts: base, ends: addMonths(base, months) }; }
+export const licPayload = (lic) => { try { const b = String(lic || '').split('.')[0].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(b + '==='.slice((b.length + 3) % 4))))); } catch (e) { return null; } };
 export const CURS = ['EGP', 'SAR', 'USD'], DURS = [1, 3, 6, 12], PLAN_IDS = ['free', 'basic', 'pro', 'clinic'];
 export const GULF = ['SA', 'AE', 'KW', 'QA', 'BH', 'OM'];
 // مميزات جدول «الفرق بين الباقات» (القيم: true | false | 'credit' = «من الرصيد»). الحدود الرقمية في limits
@@ -104,13 +115,26 @@ export function catDiff(a, b) {
 // ---- الترحيل: مرة واحدة، ويتسجل في mig (ونسخة الكتالوج الأولى live، والإظهار مقفول)
 export async function billInit(db) {
   await db.prepare('CREATE TABLE IF NOT EXISTS mig (id INTEGER PRIMARY KEY, name TEXT, ts INTEGER)').run();
-  const done = await db.prepare('SELECT id FROM mig WHERE id = 1').first(); if (done) return false;
+  const done = await db.prepare('SELECT id FROM mig WHERE id = 1').first(); if (done) return billInit2(db);
   for (const q of BILL_MIG) await db.prepare(q).run();
   if (!(await db.prepare('SELECT ver FROM plan_catalog LIMIT 1').first())) await db.prepare("INSERT INTO plan_catalog (ver, data, status, created, by) VALUES (1, ?, 'live', ?, 'system')").bind(JSON.stringify(defaultCatalog()), now()).run();
   for (const m of METHODS0) await db.prepare('INSERT OR IGNORE INTO pay_methods (id, kind, enabled, countries, label, instructions, details, ord, fee_note, eta) VALUES (?, ?, 0, ?, ?, \'\', \'{}\', ?, \'\', ?)').bind(m[0], m[1], m[3], m[2], m[5], m[4]).run();
   await db.prepare("INSERT OR IGNORE INTO billing_kv (k, v) VALUES ('visible', '0'), ('preview', '[]')").run();
   await db.prepare("INSERT INTO mig (id, name, ts) VALUES (1, 'billing_v1', ?)").bind(now()).run();
+  await billInit2(db);
   return true;
+}
+async function billInit2(db) {
+  if (await db.prepare('SELECT id FROM mig WHERE id = 2').first()) return false;
+  for (const q of BILL_MIG2) { try { await db.prepare(q).run(); } catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e; } }
+  await db.prepare("INSERT INTO mig (id, name, ts) VALUES (2, 'billing_v2', ?)").bind(now()).run(); return true;
+}
+// حذف الإيصالات الأقدم من سنة (من الـCron اليومي للإدارة). الدفعة نفسها بتفضل في السجل من غير الصورة
+export async function billSweep(db, env) {
+  if (!env.RC) return 0; try { await billInit(db); } catch (e) { return 0; }
+  const old = (await db.prepare("SELECT id, receipt_key FROM payments WHERE receipt_key IS NOT NULL AND receipt_key != '' AND created < ? LIMIT 200").bind(now() - RECEIPT_DAYS * 86400).all()).results || [];
+  for (const r of old) { await env.RC.delete(r.receipt_key).catch(() => { }); await db.prepare("UPDATE payments SET receipt_key = '' WHERE id = ?").bind(r.id).run(); }
+  return old.length;
 }
 const DET_KEYS = { vfcash: ['wallet', 'name'], instapay: ['addr', 'link', 'name'], bank: ['bank', 'acct', 'iban', 'swift', 'name'] };
 export function methodOut(r, env) {
@@ -194,6 +218,47 @@ export async function billingApi(ctx) {
     const m = methodOut(r, env), on = !!J.on;
     if (on && !methodReady(m)) return err(400, m.gate ? 'secret' : 'details', m.gate ? 'المفتاح مش متظبط على الخادم (' + m.secret + ')' : 'اكتب بيانات الوسيلة الأول (رقم المحفظة أو العنوان أو الحساب)');
     await db.prepare('UPDATE pay_methods SET enabled = ? WHERE id = ?').bind(on ? 1 : 0, r.id).run(); await audit(db, me.email, 'billing.method.' + (on ? 'on' : 'off'), r.label); return json({ ok: true, enabled: on });
+  }
+  // ---- 2.81 «المدفوعات»: طابور الدفع اليدوي، والموافقة بتسجّل رخصة جديدة متوقّعة في متصفح المالك (pl + lim جوه الرخصة)
+  if (p === '/api/billing/payments' && method === 'GET') {
+    const st = url.searchParams.get('st') || 'review', w = st === 'all' ? "p.status != 'await'" : st === 'done' ? "p.status IN ('approved', 'rejected', 'cancelled')" : "p.status = 'review'";
+    const rows = (await db.prepare('SELECT p.*, s.plan, s.months, s.price_ver, s.founder, s.lim, s.starts, s.ends, sp.name AS sp_name, sp.exp AS sp_exp, sp.status AS sp_status FROM payments p LEFT JOIN subscriptions s ON s.id = p.sub_id LEFT JOIN specialists sp ON sp.email = p.email WHERE ' + w + ' ORDER BY p.created DESC LIMIT 200').all()).results || [];
+    const cnt = await db.prepare("SELECT COUNT(*) AS n FROM payments WHERE status = 'review'").first(), t = now();
+    const ml = {}; ((await db.prepare('SELECT id, label FROM pay_methods').all()).results || []).forEach((m) => { ml[m.id] = m.label; });
+    return json({ ok: true, review: cnt ? cnt.n : 0, payments: rows.map((r) => { let lim = null; try { lim = JSON.parse(r.lim || 'null'); } catch (e) { lim = null; } const ne = r.status === 'review' ? newEnd({ status: r.sp_status, exp: r.sp_exp }, r.months || 1, t) : { starts: r.starts, ends: r.ends };
+      return { id: r.id, email: r.email, name: r.sp_name || '', method: r.method, methodLabel: ml[r.method] || r.method, amount: r.amount, currency: r.currency, txn: r.txn || '', note: r.note || '', status: r.status, created: r.created, decided_by: r.decided_by || '', decided_at: r.decided_at || 0,
+        receipt: !!r.receipt_key, plan: r.plan, months: r.months, ver: r.price_ver, founder: !!r.founder, lim, specExp: r.sp_exp || 0, specStatus: r.sp_status || '', starts: ne.starts, ends: ne.ends }; }) });
+  }
+  const pm = /^\/api\/billing\/payments\/([A-Za-z0-9_-]{8,40})(?:\/(receipt|approve|reject))?$/.exec(p);
+  if (pm) {
+    const r = await db.prepare('SELECT p.*, s.plan, s.months, s.lim, s.founder FROM payments p LEFT JOIN subscriptions s ON s.id = p.sub_id WHERE p.id = ?').bind(pm[1]).first(); if (!r) return err(404, 'none', 'الدفعة مش موجودة');
+    if (pm[2] === 'receipt' && method === 'GET') {
+      if (!r.receipt_key || !env.RC) return err(404, 'none', 'مفيش إيصال (أو اتمسح بعد سنة)'); const o = await env.RC.get(r.receipt_key); if (!o) return err(404, 'none', 'الإيصال مش موجود');
+      return new Response(o.body, { headers: { 'content-type': (o.httpMetadata && o.httpMetadata.contentType) || 'application/octet-stream', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'" } });
+    }
+    if (pm[2] === 'reject' && method === 'POST') {
+      if (r.status !== 'review' && r.status !== 'await') return err(409, 'state', 'الدفعة دي اتحسمت قبل كده');
+      const note = txt(J.note, 300) || 'الإيصال مش واضح أو المبلغ مش مطابق';
+      await db.batch([db.prepare("UPDATE payments SET status = 'rejected', note = ?, decided_by = ?, decided_at = ? WHERE id = ?").bind(note, me.email, now(), r.id), db.prepare("UPDATE subscriptions SET status = 'void', updated = ? WHERE id = ?").bind(now(), r.sub_id)]);
+      await audit(db, me.email, 'billing.pay.reject', r.email + ' — ' + r.amount + ' ' + r.currency + ' — ' + note); return json({ ok: true });
+    }
+    if (pm[2] === 'approve' && method === 'POST') {
+      if (r.status !== 'review') return err(409, 'state', r.status === 'approved' ? 'الدفعة دي اتوافق عليها قبل كده' : 'الدفعة مش في انتظار المراجعة');
+      const sp = await db.prepare('SELECT email, name, exp, status FROM specialists WHERE email = ?').bind(r.email).first(); if (!sp) return err(404, 'nosp', 'الأخصائي مش موجود في «الأخصائيين»');
+      const ne = newEnd(sp, r.months || 1), pl = licPayload(J.lic); let lim = null; try { lim = JSON.parse(r.lim || 'null'); } catch (e) { lim = null; }
+      // لو البداية «دلوقتي» (مش تمديد لاشتراك شغّال) النهاية بتتحسب في اللوحة قبل الموافقة بشوية، فنسمح بفرق ساعة ونعتمد تاريخ الرخصة الموقّعة
+      const fromNow = ne.starts >= now() - 5; if (pl && fromNow && typeof pl.exp === 'number' && Math.abs(pl.exp - ne.ends) <= 3600) { ne.starts += pl.exp - ne.ends; ne.ends = pl.exp; }
+      if (!pl || pl.t !== 'em' || String(pl.em || '').toLowerCase() !== r.email || pl.exp !== ne.ends || pl.pl !== r.plan || JSON.stringify(pl.lim || null) !== JSON.stringify(lim)) return err(400, 'lic', 'الرخصة مش مطابقة للدفعة (حدّث الصفحة وجرّب تاني)');
+      await db.batch([
+        db.prepare("UPDATE payments SET status = 'approved', decided_by = ?, decided_at = ? WHERE id = ? AND status = 'review'").bind(me.email, now(), r.id),
+        db.prepare("UPDATE subscriptions SET status = 'active', starts = ?, ends = ?, updated = ? WHERE id = ?").bind(ne.starts, ne.ends, now(), r.sub_id),
+        db.prepare("UPDATE subscriptions SET status = 'replaced', updated = ? WHERE email = ? AND status = 'active' AND id != ?").bind(now(), r.email, r.sub_id),
+        db.prepare("UPDATE specialists SET exp = ?, status = 'active', lic = ?, updated = ?, updated_by = ? WHERE email = ?").bind(ne.ends, String(J.lic).slice(0, 4000), now(), me.email, r.email)
+      ]);
+      await audit(db, me.email, 'billing.pay.approve', r.email + ' — ' + r.plan + ' ' + r.months + ' شهر — ' + r.amount + ' ' + r.currency + (r.founder ? ' — مؤسس' : '') + ' — حتى ' + new Date(ne.ends * 1000).toISOString().slice(0, 10));
+      return json({ ok: true, ends: ne.ends });
+    }
+    return err(405, 'method', 'طريقة غير مسموحة');
   }
   return err(404, 'path', 'مسار غير معروف');
 }

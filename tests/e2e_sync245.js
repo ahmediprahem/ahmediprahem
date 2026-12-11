@@ -8,7 +8,7 @@ const serve = async (fetcher) => { const s = http.createServer(async (q, r) => {
   const rf = path.join(TMP, 'relay_sync245.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/relay/index.mjs'), rf); const R = await import(fileUrl(rf));
   const renv = { DB: d1(), REG_KEY: 'secret-reg', TRIAL_PUB: JSON.stringify(pub) }, rs = await serve((q) => R.default.fetch(q, renv)), RELAY = 'http://127.0.0.1:' + rs.address().port;
   // موقع الأخصائيين
-  const wf = path.join(TMP, 'site_sync245.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/site/index.mjs'), wf); const W = await import(fileUrl(wf));
+  const wf = path.join(TMP, 'site_sync245.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/site/index.mjs'), wf); for (const f of ['nc_do.mjs', 'bill_site.mjs']) fs.copyFileSync(path.resolve(__dirname, '../worker/site', f), path.join(TMP, f)); const W = await import(fileUrl(wf));
   const db = d1(); await db.prepare('CREATE TABLE specialists (email TEXT PRIMARY KEY, name TEXT, exp INTEGER, status TEXT, lic TEXT, created INTEGER, updated INTEGER, updated_by TEXT, last_seen INTEGER, note TEXT, devmax INTEGER DEFAULT 2)').run();
   await db.prepare('CREATE TABLE spdevices (email TEXT NOT NULL, dev TEXT NOT NULL, label TEXT, first INTEGER, last INTEGER, PRIMARY KEY (email, dev))').run();
   let html = fs.readFileSync(path.resolve(__dirname, '../worker/site/public/index.html'), 'utf8'); html = html.replace(/window\.TRIAL_PUB=\{[^;]*\};/, 'window.TRIAL_PUB=' + JSON.stringify(pub) + ';').split('https://hissati.ah6171317.workers.dev').join(RELAY);

@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; D="${1:-/tmp/nct}"
 test -s "$ROOT/worker/site/public/nc/app.js" || { echo "شغّل python3 build_web.py الأول"; exit 1; }
 mkdir -p "$D/public" "$D/vids"
-cp "$ROOT/worker/site/index.mjs" "$ROOT/worker/site/nc_do.mjs" "$D/"
+cp "$ROOT/worker/site/index.mjs" "$ROOT/worker/site/nc_do.mjs" "$ROOT/worker/site/bill_site.mjs" "$D/"
 cp -r "$ROOT/worker/site/public/." "$D/public/"
 cp "$ROOT"/tests/nc-video/{cookie.js,sync.js,yt.js,upl.js,tr.js} "$D/"
 # الإعدادات: نسخة من المعاينة + وضع التجربة (ملفات /nc/test مسموحة، ومهلة الحذف ٥ ثواني، والكنس لأي ملف أقدم من ٢٠ ثانية)

@@ -117,8 +117,53 @@
     try { await z.api('PUT', '/api/billing/methods', { methods: [pmCollect(id)] }); await z.api('POST', '/api/billing/methods/' + id + '/toggle', { on }); z.toast(on ? 'الوسيلة شغالة' : 'الوسيلة اتقفلت'); } catch (x) { z.toast(x.message); }
     B.pm = await z.api('GET', '/api/billing/methods'); z.render();
   });
+  // ---------- 2.81 المدفوعات: طابور الدفع اليدوي. الموافقة = رخصة جديدة بتتوقّع هنا في المتصفح بمفتاح المالك (فيها الباقة والحدود)
+  const PL_L = { free: 'بداية', basic: 'أساسي', pro: 'احترافي', clinic: 'عيادة' }, ST_L = { review: ['قيد المراجعة', 'k-warn'], approved: ['اتفعّل', 'k-ok'], rejected: ['مرفوضة', 'k-err'], cancelled: ['ألغاها الأخصائي', 'k-mut'] };
+  const plName = (id) => { const c = B.cat && (B.cat.live || {}).data; const p = c && (c.plans || []).find((x) => x.id === id); return (p && p.name) || PL_L[id] || id; };
+  const fD = (t) => t ? new Date(t * 1000).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
+  function paysPage() {
+    const { esc, ic, head, keyOn, keyBox } = Z(), P = B.pays; if (!P) return head('جارٍ التحميل…') + '<div class="panel empty">جارٍ تحميل المدفوعات…</div>';
+    const tab = (k, t) => '<button class="chip' + (B.pst === k ? ' on' : '') + '" data-b="pst" data-v="' + k + '" aria-pressed="' + (B.pst === k) + '">' + t + '</button>';
+    const tabs = '<div class="chips" role="group" aria-label="فلتر المدفوعات">' + tab('review', 'قيد المراجعة' + (P.review ? ' <b class="num">' + P.review + '</b>' : '')) + tab('done', 'اتحسمت') + tab('all', 'الكل') + '</div>';
+    const rows = P.payments.map((x) => {
+      const st = ST_L[x.status] || [x.status, 'k-mut'], rv = x.status === 'review', lim = x.lim || {};
+      return '<article class="panel paycard" data-pay="' + esc(x.id) + '"><div class="payh"><div><b>' + esc(x.name || x.email) + '</b> <span class="small muted" dir="ltr">' + esc(x.email) + '</span></div><span class="kchip ' + st[1] + '">' + st[0] + '</span></div>'
+        + '<div class="payg"><div><small>الباقة</small><b>' + esc(plName(x.plan)) + ' · ' + (DUR_L[x.months] || x.months + ' شهور') + '</b>' + (x.founder ? ' <span class="kchip k-ok">مؤسس</span>' : '') + '</div>'
+        + '<div><small>المبلغ</small><b class="num">' + num(x.amount) + ' ' + esc(CUR_L[x.currency] || x.currency) + '</b></div><div><small>الوسيلة</small><b>' + esc(x.methodLabel) + '</b></div>'
+        + '<div><small>الرقم المرجعي</small><b dir="ltr">' + esc(x.txn || '—') + '</b></div><div><small>اتبعت</small><b>' + esc(Z().fmtDT ? Z().fmtDT(x.created) : fD(x.created)) + '</b></div>'
+        + '<div><small>' + (rv ? 'هيتفعّل' : 'الفترة') + '</small><b>' + fD(x.starts) + ' ← ' + fD(x.ends) + '</b></div></div>'
+        + (rv ? '<p class="small muted">حسابه دلوقتي: ' + (x.specStatus === 'trial' ? 'تجربة' : x.specStatus === 'active' ? 'شغّال' : esc(x.specStatus || '—')) + (x.specExp ? ' لحد ' + fD(x.specExp) : '') + '. الحدود الجديدة: ' + (lim.clients == null ? 'بلا حد' : lim.clients) + ' عميل · ' + (lim.ai == null ? 'بلا حد' : lim.ai) + ' طلب ذكي في الشهر.</p>' : '')
+        + (x.status === 'rejected' && x.note ? '<p class="small">السبب: ' + esc(x.note) + '</p>' : '') + (x.decided_by ? '<p class="small muted">' + esc(x.decided_by) + ' · ' + fD(x.decided_at) + '</p>' : '')
+        + '<div class="payact">' + (x.receipt ? '<button class="btn sec sm" data-b="rcpt" data-v="' + esc(x.id) + '" aria-label="اعرض إيصال ' + esc(x.name || x.email) + '">' + ic('file') + 'الإيصال</button>' : '<span class="small muted">' + (x.status === 'approved' || x.status === 'rejected' ? 'الإيصال اتمسح أو مش موجود' : 'لسه مارفعش إيصال') + '</span>')
+        + (rv ? '<button class="btn sm" data-b="approve" data-v="' + esc(x.id) + '"' + (keyOn() ? '' : ' disabled') + ' aria-label="وافق وفعّل اشتراك ' + esc(x.name || x.email) + '">' + ic('check') + 'وافق وفعّل</button><button class="btn sec sm" data-b="reject" data-v="' + esc(x.id) + '" aria-label="ارفض دفعة ' + esc(x.name || x.email) + '">ارفض</button>' : '') + '</div></article>';
+    }).join('');
+    return head('المدفوعات', 'الدفع اليدوي (فودافون كاش وإنستاباي والتحويل): راجع الإيصال والمبلغ في حسابك، وبعدها «وافق وفعّل» بيطلّع رخصة بالباقة للأخصائي. الإيصالات بتتمسح بعد سنة.')
+      + tabs + (P.review && B.pst === 'review' ? keyBox('الموافقة محتاجة مفتاح التوقيع (كلمة سر المدير)') : '') + '<div id="rcv"></div>' + (rows || '<div class="panel empty">' + (B.pst === 'review' ? 'مفيش مدفوعات مستنية مراجعة.' : 'مفيش مدفوعات.') + '</div>');
+  }
+  async function loadPays() { const z = Z(); if (!B.cat) { try { await loadCat(); } catch (e) { } } B.pays = await z.api('GET', '/api/billing/payments?st=' + (B.pst || 'review')); }
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-b="pst"],[data-b="rcpt"],[data-b="approve"],[data-b="reject"],[data-b="rcx"]'); if (!b || !Z()) return; const z = Z(), k = b.dataset.b, id = b.dataset.v;
+    try {
+      if (k === 'pst') { B.pst = id; B.pays = null; z.render(); await loadPays(); return z.render(); }
+      if (k === 'rcx') { const v = $('#rcv'); if (v) { const u = v.dataset.u; if (u) URL.revokeObjectURL(u); v.innerHTML = ''; v.dataset.u = ''; } return; }
+      if (k === 'rcpt') {
+        const r = await fetch('/api/billing/payments/' + encodeURIComponent(id) + '/receipt', { credentials: 'same-origin', cache: 'no-store' }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'تعذّر فتح الإيصال');
+        const bl = await r.blob(), u = URL.createObjectURL(bl), v = $('#rcv'); if (v.dataset.u) URL.revokeObjectURL(v.dataset.u); v.dataset.u = u;
+        v.innerHTML = '<div class="panel rcbox"><div class="payh"><b>الإيصال</b><button class="btn sec sm" data-b="rcx" aria-label="اقفل الإيصال">اقفل</button></div>' + (/pdf/.test(bl.type) ? '<a class="btn sm" href="' + u + '" target="_blank" rel="noopener">افتح ملف PDF</a>' : '<img src="' + u + '" alt="صورة إيصال الدفع">') + '</div>'; v.scrollIntoView({ block: 'nearest' }); return;
+      }
+      const x = (B.pays.payments || []).find((q) => q.id === id); if (!x) return;
+      if (k === 'reject') { const note = prompt('سبب الرفض (هيوصل للأخصائي):', 'المبلغ مش مطابق أو الإيصال مش واضح'); if (note == null) return; await z.api('POST', '/api/billing/payments/' + id + '/reject', { note }); z.toast('اترفضت الدفعة'); await loadPays(); return z.render(); }
+      if (k === 'approve') {
+        if (!z.keyOn()) return z.toast('افتح مفتاح التوقيع الأول');
+        if (!confirm('تفعيل «' + plName(x.plan) + '» لـ' + (x.name || x.email) + ' لحد ' + fD(x.ends) + '؟\nاتأكد إن ' + num(x.amount) + ' ' + (CUR_L[x.currency] || x.currency) + ' وصلت فعلاً.')) return;
+        const lic = await z.license({ email: x.email, name: x.name || x.email, exp: x.ends, pl: x.plan, lim: x.lim || undefined });
+        await z.api('POST', '/api/billing/payments/' + id + '/approve', { lic }); z.toast('اتفعّل الاشتراك لحد ' + fD(x.ends)); await loadPays(); return z.render();
+      }
+    } catch (x2) { z.toast(x2.message || 'حصل خطأ'); }
+  });
   window.ZCP = Object.assign(window.ZCP || {}, {
     plans: { page: plansPage, load: async () => { if (!B.cat) await loadCat(); } },
-    pm: { page: pmPage, load: async () => { if (!B.pm) B.pm = await Z().api('GET', '/api/billing/methods'); } }
+    pm: { page: pmPage, load: async () => { if (!B.pm) B.pm = await Z().api('GET', '/api/billing/methods'); } },
+    pays: { page: paysPage, load: async () => { B.pst = B.pst || 'review'; await loadPays(); } }
   });
 })();
