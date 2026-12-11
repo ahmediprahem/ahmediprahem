@@ -9,7 +9,7 @@
 const J = (o, s = 200, h) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, h || {}) });
 const now = () => Date.now();
 const rid = (n = 12) => { const a = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const b of a) s += 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]; return s; };
-export const NC = { maxBook: 150 * 1024 * 1024, chunk: 1024 * 1024, part: 8 * 1024 * 1024, maxPeers: 24, maxSpeakers: 8, maxSpeakersLk: 20, chatKeep: 400, elMax: 6000, hlMax: 3000, msgMax: 90000, txtMax: 2000 };
+export const NC = { maxBook: 150 * 1024 * 1024, chunk: 1024 * 1024, part: 8 * 1024 * 1024, maxPeers: 24, maxSpeakers: 8, maxSpeakersLk: 20, chatKeep: 400, holdGap: 20000, pollMax: 30, maxVid: 4 * 1024 * 1024 * 1024, vidIdle: 15 * 60000, vidKeep: 24 * 3600000, chMax: 60, elMax: 6000, hlMax: 3000, msgMax: 90000, txtMax: 2000 };
 const COLORS = ['#3DDC97', '#F5B941', '#F27BB0', '#9B8CFF', '#5CC8FF', '#FF8A5C', '#7EE0D2', '#C9E265'];   // 2.69 ألوان ملف التصميم: المضيف نعناعي، والباقي ثابت لكل واحد طول القعدة
 const TYPES = ['book', 'journal', 'case', 'open'], AUD = ['all', 'pro', 'students'], PRIV = ['public', 'invite'], PERM = ['all', 'host'];
 const COMM = ['clinical', 'sports', 'pediatric', 'weight', 'research', 'community', 'general'];
@@ -98,7 +98,7 @@ export function normRoom(o) {                                        // بيان
   o = o && typeof o === 'object' ? o : {}; const p = o.perms && typeof o.perms === 'object' ? o.perms : {};
   const r = { title: clean(o.title, 80), topic: clean(o.topic, 300), type: TYPES.includes(o.type) ? o.type : 'open', aud: AUD.includes(o.aud) ? o.aud : 'all',
     priv: PRIV.includes(o.priv) ? o.priv : 'public', comm: COMM.includes(o.comm) ? o.comm : 'general', starts: +o.starts > 0 ? Math.round(+o.starts) : 0, dur: Math.min(240, Math.max(15, Math.round(+o.dur || 60))),
-    book: clean(o.book, 120), perms: { speak: PERM.includes(p.speak) ? p.speak : 'all', draw: PERM.includes(p.draw) ? p.draw : 'all', note: PERM.includes(p.note) ? p.note : 'all', ai: p.ai === false ? false : true } };
+    book: clean(o.book, 120), perms: { speak: PERM.includes(p.speak) ? p.speak : 'all', draw: PERM.includes(p.draw) ? p.draw : 'all', note: PERM.includes(p.note) ? p.note : 'all', ai: p.ai === false ? false : true, hold: p.hold === false ? false : true } };
   if (r.title.length < 3) return { err: 'اكتب عنوان الغرفة (٣ حروف على الأقل)' };
   if (r.starts && r.starts < now() - 3600e3) return { err: 'موعد الجلسة فات' };
   return { r };
@@ -137,6 +137,17 @@ export class NcLobby {
   }
 }
 
+const VTAGS = ['imp', 'q', 'lost', 'note'];
+// 2.71 الفيديو المؤقت: الصيغة من أول بايتات الملف (مش من اسمه)، ومن غير أي تحويل
+const VMIME = { mp4: 'video/mp4', mov: 'video/quicktime', m4a: 'audio/mp4', webm: 'video/webm', mp3: 'audio/mpeg' };
+function vsniff(b) {
+  if (b.length >= 12 && b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70) { const br = String.fromCharCode(b[8], b[9], b[10], b[11]); return br === 'qt  ' ? 'mov' : /^M4[AB]/.test(br) ? 'm4a' : 'mp4'; }
+  if (b[0] === 0x1A && b[1] === 0x45 && b[2] === 0xDF && b[3] === 0xA3) return 'webm';
+  if ((b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) || (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0)) return 'mp3';
+  return '';
+}
+const vref = (r) => { const o = { p: r.p | 0, q: clean(r.q, 200) }; const t = +r.vt; if (isFinite(t) && t >= 0 && t < 86400) o.vt = Math.round(t * 10) / 10; return o; };
+const pollPub = (p) => { const c = p.opts.map(() => 0); Object.values(p.votes || {}).forEach((i) => { if (c[i] !== undefined) c[i]++; }); return { id: p.id, q: p.q, opts: p.opts, c, n: Object.keys(p.votes || {}).length, open: p.open, vt: p.vt, ts: p.ts, by: p.by }; };
 export class NcRoom {
   constructor(state, env) {
     this.s = state; this.env = env; this.sql = state.storage.sql;
@@ -205,7 +216,9 @@ export class NcRoom {
   async alarm() {                                                     // عدّاد دقائق LiveKit: كل دقيقة يُضاف عدد المتصلين بالصوت فعلاً
     const P = this.peers(); let any = 0;
     for (const k of PROV) { const n = P.filter((p) => p.av === k).length; if (n) { any = 1; await this.lobby('/use/add', { k, n }); } }
-    if (any) await this.s.storage.setAlarm(now() + 60000);
+    let next = any ? now() + 60000 : 0; const vd = this.kv('vdel') || 0;      // 2.71: نفس المنبّه بيمسح الفيديو المؤقت بعد ربع ساعة من خروج آخر واحد
+    if (vd) { if (P.length) this.kv('vdel', 0); else if (now() >= vd) { await this.vidDrop(1); this.kv('vdel', 0); } else next = next ? Math.min(next, vd) : vd; }
+    if (next) await this.s.storage.setAlarm(next);
   }
   async report(ex) { const P = this.peers(ex), m = this.kv('meta'); if (!m) return; const seen = new Set(), ppl = P.filter((p) => !seen.has(p.em) && seen.add(p.em)).slice(0, 6).map((p) => ({ n: clean(String(p.name || '').replace(/^\s*(د|dr)\.?\s+/i, '').split(/\s+/)[0], 20), c: p.color, m: p.mic ? 1 : 0 }));
     await this.lobby('/live', { id: m.id, n: seen.size, spk: { s: P.filter((p) => p.mic).map((p) => p.name).slice(0, 6), p: ppl, g: (this.kv('state') || {}).page | 0 } }); }      // 2.69 أفاتارات الحاضرين بألوانهم والصفحة لكارت اللوبي
@@ -264,6 +277,11 @@ export class NcRoom {
       const name2 = clean(u.searchParams.get('name') || m.book || 'الكتاب', 120); Object.assign(m, { hasBook: 1, book: name2, bookSize: size, bookAt: now() }); this.kv('meta', m); await this.lobby('/put', m);
       this.cast({ t: 'book', name: name2, at: m.bookAt, size }); return J({ ok: true, size });
     }
+    if (u.pathname === '/vup' && (req.method === 'PUT' || req.method === 'DELETE')) return this.vup(req, u, em, m);
+    if (u.pathname === '/vidkey') {                                   // 2.71: الـWorker بيسأل الغرفة «الملف ده مسموح لده؟» وبعدين يقرا البايتات من R2 بنفسه
+      const f = this.kv('vfile'); if (m.ended || !f || f.id !== u.searchParams.get('f')) return J({ ok: false, code: 'novid', error: 'الفيديو ده اتمسح' }, 404);
+      return J({ ok: true, key: f.key, size: f.size, type: f.type });
+    }
     if (u.pathname === '/av' && req.method === 'GET') {               // 2.65: طريقة الصوت للطاولة (واحدة للكل) من المصفوفة، أو مباشر بـ TURN
       const pid = u.searchParams.get('pid') || '', ws = this.s.getWebSockets().find((w) => { const p = w.deserializeAttachment(); return p && p.id === pid && p.em === em; }); if (!ws) return J({ ok: false, code: 'pid', error: 'ادخل الغرفة الأول' }, 403);
       const a = ws.deserializeAttachment(), others = this.peers(ws).length, L = (q) => String(u.searchParams.get(q) || '').split(',').filter((k) => PROV.includes(k));
@@ -288,7 +306,7 @@ export class NcRoom {
       for (const p of P) p.avbad = ''; for (const w of this.s.getWebSockets()) { try { const x = w.deserializeAttachment(); if (x) { x.avbad = ''; w.serializeAttachment(x); } } catch (e) { /* */ } }
       this.cast({ t: 'avmove', via: nv }); return J({ ok: true, via: nv, moved: true });
     }
-    if (u.pathname === '/end' && req.method === 'POST') { if (em !== m.host) return J({ ok: false }, 403); await this.provEnd(this.kv('via')); await this.lobby('/unalloc', { id: m.id }); m.ended = now(); this.kv('meta', m); await this.lobby('/put', m); this.cast({ t: 'ended' }); for (const w of this.s.getWebSockets()) try { w.close(4000, 'ended'); } catch (e) { /* */ } return J({ ok: true }); }
+    if (u.pathname === '/end' && req.method === 'POST') { if (em !== m.host) return J({ ok: false }, 403); await this.vidDrop(); await this.provEnd(this.kv('via')); await this.lobby('/unalloc', { id: m.id }); m.ended = now(); this.kv('meta', m); await this.lobby('/put', m); this.cast({ t: 'ended' }); for (const w of this.s.getWebSockets()) try { w.close(4000, 'ended'); } catch (e) { /* */ } return J({ ok: true }); }
     if (u.pathname === '/ws') {
       if (req.headers.get('upgrade') !== 'websocket') return J({ ok: false, error: 'websocket' }, 426);
       if (m.ended) return J({ ok: false, code: 'ended', error: 'الجلسة انتهت' }, 410);
@@ -298,9 +316,9 @@ export class NcRoom {
       const col = isH && em === m.host ? COLORS[0] : mine && COLORS.includes(mine) && mine !== COLORS[0] && !used.has(mine) ? mine : (COLORS.slice(1).find((c) => !used.has(c) && !Object.values(cmap).includes(c)) || COLORS.slice(1).find((c) => !used.has(c)) || COLORS[1 + P.length % (COLORS.length - 1)]);
       if (em && cmap[em] !== col) { cmap[em] = col; this.kv('colors', cmap); }
       const a = { id: rid(8), em, guest: gh !== null, name: clean(name, 40) || 'ضيف', color: col, mic: false, hand: false, at: now(), mode: '', page: 0 };
-      const [c, s] = Object.values(new WebSocketPair()); this.s.acceptWebSocket(s); s.serializeAttachment(a);
+      const [c, s] = Object.values(new WebSocketPair()); this.s.acceptWebSocket(s); s.serializeAttachment(a); if (this.kv('vdel')) this.kv('vdel', 0);      // 2.71: حد رجع قبل ربع الساعة، فالفيديو المؤقت يفضل
       const st = this.kv('state'), me = Object.assign({}, a, { host: this.isHost(a), canSpeak: this.can(a, 'speak'), canDraw: this.can(a, 'draw'), canNote: this.can(a, 'note') });
-      this.send(s, { t: 'init', me, room: Object.assign(pub(m, P.length + 1), { isHost: em === m.host, key: em === m.host ? m.key : undefined, gk: em === m.host ? m.gk || '' : undefined, perms: m.perms }), peers: P.map((p) => Object.assign({}, p, { em: undefined, host: this.isHost(p) })), state: st, els: this.rows('el'), hls: this.rows('hl'), chat: this.rows('chat').slice(-120), notes: this.rows('note'), seq: this.kv('seq') || 0, consent: this.kv('consent') || [] });
+      this.send(s, { t: 'init', me, room: Object.assign(pub(m, P.length + 1), { isHost: em === m.host, key: em === m.host ? m.key : undefined, gk: em === m.host ? m.gk || '' : undefined, perms: m.perms }), peers: P.map((p) => Object.assign({}, p, { em: undefined, host: this.isHost(p) })), state: st, els: this.rows('el'), hls: this.rows('hl'), chat: this.rows('chat').slice(-120), notes: this.rows('note'), seq: this.kv('seq') || 0, consent: this.kv('consent') || [], vid: this.kv('vid'), polls: (this.kv('polls') || []).map(pollPub), now: now() });
       this.cast({ t: 'join', peer: Object.assign({}, a, { em: undefined, host: this.isHost(a) }) }, s); await this.report();
       return new Response(null, { status: 101, webSocket: c });
     }
@@ -310,7 +328,7 @@ export class NcRoom {
     if (typeof raw !== 'string' || raw.length > NC.msgMax) return; let x; try { x = JSON.parse(raw); } catch (e) { return; }
     const a = ws.deserializeAttachment(); if (!a) return; const pid = a.id;
     switch (x.t) {
-      case 'ping': return this.send(ws, { t: 'pong', ts: x.ts });
+      case 'ping': return this.send(ws, { t: 'pong', ts: x.ts, now: now() });
       case 'cur': return this.cast({ t: 'cur', id: pid, c: x.c, x: +x.x || 0, y: +x.y || 0, p: x.p | 0, s: x.s ? 1 : 0 }, ws);        // مؤشر حي (لا يُحفظ)
       case 'sel': return this.cast({ t: 'sel', id: pid, ids: (Array.isArray(x.ids) ? x.ids : []).slice(0, 60).map(String) }, ws);
       case 'pres': {                                                     // حالة الحاضر: المايك واليد والوضع والصفحة والكلام
@@ -329,7 +347,7 @@ export class NcRoom {
       case 'talk': return this.cast({ t: 'talk', id: pid, v: Math.max(0, Math.min(1, +x.v || 0)) }, ws);   // مستوى الصوت للمؤثر البصري
       case 'sig': { const to = this.s.getWebSockets().find((w) => { const p = w.deserializeAttachment(); return p && p.id === x.to; }); if (to) this.send(to, { t: 'sig', from: pid, d: x.d }); return; }
       case 'react': return this.cast({ t: 'react', id: pid, e: clean(x.e, 4), x: +x.x || 0, y: +x.y || 0, c: clean(x.c, 8) });
-      case 'chat': { const text = clean(x.text, 1000); if (!text) return; const c = { id: rid(10), by: pid, name: a.name, color: a.color, text, ts: now(), ref: x.ref && typeof x.ref === 'object' ? { p: x.ref.p | 0, q: clean(x.ref.q, 200) } : null, ai: 0 };
+      case 'chat': { const text = clean(x.text, 1000); if (!text) return; const c = { id: rid(10), by: pid, name: a.name, color: a.color, text, ts: now(), ref: x.ref && typeof x.ref === 'object' ? vref(x.ref) : null, ai: 0 };
         const sq = this.seq(); this.sql.exec('INSERT INTO chat (id, v, seq) VALUES (?, ?, ?)', c.id, JSON.stringify(c), sq); this.sql.exec('DELETE FROM chat WHERE seq <= ?', sq - NC.chatKeep); return this.cast({ t: 'chat', c, seq: sq }); }
       case 'el': {                                                       // عنصر سبورة: put/del، الخادم يرتّب ويبث
         if (!this.can(a, 'draw')) return this.send(ws, { t: 'err', code: 'draw', error: 'المضيف قصر الرسم عليه' });
@@ -345,15 +363,17 @@ export class NcRoom {
         const id = clean(x.id, 40); if (!id) return; const sq = this.seq();
         if (x.op === 'del') { const old = this.sql.exec('SELECT v FROM hl WHERE id = ?', id).toArray()[0]; if (old && JSON.parse(old.v).by !== pid && JSON.parse(old.v).em !== a.em && !this.isHost(a)) return; this.sql.exec('DELETE FROM hl WHERE id = ?', id); return this.cast({ t: 'hl', op: 'del', id, seq: sq }); }
         if (!this.can(a, 'note')) return this.send(ws, { t: 'err', code: 'note', error: 'المضيف قصر التظليل عليه' });
-        const v = x.v || {}, h = { id, k: ['hl', 'note', 'mark'].includes(v.k) ? v.k : 'hl', p: v.p | 0, s: v.s | 0, e: v.e | 0, q: clean(v.q, 600), txt: clean(v.txt, NC.txtMax), col: clean(v.col, 8) || '#F6D76B', by: pid, em: a.em, name: a.name, color: a.color, ts: now(), rep: Array.isArray(v.rep) ? v.rep.slice(-40).map((r) => ({ name: clean(r.name, 40), txt: clean(r.txt, 600), ts: +r.ts || now(), color: clean(r.color, 8) })) : [] };
+        const v = x.v || {}, h = { id, k: ['hl', 'note', 'mark', 'vmark'].includes(v.k) ? v.k : 'hl', p: v.p | 0, s: v.s | 0, e: v.e | 0, q: clean(v.q, 600), txt: clean(v.txt, NC.txtMax), col: clean(v.col, 8) || '#F6D76B', by: pid, em: a.em, name: a.name, color: a.color, ts: now(), rep: Array.isArray(v.rep) ? v.rep.slice(-40).map((r) => ({ name: clean(r.name, 40), txt: clean(r.txt, 600), ts: +r.ts || now(), color: clean(r.color, 8) })) : [] };
         const prev = this.sql.exec('SELECT v FROM hl WHERE id = ?', id).toArray()[0];   // الرد على تعليق غيرك لا يغيّر صاحبه ولا نصه
         if (prev) { const o = JSON.parse(prev.v); const own = o.em === a.em || this.isHost(a); Object.assign(h, { by: o.by, em: o.em, name: o.name, color: o.color, ts: o.ts, k: own ? h.k : o.k, p: o.p, s: o.s, e: o.e, q: o.q }); if (!own) { h.txt = o.txt; h.col = o.col; } }
         else if (this.sql.exec('SELECT COUNT(*) AS n FROM hl').toArray()[0].n >= NC.hlMax) return this.send(ws, { t: 'err', code: 'hlmax', error: 'وصلنا لأقصى عدد تظليلات في الغرفة' });
-        if (h.e < h.s && h.k !== 'mark') return; this.sql.exec('INSERT INTO hl (id, v, seq) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET v = excluded.v, seq = excluded.seq', id, JSON.stringify(h), sq); return this.cast({ t: 'hl', op: 'put', v: Object.assign({}, h, { em: undefined }), seq: sq });
+        if (h.k === 'vmark') { h.vt = Math.max(0, Math.min(86400, Math.round((+v.vt || 0) * 10) / 10)); h.tag = VTAGS.includes(v.tag) ? v.tag : 'note'; if (prev) { const o = JSON.parse(prev.v); h.vt = o.vt; h.tag = o.em === a.em || this.isHost(a) ? h.tag : o.tag; } }
+        if (h.e < h.s && h.k !== 'mark') return; this.sql.exec('INSERT INTO hl (id, v, seq) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET v = excluded.v, seq = excluded.seq', id, JSON.stringify(h), sq); this.cast({ t: 'hl', op: 'put', v: Object.assign({}, h, { em: undefined }), seq: sq });
+        if (h.k === 'vmark' && h.tag === 'lost' && !prev) this.lost(a, h.vt); return;
       }
       case 'st': {                                                       // حالة العرض: المضيف أو المقدّم فقط
         const st = this.kv('state') || {}; if (!this.isHost(a) && st.presenter !== pid) return this.send(ws, { t: 'err', code: 'present', error: 'المضيف أو المقدّم بس يغيّر العرض للكل' });
-        if (x.mode && ['book', 'board', 'content'].includes(x.mode)) st.mode = x.mode; if (x.page) st.page = Math.max(1, x.page | 0);
+        if (x.mode && ['book', 'board', 'content', 'video'].includes(x.mode)) st.mode = x.mode; if ('share' in x && this.isHost(a)) st.share = x.share ? 1 : 0; if (x.page) st.page = Math.max(1, x.page | 0);
         if ('follow' in x) st.follow = x.follow ? 1 : 0; if (x.vp && typeof x.vp === 'object') st.vp = { x: +x.vp.x || 0, y: +x.vp.y || 0, z: Math.max(0.05, Math.min(8, +x.vp.z || 1)) };
         if ('presenter' in x && this.isHost(a)) st.presenter = clean(x.presenter, 12); if (x.content && typeof x.content === 'object') st.content = { kind: clean(x.content.kind, 10), ref: clean(x.content.ref, 80), title: clean(x.content.title, 120) };
         const turned = x.page && (st.page | 0) !== ((this.kv('state') || {}).page | 0);
@@ -379,11 +399,106 @@ export class NcRoom {
         if (x.op === 'del') { const o = this.sql.exec('SELECT v FROM note WHERE id = ?', n.id).toArray()[0]; if (!o) return; const ov = JSON.parse(o.v); if (ov.by !== pid && ov.em !== a.em && !this.isHost(a)) return; this.sql.exec('DELETE FROM note WHERE id = ?', n.id); return this.cast({ t: 'note', op: 'del', id: n.id }); }
         if (!n.txt && !n.ai) return; this.sql.exec('INSERT INTO note (id, v, seq) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET v = excluded.v, seq = excluded.seq', n.id, JSON.stringify(n), sq); return this.cast({ t: 'note', op: 'put', v: Object.assign({}, n, { em: undefined }) });
       }
+      case 'vid': return this.vid(ws, a, x);
+      case 'poll': return this.poll(ws, a, x);
       case 'aimsg': {                                                    // ناتج المساعد يُنشر في المحادثة باسمه (الطالب هو من استدعاه)
         const text = clean(x.text, 4000); if (!text) return; const c = { id: rid(10), by: pid, name: 'Nutrition AI', asker: a.name, color: '#5B4BC4', text, ts: now(), ref: x.ref && typeof x.ref === 'object' ? { p: x.ref.p | 0, q: clean(x.ref.q, 200) } : null, ai: 1, kind: clean(x.kind, 12) };
         const sq = this.seq(); this.sql.exec('INSERT INTO chat (id, v, seq) VALUES (?, ?, ?)', c.id, JSON.stringify(c), sq); return this.cast({ t: 'chat', c, seq: sq });
       }
     }
+  }
+  ctl(a) { const st = this.kv('state') || {}; return this.isHost(a) || (!!st.presenter && st.presenter === a.id); }
+  vidAt(v) { return !v ? 0 : v.playing ? Math.max(0, Math.min(v.dur || 1e9, v.pos + (now() - v.at) / 1000 * v.rate)) : v.pos; }      // مكان التشغيل دلوقتي بساعة الخادم
+  async vid(ws, a, x) {                                               // 2.70 الفيديو المشترك: الخادم بيحفظ حالة صغيرة (شغال/واقف، المكان، السرعة، وقت الخادم) وكل جهاز بيظبط نفسه عليها
+    let v = this.kv('vid'); const op = String(x.op || ''), m = this.kv('meta') || {};
+    const P = (q) => { const n = +q; return isFinite(n) && n >= 0 ? Math.min(n, v && v.dur ? v.dur : 86400) : null; };
+    if (op === 'hold') {                                              // «استنى، عندي سؤال»: أي حاضر يوقف للكل، مرة كل ٢٠ ثانية للشخص
+      if (!v || !v.playing) return; if (m.perms && m.perms.hold === false && !this.ctl(a)) return this.send(ws, { t: 'err', code: 'hold', error: 'المضيف قفل إيقاف الفيديو' });
+      const hk = this.hold || (this.hold = {}); if (now() - (hk[a.em || a.id] || 0) < NC.holdGap) return this.send(ws, { t: 'err', code: 'hold', error: 'استنى شوية قبل ما توقف تاني' }); hk[a.em || a.id] = now();
+      Object.assign(v, { pos: this.vidAt(v), playing: 0, at: now(), by: a.id, hold: a.name }); this.kv('vid', v); return this.cast({ t: 'vid', v, why: 'hold', name: a.name });
+    }
+    if (!this.ctl(a)) return this.send(ws, { t: 'err', code: 'present', error: 'المضيف أو المقدّم بس يتحكم في الفيديو' });
+    if (op === 'load') {
+      const kind = x.kind === 'file' ? 'file' : 'yt', ref = String(x.ref || '');
+      if (kind === 'yt' && !/^[A-Za-z0-9_-]{11}$/.test(ref)) return this.send(ws, { t: 'err', code: 'vid', error: 'لينك يوتيوب مش مظبوط' });
+      if (kind === 'file' && !(this.env.NC_DEV === '1' && /^\/nc\/test\/[a-z0-9_-]{1,40}\.(mp4|webm)$/.test(ref))) return this.send(ws, { t: 'err', code: 'vid', error: 'الفيديو المؤقت بيترفع من زرار «ارفع فيديو مؤقت»' });
+      await this.vidDrop();                                              // فيديو واحد بس في الغرفة: القديم المرفوع يتمسح
+      v = { id: rid(8), kind, ref, title: clean(x.title, 120), dur: 0, playing: 0, pos: Math.max(0, +x.start || 0), rate: 1, at: now(), by: a.id, hold: '', ch: [] };
+      this.kv('vid', v); const st = this.kv('state') || {}; st.mode = 'video'; st.by = a.id; this.kv('state', st); this.cast({ t: 'vid', v, why: 'load', name: a.name }); return this.cast({ t: 'st', state: st });
+    }
+    if (op === 'clear') { await this.vidDrop(); this.kv('vid', null); const st = this.kv('state') || {}; if (st.mode === 'video') { st.mode = m.hasBook ? 'book' : 'board'; this.kv('state', st); this.cast({ t: 'st', state: st }); } return this.cast({ t: 'vid', v: null, why: 'clear' }); }
+    if (!v) return;
+    if (op === 'dur') { const d = +x.dur; if (isFinite(d) && d > 0 && d < 86400 && !v.dur) { v.dur = Math.round(d * 10) / 10; this.kv('vid', v); this.cast({ t: 'vid', v, why: 'dur' }); } return; }
+    if (op === 'play' || op === 'pause' || op === 'seek') { const p = P(x.pos); v.pos = p === null ? this.vidAt(v) : p; if (op !== 'seek') v.playing = op === 'play' ? 1 : 0; v.hold = ''; }
+    else if (op === 'rate') { const r = +x.rate; if (![0.75, 1, 1.25, 1.5, 1.75, 2].includes(r)) return; v.pos = this.vidAt(v); v.rate = r; }
+    else if (op === 'chap') {                                         // 2.71 فصول المحاضرة: المضيف أو المقدّم يحط عنوان عند وقت، أو يشيله (الوقت بس اللي بيتغير، التشغيل لأ)
+      const t = +x.at; if (!isFinite(t) || t < 0 || t > 86400) return; const at = Math.round(t * 10) / 10, L = (v.ch || []).filter((c) => Math.abs(c.t - at) >= 1);
+      if (!x.del) { const ti = clean(x.title, 80); if (!ti) return; if (L.length >= NC.chMax) return this.send(ws, { t: 'err', code: 'vid', error: 'وصلت لأقصى عدد فصول' }); L.push({ t: at, title: ti }); }
+      v.ch = L.sort((p, q) => p.t - q.t); this.kv('vid', v); return this.cast({ t: 'vid', v, why: 'chap', name: a.name });
+    }
+    else return;
+    v.at = now(); v.by = a.id; this.kv('vid', v); return this.cast({ t: 'vid', v, why: op, name: a.name });
+  }
+  async vidDrop(idle) {                                               // 2.71 مسح الفيديو المؤقت من R2 (وأي رفع ناقص) — عند الإنهاء والتبديل والشيل وبعد ربع ساعة فاضية
+    const B = this.env.NCV, f = this.kv('vfile'), up = this.kv('vup');
+    if (B && up && up.uid) { try { await B.resumeMultipartUpload(up.key, up.uid).abort(); } catch (e) { /* اتلغى أو خلص */ } }
+    if (B && f) { try { await B.delete(f.key); } catch (e) { /* قاعدة اليوم هتمسحه */ } }
+    if (up) this.kv('vup', null); if (f) this.kv('vfile', null);
+    if (idle && f) { const v = this.kv('vid'); if (v && v.kind === 'file') { this.kv('vid', null); const st = this.kv('state') || {}, m = this.kv('meta') || {}; if (st.mode === 'video') { st.mode = m.hasBook ? 'book' : 'board'; this.kv('state', st); } } }
+  }
+  async vup(req, u, em, m) {                                          // 2.71 رفع الفيديو المؤقت: أجزاء ٨ ميجا لـ R2 multipart، والعرض للكل بعد آخر جزء
+    const B = this.env.NCV; if (!B) return J({ ok: false, code: 'off', error: 'رفع الفيديو مش متاح على الخادم ده' }, 503);
+    if (m.ended) return J({ ok: false, code: 'ended', error: 'الجلسة انتهت' }, 410);
+    const pid = u.searchParams.get('pid') || '', ws = this.s.getWebSockets().find((w) => { const p = w.deserializeAttachment(); return p && p.id === pid && p.em === em; });
+    const a = ws && ws.deserializeAttachment(); if (!a || !this.ctl(a)) return J({ ok: false, code: 'present', error: 'المضيف أو المقدّم بس يرفع فيديو' }, 403);
+    if (req.method === 'DELETE') { const up = this.kv('vup'); if (up && up.uid) { try { await B.resumeMultipartUpload(up.key, up.uid).abort(); } catch (e) { /* */ } } this.kv('vup', null); return J({ ok: true }); }
+    const GB = 'الحد ' + Math.round(NC.maxVid / 1073741824) + ' جيجا للفيديو', parts = +(u.searchParams.get('parts') || 1), part = +(u.searchParams.get('part') || 0), size = +(u.searchParams.get('size') || 0), upId = String(u.searchParams.get('up') || '').slice(0, 40);
+    if (!(size > 0 && size <= NC.maxVid && parts === Math.max(1, Math.ceil(size / NC.part)) && part >= 0 && part < parts && /^[a-z0-9]{6,40}$/.test(upId))) return J({ ok: false, code: 'size', error: GB }, 413);
+    const buf = new Uint8Array(await req.arrayBuffer()), want = part < parts - 1 ? NC.part : size - NC.part * (parts - 1);
+    if (buf.length !== want) return J({ ok: false, code: 'size', error: 'حجم جزء غير صحيح' }, 400);
+    if (part === 0) {
+      const ext = vsniff(buf); if (!ext) return J({ ok: false, code: 'type', error: 'الصيغ المسموحة: MP4 وWebM وMOV وMP3 وM4A' }, 400);
+      const old = this.kv('vup'); if (old && old.uid) { try { await B.resumeMultipartUpload(old.key, old.uid).abort(); } catch (e) { /* */ } }
+      const key = 'v/' + m.id + '/' + rid(12), mp = await B.createMultipartUpload(key, { httpMetadata: { contentType: VMIME[ext] }, customMetadata: { room: m.id } });
+      const d = +u.searchParams.get('dur');
+      this.kv('vup', { id: upId, key, uid: mp.uploadId, parts, size, next: 0, tags: [], ext, by: a.id, name: clean(u.searchParams.get('name') || '', 120), dur: isFinite(d) && d > 0 && d < 86400 ? Math.round(d * 10) / 10 : 0 });
+      if (this.kv('vdel')) this.kv('vdel', 0);
+    }
+    const st = this.kv('vup'); if (!st || st.id !== upId || st.parts !== parts || st.size !== size) return J({ ok: false, code: 'up', error: 'الرفع اتقطع، ابدأ من الأول' }, 409);
+    if (part !== st.next) { if (part < st.next) return J({ ok: true, part, dup: true }); return J({ ok: false, code: 'up', error: 'جزء ناقص، ابدأ من الأول' }, 409); }
+    let pr; try { pr = await B.resumeMultipartUpload(st.key, st.uid).uploadPart(part + 1, buf); } catch (e) { return J({ ok: false, code: 'r2', error: 'التخزين ماردّش، بنحاول تاني' }, 503); }
+    const s2 = this.kv('vup'); if (!s2 || s2.id !== upId) return J({ ok: false, code: 'up', error: 'الرفع اتلغى' }, 409);
+    s2.tags.push({ partNumber: pr.partNumber, etag: pr.etag }); s2.next = part + 1; this.kv('vup', s2);
+    if (s2.next < parts) return J({ ok: true, part, next: s2.next });
+    try { await B.resumeMultipartUpload(s2.key, s2.uid).complete(s2.tags); } catch (e) { this.kv('vup', null); return J({ ok: false, code: 'r2', error: 'تعذّر تجميع الفيديو، ارفعه تاني' }, 500); }
+    this.kv('vup', null); const old = this.kv('vfile'); if (old) { try { await B.delete(old.key); } catch (e) { /* */ } }
+    const f = { id: rid(10), key: s2.key, size, type: VMIME[s2.ext], at: now() }; this.kv('vfile', f);
+    const v = { id: rid(8), kind: 'file', ref: 'vid?f=' + f.id, title: s2.name || 'فيديو مؤقت', dur: s2.dur, playing: 0, pos: 0, rate: 1, at: now(), by: a.id, hold: '', audio: s2.ext === 'mp3' || s2.ext === 'm4a' ? 1 : 0, ch: [] };
+    this.kv('vid', v); const sx = this.kv('state') || {}; sx.mode = 'video'; sx.by = a.id; this.kv('state', sx); this.cast({ t: 'vid', v, why: 'load', name: a.name }); this.cast({ t: 'st', state: sx });
+    return J({ ok: true, done: 1, vid: v.id });
+  }
+  lost(a, vt) {                                                      // «مش فاهم» الجماعي: ٣ أشخاص (أو ٣٠٪ من الحاضرين، ٢ على الأقل) في نفس الـ٣٠ ثانية ⇐ تنبيه للمضيف والمقدّم بس
+    const L = (this.lostL || []).filter((l) => now() - l.ts < 600000); L.push({ who: a.em || a.id, vt, ts: now() }); this.lostL = L;
+    const near = L.filter((l) => Math.abs(l.vt - vt) <= 15), who = new Set(near.map((l) => l.who)).size, n = new Set(this.peers().map((p) => p.em || p.id)).size;
+    const need = Math.max(2, Math.min(3, Math.ceil(n * 0.3))); if (who < need) return;
+    const at = Math.min.apply(null, near.map((l) => l.vt)); if ((this.lostAt || []).some((t) => Math.abs(t - at) <= 30)) return; this.lostAt = (this.lostAt || []).concat(at).slice(-50);
+    for (const w of this.s.getWebSockets()) { const p = w.deserializeAttachment(); if (p && this.ctl(p)) this.send(w, { t: 'lost', vt: at, n: who }); }
+  }
+  async poll(ws, a, x) {                                              // سؤال سريع: المضيف يسأل (والفيديو يقف)، وكل واحد صوت واحد، والنتيجة للكل
+    const L = this.kv('polls') || [], op = String(x.op || '');
+    if (op === 'new') {
+      if (!this.ctl(a)) return this.send(ws, { t: 'err', code: 'present', error: 'المضيف أو المقدّم بس يسأل' });
+      const q = clean(x.q, 200), opts = (Array.isArray(x.opts) ? x.opts : []).map((o) => clean(o, 80)).filter(Boolean).slice(0, 4); if (!q || opts.length < 2) return this.send(ws, { t: 'err', code: 'poll', error: 'اكتب السؤال واختيارين على الأقل' });
+      L.forEach((p) => { p.open = 0; }); const v = this.kv('vid'), p = { id: rid(8), q, opts, votes: {}, open: 1, vt: v ? Math.round(this.vidAt(v)) : -1, ts: now(), by: a.name };
+      L.push(p); this.kv('polls', L.slice(-NC.pollMax));
+      if (v && v.playing) { Object.assign(v, { pos: this.vidAt(v), playing: 0, at: now(), by: a.id, hold: '' }); this.kv('vid', v); this.cast({ t: 'vid', v, why: 'poll', name: a.name }); }
+      return this.cast({ t: 'poll', p: pollPub(p) });
+    }
+    const p = L.find((z) => z.id === String(x.id || '')); if (!p) return;
+    if (op === 'vote') { const i = x.i | 0; if (!p.open || i < 0 || i >= p.opts.length) return; p.votes[a.em || a.id] = i; }
+    else if (op === 'close') { if (!this.ctl(a)) return; p.open = 0; }
+    else return;
+    this.kv('polls', L); return this.cast({ t: 'poll', p: pollPub(p) });
   }
   async webSocketClose(ws) { await this.gone(ws); }
   async webSocketError(ws) { await this.gone(ws); }
@@ -392,7 +507,8 @@ export class NcRoom {
     this.cast({ t: 'leave', id: a.id }, ws); const st = this.kv('state'); if (st && st.presenter === a.id) { st.presenter = ''; st.follow = 0; this.kv('state', st); this.cast({ t: 'st', state: st }, ws); }
     const c = this.kv('consent') || []; if (c.includes(a.id)) { c.splice(c.indexOf(a.id), 1); this.kv('consent', c); }
     await this.provDrop(a);
-    if (!this.peers(ws).length) { const v = this.kv('via'); if (v === 'st' || v === 'dy') await this.provEnd(v); this.kv('via', ''); this.kv('rbad', []); }
+    if (!this.peers(ws).length) { const v = this.kv('via'); if (v === 'st' || v === 'dy') await this.provEnd(v); this.kv('via', ''); this.kv('rbad', []);
+      if (this.kv('vfile') || this.kv('vup')) { const t = now() + num(this.env.NC_VID_IDLE_MS, NC.vidIdle); this.kv('vdel', t); const cur = await this.s.storage.getAlarm(); if (!cur || cur > t) await this.s.storage.setAlarm(t); } }
     await this.report(ws);
   }
 }
@@ -404,8 +520,9 @@ export async function ncApi(req, env, url, who, displayName) {
   const lobby = env.NC_LOBBY.get(env.NC_LOBBY.idFromName('lobby'));
   if (who.guest) {                                                    // الضيف: غرفته بس، ومن غير دليل ولا إنشاء ولا رفع ولا إنهاء
     if (p === '/me') return J({ ok: true, guest: true, name: displayName, room: who.room });
-    const g = /^\/room\/([a-z0-9]{10})\/(info|ws|book|av|avfail)$/.exec(p); if (!g || g[1] !== who.room || req.method !== (g[2] === 'avfail' ? 'POST' : 'GET')) return J({ ok: false, code: 'guest', error: 'الضيف يدخل غرفته بس' }, 403);
+    const g = /^\/room\/([a-z0-9]{10})\/(info|ws|book|av|avfail|vid)$/.exec(p); if (!g || g[1] !== who.room || req.method !== (g[2] === 'avfail' ? 'POST' : 'GET')) return J({ ok: false, code: 'guest', error: 'الضيف يدخل غرفته بس' }, 403);
     const room = env.NC_ROOM.get(env.NC_ROOM.idFromName(g[1])), fwd = new URL('https://nc/' + g[2]); fwd.search = url.search;
+    if (g[2] === 'vid') return vidServe(req, env, room, url, Object.assign({}, H, { 'x-nc-guest': who.gk }));
     return room.fetch(new Request(fwd, { method: req.method, headers: Object.assign({}, H, { 'x-nc-guest': who.gk }, rh(req)) }));
   }
   if (p === '/me') return J({ ok: true, email: who.email, name: displayName });
@@ -421,9 +538,38 @@ export async function ncApi(req, env, url, who, displayName) {
     await lobby.fetch('https://nc/put', { method: 'POST', body: JSON.stringify(m) });
     return J({ ok: true, id, key: m.key });
   }
-  const mm = /^\/room\/([a-z0-9]{10})\/(info|ws|book|end|av|avfail|glink)$/.exec(p); if (!mm) return J({ ok: false, code: 'path' }, 404);
+  const mm = /^\/room\/([a-z0-9]{10})\/(info|ws|book|end|av|avfail|glink|vid|vup)$/.exec(p); if (!mm) return J({ ok: false, code: 'path' }, 404);
   const room = env.NC_ROOM.get(env.NC_ROOM.idFromName(mm[1])), fwd = new URL('https://nc/' + mm[2]); fwd.search = url.search;
+  if (mm[2] === 'vid') return req.method === 'GET' || req.method === 'HEAD' ? vidServe(req, env, room, url, H) : J({ ok: false, code: 'method' }, 405);
   return room.fetch(new Request(fwd, { method: req.method, headers: Object.assign({}, H, rh(req)), body: req.method === 'PUT' || req.method === 'POST' ? req.body : undefined }));
+}
+
+// ---------- 2.71 تشغيل الفيديو المؤقت بالأجزاء (Range) من R2 مباشرة في الـWorker، والغرفة بتأكد الصلاحية بس (فالبايتات ماتعديش على الـDO)
+async function vidServe(req, env, room, url, H) {
+  if (!env.NCV) return J({ ok: false, code: 'off' }, 503);
+  const q = new URL('https://nc/vidkey'); q.search = url.search; const ck = await room.fetch(new Request(q, { headers: H })), f = await ck.json().catch(() => ({}));
+  if (!ck.ok || !f.ok) return J(f, ck.status || 404);
+  const len = f.size, tag = '"' + String(url.searchParams.get('f') || '') + '-' + len + '"', base = { 'content-type': f.type, 'accept-ranges': 'bytes', etag: tag, 'cache-control': 'private, max-age=3600, no-transform' };
+  let a = 0, b = len - 1, part = false; const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || ''), ir = req.headers.get('if-range');
+  if (rg && (!ir || ir === tag)) {
+    if (rg[1] === '' && rg[2] !== '') a = Math.max(0, len - +rg[2]); else if (rg[1] !== '') { a = +rg[1]; if (rg[2] !== '') b = Math.min(len - 1, +rg[2]); }
+    if (a >= len || a > b) return new Response(null, { status: 416, headers: Object.assign({}, base, { 'content-range': 'bytes */' + len }) });
+    part = true;
+  }
+  const h = Object.assign({}, base, { 'content-length': String(b - a + 1) }, part ? { 'content-range': 'bytes ' + a + '-' + b + '/' + len } : {});
+  if (req.method === 'HEAD') return new Response(null, { status: part ? 206 : 200, headers: h });
+  const o = await env.NCV.get(f.key, { range: { offset: a, length: b - a + 1 } }); if (!o || !o.body) return J({ ok: false, code: 'novid', error: 'الفيديو ده اتمسح' }, 404);
+  return new Response(o.body, { status: part ? 206 : 200, headers: h });
+}
+// كنس كل ساعة (Cron في index.mjs): أي فيديو مؤقت عدّى عليه يوم يتمسح، حتى لو الغرفة ماتقفلتش أو المنبّه فشل
+export async function ncSweep(env) {
+  if (!env.NCV) return 0; let cur, n = 0; const old = now() - num(env.NC_VID_KEEP_MS, NC.vidKeep);      // NC_VID_* للتجارب بس
+  for (let i = 0; i < 20; i++) {
+    const L = await env.NCV.list({ prefix: 'v/', cursor: cur, limit: 1000 }), dead = L.objects.filter((o) => +new Date(o.uploaded) < old).map((o) => o.key);
+    if (dead.length) { await env.NCV.delete(dead); n += dead.length; }
+    if (!L.truncated) break; cur = L.cursor;
+  }
+  return n;
 }
 
 // ---------- 2.63 واجهة الضيوف العامة (من غير جلسة): بيانات الغرفة من رابط الضيوف، والتحقق قبل الكوكي

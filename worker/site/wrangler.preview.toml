@@ -12,6 +12,14 @@ binding = "ADB"
 database_name = "zenha_admin_preview"
 database_id = "0141c100-d989-421d-90d6-e911ab3acbe4"
 
+# 2.71 الفيديو المؤقت لـ Nutrition Coffee: بيتمسح عند إنهاء الغرفة، وبعد ربع ساعة من خروج آخر واحد، وكنس كل ساعة لأي ملف عدّى عليه يوم
+[[r2_buckets]]
+binding = "NCV"
+bucket_name = "zenha-nc-temp-preview"
+
+[triggers]
+crons = ["17 * * * *"]
+
 [assets]
 directory = "./public"
 binding = "ASSETS"
