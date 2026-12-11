@@ -1082,7 +1082,7 @@ html:has(.scr.qz),body:has(.scr.qz){background:#fff!important}body:has(.scr.qz):
 .opt:active{transform:scale(.98)}.opt b{font-size:calc(17px*var(--fs))}.opt .d{color:var(--mut);font-size:calc(14px*var(--fs));line-height:1.55}
 .opt .sym{width:44px;height:44px;border-radius:14px;background:rgba(127,127,160,.14);display:grid;place-items:center;font-size:24px;font-weight:700}
 .opt .orow{display:flex;align-items:center;gap:14px}.opt .badge{font-size:12px;font-weight:700;color:var(--mint);background:rgba(111,227,169,.16);border-radius:99px;padding:1px 10px;align-self:flex-start}
-.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:120px;flex:none;direction:ltr}.wk i{height:11px;border-radius:4px}
+span.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:120px;flex:none;direction:ltr}span.wk i{height:11px;border-radius:4px}
 .scr.qz .opt{background:#fff}.scr.qz .opt.on{border-color:var(--acc);background:var(--accS)}.scr.qz .opt.on .sym{background:var(--acc);color:#fff}.scr.qz .opt .sym{background:rgba(16,23,54,.07)}.scr.qz .opt .badge{color:var(--ok);background:var(--okS)}
 .opt.on{border-color:var(--mint)}
 
@@ -1283,3 +1283,7 @@ html body .alm.alm-appt .btn.sec{background:rgba(255,255,255,.55)!important;colo
 .tlpl{display:flex;flex-wrap:wrap;gap:6px}.tlpl span{font-size:calc(13px*var(--fs));padding:3px 9px;border-radius:99px;background:var(--okS,rgba(111,227,169,.17));color:var(--ok,var(--mint));white-space:nowrap}
 .tlpl span.s{background:transparent;color:var(--mut);border:1px dashed var(--mut)}
 .tlnone{text-align:center}
+/* 2.74 الالتزام آخر ٧ أيام: في النص وبعرض الكارت (كانت قاعدة أيقونة الخطة span.wk بتصغّرها لـ120px) */
+.adhwk{width:100%;max-width:420px;margin-inline:auto;justify-items:center}
+.adhwk div{width:100%}
+.hpr .eq{color:var(--mut);font-weight:600;white-space:nowrap}
