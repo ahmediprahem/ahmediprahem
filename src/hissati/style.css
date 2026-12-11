@@ -1272,3 +1272,14 @@ html body .alm.alm-appt .btn.sec{background:rgba(255,255,255,.55)!important;colo
 .wmv{width:40px;height:40px;flex:none;border-radius:12px;background:var(--glass2);display:flex;align-items:center;justify-content:center}.wmv:disabled{opacity:.3;cursor:default}
 .wsec{margin:6px 0 0;font-size:13px;color:var(--mut);font-weight:500}
 .wtip{margin:0;padding:12px 14px;border-radius:16px;background:var(--glass);font-size:13px;line-height:1.6}.wtip b{color:var(--amber)}
+/* 2.70 «ذوقك في الأكل»: شاشة واحدة */
+.tlg .fgrid{gap:8px}.tlmo{align-self:flex-start;font-weight:700}
+.tlnever{border:1.5px dashed color-mix(in srgb,var(--coral) 45%,transparent)}.tlnever h3{color:var(--coral)}.tlnever .mut{margin:0;font-size:calc(13px*var(--fs))}
+.scr.qz .tlnever .food.no{opacity:1;border-style:solid;border-color:var(--coral);background:var(--coralBg);color:var(--coral)}.scr.qz .tlnever .food.no .n{text-decoration:none}
+.tlprev{display:flex;flex-direction:column;gap:6px}.tlprev h3{margin:0;font-size:calc(17px*var(--fs))}
+.tlkey{display:flex;flex-wrap:wrap;gap:14px;font-size:calc(13px*var(--fs));color:var(--mut)}.tlkey i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-inline-end:4px}
+.tlkey .k1{background:var(--okS,rgba(111,227,169,.17));border:1px solid var(--ok,var(--mint))}.tlkey .k2{border:1px dashed var(--mut)}
+.tlpm{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}.tlpm:first-of-type{border-top:0}.tlpm b{font-size:calc(14px*var(--fs));padding-top:3px}
+.tlpl{display:flex;flex-wrap:wrap;gap:6px}.tlpl span{font-size:calc(13px*var(--fs));padding:3px 9px;border-radius:99px;background:var(--okS,rgba(111,227,169,.17));color:var(--ok,var(--mint));white-space:nowrap}
+.tlpl span.s{background:transparent;color:var(--mut);border:1px dashed var(--mut)}
+.tlnone{text-align:center}

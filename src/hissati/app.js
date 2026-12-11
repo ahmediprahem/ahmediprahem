@@ -821,13 +821,14 @@ function tlMealOk(t) { const mn = TL_MIN[t] || {}; return Object.keys(mn).every(
 const TL_SEC = { B: ['pro', 'carb', 'dairy', 'fruit', 'veg', 'fat'], L: ['pro', 'carb', 'veg', 'fat'], D: ['pro', 'carb', 'veg', 'fat'], S: ['fruit', 'dairy', 'fat', 'carb'] };
 const TL_C = { pro: '#ff7a59', carb: '#ffc94d', dairy: '#7fb0ff', fruit: '#ff8fb1', veg: '#3fbf93', fat: '#c9a0ff' };
 const TL_TIP = { pro: 'البروتين يطيل الشبع، فنحرص على وجوده في كل وجبة.', carb: 'لا نلغي النشويات، بل نختار كميتها لتناسب هدفك.', dairy: 'الألبان تضيف الكالسيوم والبروتين.', fruit: 'الفواكه تضيف الألياف وطعماً حلواً صحياً.', vegfat: 'الخضار تملأ الطبق بسعرات قليلة، والدهون الصحية بكمية صغيرة تكفي.' };
-const TL_EMO = [['بيض', '🥚'], ['جبن', '🧀'], ['لبنة', '🥣'], ['زبادي', '🥣'], ['حليب', '🥛'], ['لبن', '🥛'], ['خبز', '🍞'], ['توست', '🍞'], ['عيش', '🫓'], ['فينو', '🥖'], ['شوفان', '🥣'], ['أرز', '🍚'], ['مكرونة', '🍝'], ['معكرونة', '🍝'], ['بطاطس', '🥔'], ['بطاطا', '🍠'], ['ذرة', '🌽'], ['فشار', '🍿'], ['عدس', '🫘'], ['فول سوداني', '🥜'], ['فول', '🫘'], ['حمص', '🫘'], ['لوبيا', '🫘'], ['فاصوليا', '🫘'], ['بازلاء', '🫛'], ['دجاج', '🍗'], ['ديك رومي', '🦃'], ['كبدة', '🥩'], ['لحم', '🥩'], ['بقر', '🥩'], ['ضأن', '🥩'], ['كفتة', '🍖'], ['سمك', '🐟'], ['بلطي', '🐟'], ['تونة', '🐟'], ['سلمون', '🐟'], ['سردين', '🐟'], ['جمبري', '🦐'], ['روبيان', '🦐'], ['زيتون', '🫒'], ['زيت', '🫒'], ['طحينة', '🥜'], ['سمسم', '🥜'], ['لوز', '🌰'], ['جوز', '🌰'], ['بندق', '🌰'], ['كاجو', '🌰'], ['فستق', '🌰'], ['مكسرات', '🌰'], ['أفوكادو', '🥑'], ['زبدة', '🧈'], ['سمن', '🧈'], ['تفاح', '🍎'], ['موز', '🍌'], ['برتقال', '🍊'], ['يوسفي', '🍊'], ['عنب', '🍇'], ['فراولة', '🍓'], ['مانجو', '🥭'], ['بطيخ', '🍉'], ['شمام', '🍈'], ['خوخ', '🍑'], ['دراق', '🍑'], ['كمثرى', '🍐'], ['تمر', '🌴'], ['تين', '🍈'], ['رمان', '🍎'], ['أناناس', '🍍'], ['كيوي', '🥝'], ['طماطم', '🍅'], ['خيار', '🥒'], ['جزر', '🥕'], ['فلفل', '🫑'], ['خس', '🥬'], ['جرجير', '🥬'], ['سبانخ', '🥬'], ['ملوخية', '🥬'], ['سلطة', '🥗'], ['بروكلي', '🥦'], ['قرنبيط', '🥦'], ['باذنجان', '🍆'], ['كوسة', '🥒'], ['بصل', '🧅'], ['فجل', '🥬'], ['شوربة', '🍲'], ['آيس', '🍨'], ['بوظة', '🍨'], ['شوكولاتة', '🍫'], ['عسل', '🍯'], ['مربى', '🍯']];
+const TL_EMO = [['بيض', '🥚'], ['جبن', '🧀'], ['لبنة', '🥣'], ['زبادي', '🥣'], ['حليب', '🥛'], ['لبن', '🥛'], ['خبز', '🍞'], ['توست', '🍞'], ['عيش', '🫓'], ['فينو', '🥖'], ['شوفان', '🥣'], ['أرز', '🍚'], ['مكرونة', '🍝'], ['معكرونة', '🍝'], ['بطاطس', '🥔'], ['بطاطا', '🍠'], ['ذرة', '🌽'], ['فشار', '🍿'], ['عدس', '🫘'], ['فول سوداني', '🥜'], ['فول', '🫘'], ['حمص', '🫘'], ['لوبيا', '🫘'], ['فاصوليا', '🫘'], ['بازلاء', '🫛'], ['دجاج', '🍗'], ['ديك رومي', '🦃'], ['كبدة', '🥩'], ['لحم', '🥩'], ['بقر', '🥩'], ['ضأن', '🥩'], ['كفتة', '🍖'], ['سمك', '🐟'], ['بلطي', '🐟'], ['تونة', '🐟'], ['سلمون', '🐟'], ['سردين', '🐟'], ['جمبري', '🦐'], ['روبيان', '🦐'], ['زيتون', '🫒'], ['زيت', '🫒'], ['طحينة', '🥜'], ['سمسم', '🥜'], ['لوز', '🌰'], ['جوز', '🌰'], ['بندق', '🌰'], ['كاجو', '🌰'], ['فستق', '🌰'], ['مكسرات', '🌰'], ['أفوكادو', '🥑'], ['زبدة', '🧈'], ['سمن', '🧈'], ['تفاح', '🍎'], ['موز', '🍌'], ['برتقال', '🍊'], ['يوسفي', '🍊'], ['عنب', '🍇'], ['فراولة', '🍓'], ['مانجو', '🥭'], ['بطيخ', '🍉'], ['شمام', '🍈'], ['خوخ', '🍑'], ['دراق', '🍑'], ['كمثرى', '🍐'], ['تمر', '🌴'], ['تين', '🍈'], ['رمان', '🍎'], ['أناناس', '🍍'], ['كيوي', '🥝'], ['طماطم', '🍅'], ['خيار', '🥒'], ['جزر', '🥕'], ['فلفل', '🫑'], ['خس', '🥬'], ['جرجير', '🥬'], ['سبانخ', '🥬'], ['ملوخية', '🥬'], ['سلطة', '🥗'], ['بروكلي', '🥦'], ['قرنبيط', '🥦'], ['باذنجان', '🍆'], ['كوسة', '🥒'], ['كوسا', '🥒'], ['طعمية', '🧆'], ['فلافل', '🧆'], ['فريك', '🌾'], ['بليلة', '🌾'], ['برغل', '🌾'], ['كشري', '🍲'], ['قلقاس', '🥔'], ['بامية', '🫛'], ['جوافة', '🍐'], ['بصل', '🧅'], ['فجل', '🥬'], ['شوربة', '🍲'], ['آيس', '🍨'], ['بوظة', '🍨'], ['شوكولاتة', '🍫'], ['عسل', '🍯'], ['مربى', '🍯']];
 const TL_GEMO = { pro: '🍳', carb: '🌾', dairy: '🥛', fruit: '🍎', veg: '🥬', fat: '🫒' };
-const tlEmo = (n, r) => { const e = TL_EMO.filter((x) => n.includes(x[0])).sort((a, b) => b[0].length - a[0].length)[0]; return e ? e[1] : TL_GEMO[r] || '🍽'; };   // الأطول أولاً: «فاصوليا بيضاء» لا تأخذ رمز البيض
+const tlEmo = (n, r) => { const e = TL_EMO.filter((x) => n.includes(x[0])).sort((a, b) => b[0].length - a[0].length || n.indexOf(a[0]) - n.indexOf(b[0]))[0]; return e ? e[1] : TL_GEMO[r] || '🍽'; };   // الأطول أولاً: «فاصوليا بيضاء» لا تأخذ رمز البيض؛ وعند التساوي الأسبق في الاسم: «أرز أبيض» أرز لا بيض (2.70)
 const tlRN = (r) => TL_ROLES.find((x) => x[0] === r)[1], tlMN = (t) => MEALS.find((m) => m[0] === t)[1];
 const tlNeed = (t, r) => Math.min((TL_MIN[t] || {})[r] || 0, tlFoods(t, r).length);
 const tlSecs = (t) => TL_SEC[t].filter((r) => tlFoods(t, r).length);
-function tlSeq() { const q = ['in']; ['pro', 'carb', 'dairy', 'fruit', 'vegfat'].forEach((g) => { if (tlGs('B:' + g).length) q.push('B:' + g); }); tlMeals().slice(1).forEach((t) => { if (tlSecs(t).length) q.push(t); }); return q; }
+function tlSeq() { return ['all']; }   // 2.70 «ذوقك في الأكل»: شاشة واحدة بدل 9 شاشات فرعية
+function tlSeqOld() { const q = ['in']; ['pro', 'carb', 'dairy', 'fruit', 'vegfat'].forEach((g) => { if (tlGs('B:' + g).length) q.push('B:' + g); }); tlMeals().slice(1).forEach((t) => { if (tlSecs(t).length) q.push(t); }); return q; }
 function tlGs(id) { if (id === 'in') return []; const [t, g] = id.split(':'); return g ? (g === 'vegfat' ? ['veg', 'fat'] : [g]).filter((r) => tlFoods(t, r).length) : tlSecs(t); }
 const tlSubOk = (id) => { const t = id.split(':')[0]; return tlGs(id).every((r) => tlCount(t, r) >= tlNeed(t, r)); };
 function tlPlate(t, size, anim) {
@@ -846,7 +847,57 @@ function tlSecHtml(t, r) {
     + '<div class="fgrid">' + list.map((f, i) => { const st = m[f[0]]; return '<button class="food ' + (st || '') + (i >= 16 && !open ? ' xtra' : '') + '" data-act="mf" data-k="' + t + '" data-v="' + esc(f[0]) + '" aria-pressed="' + (st ? 'true' : 'false') + '"' + (i >= 16 && !open ? ' hidden' : '') + '><span class="e" aria-hidden="true">' + tlEmo(f[0], r) + '</span><span class="n">' + esc(tlName(f)) + '</span>' + (st ? '<span class="st">' + (st === 'love' ? 'أحب' : 'لا') + '</span>' : '') + '</button>'; }).join('') + '</div>'
     + (list.length > 16 && !open ? '<button class="link" data-act="tlmore" data-v="' + t + r + '">عرض المزيد (' + (list.length - 16) + ')</button>' : '') + '</section>';
 }
+// ---------- 2.70 «ذوقك في الأكل»: شاشة واحدة، 6 مجموعات بأشهر 8 أولاً + بحث، لمسة = أحب (لكل وجبة يصلح لها الصنف)،
+// صف منفصل «مش باكله خالص»، بلا حد أدنى: الناقص يُكمَّل بالأشهر عند الإرسال، ومعاينة حية للوجبات
+const TL_POP = { pro: ['صدر دجاج بدون جلد', 'بيضة كاملة', 'فول مدمس', 'جبنة قريش', 'تونة معلبة بالماء', 'سمك بلطي مشوي', 'لحم بقري قليل الدهن', 'طعمية مشوية بالفرن', 'عدس مطبوخ', 'جبنة رومي', 'لحم مفروم (≤10% دهن)', 'سلمون', 'روبيان (جمبري)', 'حمص مسلوق', 'جبنة موزاريلا', 'لحم ديك رومي'],
+  carb: ['عيش بلدي (خبز بلدي مصري)', 'أرز أبيض', 'مكرونة سمراء مطبوخة', 'بطاطس مسلوقة', 'شوفان جاف', 'خبز توست', 'عيش فينو', 'بطاطا حلوة مسلوقة', 'أرز بني', 'فريك مطبوخ', 'كشري (بلا صلصة حارة)', 'قلقاس مطبوخ', 'بليلة (قمح مسلوق)'],
+  dairy: ['زبادي سادة قليل الدسم', 'حليب قليل الدسم', 'زبادي يوناني خالي الدسم', 'لبنة قليلة الدسم', 'حليب خالي الدسم', 'زبادي كامل الدسم'],
+  veg: ['خيار', 'طماطم', 'خس', 'جزر', 'فلفل رومي', 'كوسا', 'ملوخية مطبوخة', 'سبانخ', 'بروكلي', 'باذنجان', 'جرجير', 'بامية مطبوخة'],
+  fruit: ['موز', 'تفاح', 'برتقال', 'جوافة', 'مانجو', 'فراولة', 'عنب', 'بطيخ', 'خوخ', 'تين شوكي'],
+  fat: ['زيت زيتون', 'لوز', 'طحينة', 'زبدة الفول السوداني', 'أفوكادو', 'زيتون أسود', 'جوز', 'زبدة', 'فول سوداني'] };
+const TL_NEVER = ['بيضة كاملة', 'سمك بلطي مشوي', 'حليب قليل الدسم', 'لحم بقري قليل الدهن', 'روبيان (جمبري)', 'باذنجان', 'بامية مطبوخة', 'جبنة رومي'];
+const TL_GRP = ['pro', 'carb', 'dairy', 'veg', 'fruit', 'fat'], TL_GN = { fat: 'الدهون الصحية' };
+const tlMI = (t) => MEALS.findIndex((m) => m[0] === t);
+function tlAllFoods(r) {                            // كل أصناف المجموعة الصالحة لأي وجبة مفعّلة: الأشهر ← بلد العميل ← الباقي
+  const cz = tlCC(), R = TL_ROLES.find((x) => x[0] === r)[2], hf = fHid(), mi = tlMeals().map(tlMI), pop = TL_POP[r] || [], pi = (f) => { const i = pop.indexOf(f[0]); return i < 0 ? 999 : i; };
+  return DATA.foods.filter((f) => !hf.has(f[0]) && f[2] && mi.some((i) => f[2][i] === '1') && R.includes(f[3]) && !f[5] && (f[4] === 'both' || f[4] === 'intl' || !cz || f[4] === cz))
+    .map((f, i) => [f, i]).sort((a, b) => pi(a[0]) - pi(b[0]) || (b[0][4] === cz) - (a[0][4] === cz) || a[1] - b[1]).map((x) => x[0]);
+}
+function tlSt(n) { const mf = tlP().mfood; let st = ''; tlMeals().forEach((t) => { const v = (mf[t] || {})[n]; if (v === 'no') st = 'no'; else if (v === 'love' && st !== 'no') st = 'love'; }); return st; }
+function tlSet(n, v) {                              // أحب: في كل وجبة يصلح لها الصنف؛ لا آكله: في كل الوجبات
+  const mf = tlP().mfood, f = DATA.foods.find((x) => x[0] === n); if (!f) return;
+  tlMeals().forEach((t) => { const m = mf[t] || (mf[t] = {}); delete m[n]; if (v === 'no' || (v === 'love' && f[2] && f[2][tlMI(t)] === '1')) m[n] = v; });
+}
+function tlPlan(t) {                                // معاينة الوجبة: اختياراتك أولاً ثم الأشهر حتى الحد الأدنى
+  const out = [], mn = TL_MIN[t] || {};
+  Object.keys(mn).forEach((r) => { const pool = tlFoods(t, r).filter((f) => tlSt(f[0]) !== 'no'), pop = TL_POP[r] || [], pi = (f) => { const i = pop.indexOf(f[0]); return i < 0 ? 999 : i; };
+    const mine = pool.filter((f) => ((tlP().mfood[t] || {})[f[0]]) === 'love'), need = Math.min(mn[r], pool.length);
+    mine.slice(0, Math.max(need, 0)).forEach((f) => out.push([f, 0, r]));
+    pool.filter((f) => !mine.includes(f)).sort((a, b) => pi(a) - pi(b)).slice(0, Math.max(0, need - mine.length)).forEach((f) => out.push([f, 1, r])); });
+  return out;
+}
+function tlAutoFill() { tlMeals().forEach((t) => { const m = tlP().mfood[t] || (S.p.mfood[t] = {}); tlPlan(t).forEach(([f, s]) => { if (s) m[f[0]] = 'love'; }); }); }
+function tlTasteHtml() {
+  const chip = (f, r, mode, hide) => { const st = tlSt(f[0]), on = mode === 'no' ? st === 'no' : st === 'love';
+    return '<button class="food ' + (mode === 'no' ? (st === 'no' ? 'no' : '') : st) + (hide ? ' xtra' : '') + '" data-act="' + (mode === 'no' ? 'mfno' : 'mf') + '" data-k="all" data-v="' + esc(f[0]) + '" aria-pressed="' + on + '"' + (hide ? ' hidden' : '') + '><span class="e" aria-hidden="true">' + tlEmo(f[0], r) + '</span><span class="n">' + esc(tlName(f)) + '</span>' + (on ? '<span class="st">' + (mode === 'no' ? 'لا' : '✓') + '</span>' : '') + '</button>'; };
+  let loves = 0, nos = 0; const seen = {};
+  const secs = TL_GRP.map((r) => { const list = tlAllFoods(r); if (!list.length) return ''; const open = V.tlmore && V.tlmore['all' + r], nl = list.filter((f) => tlSt(f[0]) === 'love').length;
+    return '<section class="card tlsec tlg" data-sec="' + r + '"><div class="mhd"><h3><i class="tldot" style="background:' + TL_C[r] + '"></i>' + (TL_GN[r] || tlRN(r)) + '</h3>' + (nl ? '<span class="tlreq ok">' + nl + ' ✓</span>' : '') + '</div>'
+      + '<div class="fgrid">' + list.map((f, i) => chip(f, r, 'love', i >= 8 && !open)).join('') + '</div>'
+      + (list.length > 8 && !open ? '<button class="link tlmo" data-act="tlmore" data-v="all' + r + '">+ ' + (list.length - 8) + ' كمان</button>' : '') + '</section>'; }).join('');
+  DATA.foods.forEach((f) => { if (seen[f[0]]) return; seen[f[0]] = 1; const st = tlSt(f[0]); if (st === 'love') loves++; else if (st === 'no') nos++; });
+  const hf = fHid(), nv = TL_NEVER.concat(DATA.foods.filter((f) => tlSt(f[0]) === 'no').map((f) => f[0])).filter((n, i, a) => a.indexOf(n) === i && !hf.has(n)).map((n) => DATA.foods.find((f) => f[0] === n)).filter(Boolean);
+  const rOf = (f) => (TL_ROLES.find((x) => x[2].includes(f[3])) || ['pro'])[0];
+  const prev = tlMeals().map((t) => { const it = tlPlan(t); return it.length ? '<div class="tlpm"><b>' + tlMN(t) + '</b><div class="tlpl">' + it.map(([f, s, r]) => '<span' + (s ? ' class="s"' : '') + '>' + tlEmo(f[0], r) + ' ' + esc(tlName(f)) + '</span>').join('') + '</div></div>' : ''; }).join('');
+  return '<h3 class="tlh">ذوقك في الأكل</h3><p class="mut">المس الأكل اللي <b style="color:var(--mint)">بتحبه</b> وبس. مش لازم تختار كتير، اللي ناقص هنكمّله بأشهر الأكلات، وتقدر تغيّره بعدين مع أخصائيك.</p>'
+    + '<input class="inp tlq" type="search" data-tlq="all" placeholder="دوّر على أكلة… (مثلاً: شوفان)" aria-label="دوّر على أكلة">'
+    + secs + '<p class="tlnone mut" hidden>مالقيناش الأكلة دي. اكتبها لأخصائيك في الشات وهو يضيفها.</p>'
+    + (nv.length ? '<section class="card tlsec tlnever"><div class="mhd"><h3>في أكل مش بتاكله خالص؟</h3></div><p class="mut">حساسية أو مش بتحبه، ومش هيظهر في خطتك.</p><div class="fgrid">' + nv.map((f) => chip(f, rOf(f), 'no')).join('') + '</div></section>' : '')
+    + '<section class="card tlprev"><h3>وجباتك هتبقى كده</h3><div class="tlkey"><span><i class="k1"></i>من اختيارك</span><span><i class="k2"></i>مقترح، تقدر تغيّره</span></div>' + prev + '</section>'
+    + '<p class="tlhint ok">' + (loves ? 'اخترت ' + loves + ' أكلة' + (nos ? ' و' + nos + ' مش بتاكلها' : '') + '. الباقي هنكمّله بالأشهر.' : 'مش لازم تختار حاجة، لو دوست «التالي» هنحط الأشهر.') + '</p>';
+}
 function tlSubHtml(id) {
+  if (id === 'all') return tlTasteHtml();
   if (id === 'in') return '<h3 class="tlh">لنبنِ وجباتك، نبدأ بالفطور</h3>' + tlPlate('B', 190, 1) + '<div class="legend tlleg">' + tlSecs('B').map((r) => '<span><i class="dot" style="background:' + TL_C[r] + '"></i>' + tlRN(r) + '</span>').join('') + '</div>'
     + '<div class="banner info">' + I('sun') + '<span>الفطور الصحي يكون <b>متنوعاً بين مصادر مختلفة</b>. والأفضل أن نبدأ بمصادر <b>البروتين</b> مثل البيض أو الفول أو الجبن.</span></div>';
   const [t, g] = id.split(':'), gs = tlGs(id), ok = tlSubOk(id);
@@ -933,7 +984,7 @@ function goalLabel(i) {
 }
 function stepOk(st) {
   return vq(st).every((q) => {
-    if (q.b) { if (q.id === 'mfoods') return tlMeals().every(tlMealOk); if (q.id === 'safe') return (!oOn(q, 'dmed') || !!S.p.dmed) && (S.p.sex !== 'أنثى' || !oOn(q, 'preg') || !!S.p.preg); if (q.id === 'sex') return !!S.p.sex; if (q.id === 'name' || q.id === 'phone') return !!String(S.p[q.id] || '').trim(); if (q.id === 'age' || q.id === 'weight' || q.id === 'height') return +S.p[q.id] > 0; return true; }
+    if (q.b) { if (q.id === 'mfoods') return true;   /* 2.70 بلا حد أدنى: الناقص يُكمَّل بالأشهر عند الإرسال */ if (q.id === 'safe') return (!oOn(q, 'dmed') || !!S.p.dmed) && (S.p.sex !== 'أنثى' || !oOn(q, 'preg') || !!S.p.preg); if (q.id === 'sex') return !!S.p.sex; if (q.id === 'name' || q.id === 'phone') return !!String(S.p[q.id] || '').trim(); if (q.id === 'age' || q.id === 'weight' || q.id === 'height') return +S.p[q.id] > 0; return true; }
     return !q.req || HForms.answered(q, (S.p.cq || {})[q.id]);
   });
 }
@@ -942,7 +993,7 @@ function scrWizard() {
   mkForm(); const N = FS.length; if (S.step > N) S.step = N; const s = S.step, st = FS[s - 1];
   const body = vq(st).map((q) => q.b ? (BQ[q.id] ? BQ[q.id](q) : '') : cqHtml(q)).join('');
   const mq = vq(st).some((q) => q.id === 'mfoods') ? tlSeq() : null, sub = mq && S.tls < mq.length - 1;      // اختيار الأكلات: شاشات فرعية قبل الخطوة التالية
-  return '<div class="scr qz">' + (mq && S.tls > 0 ? head(esc(st.t), 'tls', S.tls - 1, 'الخطوة ' + s + ' من ' + N + ' • ' + (S.tls + 1) + '/' + mq.length) : head(esc(st.t), 'step', s - 1, 'الخطوة ' + s + ' من ' + N + (mq ? ' • 1/' + mq.length : '')))
+  return '<div class="scr qz">' + (mq && S.tls > 0 ? head(esc(st.t), 'tls', S.tls - 1, 'الخطوة ' + s + ' من ' + N + ' • ' + (S.tls + 1) + '/' + mq.length) : head(esc(st.t), 'step', s - 1, 'الخطوة ' + s + ' من ' + N + (mq && mq.length > 1 ? ' • 1/' + mq.length : '')))
     + '<div class="prog"><i style="width:' + Math.round(s / N * 100) + '%"></i></div>'
     + '<div class="scroll"><div class="stack">' + (ZZ_ON() ? '<div class="zzrow"><span class="zzmini">' + Zizo.svg(s === 1 ? { wave: 1 } : s === N ? { eyes: 'happy', mouth: 'laugh' } : { mouth: 'smile', prop: 'paper' }) + '</span><span class="zzs">' + (s === 1 ? 'أهلاً! أنا زيزو 🦊 خطوات قصيرة ونبدأ' : s === N ? 'آخر خطوة! بعدها يجهّز أخصائيك خطتك' : ['ممتاز، كمّل 👏', 'ماشي حلو!', 'قرّبنا 💪'][s % 3]) + '</span></div>' : '') + (() => { const w = [...new Set(vq(st).filter((q) => q.b && WHY[q.id]).map((q) => WHY[q.id]))]; return w.length ? '<p class="why" role="note">' + I('lock') + ' لماذا نسأل؟ ' + w.join(' • ') + '</p>' : ''; })() + (s === 1 && S.pre ? '<div class="banner ok">' + I('check') + '<span>عبّأ أخصائيك بعض بياناتك مسبقاً. راجعها وعدّل إن لزم.</span></div>' : '') + (s === 1 && S.req === 'changes' && S.reqMsg ? '<div class="banner warn">' + I('msg') + '<span><b>' + esc(S.dname) + ':</b> ' + esc(S.reqMsg) + '</span></div>' : '') + body + '</div></div>'
     + '<div class="foot">' + (sub ? '<button class="btn full" data-act="tls" data-v="' + (S.tls + 1) + '" ' + (tlSubOk(mq[S.tls]) ? '' : 'disabled') + '>' + (S.tls ? 'التالي' : 'لنبدأ') + '</button>' : '<button class="btn full" data-act="step" data-v="' + (s + 1) + '" ' + (stepOk(st) ? '' : 'disabled') + '>' + (s === N ? 'مراجعة' : 'التالي') + '</button>') + '</div></div>';
@@ -2962,7 +3013,8 @@ document.addEventListener('click', (e) => {
     case 'cqm': { S.p.cq = S.p.cq || {}; const a = S.p.cq[k] = Array.isArray(S.p.cq[k]) ? S.p.cq[k] : [], i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); if (i < 0 && /^x_/.test(k)) S.p.cq[k] = v === 'لا شيء' ? [v] : a.filter((x) => x !== 'لا شيء'); break; }   // 1.69 «لا شيء» يلغي غيره في أسئلة الملف المتكامل
     case 'set': S.p[k] = isNaN(+v) || k === 'sex' || k === 'gphase' ? v : +v; break;
     case 'tlmore': V.tlmore = V.tlmore || {}; V.tlmore[v] = 1; break;
-    case 'mf': { const m = tlP().mfood[k] || (S.p.mfood[k] = {}), cur = m[v], nx = cur === 'love' ? 'no' : cur === 'no' ? undefined : 'love'; if (nx) m[v] = nx; else delete m[v]; if (nx === 'love' && navigator.vibrate) try { navigator.vibrate(8); } catch (e) { } break; }
+    case 'mf': if (k === 'all') { tlSet(v, tlSt(v) === 'love' ? '' : 'love'); if (tlSt(v) === 'love' && navigator.vibrate) try { navigator.vibrate(8); } catch (e) { } break; } { const m = tlP().mfood[k] || (S.p.mfood[k] = {}), cur = m[v], nx = cur === 'love' ? 'no' : cur === 'no' ? undefined : 'love'; if (nx) m[v] = nx; else delete m[v]; if (nx === 'love' && navigator.vibrate) try { navigator.vibrate(8); } catch (e) { } break; }
+    case 'mfno': tlSet(v, tlSt(v) === 'no' ? '' : 'no'); break;
     case 'mfsug': { const m = tlP().mfood[k] || (S.p.mfood[k] = {}), need = Math.min((TL_MIN[k] || {})[v] || 0, tlFoods(k, v).length) - tlCount(k, v); tlFoods(k, v).filter((f) => !m[f[0]]).slice(0, Math.max(0, need)).forEach((f) => { m[f[0]] = 'love'; }); break; }
     case 'fq': { const f = tlP().freq; f[k] = Math.max(0, Math.min(7, f[k] + +v)); break; }
     case 'tog': { const arr = S.p[k], i = arr.indexOf(v); i < 0 ? arr.push(v) : arr.splice(i, 1); break; }
@@ -2984,7 +3036,7 @@ document.addEventListener('click', (e) => {
     case 'submit': {
       if (V.busy) return; V.busy = true; render();
       HXC.fpOf(S.ident.encPub).then((fp) => {
-        const p = JSON.parse(JSON.stringify(S.p)); ['age', 'weight', 'height', 'bf'].forEach((x) => { p[x] = +numOnly(p[x]) || 0; }); p.phone = latin(p.phone); mkForm(); p.sys = SYS; p.qa = intakeQA(); p.ws = FS.some((st) => vq(st).some((q) => q.id === 'wake')) ? 1 : 0; if (FS.some((st) => st.id === 'xprof' && vq(st).length) && !(S.prof && S.prof.at)) S.prof = { at: now(), a: {}, m: 1 };      /* 2.04: «أكمل ملفك» صار في الاستبيان */ if (SYS === 'g') p.sched = sched(); if (S.cat && S.cat.form && S.cat.form.tailor) { p.tform = 1; p.path = S.cat.path === 'tailor' ? 'tailor' : 'custom'; p.cc = tlCC(); try { p.ccRaw = localStorage.getItem(INTRO_CC) || ''; } catch (e) { } p.target = +numOnly(p.target) || 0; Object.keys(p.mfood || {}).forEach((t) => Object.keys(p.mfood[t]).forEach((n) => { if (p.mfood[t][n] === 'no') p.food[n] = 'no'; else if (!p.food[n]) p.food[n] = 'love'; })); }
+        mkForm(); if (S.p.mfood && FS.some((st) => vq(st).some((q) => q.id === 'mfoods'))) tlAutoFill(); const p = JSON.parse(JSON.stringify(S.p)); ['age', 'weight', 'height', 'bf'].forEach((x) => { p[x] = +numOnly(p[x]) || 0; }); p.phone = latin(p.phone); mkForm(); p.sys = SYS; p.qa = intakeQA(); p.ws = FS.some((st) => vq(st).some((q) => q.id === 'wake')) ? 1 : 0; if (FS.some((st) => st.id === 'xprof' && vq(st).length) && !(S.prof && S.prof.at)) S.prof = { at: now(), a: {}, m: 1 };      /* 2.04: «أكمل ملفك» صار في الاستبيان */ if (SYS === 'g') p.sched = sched(); if (S.cat && S.cat.form && S.cat.form.tailor) { p.tform = 1; p.path = S.cat.path === 'tailor' ? 'tailor' : 'custom'; p.cc = tlCC(); try { p.ccRaw = localStorage.getItem(INTRO_CC) || ''; } catch (e) { } p.target = +numOnly(p.target) || 0; Object.keys(p.mfood || {}).forEach((t) => Object.keys(p.mfood[t]).forEach((n) => { if (p.mfood[t][n] === 'no') p.food[n] = 'no'; else if (!p.food[n]) p.food[n] = 'love'; })); }
         if (!S.weights.length && p.weight) S.weights.push([now(), p.weight]);
         S.req = 'sent'; S.reqMsg = ''; S.screen = 'sent';
         return send({ t: 'intake', p, fp });
@@ -3257,6 +3309,7 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'sdNote' && V.sd != null && S.sd) { const dn = (S.sd.dn[V.sd] = S.sd.dn[V.sd] || { t: [], n: '' }); dn.n = e.target.value.slice(0, 600); }
   if (V.hf && e.target.id && e.target.id.startsWith('hf_')) V.hf.d[e.target.id.slice(3)] = e.target.value;       // ما يكتبه العميل يبقى إن أُعيد الرسم
   const t = e.target;
+  if (t.dataset.tlq === 'all') { const q = t.value.trim(); let hit = 0; document.querySelectorAll('.tlg').forEach((sec) => { let h = 0; sec.querySelectorAll('.food').forEach((b) => { b.hidden = q ? !b.textContent.includes(q) : b.classList.contains('xtra'); if (!b.hidden) h++; }); sec.hidden = !!q && !h; hit += h; const mo = sec.querySelector('.tlmo'); if (mo) mo.hidden = !!q; }); const nn = document.querySelector('.tlnone'); if (nn) nn.hidden = !q || !!hit; return; }   // 2.70 بحث في كل المجموعات
   if (t.dataset.tlq) { const q = t.value.trim(), sec = t.closest('.tlsec'); if (sec) sec.querySelectorAll('.food').forEach((b) => { b.hidden = q ? !b.textContent.includes(q) : b.classList.contains('xtra'); }); return; }   // بحث أصناف القسم بلا إعادة رسم
   if (t.dataset.qkq) { const q = t.value.trim(); if (V.qfree) V.qfree.q = q; document.querySelectorAll('.qksr').forEach((b) => { b.hidden = !!q && !b.textContent.includes(q); }); return; }   // بحث السور بلا إعادة رسم
   if (t.dataset.bind || t.dataset.cq || t.dataset.schm || t.dataset.scht) {
