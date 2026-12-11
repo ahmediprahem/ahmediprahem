@@ -18,7 +18,7 @@ Plan and phases: `docs/nc-video/PLAN.md`.
 6. **Autoplay is blocked on phones:** show "tap to join playback", then catch up. Never assume `play()` succeeded; handle the rejected promise.
 7. **Audio:** duck the video to 30% while someone talks (existing `talk` levels), restore after 1.5 s of silence. Suggest headphones once.
 8. **Marks** reuse the `hl` table with `vt` (seconds) and `tag` (`imp`, `q`, `lost`). "Lost" alert to the host only: 3 distinct people, or 30% of those present, within 30 s.
-9. **Temporary media:** uploaded files live in R2 only while the room is open. Delete on `/end`, by a DO alarm 15 min after the last person leaves, and by a 1-day bucket lifecycle rule as a safety net. Nothing else about media is kept.
+9. **Temporary media:** uploaded files live in R2 (binding `NCV`, buckets `zenha-nc-temp` / `zenha-nc-temp-preview`, keys `v/<room>/<rand>`) only while the room is open. Delete on `/end`, on replace/clear, by the DO alarm 15 min after the last person leaves (`vdel`, shared with the LiveKit minute alarm), and by the hourly Worker cron `ncSweep` (anything older than 1 day). The GitHub Cloudflare token has no R2 permission, so there is no dashboard lifecycle rule: never remove the cron. Bytes are served by `vidServe` in the Worker with Range; the DO only answers `/vidkey`. Upload cap is `NC.maxVid` (4 GB) until plans exist. Test with `NC_VID_IDLE_MS` / `NC_VID_KEEP_MS` and `scratchpad/nct/upl.js`.
 10. **The study PDF is made in the browser** (print to PDF, `kExport`), never stored on the server. Keep a local copy of marks, chat and polls before the socket closes so the PDF still works on the "session ended" screen.
 
 ## Limits and safety

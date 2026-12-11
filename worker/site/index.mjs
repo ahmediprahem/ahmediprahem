@@ -3,7 +3,7 @@
 // ثم نبحث عن البريد في قائمة الأخصائيين في قاعدة الإدارة (D1 zenha_admin مربوطة باسم ADB، للقراءة وتحديث «آخر دخول» فقط)
 // ونعيد رخصته الموقّعة بمفتاح المدير. الخادم لا يوقّع شيئاً؛ «زنها Pro» يتحقق من الرخصة بالمفتاح العام.
 // بلا Access (أو قبل ضبطه) يرد /api/lic بـ401 فيعمل الدخول القديم (اسم المستخدم وكلمة السر والكود) كما هو.
-import { ncApi, ncGuestInfo, ncHealth, ncClean } from './nc_do.mjs';
+import { ncApi, ncGuestInfo, ncHealth, ncClean, ncSweep } from './nc_do.mjs';
 export { NcRoom, NcLobby } from './nc_do.mjs';
 const json = (o, s = 200, h) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }, h || {}) });
 const now = () => Math.floor(Date.now() / 1000);
@@ -210,6 +210,7 @@ export default {
     if (url.pathname.startsWith('/api/ncg/')) { try { return await guestApi(req, env, url); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     if (url.pathname.startsWith('/api/auth/')) { try { return await authApi(req, env, url.pathname); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     return env.ASSETS.fetch(req);
-  }
+  },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(ncSweep(env).catch(() => 0)); }      // 2.71: كنس الفيديو المؤقت كل ساعة (أي ملف عدّى عليه يوم)
 };
 export const _test = { reset: () => { certs = { at: 0, keys: null }; gcerts = { at: 0, keys: null }; authInit = null; waReady = null; pfReady = null; }, setVerifier: (f) => { verifierOverride = f; }, setGoogle: (f) => { gOverride = f; } };

@@ -10,6 +10,8 @@ KI.help = '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.
 KI.lost = '<circle cx="12" cy="12" r="9"/><path d="M8.5 15.5c1-1 2.2-1.5 3.5-1.5s2.5.5 3.5 1.5M9 9.5h.01M15 9.5h.01"/>';
 KI.poll = '<path d="M5 20V11M12 20V5M19 20v-6"/>';
 KI.film = '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>';
+KI.snap = '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
+KI.rec = '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>';
 KI.youtube = '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/>';
 
 var NV = null, NV_YTQ = [], NV_TAGS = { imp: ['مهم', 'star', '#3DDC97'], q: ['سؤال', 'help', '#5CC8FF'], lost: ['مش فاهم', 'lost', '#F5B941'], note: ['ملاحظة', 'note', '#9B8CFF'] };
@@ -60,7 +62,7 @@ function nvFile(el, src, ev) {
   v.setAttribute('playsinline', ''); v.playsInline = true; v.preload = 'auto'; v.controls = false; v.src = src; el.appendChild(v);
   v.addEventListener('loadedmetadata', function () { a.ready = 1; ev.ready(); });
   v.addEventListener('playing', function () { ev.state('play'); }); v.addEventListener('pause', function () { ev.state('pause'); }); v.addEventListener('ended', function () { ev.state('end'); });
-  v.addEventListener('error', function () { ev.err('bad'); });
+  v.addEventListener('error', function () { var c = v.error && v.error.code; ev.err(c === 4 ? (/^blob:|\/nc\/test\//.test(src) ? 'bad' : 'codec') : c === 2 ? 'net' : 'bad'); });
   a.play = function () { var p = v.play(); if (p && p['catch']) p['catch'](function (e) { if (e && e.name === 'NotAllowedError') ev.blocked(); }); };
   a.pause = function () { v.pause(); };
   a.seek = function (t) { try { v.currentTime = t; } catch (e) { /* */ } };
@@ -79,14 +81,14 @@ function nvKill() { if (!NV) return; clearInterval(NV.iv); if (NV.a) NV.a.kill()
 function nvMount() {                                                    // يرسم شاشة الفيديو مرة لكل فيديو، والباقي تحديثات صغيرة
   var r = NR, view = NCX.root && NCX.root.querySelector('#ncvvideo'); if (!r || !view) return;
   var v = r.vid, key = nvKey(v);
-  if (!v) { if (NV) nvKill(); view.innerHTML = nvEmptyHtml(); return; }
+  if (!v) { if (NV) nvKill(); view.innerHTML = nvEmptyHtml(); return nvUpUi(); }
   if (NV && NV.key === key && view.querySelector('#ncvp')) return nvUi();
   nvKill(); view.innerHTML = '<div class="k-vid"><div class="k-vbox"><div class="k-vp" id="ncvp"></div><div class="k-vov" id="ncvov" hidden></div></div>'
-    + '<div class="k-vbar" id="ncvbar" dir="ltr"></div><div class="k-vpoll" id="ncvpoll"></div><div class="k-vstudy" id="ncvstudy" role="toolbar" aria-label="أدوات المذاكرة"></div><div class="k-vmk" id="ncvmk" aria-label="العلامات"></div></div>';
+    + '<div class="k-vbar" id="ncvbar" dir="ltr"></div><div class="k-vchs" id="ncvch" role="list" aria-label="فصول المحاضرة" hidden></div><div class="k-vpoll" id="ncvpoll"></div><div class="k-vstudy" id="ncvstudy" role="toolbar" aria-label="أدوات المذاكرة"></div><div class="k-vmk" id="ncvmk" aria-label="العلامات"></div></div>';
   NV = { key: key, a: null, solo: 0, blk: 0, wantAt: 0, vol: 1, duck: 0, quietAt: 0, durSent: 0, endSent: 0, err: '' };
   var ev = { ready: function () { nvTick(); nvUi(); }, state: function () { nvBarUi(); }, err: function (c) { if (!NV) return; NV.err = c; nvOv(); }, blocked: function () { nvBlocked(); } };
   var el = view.querySelector('#ncvp');
-  NV.a = v.kind === 'yt' ? nvYt(el, v.ref, ev) : nvFile(el, v.ref, ev);
+  NV.a = v.kind === 'yt' ? nvYt(el, v.ref, ev) : nvFile(el, nvSrc(v), ev); if (v.audio) view.querySelector('.k-vbox').classList.add('aud');
   NV.iv = setInterval(nvTick, 400); nvUi();
 }
 function nvTick() {
@@ -96,14 +98,15 @@ function nvTick() {
   if (NV.solo) return nvBarTime();
   var tg = nvAt(v), cur = a.time(), d = tg - cur, ad = Math.abs(d), end = v.dur && tg >= v.dur - 0.3;
   if (!v.playing || end) {
-    if (a.playing()) a.pause(); if (ad > 0.4 && !end) a.seek(tg); NV.wantAt = 0; nvBlockedOff();
+    NV.pt = 0; if (a.playing()) a.pause(); if (ad > 0.4 && !end) a.seek(tg); NV.wantAt = 0; nvBlockedOff();
     if (end && v.playing && nvCtl() && !NV.endSent) { NV.endSent = 1; ncSend({ t: 'vid', op: 'pause', pos: v.dur }); }
   } else if (!a.playing()) {
-    if (!NV.wantAt) NV.wantAt = Date.now(); if (ad > 0.4) a.seek(tg); a.rate(v.rate); a.play();
+    NV.pt = 0; if (!NV.wantAt) NV.wantAt = Date.now(); if (ad > 0.4) a.seek(tg); a.rate(v.rate); a.play();
     if (Date.now() - NV.wantAt > 2500) nvBlocked();
   } else {
-    NV.wantAt = 0; nvBlockedOff(); NV.endSent = 0;
-    if (ad > (a.fine ? 1 : 0.7)) { a.seek(tg + (a.fine ? 0.05 : 0.2)); a.rate(v.rate); }
+    NV.wantAt = 0; nvBlockedOff(); NV.endSent = 0; if (!NV.pt) NV.pt = Date.now();
+    var fresh = a.fine && Date.now() - NV.pt < 3000;                     // أول ٣ ثواني بعد ما يبدأ: يقفز على طول بدل التسريع البطيء
+    if (ad > (fresh ? 0.3 : a.fine ? 1 : 0.7)) { a.seek(tg + (a.fine ? 0.05 : 0.2)); a.rate(v.rate); if (fresh) NV.pt = 1; }
     else if (a.fine && ad > 0.25) a.rate(v.rate * (d > 0 ? 1.05 : 0.95));
     else a.rate(v.rate);
   }
@@ -117,19 +120,19 @@ function nvBlocked() { if (!NV || NV.blk) return; NV.blk = 1; nvOv(); }
 function nvBlockedOff() { if (!NV || !NV.blk) return; NV.blk = 0; nvOv(); }
 function nvOv() {                                                       // طبقة فوق الفيديو: اضغط للتشغيل / حد عنده سؤال / غلط
   var r = NR, o = NCX.root.querySelector('#ncvov'); if (!o || !NV) return; var v = r.vid || {}, h = '';
-  if (NV.err) h = '<div class="k-vmsg">' + ki('film', 28) + '<b>' + ({ embed: 'صاحب الفيديو مش سامح يتعرض بره يوتيوب', gone: 'الفيديو اتمسح أو بقى خاص', load: 'يوتيوب مش بيفتح من الشبكة دي', bad: 'الفيديو مش بيشتغل' }[NV.err] || 'الفيديو مش بيشتغل') + '</b>' + (nvCtl() ? '<button type="button" class="k-sbtn on" data-nc="nvAdd">حط فيديو تاني</button>' : '<span>المضيف هيحط فيديو تاني</span>') + '</div>';
+  if (NV.err) h = '<div class="k-vmsg">' + ki('film', 28) + '<b>' + ({ embed: 'صاحب الفيديو مش سامح يتعرض بره يوتيوب', gone: 'الفيديو اتمسح أو بقى خاص', load: 'يوتيوب مش بيفتح من الشبكة دي', bad: 'الفيديو مش بيشتغل', codec: 'جهازك مش عارف يشغّل صيغة الفيديو ده (غالباً HEVC من آيفون)', net: 'النت وقف أثناء التحميل' }[NV.err] || 'الفيديو مش بيشتغل') + '</b>' + (nvCtl() ? '<button type="button" class="k-sbtn on" data-nc="nvAdd">حط فيديو تاني</button>' : '<span>المضيف هيحط فيديو تاني</span>') + '</div>';
   else if (NV.blk) h = '<button type="button" class="k-vtap" data-nc="nvTap">' + ki('play', 30) + '<b>اضغط علشان تنضم للتشغيل</b><span>المتصفح بيستنى ضغطة منك قبل الصوت</span></button>';
   else if (!v.playing && v.hold) h = '<div class="k-vhold">' + ki('hand', 22) + '<b>' + ncEsc(ncFirst(v.hold)) + ' عنده سؤال</b>' + (nvCtl() ? '<button type="button" class="k-sbtn on" data-nc="nvPlay">كمّل</button>' : '<span>الفيديو واقف للكل</span>') + '</div>';
   o.innerHTML = h; o.hidden = !h;
 }
-function nvUi() { nvBarUi(); nvStudyUi(); nvMarksUi(); nvPollUi(); nvOv(); nvHeadUi(); }
+function nvUi() { nvBarUi(); nvStudyUi(); nvMarksUi(); nvChUi(); nvPollUi(); nvOv(); nvHeadUi(); nvUpUi(); }
 function nvBarUi() {
   var r = NR, b = NCX.root && NCX.root.querySelector('#ncvbar'); if (!b || !r || !r.vid) return; var v = r.vid, c = nvCtl(), a = NV && NV.a, on = v.playing && !(v.dur && nvAt(v) >= v.dur - 0.3);
   var dots = (v.dur ? nvMarks().map(function (h) { var t = NV_TAGS[h.tag] || NV_TAGS.note; return '<button type="button" class="k-vdot" style="left:' + Math.min(100, h.vt / v.dur * 100).toFixed(2) + '%;background:' + t[2] + '" data-nc="nvGo" data-v="' + h.vt + '" aria-label="' + t[0] + ' عند ' + nvT(h.vt) + '" title="' + ncEsc(ncFirst(h.name)) + ' • ' + t[0] + (h.txt ? ': ' + ncEsc(h.txt.slice(0, 60)) : '') + '"></button>'; }).join('') : '');
   b.innerHTML = (c ? '<button type="button" class="k-vbtn main" data-nc="' + (on ? 'nvPause' : 'nvPlay') + '" aria-label="' + (on ? 'إيقاف للكل' : 'تشغيل للكل') + '">' + ki(on ? 'pause' : 'play', 22, 2.2) + '</button>' : '')
     + '<button type="button" class="k-vbtn" data-nc="nvBack" aria-label="' + (c ? 'رجوع ١٠ ثواني للكل' : 'رجوع ١٠ ثواني ليك بس') + '" title="' + (c ? 'رجوع ١٠ ثواني للكل' : 'رجوع ١٠ ثواني ليك بس') + '">' + ki('back10', 20) + '</button>'
     + '<span class="k-vtm"><b id="ncvcur">' + nvT(a && a.ready ? a.time() : nvAt(v)) + '</b> / ' + (v.dur ? nvT(v.dur) : '–') + '</span>'
-    + '<div class="k-vtrack" id="ncvtrack" data-nc="nvSeek" role="slider" aria-label="مكان التشغيل" aria-valuemin="0" aria-valuemax="' + Math.round(v.dur || 0) + '" tabindex="0"><i id="ncvfill"></i>' + dots + '</div>'
+    + '<div class="k-vtrack" id="ncvtrack" data-nc="nvSeek" role="slider" aria-label="مكان التشغيل" aria-valuemin="0" aria-valuemax="' + Math.round(v.dur || 0) + '" tabindex="0"><i id="ncvfill"></i>' + (v.dur ? (v.ch || []).map(function (c) { return '<i class="k-vct" style="left:' + Math.min(100, c.t / v.dur * 100).toFixed(2) + '%"></i>'; }).join('') : '') + dots + '</div>'
     + (c ? '<button type="button" class="k-vbtn rate" data-nc="nvRate" aria-label="سرعة التشغيل للكل">' + ncAr(v.rate) + '×</button>' : '')
     + (!c && on ? '<button type="button" class="k-vhb" data-nc="nvHold" dir="rtl">' + ki('hand', 18) + '<span>استنى، عندي سؤال</span></button>' : '');
   nvBarTime(); nvSoloUi();
@@ -137,6 +140,7 @@ function nvBarUi() {
 function nvBarTime() {
   var r = NR, v = r && r.vid; if (!v) return; var t = nvCur(), c = NCX.root.querySelector('#ncvcur'), f = NCX.root.querySelector('#ncvfill');
   if (c) c.textContent = nvT(t); if (f) f.style.width = (v.dur ? Math.min(100, t / v.dur * 100) : 0).toFixed(2) + '%';
+  var ci = nvChAt(v, t); if (NV && NV.ci !== ci) { NV.ci = ci; nvChUi(); }
 }
 function nvSoloUi() {
   var s = NCX.root.querySelector('#ncvsolo'), w = NCX.root.querySelector('.k-vid'); if (!w) return;
@@ -145,8 +149,10 @@ function nvSoloUi() {
 }
 function nvStudyUi() {
   var r = NR, s = NCX.root && NCX.root.querySelector('#ncvstudy'); if (!s || !r) return; var c = nvCtl();
+  var v = r.vid, pic = v && v.kind === 'file' && !v.audio;
   s.innerHTML = ['imp', 'q', 'lost', 'note'].map(function (k) { var t = NV_TAGS[k]; return '<button type="button" class="k-vmb" data-nc="nvMark" data-v="' + k + '" style="--c:' + t[2] + '">' + ki(t[1], 18) + '<span>' + t[0] + '</span></button>'; }).join('')
-    + (c ? '<span class="k-vsep"></span><button type="button" class="k-vmb host" data-nc="nvPollNew">' + ki('poll', 18) + '<span>سؤال سريع</span></button><button type="button" class="k-vmb host" data-nc="nvAdd">' + ki('film', 18) + '<span>غيّر الفيديو</span></button>' : '');
+    + (pic ? '<button type="button" class="k-vmb" data-nc="nvSnap" style="--c:#7EE0D2" title="صورة من اللحظة دي على السبورة">' + ki('snap', 18) + '<span>لقطة للسبورة</span></button>' : '')
+    + (c ? '<span class="k-vsep"></span><button type="button" class="k-vmb host" data-nc="nvChap">' + ki('list', 18) + '<span>فصل هنا</span></button><button type="button" class="k-vmb host" data-nc="nvPollNew">' + ki('poll', 18) + '<span>سؤال سريع</span></button><button type="button" class="k-vmb host" data-nc="nvAdd">' + ki('film', 18) + '<span>غيّر الفيديو</span></button>' : '');
 }
 function nvMarks() { var r = NR, o = []; Object.keys(r.hls || {}).forEach(function (k) { var h = r.hls[k]; if (h.k === 'vmark') o.push(h); }); return o.sort(function (a, b) { return a.vt - b.vt || a.ts - b.ts; }); }
 function nvMarksUi() {
@@ -163,7 +169,8 @@ function nvEmptyHtml() {
 function nvAddForm() {
   return '<form class="k-vform" id="ncvform" onsubmit="return false"><label class="k-vopt on"><span class="h">' + ki('youtube', 18) + 'حط لينك يوتيوب</span><input class="k-in" id="ncvurl" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" maxlength="300"><small>الفيديو بيشتغل من يوتيوب نفسه، وإحنا مش بنخزّن حاجة. ممكن يكون «غير مدرج».</small></label>'
     + '<button type="button" class="k-pri" data-nc="nvLoad">' + ki('play', 18) + 'اعرضه للكل</button>'
-    + '<div class="k-vopt off" aria-disabled="true"><span class="h">' + ki('upload', 18) + 'ارفع فيديو مؤقت <em>قريباً</em></span><small>يتمسح لوحده بعد ما الغرفة تتقفل.</small></div></form>';
+    + '<div class="k-vopt on"><span class="h">' + ki('upload', 18) + 'ارفع فيديو مؤقت</span><small>MP4 أو WebM أو MOV أو صوت MP3/M4A، لحد ' + nvGb(NV_VMAX) + '. بيتمسح لوحده لما الغرفة تتقفل (أو بعد ربع ساعة من خروج آخر واحد).</small>'
+    + '<div class="k-vrow"><button type="button" class="k-btn" data-nc="nvFilePick">' + ki('upload', 18) + 'اختار ملف</button>' + (nvRecOk() ? '<button type="button" class="k-btn" data-nc="nvRec">' + ki('rec', 18) + 'سجّل محاضرة</button>' : '') + '</div></div></form>';
 }
 function nvHeadUi() {
   var r = NR; if (!r || !NCX.root) return; var b = NCX.root.querySelector('#nchvid'), d = NCX.root.querySelector('#ncvidb'), show = !!r.vid || nvCtl(), on = r.mode === 'video';
@@ -253,7 +260,7 @@ kSyncUi = function () { var r = NR; if (r && r.mode === 'video') return ncTopUi(
 var nvTop0 = ncTopUi;
 ncTopUi = function () { var r = NR, sb = NCX.root && NCX.root.querySelector('#ncsbar'); if (r && sb && r.mode === 'video') { ncDockOn(); kRoomAttr(); sb.innerHTML = r.vid ? '<span class="k-chip">' + ki('sync', 16) + 'الفيديو متزامن للكل' + (r.vid.title ? ' • ' + ncEsc(r.vid.title.slice(0, 50)) : '') + '</span>' : ''; return; } return nvTop0(); };
 var nvLeave0 = ncRoomLeave;
-ncRoomLeave = function (s) { nvKill(); return nvLeave0(s); };
+ncRoomLeave = function (s) { nvKill(); nvUpStop(1); nvRecStop(1); return nvLeave0(s); };
 var nvSend0 = ncSend;
 ncSend = function (o) { var r = NR; if (o && o.t === 'chat' && r && r.vid && r.mode === 'video' && !(o.ref && o.ref.vt != null)) { o.ref = o.ref || { p: 0, q: '' }; o.ref.vt = Math.round(nvCur() * 10) / 10; } return nvSend0(o); };
 var nvMsg0 = ncMsgHtml;
@@ -343,6 +350,7 @@ function nvStudyHtml(r, kind, scope) {
   var h = '<div class="k-print" dir="rtl"><h1>' + ncEsc(R.title) + '</h1><p class="m">Nutrition Coffee • ملف المذاكرة (' + (full ? 'كامل' : 'ملخص') + (scope === 'me' ? '، ملاحظاتي' : '') + ') • ' + ncEsc(now.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })) + '</p>'
     + (v ? '<p class="m">الفيديو: ' + (v.kind === 'yt' ? '<a href="' + nvYtUrl(v.ref, 0) + '">' + ncEsc(v.title || 'يوتيوب') + '</a>' : ncEsc(v.title || 'فيديو مؤقت (اتمسح بعد الجلسة)')) + (v.dur ? ' • ' + nvT(v.dur) : '') + '</p>' : '')
     + '<p class="m">الحاضرين: ' + Object.keys(P).map(ncEsc).join('، ') + '</p>' + (R.topic ? '<h2>هدف القعدة</h2><p>' + ncEsc(R.topic) + '</p>' : '');
+  if (v && v.ch && v.ch.length) h += '<h2>فصول المحاضرة</h2>' + v.ch.map(function (c) { return it('#7EE0D2', tl(c.t), ncEsc(c.title)); }).join('');
   var imp = M.filter(function (x) { return x.tag === 'imp'; }), lost = M.filter(function (x) { return x.tag === 'lost'; }), qs = M.filter(function (x) { return x.tag === 'q'; });
   var cl = []; lost.forEach(function (x) { var c = cl[cl.length - 1]; if (c && x.vt - c.a <= 30) { c.b = x.vt; c.n[x.name] = 1; } else cl.push({ a: x.vt, b: x.vt, n: (function () { var o = {}; o[x.name] = 1; return o; })() }); });
   var chat = r.chat.filter(function (c) { return !c.sys && !c.ai && mine(c.name); }), chatQ = chat.filter(function (c) { return /[?؟]/.test(c.text); });
@@ -363,4 +371,149 @@ function nvStudyHtml(r, kind, scope) {
   var PL = r.polls || []; if (PL.length) h += '<h2>الأسئلة السريعة</h2>' + PL.map(function (p) { return it('#9B8CFF', (p.vt >= 0 ? tl(p.vt) + ' • ' : '') + ncEsc(p.q) + ' • ' + ncAr(p.n) + ' جاوبوا', p.opts.map(function (o, i) { return ncEsc(o) + ': ' + ncAr(p.n ? Math.round(p.c[i] / p.n * 100) : 0) + '٪'; }).join(' • ')); }).join('');
   return h + '<p class="m">اتعمل على جهازك من غرفة «نيوترشن كوفي». الفيديو المرفوع بيتمسح بعد الجلسة. أي معلومة علاجية في الملاحظات من كلام الحاضرين، راجعها قبل ما تعتمد عليها.</p></div>';
 }
+
+// ================= 2.71 الفيديو المؤقت: رفع على أجزاء ٨ ميجا لـ R2، تشغيل بالأجزاء، لقطة للسبورة، فصول، وتسجيل محاضرة
+// الحد العالي دلوقتي ثابت (NC.maxVid في الخادم)؛ لما الباقات تتفعّل، الحد هييجي من باقة المضيف.
+var NV_VMAX = 4 * 1073741824, NV_PART = 8 * 1048576, NV_UP = null, NV_REC = null;
+var NV_ACCEPT = '.mp4,.webm,.mov,.m4a,.mp3,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/mp4,audio/x-m4a';
+function nvGb(n) { return n >= 1073741824 ? ncAr(String(Math.round(n / 107374182.4) / 10).replace(/\.0$/, '')) + ' جيجا' : ncAr(Math.max(1, Math.round(n / 1048576))) + ' ميجا'; }
+function nvSrc(v) { var r = NR; return v.ref.indexOf('vid?') === 0 ? ncBase() + '/api/nc/room/' + r.id + '/' + v.ref + (r.key ? '&k=' + r.key : '') : v.ref; }
+function nvChAt(v, t) { var L = (v && v.ch) || [], i = -1; for (var k = 0; k < L.length; k++) if (L[k].t <= t + 0.2) i = k; return i; }
+function nvChUi() {
+  var r = NR, el = NCX.root && NCX.root.querySelector('#ncvch'); if (!el || !r) return; var v = r.vid, L = (v && v.ch) || [], c = nvCtl(), cur = nvChAt(v, nvCur());
+  el.hidden = !L.length; if (NV) NV.ci = cur;
+  el.innerHTML = L.map(function (x, i) { return '<span class="k-vcp' + (i === cur ? ' on' : '') + '" role="listitem"><button type="button" data-nc="nvGo" data-v="' + x.t + '"' + (i === cur ? ' aria-current="true"' : '') + '><i>' + nvT(x.t) + '</i>' + ncEsc(x.title) + '</button>'
+    + (c ? '<button type="button" class="x" data-nc="nvChapDel" data-v="' + x.t + '" aria-label="شيل فصل ' + ncEsc(x.title) + '">' + ki('close', 12) + '</button>' : '') + '</span>'; }).join('');
+  var on = el.querySelector('.on'); if (on && on.scrollIntoView && el.scrollWidth > el.clientWidth) { try { el.scrollLeft = on.offsetLeft - 12; } catch (e) { /* */ } }
+}
+// ---------- قبل الرفع: نتأكد إن الملف بيشتغل على الجهاز ده ونعرف مدته (من غير ما نرفع حاجة)
+function nvProbe(f, cb) {
+  var aud = /^audio\//.test(f.type) || /\.(mp3|m4a)$/i.test(f.name), el = document.createElement(aud ? 'audio' : 'video'), u = URL.createObjectURL(f), done = 0, tm;
+  var fin = function (o) { if (done) return; done = 1; clearTimeout(tm); try { el.removeAttribute('src'); el.load(); } catch (e) { /* */ } URL.revokeObjectURL(u); o.audio = aud; cb(o); };
+  tm = setTimeout(function () { fin({ dur: 0, unk: 1 }); }, 9000);
+  el.preload = 'metadata'; el.muted = true;
+  el.onloadedmetadata = function () { var d = isFinite(el.duration) ? el.duration : 0; if (aud || el.videoWidth) return fin({ dur: d }); el.onloadeddata = function () { fin({ dur: d, nopic: !el.videoWidth }); }; setTimeout(function () { fin({ dur: d, nopic: !el.videoWidth }); }, 2500); };
+  el.onerror = function () { fin({ bad: 1 }); };
+  el.src = u;
+}
+function nvFileCheck(f) {
+  if (!f) return; if (!/\.(mp4|m4v|webm|mov|m4a|mp3)$/i.test(f.name) && !/^(video|audio)\//.test(f.type)) return ncToast('الصيغ المسموحة: MP4 وWebM وMOV وMP3 وM4A', 'err');
+  if (f.size > NV_VMAX) return ncToast('الملف أكبر من ' + nvGb(NV_VMAX) + '. قصّه أو صغّر جودته الأول.', 'err');
+  if (NV_UP) return ncToast('فيه فيديو بيترفع دلوقتي', 'err');
+  ncToast('بنفحص الملف…', '');
+  nvProbe(f, function (o) {
+    if (!o.bad && !o.nopic) return nvUpStart(f, o);
+    var d = kSheet('vwarn', 'الفيديو ده ممكن مايشتغلش عند الكل', '<p class="k-vnote">' + (o.bad ? 'جهازك مش عارف يشغّل الملف ده.' : 'الصوت شغال بس الصورة مش ظاهرة على جهازك.') + ' غالباً ده فيديو HEVC (H.265) من آيفون، وناس كتير على ويندوز وأندرويد مش هيشوفوه.</p><p class="k-vnote">الأضمن: حوّله MP4 (H.264) الأول، أو من الآيفون: الإعدادات ← الكاميرا ← الصيغ ← «الأكثر توافقاً».</p>',
+      '<button type="button" class="k-btn" data-x="1">إلغاء</button><button type="button" class="k-pri" id="ncvwgo">ارفعه برضه</button>');
+    d.querySelector('#ncvwgo').onclick = function () { kSheetClose(); nvUpStart(f, o); };
+  });
+}
+// ---------- الرفع: جزء ورا جزء بإعادة محاولة، وتقدم وإلغاء، ولو خرجت من الغرفة الرفع يقف والجزء الناقص يتمسح
+function nvPut(path, blob, U, onp) {
+  return new Promise(function (res, rej) { var x = new XMLHttpRequest(); U.x = x; x.open('PUT', ncBase() + '/api/nc' + path); x.withCredentials = true;
+    x.upload.onprogress = function (e) { if (e.lengthComputable && onp) onp(e.loaded / e.total); };
+    x.onload = function () { var j = {}; try { j = JSON.parse(x.responseText); } catch (e) { j = {}; } if (x.status >= 200 && x.status < 300 && j.ok !== false) res(j); else { var er = new Error(j.error || 'تعذّر رفع الفيديو (' + x.status + ')'); er.hard = x.status >= 400 && x.status < 500 && [408, 409, 429].indexOf(x.status) < 0; rej(er); } };
+    x.onerror = function () { rej(new Error('النت فصل أثناء الرفع')); }; x.onabort = function () { var e = new Error('اتلغى'); e.hard = 1; e.stop = 1; rej(e); }; x.send(blob); });
+}
+function nvUpStart(f, info) {
+  var r = NR; if (!r || NV_UP) return; if (!nvCtl()) return ncToast('المضيف أو المقدّم بس يرفع فيديو', 'err');
+  var n = Math.max(1, Math.ceil(f.size / NV_PART)), up = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), nm = String(f.name || 'فيديو').replace(/\.[a-z0-9]{2,4}$/i, '').slice(0, 120);
+  var U = NV_UP = { f: f, n: n, p: 0, x: null, stop: 0, t0: Date.now(), name: nm, room: r };
+  var q = function (k) { return '/room/' + r.id + '/vup?up=' + up + '&part=' + k + '&parts=' + n + '&size=' + f.size + '&pid=' + r.me.id + '&dur=' + Math.round((info && info.dur || 0) * 10) / 10 + '&name=' + encodeURIComponent(nm) + (r.key ? '&k=' + r.key : ''); };
+  var send = function (k, tries) {
+    if (U.stop || NR !== r) { var e0 = new Error('اتلغى'); e0.stop = 1; return Promise.reject(e0); }
+    var blob = f.slice(k * NV_PART, Math.min(f.size, (k + 1) * NV_PART));
+    return nvPut(q(k), blob, U, function (p) { U.p = (k * NV_PART + p * blob.size) / f.size; nvUpUi(); })
+      .then(function (j) { U.p = Math.min(f.size, (k + 1) * NV_PART) / f.size; return k + 1 < n ? send(k + 1, 0) : j; }, function (e) { if (!U.stop && !e.hard && tries < 4) return new Promise(function (ok) { setTimeout(ok, 1500 * (tries + 1)); }).then(function () { return send(k, tries + 1); }); throw e; });
+  };
+  window.addEventListener('beforeunload', nvUnload); if (r.mode !== 'video') { if (kMob()) r.kv = 'book'; ncSetMode('video'); }
+  nvUpUi();
+  send(0, 0).then(function () { NV_UP = null; window.removeEventListener('beforeunload', nvUnload); nvUpUi(); ncToast('الفيديو اترفع واتعرض للكل', 'ok'); },
+    function (e) { var stop = U.stop || e.stop; NV_UP = null; window.removeEventListener('beforeunload', nvUnload); nvUpUi(); if (NR === r) ncApi('DELETE', '/room/' + r.id + '/vup?pid=' + r.me.id + (r.key ? '&k=' + r.key : '')).catch(function () { /* */ }); if (!stop) ncToast(e.message || 'تعذّر رفع الفيديو', 'err'); });
+}
+function nvUnload(e) { if (NV_UP || NV_REC) { e.preventDefault(); e.returnValue = ''; return ''; } }
+function nvUpStop(quiet) { var U = NV_UP; if (!U) return; U.stop = 1; try { if (U.x) U.x.abort(); } catch (e) { /* */ } if (quiet) { NV_UP = null; window.removeEventListener('beforeunload', nvUnload); } }
+function nvUpUi() {
+  var view = NCX.root && NCX.root.querySelector('#ncvvideo'); if (!view) return; var el = view.querySelector('#ncvup'), U = NV_UP;
+  if (!U) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'ncvup'; el.className = 'k-vup'; el.setAttribute('role', 'status'); view.insertBefore(el, view.firstChild); }
+  var pc = Math.max(0, Math.min(1, U.p)), sec = (Date.now() - U.t0) / 1000, left = pc > 0.02 && sec > 4 ? sec * (1 - pc) / pc : 0;
+  el.innerHTML = '<div class="t">' + ki('upload', 18) + '<b dir="auto">' + ncEsc(U.name) + '</b><span>' + ncAr(Math.floor(pc * 100)) + '٪ من ' + nvGb(U.f.size) + (left ? ' • فاضل ' + (left > 90 ? ncAr(Math.ceil(left / 60)) + ' دقيقة' : ncAr(Math.ceil(left)) + ' ثانية') : '') + '</span><button type="button" class="k-sbtn" data-nc="nvUpCancel">إلغاء</button></div><div class="k-vupb"><i style="width:' + (pc * 100).toFixed(1) + '%"></i></div><small>سيب الصفحة دي مفتوحة لحد ما الرفع يخلص. الفيديو هيظهر للكل لوحده.</small>';
+}
+// ---------- لقطة من الفيديو المرفوع ⇐ صورة على السبورة (يوتيوب مابيسمحش)
+function nvSnapGo() {
+  var r = NR, a = NV && NV.a, v = a && a.v; if (!v || !v.videoWidth) return ncToast('اللقطة للفيديو المرفوع بس، بعد ما يبدأ يظهر', 'err');
+  var t = a.time(), m = 1000, q = 0.82, out = '';
+  try { for (var i = 0; i < 6; i++) { var sc = Math.min(1, m / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * sc); c.height = Math.round(v.videoHeight * sc); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length < 76000) break; m *= 0.78; q = Math.max(0.5, q - 0.07); } }
+  catch (e) { return ncToast('تعذّر أخد لقطة من الفيديو ده', 'err'); }
+  if (out.length >= 76000) return ncToast('اللقطة كبيرة قوي', 'err');
+  var y = 0, els = r.els || {}; Object.keys(els).forEach(function (k) { var e = els[k]; if (e && isFinite(e.y)) y = Math.max(y, e.y + (isFinite(e.h) ? e.h : 0)); });
+  var ww = 520, hh = Math.round(ww * v.videoHeight / v.videoWidth), id = ncBid(), el = { id: id, k: 'img', z: Date.now(), x: 40, y: y + 48, w: ww, h: hh, src: out };
+  r.els[id] = el; ncSend({ t: 'el', ops: [{ op: 'put', id: id, v: el }] });
+  if (typeof NBD !== 'undefined' && NBD) NBD.dirty = 1;
+  ncToast('اللقطة (' + nvT(t) + ') اتحطت على السبورة', 'ok', ['افتح السبورة', function () { if (kMob()) kKv('board'); else NCA.mode('board'); }]);
+}
+// ---------- تسجيل محاضرة (الشاشة والصوت، أو الكاميرا) ⇐ تنزل على جهازك أو تترفع مؤقت للكل
+function nvRecOk() { var md = navigator.mediaDevices; return !!(window.MediaRecorder && md && (md.getDisplayMedia || md.getUserMedia)); }
+function nvRecMime() { var L = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']; for (var i = 0; i < L.length; i++) { try { if (MediaRecorder.isTypeSupported(L[i])) return L[i]; } catch (e) { /* */ } } return ''; }
+function nvRecGo(kind) {
+  var md = navigator.mediaDevices, scr = kind === 'scr', got = [];
+  var src = scr ? md.getDisplayMedia({ video: { frameRate: 15 }, audio: true }) : md.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+  src.then(function (S) { got.push(S);
+    var mic = scr ? md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })['catch'](function () { return null; }) : Promise.resolve(null);
+    return mic.then(function (M) {
+      if (M) got.push(M); var vt = S.getVideoTracks()[0], aus = [S].concat(M ? [M] : []).filter(function (x) { return x.getAudioTracks().length; }), ac = null, tracks = [vt];
+      if (aus.length > 1) { var AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); var dst = ac.createMediaStreamDestination(); aus.forEach(function (x) { ac.createMediaStreamSource(x).connect(dst); }); tracks = tracks.concat(dst.stream.getAudioTracks()); }
+      else if (aus.length) tracks = tracks.concat(aus[0].getAudioTracks());
+      var mime = nvRecMime(), rec = new MediaRecorder(new MediaStream(tracks), mime ? { mimeType: mime, videoBitsPerSecond: scr ? 1500000 : 2000000 } : undefined);
+      var R = NV_REC = { rec: rec, parts: [], size: 0, t0: Date.now(), got: got, ac: ac, mime: rec.mimeType || mime || 'video/webm', iv: 0 };
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) { R.parts.push(e.data); R.size += e.data.size; if (R.size > NV_VMAX - NV_PART) nvRecStop(); } };
+      rec.onstop = function () { nvRecDone(R); };
+      vt.addEventListener('ended', function () { nvRecStop(); });
+      rec.start(1000); R.iv = setInterval(nvRecUi, 1000); nvRecUi(); kSheetClose(); window.addEventListener('beforeunload', nvUnload);
+    });
+  })['catch'](function (e) { got.forEach(function (x) { x.getTracks().forEach(function (t) { t.stop(); }); }); if (!(e && e.name === 'NotAllowedError')) ncToast('تعذّر بدء التسجيل' + (e && e.name === 'NotFoundError' ? ': مفيش ' + (scr ? 'مايك' : 'كاميرا') : ''), 'err'); });
+}
+function nvRecStop(quiet) {
+  var R = NV_REC; if (!R) return; if (quiet) R.quiet = 1; clearInterval(R.iv);
+  try { if (R.rec.state !== 'inactive') R.rec.stop(); else nvRecDone(R); } catch (e) { nvRecDone(R); }
+}
+function nvRecDone(R) {
+  if (R.done) return; R.done = 1; NV_REC = null; window.removeEventListener('beforeunload', nvUnload); nvRecUi();
+  R.got.forEach(function (x) { x.getTracks().forEach(function (t) { t.stop(); }); }); try { if (R.ac) R.ac.close(); } catch (e) { /* */ }
+  if (R.quiet || !R.size) return;
+  var mp4 = /mp4/.test(R.mime), dur = (Date.now() - R.t0) / 1000, d = new Date(), nm = 'محاضرة ' + d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + ' ' + d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
+  var f; try { f = new File(R.parts, nm + (mp4 ? '.mp4' : '.webm'), { type: mp4 ? 'video/mp4' : 'video/webm' }); } catch (e) { f = new Blob(R.parts, { type: mp4 ? 'video/mp4' : 'video/webm' }); f.name = nm + (mp4 ? '.mp4' : '.webm'); }
+  var u = URL.createObjectURL(f);
+  var s = kSheet('vrecd', 'التسجيل جاهز', '<p class="k-vnote">مدته <bdi>' + nvT(dur) + '</bdi>، وحجمه ' + nvGb(f.size) + '</p><p class="k-vnote">نزّله على جهازك علشان يفضل معاك. ولو عايز الكل يتفرج عليه دلوقتي، ارفعه مؤقت (بيتمسح بعد الغرفة).</p>',
+    '<a class="k-btn" href="' + u + '" download="' + ncEsc(f.name) + '">' + ki('download', 18) + 'نزّله على جهازك</a>' + (NR && nvCtl() ? '<button type="button" class="k-pri" id="ncvrup">' + ki('upload', 18) + 'اعرضه للكل</button>' : ''));
+  var b = s.querySelector('#ncvrup'); if (b) b.onclick = function () { kSheetClose(); nvUpStart(f, { dur: dur }); };
+}
+function nvRecUi() {
+  var root = NCX.root; if (!root) return; var el = root.querySelector('#ncvrec'), R = NV_REC;
+  if (!R) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'ncvrec'; el.className = 'k-vrec'; el.setAttribute('role', 'status'); root.appendChild(el); }
+  el.innerHTML = '<i></i><b>بتسجّل</b><span><bdi>' + nvT((Date.now() - R.t0) / 1000) + '</bdi>، ' + nvGb(R.size) + '</span><button type="button" class="k-sbtn on" data-nc="nvRecEnd">وقّف</button>';
+}
+Object.assign(NCA, {
+  nvFilePick: function () { var i = document.createElement('input'); i.type = 'file'; i.accept = NV_ACCEPT; i.onchange = function () { kSheetClose(); nvFileCheck(i.files[0]); }; i.click(); },
+  nvUpCancel: function () { nvUpStop(); },
+  nvSnap: function () { nvSnapGo(); },
+  nvChap: function () {
+    var r = NR; if (!r.vid || !nvCtl()) return; var t = Math.round(nvCur() * 10) / 10;
+    var d = kSheet('vchap', 'فصل جديد عند ' + nvT(t), '<label class="k-sr" for="ncvct">عنوان الفصل</label><input class="k-in" id="ncvct" maxlength="80" dir="auto" placeholder="مثلاً: احتياجات البروتين">', '<button type="button" class="k-pri" id="ncvctgo">احفظ</button>');
+    var i = d.querySelector('#ncvct'), go = function () { var ti = i.value.trim(); if (!ti) { i.focus(); return; } ncSend({ t: 'vid', op: 'chap', at: t, title: ti }); kSheetClose(); };
+    d.querySelector('#ncvctgo').onclick = go; i.onkeydown = function (e) { if (e.key === 'Enter') go(); }; setTimeout(function () { i.focus(); }, 60);
+  },
+  nvChapDel: function (v) { ncSend({ t: 'vid', op: 'chap', at: +v, del: 1 }); },
+  nvRec: function () {
+    if (NV_REC) return; var md = navigator.mediaDevices, scr = !!(md && md.getDisplayMedia) && !kMob();
+    var d = kSheet('vrec', 'سجّل محاضرة', '<p class="k-vnote">التسجيل بيفضل على جهازك لحد ما توقّفه. بعدها تنزّله أو تعرضه للكل مؤقت.</p><div class="k-vch' + (scr ? ' two' : '') + '">'
+      + (scr ? '<button type="button" data-nc="nvRecK" data-v="scr"><b>' + ki('page', 18) + ' الشاشة والصوت</b><span>شرايح أو أي شاشة، ومعاها صوتك</span></button>' : '')
+      + '<button type="button" data-nc="nvRecK" data-v="cam"><b>' + ki('users', 18) + ' الكاميرا والصوت</b><span>إنت بتشرح قدام الكاميرا</span></button></div>');
+    return d;
+  },
+  nvRecK: function (v) { nvRecGo(v); },
+  nvRecEnd: function () { nvRecStop(); }
+});
 window.ncVidT = { send: function (o) { return ncSend(o); }, act: NCA, nv: function () { return NV; }, at: function (v) { return nvAt(v); }, seekAll: function (t) { nvSeekAll(t); }, study: function (k, s, last) { return nvStudyHtml(last ? NV_LAST : NR, k, s); }, print: function (h) { nvPrint(h); }, kv: function (v) { kKv(v); }, close: function () { kSheetClose(); } };      // لاختبارات الجودة زي ncDebug
