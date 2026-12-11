@@ -10,9 +10,9 @@ function g153Grip() { return '<span class="g5grip" aria-hidden="true"><i></i><i>
 function g153Lines(c, q, row, picks, cx) {
   var out = [], mt = 0, gm = -1; [2, 3, 4, 5].forEach(function (g) { var v = +row[g] || 0; mt += v; if (v > 0 && (gm < 0 || v > (+row[gm] || 0))) gm = g; });
   E.EQV_ORDER.forEach(function (gi) {
-    var e = row[gi]; if (gi >= 2 && gi <= 5) { if (gi !== gm) return; e = mt; } if (!e) return;
+    var e = row[gi]; if (!e) return;
     var cands = E.eqvCands(ec(c), gi, q.type, D, cx, e), key = q.i + '_' + gi, cur5 = picks[key] || '', f0 = cands.filter(function (f) { return f.n === cur5; })[0] || cands[0];
-    out.push({ gi: gi, e: e, key: key, html: '<span class="eqgi">' + genGi(gi) + '</span><div class="eqlt"><b>' + (f0 ? esc(E.lineText(f0, e, c.alias)) : 'لا صنف مناسب') + '</b><small>' + e + ' ' + esc(gi >= 2 && gi <= 5 ? 'لحوم' : D.groups[gi]) + '</small></div><select data-gp="' + key + '" aria-label="صنف ' + esc(D.groups[gi]) + '"><option value="">تلقائي (يتنوّع يومياً)</option>' + cands.slice(0, 40).map(function (f) { return '<option' + (f.n === cur5 ? ' selected' : '') + '>' + esc(f.n) + '</option>'; }).join('') + (typeof flxBuilderOpts === 'function' ? flxBuilderOpts(c, q.i, gi, e) : '') + '</select>' });
+    out.push({ gi: gi, e: e, key: key, html: '<span class="eqgi">' + genGi(gi) + '</span><div class="eqlt"><b>' + (f0 ? esc(E.lineText(f0, e, c.alias)) : 'لا صنف مناسب') + '</b><small>' + e + ' ' + esc(D.groups[gi]) + '</small></div><select data-gp="' + key + '" aria-label="صنف ' + esc(D.groups[gi]) + '"><option value="">تلقائي (يتنوّع يومياً)</option>' + cands.slice(0, 40).map(function (f) { return '<option' + (f.n === cur5 ? ' selected' : '') + '>' + esc(f.n) + '</option>'; }).join('') + (typeof flxBuilderOpts === 'function' ? flxBuilderOpts(c, q.i, gi, e) : '') + '</select>' });
   });
   return out;
 }

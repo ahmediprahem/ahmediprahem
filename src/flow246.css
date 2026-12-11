@@ -1,0 +1,64 @@
+/* ================= 2.47 مسار «ولّد خطة» بلا تكرار — شريط أهداف واحد، وزر توليد رئيسي واحد، ووجبة جاهزة بزر واحد */
+.f246steps{grid-template-columns:repeat(5,minmax(0,1fr))}
+.f246bar{position:sticky;top:8px;z-index:6;display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;margin:0 0 14px;padding:8px;border:1px solid var(--g5-line,#E3EAEA);border-radius:14px;background:var(--g5-card,#fff);box-shadow:0 4px 14px rgba(16,45,59,.06)}
+.f246l{font-size:12px;color:var(--g5-mut,#62747C);align-self:center;padding:0 4px;line-height:1.5}
+.f246l .link{font-size:12px;padding:0}
+.f246c{position:relative;display:grid;gap:2px;padding:6px 10px 9px;border-radius:10px;background:var(--g5-soft,#F4F8F8);overflow:hidden;min-width:0}
+.f246c small{font-size:12px;color:var(--g5-mut,#62747C)}
+.f246c b{font-size:16px;white-space:nowrap}.f246c b span{font-size:12px;font-weight:500;color:var(--g5-mut,#62747C)}
+.f246c i{position:absolute;inset-inline-start:0;bottom:0;height:3px;width:var(--w);background:#13897A}
+.f246c.st-warn i{background:#D99A1E}.f246c.st-block i{background:#C8463B}
+.f246c.st-warn b::after{content:" ⚠";font-size:12px}.f246c.st-block b::after{content:" ⛔";font-size:12px}
+@media (max-width:640px){.f246bar{grid-template-columns:repeat(4,minmax(0,1fr));top:4px;padding:6px;gap:6px}.f246l{display:none}.f246c{padding:5px 6px 8px}.f246c b{font-size:14px}.f246c b span{display:block;font-size:11px}}
+.f246eta{margin-top:10px}
+.f246diet{margin:6px 0 10px}
+.f246fast{display:block;margin-top:6px;color:var(--g5-mut,#62747C)}
+.f246sep{height:1px;background:var(--g5-line,#E3EAEA);margin:18px 0 6px}
+.f246act{position:sticky;top:96px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:6px 0 14px;padding:10px 12px;border-radius:14px;background:#EAF6F3;border:1px solid #CBE8E1}
+.f246act small{color:var(--g5-mut,#62747C)}.f246ok{color:#13897A;font-weight:700}
+@media (max-width:640px){.f246act{position:static}}
+.f246add{position:relative;display:inline-block}
+.f246add>summary{list-style:none;cursor:pointer;font-size:12px;padding:4px 10px;border-radius:999px;border:1px dashed var(--g5-line,#CFDCDC);color:#13897A;white-space:nowrap}
+.f246add>summary::-webkit-details-marker{display:none}
+.f246add[open]>summary{background:#EAF6F3}
+.f246add>span{display:grid;gap:4px;margin-top:6px}
+.f246alt{margin-top:14px}
+.gensend.gen-st-none{border-color:var(--g5-line,#E3EAEA)}
+body:has(.gentab) #navfab{display:none!important}
+html[data-dw="dark"] .f246bar,html[data-dw="dark"] .f246act{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+html[data-dw="dark"] .f246c{background:rgba(255,255,255,.04)}
+.gensetup .f246diet .dxsrow>label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.f246stale{color:#9A6400;font-weight:700}.f246when{display:block;margin-top:4px}
+.f246blk{border-top:1px solid var(--line,#e5e7eb);padding-top:10px;margin-top:12px}.f246blk>h4{margin:0 0 8px;font-size:1.02rem}.f246blk>h4 small{font-weight:400;opacity:.75}
+.f246need .eqbig{margin:10px 0 4px}.f246need .f246mx input.n{width:4.2em}.f246need .gring{margin:6px auto 10px}
+.f246gk{display:none}
+@media(max-width:640px){.f246mx th:nth-child(5),.f246mx td:nth-child(5){display:none}.f246gk{display:block;opacity:.75;font-size:.78rem;white-space:nowrap}.f246need .f246mx td,.f246need .f246mx th{padding:6px 4px}}
+/* 2.47 — مراجعة بصرية (visual-design-mastery): الألوان والخطوط نفسها؛ تسلسل أوضح ومساحات وتفاصيل */
+/* شريط الأهداف: الرقم هو البطل، الهدف ثانوي، ومسار تقدّم رفيع */
+.f246c{background:var(--g5-card,#fff);border:1px solid var(--g5-line,#E3EAEA);padding:7px 12px 12px}
+.f246c b{font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:0}
+.f246c::after{content:"";position:absolute;inset-inline:12px;bottom:5px;height:3px;border-radius:3px;background:var(--g5-soft,#EEF3F3)}
+.f246c i{inset-inline-start:12px;bottom:5px;border-radius:3px;width:calc((100% - 24px) * var(--wn,1));z-index:1}
+/* ①: نقطة تركيز واحدة (السعرات)، ملاحظات مضغوطة، والحلقة بجانب الجدول */
+.f246kpi{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:14px 0 8px;padding:12px 16px;border-radius:14px;background:var(--g5-soft,#F4F8F8)}
+.f246kpi .eqbig{margin:0}.f246kpi .tgx{flex:1 1 320px;margin:0;color:var(--g5-mut,#62747C)}
+.f246notes{display:grid;gap:6px;margin:0 0 10px}.f246notes>*{margin:0!important;padding:7px 12px!important;font-size:13px}
+.f246when{color:var(--g5-mut,#62747C);line-height:1.6}.f246ref{font-style:normal;text-decoration:underline dotted;cursor:help;margin-inline-start:4px}
+.f246need .gring-l{display:none}.f246need .gring{margin:0;justify-content:center}
+.f246mxw{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;align-items:center}
+@media (max-width:760px){.f246mxw{grid-template-columns:1fr;gap:10px}}
+.f246dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:8px;vertical-align:middle}
+.f246r-choPct .f246dot{background:var(--g-cb)}.f246r-proPct .f246dot{background:var(--g-pr)}.f246r-fatPct .f246dot{background:var(--g-ft)}
+.f246mx td,.f246mx th{font-variant-numeric:tabular-nums}
+/* ③: الصفوف الصفرية ثانوية بصرياً */
+.f246q tr[data-g]:has(input[data-gc][value="0"])>td{color:var(--g5-mut,#62747C)}
+.f246q tr[data-g]:has(input[data-gc][value="0"]) .ggi{opacity:.45}
+/* ⑤: بطاقات الجودة محايدة إلا ما يحتاج نظراً؛ أيام المطابقة شرائح في سطر */
+body:has(.f246steps) .genqual .gq.st-ok{border-color:var(--g5-line,#E3EAEA)}
+body:has(.f246steps) .gensend>ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:4px 0 12px}
+body:has(.f246steps) .gensend>ul>li{padding:4px 10px;border-radius:999px;font-size:13px;background:var(--g5-soft,#F4F8F8);border:1px solid var(--g5-line,#E3EAEA)}
+body:has(.f246steps) .gensend>ul>li.st-warn{background:#FFF7E6;border-color:#F1D39A}
+body:has(.f246steps) .gensend>ul>li.st-block{background:#FDEDEC;border-color:#F0B8B3}
+html[data-dw="dark"] .f246c,html[data-dw="dark"] .f246kpi{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+html[data-dw="dark"] body:has(.f246steps) .gensend>ul>li{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+.f246c small.a175act{font-size:11.5px;font-weight:600;margin-top:-1px}

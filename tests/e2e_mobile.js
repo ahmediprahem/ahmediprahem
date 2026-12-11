@@ -7,7 +7,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p); await p.waitForSelector('#tabbar');
   assert.strictEqual(await p.locator('.bakrem').count(), 0, 'لا تذكير قبل أول عميل');
   await p.evaluate(() => DPApp.A.new('ex')); await p.waitForSelector('[data-f="name"]'); await p.fill('[data-f="name"]', 'منى'); await p.selectOption('[data-f="sex"]', 'ذكر').catch(() => { }); await p.fill('[data-f="weight"]', '80'); await p.fill('[data-f="height"]', '160'); await p.fill('[data-f="age"]', '30');
-  await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 3 }); await p.waitForTimeout(150);
+  await require('./need48_helper')(p, 'goal', 2); await require('./need48_helper')(p, 'activity', 3); await p.waitForTimeout(150);
   const tabs = await p.evaluate(() => [...document.querySelectorAll('main .tabs.ctabs > button.on')].map((x) => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }));
   assert(tabs.length === 1 && tabs.every(Boolean), JSON.stringify(tabs)); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'تمرير أفقي');
   ok('تبويبات العميل السبعة (ومنها «الحضور» و«الملف الطبي» و«المواعيد»، و«زنها» الظاهر دائماً منذ 0.60) ظاهرة كلها على شاشة الجوال بلا سحب، ولا تمرير أفقي');
@@ -35,7 +35,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   ok('تذكير النسخة الاحتياطية في الرئيسية بعد أول عميل: «نسخة احتياطية الآن» تنزّلها ويختفي التذكير 7 أيام، و«ذكّرني بعد 3 أيام»');
   // 0.60: على 1440 الزر العائم لا يغطي «اختر هذه الخطة» (المحتوى يأخذ مسافة سفلية بقدره)
   const w = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); w.on('pageerror', (e) => errs.push(String(e))); await w.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(w);
-  await w.evaluate(() => DPApp.A.new('ex')); await w.fill('[data-f="name"]', 'سارة'); await w.selectOption('[data-f="sex"]', 'ذكر').catch(() => { }); await w.fill('[data-f="age"]', '30'); await w.fill('[data-f="weight"]', '80'); await w.fill('[data-f="height"]', '165'); await w.selectOption('[data-f="goal"]', { index: 2 }); await w.selectOption('[data-f="activity"]', { index: 3 }); await w.press('[data-f="height"]', 'Tab');
+  await w.evaluate(() => DPApp.A.new('ex')); await w.fill('[data-f="name"]', 'سارة'); await w.selectOption('[data-f="sex"]', 'ذكر').catch(() => { }); await w.fill('[data-f="age"]', '30'); await w.fill('[data-f="weight"]', '80'); await w.fill('[data-f="height"]', '165'); await require('./need48_helper')(w, 'goal', 2); await require('./need48_helper')(w, 'activity', 3); await w.press('[data-f="height"]', 'Tab');
   await w.evaluate(() => DPApp.A.genBank()); await w.waitForSelector('.rdbank [data-a="rdApprove"]', { timeout: 20000 }); await w.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await w.waitForTimeout(200);
   const hid = await w.evaluate(() => { const f = document.getElementById('dtfab').getBoundingClientRect(); return [...document.querySelectorAll('[data-a="rdApprove"]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.left < f.right && f.left < r.right && r.top < f.bottom && f.top < r.bottom; }).length; });
   assert.strictEqual(hid, 0, 'الزر العائم يغطي «اختر هذه الخطة»'); ok('على 1440 بعد التمرير لآخر «اختر خطة جاهزة»: الزر العائم لا يغطي أي «اختر هذه الخطة»');

@@ -56,7 +56,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, SH = process.env.S
   assert.deepStrictEqual(Object.keys(me.pub).sort(), ['bio', 'cln', 'gov', 'md', 'so', 'sp', 'tt', 'wa']); assert.strictEqual(me.pub.wa, '+201001234567');
   ok('الحفظ: خطأ الخادم يرجّعك للخطوة الناقصة، وبعدها الملف يتبعت (من غير الشهادة نفسها) ويتحفظ، والتخصص والنبذة في «ملفي»، واللي بيوصل العميل من غير الجنس والجنسية والعدد');
   // ===== 6) إعادة التحميل: مش بتظهر تاني، و«بيانات ملفي» بتفتحها متعبّية
-  await P.reload(); await P.waitForSelector('#ep'); await P.fill('#ep', 'MyDevice#2026'); await P.click('#ebtn'); await P.waitForSelector('aside .sidebtn', { state: 'attached' }); await P.waitForTimeout(400);
+  await P.reload(); await P.waitForSelector('aside .sidebtn', { state: 'attached' }); await P.waitForTimeout(400);
   assert.strictEqual(await P.locator('#onb').count(), 0, 'مرة واحدة بس');
   await P.evaluate(() => DPApp.A.meOpen()); await P.click('[data-a="onbEdit"]'); await P.waitForSelector('#onb'); assert.strictEqual(await P.inputValue('#onb_tx'), 'استشاري'); assert.strictEqual(await P.inputValue('#onb_ph'), '1001234567');
   ok('بتظهر مرة واحدة بس، ومن «ملفي» ← «بيانات ملفي» بتتفتح بكل البيانات للتعديل');

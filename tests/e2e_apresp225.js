@@ -1,13 +1,13 @@
 // 2.25 (طلب المالك): العميل يبلّغ أخصائيه بالموعد — «هحضر» أو «عايز أأجّل» (سبب جاهز أو مكتوب + ميعاد مقترح) أو «مش هقدر أحضر» (اعتذار بسبب)،
 // ويوصل «زنها Pro»: شارة على الموعد بالسبب، وفي الجرس و«من يحتاج اهتمامك»، ونغمة زنها، وإشعار المتصفح لو الصفحة في الخلفية.
-const assert = require('assert'), linked = require('./hx_link_helper');
+const W = require('./wdg_helper'), assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const { d, m, hxCheck, cPoll, C, close } = await linked('apresp225', errs);
   const tmrDow = new Date(Date.now() + 864e5).getDay(), in3 = await m.evaluate(() => { const x = new Date(Date.now() + 3 * 864e5); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); });
   await d.evaluate(() => DPApp.A.tab('appt')); await d.waitForSelector('.wkweekly'); await d.selectOption('#ww_d', String(tmrDow)); await d.fill('#ww_t', '18:30'); await d.click('[data-a="wkWeekly"]');
   await d.waitForSelector('.toast:has-text("مواعيد المتابعة الأسبوعية")'); await d.waitForTimeout(500); await cPoll();
-  const home = async () => { await m.click('[data-act="tab"][data-v="plan"]'); await m.click('[data-act="tab"][data-v="today"]'); await m.waitForSelector('.apc'); };
+  const home = async () => { await W.closeSheet(m); await m.click('[data-act="tab"][data-v="plan"]'); await W.waitAll(m); await m.waitForSelector('.apc'); };
   await home(); const btns = await m.$$eval('.apc .aprow .btn', (b) => b.map((x) => x.textContent.trim())); assert.deepStrictEqual(btns.map((t) => t.replace(/^[⏳✕]\s*/, '').trim()), ['هحضر', 'عايز أأجّل', 'مش هقدر أحضر'], JSON.stringify(btns));
   const hint = await m.evaluate(() => { const e = document.querySelector('.apc .apnot'); return e ? e.parentElement.querySelector('.notif').textContent : ''; });
   if (await m.evaluate(() => Notification.permission !== 'granted')) assert(/عشان يوصلك تذكير الموعد/.test(await m.textContent('.apc')) && /تفعيل الإشعارات|آيفون|محظورة/.test(hint), 'مفيش تنبيه إن الإشعارات مقفولة: ' + hint);
@@ -18,7 +18,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await m.click('.apc [data-act="apAsk"][data-k="chg"]'); await m.waitForSelector('.apwhy'); await m.click('[data-act="apSend"]'); await m.waitForSelector('.toast:has-text("اختار سبب")');
   await m.click('[data-act="apWhy"][data-v="ظرف صحي"]'); await m.fill('#aprN', 'عندي دور برد'); await m.click('[data-act="apWhy"][data-v="ظرف صحي"]'); await m.click('[data-act="apWhy"][data-v="ظرف صحي"]');
   assert.strictEqual(await m.inputValue('#aprN'), 'عندي دور برد', 'النص اتمسح مع اختيار السبب');
-  await m.fill('#aprD', in3); await m.fill('#aprT', '17:00'); assert.strictEqual(await m.inputValue('#aprN'), 'عندي دور برد', 'النص اتمسح مع الوقت'); await m.click('[data-act="apSend"]'); await m.waitForSelector('.apc .banner.warn');
+  await m.fill('#aprD', in3); await m.fill('#aprT', '17:00'); assert.strictEqual(await m.inputValue('#aprN'), 'عندي دور برد', 'النص اتمسح مع الوقت'); await m.click('[data-act="apSend"]'); await W.waitAll(m); await m.waitForSelector('.apc .banner.warn');
   const cb = await m.textContent('.apc .apst'); assert(/طلبت تأجيل الموعد: ظرف صحي — عندي دور برد/.test(cb) && /5:00 م/.test(cb), cb);
   ok('«عايز أأجّل»: لازم سبب (جاهز بلمسة أو مكتوب)، وميعاد مقترح اختياري؛ والبطاقة تقول «طلبت تأجيل الموعد: ظرف صحي — عندي دور برد • اقترحت …»');
   await cPoll(); await d.evaluate(() => DPApp.A.tab('hx')); await hxCheck(); await d.waitForTimeout(400); let c = await C(); let a = c.appts.find((x) => x.conf);
@@ -29,7 +29,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   ok('«زنها Pro»: نغمة زنها + إشعار المتصفح (الصفحة في الخلفية) + في الجرس «يطلب تأجيل موعد … : ظرف صحي — عندي دور برد • يقترح …» + شارة على الموعد');
   // غيّرت رأيي ← اعتذار بسبب مكتوب
   await home(); await m.click('.apc [data-act="apUndo"]'); await m.waitForSelector('.apc .aprow'); await m.click('.apc [data-act="apAsk"][data-k="no"]'); await m.waitForSelector('#aprN');
-  assert.strictEqual(await m.$('#aprD'), null, 'الاعتذار مالوش ميعاد مقترح'); await m.fill('#aprN', 'مسافر الأسبوع ده'); await m.click('[data-act="apSend"]'); await m.waitForSelector('.apc .banner.err');
+  assert.strictEqual(await m.$('#aprD'), null, 'الاعتذار مالوش ميعاد مقترح'); await m.fill('#aprN', 'مسافر الأسبوع ده'); await m.click('[data-act="apSend"]'); await W.waitAll(m); await m.waitForSelector('.apc .banner.err');
   assert(/اعتذرت عن الموعد: مسافر الأسبوع ده/.test(await m.textContent('.apc .apst')));
   await cPoll(); await d.evaluate(() => DPApp.A.tab('hx')); await hxCheck(); await d.waitForTimeout(400); c = await C(); a = c.appts.find((x) => x.conf); assert.deepStrictEqual([a.conf, a.confWhy, a.confNote, a.confPd], ['no', '', 'مسافر الأسبوع ده', '']);
   assert(/اعتذر عن موعد .*: مسافر الأسبوع ده/.test((await d.evaluate(() => TDAPI.urgent().filter((i) => i.ic === '✕').map((i) => i.txt)))[0] || ''));

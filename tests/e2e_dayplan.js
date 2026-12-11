@@ -1,6 +1,6 @@
 // 0.98: «تخطيط اليوم» في «خطتي»: أهداف تلقائية من الخطة تُشطب وحدها، وأهداف يكتبها العميل يشطبها بقلم رصاص، وأفكار سريعة،
 // وغير المنجز ينتقل للغد «من أمس»، والأخصائي يرى نسبة الإنجاز فقط، والمفكرة تأخذ ألوان كل ثيم
-const assert = require('assert'), linked = require('./hx_link_helper');
+const W = require('./wdg_helper'), assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const { m, d, close, cPoll, hxCheck } = await linked('dayplan', errs), shot = process.env.DP_SHOT, snap = (f) => shot ? m.screenshot({ path: shot + f + '.png' }) : null;
@@ -40,6 +40,6 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await m.click('[data-act="tab"][data-v="me"]'); await m.waitForSelector('.hx-th[data-v="sun"]'); assert(/إشراق/.test(await m.innerText('.hx-th[data-v="sun"]'))); assert.strictEqual(await m.locator('.hx-th').count(), 5); await m.click('[data-act="tab"][data-v="plan"]');
   ok('ثيم «إشراق» الجديد: خلفية بيضاء ولون فعل برتقالي ومخطط فاتح، ويظهر في اختيار المظهر مع الثلاثة');
   await m.evaluate(() => HxTheme.set('classic')); ok('المفكرة تأخذ ألوان كل ثيم (الحالي، إشراق، وردة، نبض، فيروز): الورقة والسطور والقلم من ألوان الثيم');
-  await m.click('[data-act="tab"][data-v="today"]'); await m.waitForSelector('.plhm'); assert(/تخطيط اليوم/.test(await m.innerText('.plhm'))); await m.click('.plhm'); await m.waitForSelector('.nbk'); ok('بطاقة «تخطيط اليوم» في الرئيسية بعدد الأهداف المنجزة، ولمسها يفتح المفكرة');
+  await W.addW(m, 'plan'); assert(/تخطيط اليوم/.test(await m.innerText('.wtile[data-w="plan"]'))); await W.openW(m, 'plan'); await m.waitForSelector('.nbk'); ok('بطاقة «تخطيط اليوم» في الرئيسية بعدد الأهداف المنجزة، ولمسها يفتح المفكرة');
   assert.deepStrictEqual(errs, []); await close(); console.log('\nنجح ' + n + ' اختباراً');
 })().catch((e) => { console.error('✘', String(e && e.stack || e).slice(0, 1400)); process.exit(1); });

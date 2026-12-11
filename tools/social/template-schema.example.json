@@ -1,0 +1,74 @@
+{
+  "$comment": "مثال كامل لتعريف قالب واحد (Z002) بالشكل المقترح للبيانات القابلة للإصدار. القيم بالبكسل على لوحة 1080 عرض. الخطوط: Alexandria للعناوين، IBM Plex Sans Arabic للمتن.",
+  "id": "Z002",
+  "version": 1,
+  "title": "لانش بوكس اقتصادي من غير تلاجة",
+  "family": "gui",
+  "format": "carousel",
+  "goal": "awareness",
+  "seasons": ["all_year", "back_to_school", "summer"],
+  "tags": ["لانش بوكس", "صندوق الغدا", "اقتصادي", "الشغل", "سلامة الغذاء"],
+  "sizes": {
+    "4x5": { "w": 1080, "h": 1350, "default": true },
+    "1x1": { "w": 1080, "h": 1080, "supported": false, "reason": "غلاف الصورة يحتاج طول ٤:٥" }
+  },
+  "safe_area": { "top": 56, "right": 76, "bottom": 52, "left": 76 },
+  "brand": {
+    "slot": "footer",
+    "fields": ["clinic.logo", "clinic.doctor_name", "clinic.clinic_name", "clinic.handle"],
+    "long_name_rule": "سطر واحد لكل حقل مع قطع بنقاط بعد 640 بكسل، والشعار لا يُصغَّر"
+  },
+  "theme": { "palette": "zenha", "overridable_by_clinic_identity": true, "min_contrast": 4.5 },
+  "fonts": { "heading": { "family": "Alexandria", "weight": 800 }, "body": { "family": "IBM Plex Sans Arabic", "weight": [400, 700] } },
+  "slides": [
+    {
+      "layout": "photo",
+      "layers": [
+        { "type": "texture", "name": "wood", "rect": [0, 0, 1080, 1350] },
+        { "type": "image", "field": "hero_image", "rect": [150, 40, 640, 640], "fit": "contain", "replaceable": true },
+        { "type": "shape", "kind": "panel", "rect": [0, 690, 1080, 660], "radius": [56, 56, 0, 0], "fill": "theme.bg" },
+        { "type": "text", "field": "kicker", "font": "body", "size": 30, "box": [76, 750, 928, 60], "max_lines": 1, "max_chars": 24, "style": "pill" },
+        { "type": "text", "field": "title", "font": "heading", "size": 90, "line_height": 1.22, "box": [76, 832, 928, 230], "max_lines": 2, "highlight": "optional_last_phrase" },
+        { "type": "text", "field": "promise", "font": "body", "size": 40, "box": [76, 1070, 928, 64], "max_lines": 1 },
+        { "type": "brand", "rect": [76, 1220, 928, 80] },
+        { "type": "pager", "text": "{n} من {total}" },
+        { "type": "swipe_hint", "text": "اسحب ←" }
+      ]
+    },
+    { "layout": "tip", "fields": ["big_number", "title", "body", "solution_box"], "limits": { "title": { "max_lines": 2 }, "body": { "max_lines": 3 }, "solution_box": { "max_lines": 2 } }, "requires_reference": true },
+    { "layout": "grid", "fields": ["title", "cells[6].label", "cells[6].image"], "limits": { "cells[].label": { "max_lines": 1, "max_chars": 14 } } },
+    { "layout": "steps", "fields": ["title", "steps[3].h", "steps[3].p"], "limits": { "steps[].h": { "max_lines": 1 }, "steps[].p": { "max_lines": 1 } } },
+    { "layout": "end_save", "fields": ["title", "sub", "icons"], "cta": "save_or_comment" }
+  ],
+  "editable_fields": ["kicker", "title", "promise", "hero_image", "slides[*].*", "cta", "theme", "slide_order"],
+  "assets": [
+    { "id": "ill.lunchbox", "source": "generated_for_zenha", "license": "owned", "may_publish": true },
+    { "id": "ill.bottle", "source": "generated_for_zenha", "license": "owned", "may_publish": true }
+  ],
+  "references": [
+    { "claim": "الأكل اللي محتاج تبريد ميفضلش بره التلاجة أكتر من ساعتين", "slide": 2, "source": "USDA FSIS — Keeping \"Bag\" Lunches Safe — https://www.fsis.usda.gov/es/node/3380", "status": "needs_specialist_review" }
+  ],
+  "approved_data_fields": [],
+  "meal_bank_link": null,
+  "consent": null,
+  "ai": {
+    "voice": {
+      "tone": "عملي وودود من غير وعود",
+      "opening_pattern": "سؤال موقف من يوم المتابع (بتاخد… ومفيش…؟)",
+      "dialect": "عامية مصرية خفيفة",
+      "address": "مخاطبة مباشرة بصيغة المفرد",
+      "closing": "دعوة للحفظ + سؤال كومنت واحد"
+    },
+    "content_contract": {
+      "cover": { "kicker": "≤ 3 كلمات", "title": "سؤال موقف في سطرين بحد أقصى", "promise": "جملة واحدة برقم صغير" },
+      "middle_slides": "كل شريحة: عنوان قصير + فكرة واحدة + مثال من مطبخ مصري",
+      "end": { "title": "دعوة حفظ أو مشاركة", "sub": "سؤال واحد للكومنت" },
+      "slide_count": { "min": 4, "max": 6 }
+    },
+    "examples": [
+      { "topic": "لانش بوكس الشغل من غير تلاجة", "title": "بتاخد أكلك الشغل ومفيش تلاجة؟", "promise": "٥ أفكار تستحمل لحد الضهر" },
+      { "topic": "سندوتشات المدرسة", "title": "ابنك بيرجع بالسندوتش زي ما هو؟", "promise": "٤ أفكار بيخلّصها" }
+    ],
+    "forbidden_generation": ["أرقام ماكروز", "أسعار", "اقتباسات عملاء", "نتائج علاجية", "مدد نزول وزن"]
+  }
+}

@@ -3,7 +3,7 @@ const assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEklEQVR4nGP4z8CAB+GTG8HSALfKY52fTcuYAAAAAElFTkSuQmCC';
 (async () => {
-  const { d, C, close } = await linked('aibk185', errs); let sent = null;
+  const { d, C, close } = await linked('aibk185', errs); let sent = null; await d.evaluate(() => new MutationObserver(() => document.querySelectorAll('details.f246add:not([open])').forEach((x) => { x.open = true; })).observe(document.body, { childList: true, subtree: true }));      // 2.47: «＋ وجبة جاهزة» قائمة مطوية؛ تُفتح للاختبار
   await d.route('**/v1/ai/food', async (rt) => { sent = JSON.parse(rt.request().postData() || '{}'); await rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, prov: 'gl', title: 'شوفان بالموز', ingredients: ['4 ملعقة كبيرة شوفان جاف', '1 كوب حليب قليل الدسم', '1 موزة موز', 'رشة قرفة'], steps: ['سخّن الحليب', 'أضف الشوفان', 'زيّنه بالموز'], minutes: 10, img: 'oatmeal with banana' }) }); });
   await d.route('**/v1/ai/recipe-img', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, src: 'flux', mime: 'image/png', img: PNG }) }));
   await d.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur) || DPApp.S.clients[0]; DPApp.S.cur = c.code; c.gen = c.gen || {}; c.gen.step = 4; c.gen.rev = 1; DPApp.A.tab('gen'); DPApp.A.genEs(4); DPApp.A.genEdAdd(); DPApp.A.genEd(0); });
@@ -21,7 +21,7 @@ const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEklEQVR4nGP4z8CAB+G
   assert(R.bk && R.bk.n === 'شوفان بالموز' && R.bk.ings.includes('شوفان جاف') && !R.bk.ings.some((x) => /قرفة/.test(x))); assert(R.b && R.b.custom && R.b.ing.includes('موز')); assert(R.rc && R.rc.steps === 3 && R.rc.mins === 10 && R.rc.img);
   ok('«✓ أضفها»: حُفظت في «بنك الوجبات» بوصفتها (الخطوات والوقت والصورة)، وملأت حصص الوجبة بمكوناتها كوجبة بنك');
   assert(await d.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur), cn = (c.baseCounts || []).map(Number), md = c.mealDist || []; return cn.length && cn.every((v, g) => Math.abs(md.reduce((a, r) => a + (+r[g] || 0), 0) - v) < 1e-9); })); ok('باقي اليوم وُزّع تلقائياً: مجموع حصص الوجبات = حصص اليوم');
-  await d.evaluate(() => DPApp.A.genEqBuild()); await d.waitForSelector('.genplan');
+  await d.evaluate(() => DPApp.A.genEqBuild()); await d.waitForFunction(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return c.plan && c.plan.method === 'eqv' && c.plan.days && c.plan.days.length; });      // 2.47: صفحات الخطة في ⑤
   const P = await d.evaluate((si) => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur), sn = planOf(c).snap(); return { meals: c.plan.days.map((dy) => { const s = dy.slots.find((q) => q.si === si); return s ? s.meal || s.mealLabel || '' : ''; }), rec: sn.recipes && sn.recipes['شوفان بالموز'] }; }, si);
   assert(P.meals.some((x) => x === 'شوفان بالموز')); assert(P.rec && P.rec.steps.length === 3 && P.rec.mins === 10); ok('الخطة: الوجبة في أيامها، و«زنها» تستلم وصفتها (الخطوات والوقت والصورة) عبر مسار وصفات البنك');
   const inList = await d.evaluate(() => DATA.bank.some((b) => b.n === 'شوفان بالموز' && b.on !== 0)); assert(inList); ok('الوجبة المولّدة في «بنك الوجبات» تُستعمل لاحقاً كأي وجبة بنك');

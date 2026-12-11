@@ -7,7 +7,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
   const C = () => p.evaluate(() => JSON.parse(JSON.stringify(DPApp.S.clients.find((x) => x.code === DPApp.S.cur))));
   await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', 'هدى'); await p.selectOption('[data-f="sex"]', 'أنثى'); await p.fill('[data-f="weight"]', '88'); await p.fill('[data-f="height"]', '162'); await p.fill('[data-f="age"]', '34');
-  await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 3 }); await p.waitForTimeout(150);
+  await require('./need48_helper')(p, 'goal', 2); await require('./need48_helper')(p, 'activity', 3); await p.waitForTimeout(150);
   await p.click('.rail [data-a="ready"]'); await p.click('[data-a="rdTab"][data-v="browse"]'); await p.selectOption('[data-rdf="fam"]', 'lowgi'); await p.selectOption('[data-rdf="rg"]', 'eg'); await p.waitForTimeout(150);
   assert(/42 نظاماً مطابقاً/.test(await p.textContent('.rdl')), await p.textContent('.rdl').then((t) => t.slice(0, 120)));
   ok('مكتبة الأنظمة ← تصفّح: «العجز الحراري المصري قليل المؤشر الجلايسيمي» فيه 42 نظاماً مطابقاً');

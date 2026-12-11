@@ -55,7 +55,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', 'فقاعة'); await p.selectOption('[data-f="sex"]', 'ذكر').catch(() => { }); await p.fill('[data-f="age"]', '33'); await p.fill('[data-f="weight"]', '70'); await p.fill('[data-f="height"]', '160'); await p.press('[data-f="height"]', 'Tab'); await p.waitForTimeout(100);
   await p.evaluate(() => DPApp.A.gen()); await p.waitForSelector('.toast:has-text("حدّد")'); const t0 = Date.now();
   const tb = await p.evaluate(() => { const t = [...document.querySelectorAll('.toast')].pop().getBoundingClientRect(), f = document.getElementById('dtfab').getBoundingClientRect(); return t.bottom <= f.top || t.top >= f.bottom || t.right <= f.left || t.left >= f.right; }); assert(tb, 'الإشعار فوق حبة المساعد');
-  await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 3 }); await p.evaluate(() => DPApp.A.gen()); await p.waitForSelector('.pnav');
+  await require('./need48_helper')(p, 'goal', 2); await require('./need48_helper')(p, 'activity', 3); await p.evaluate(() => DPApp.A.gen()); await p.waitForSelector('.pnav');
   assert.strictEqual(await p.locator('.toast:has-text("حدّد")').count(), 0, 'بقيت رسالة «حدّد» بعد التوليد'); assert(Date.now() - t0 < 2500, 'اختفت بالمهلة لا بزوال السبب');
   ok('رسالة «حدّد الهدف ومستوى النشاط» لا تتقاطع مع حبة المساعد، وتختفي فور توليد الخطة (بعد ' + (Date.now() - t0) + ' م.ث، قبل مهلتها)');
   // ---- الجوال

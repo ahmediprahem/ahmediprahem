@@ -8,7 +8,7 @@ const md = (p) => p.evaluate(() => JSON.stringify(DPApp.S.clients.find((x) => x.
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('dialog', (d) => d.accept());
   await p.goto(fileUrl(path.resolve(__dirname, '../admin.html'))); await login(p);
   await p.evaluate(() => DPApp.A.genNew()); await p.fill('[data-f="name"]', 'م'); await p.selectOption('[data-f="sex"]', 'ذكر'); await p.fill('[data-f="age"]', '35'); await p.fill('[data-f="weight"]', '85'); await p.fill('[data-f="height"]', '175'); await p.press('[data-f="height"]', 'Tab');
-  await p.selectOption('[data-f="goal"]', { index: 2 }); await p.selectOption('[data-f="activity"]', { index: 1 });
+  await require('./need48_helper')(p, 'goal', 2); await require('./need48_helper')(p, 'activity', 1);
   await p.evaluate(() => { DPApp.A.genStep(3); DPApp.A.genRevOk(); DPApp.A.genOpen(4); DPApp.A.genEs(5); }); await p.waitForSelector('.g153 .g5list');
   const slots = await p.$$eval('.g153 .g5meal', (x) => x.map((s) => s.dataset.g5slot)); assert(slots.length >= 4 && !(await p.$('.g153 .g5tabs'))); ok('كل الوجبات (' + slots.length + ') في صفحة واحدة بلا تبويبات');
   const tot = (s) => JSON.parse(s).reduce((a, r) => r.map((v, i) => (a[i] || 0) + v), []);
@@ -23,7 +23,11 @@ const md = (p) => p.evaluate(() => JSON.stringify(DPApp.S.clients.find((x) => x.
   assert.notStrictEqual(await p.evaluate(() => JSON.stringify(ZN_dist())), before); ok('«انقل إلى…» (للجوال ولوحة المفاتيح) يفعل نفس النقل');
   const s0 = slots[0]; await p.click('.g153 .g5meal[data-g5slot="' + s0 + '"] [data-a="g153Fold"]'); assert(await p.$eval('.g153 .g5meal[data-g5slot="' + s0 + '"]', (e) => e.classList.contains('shut'))); await p.evaluate(() => DPApp.A.genEs(5));
   assert(await p.$eval('.g153 .g5meal[data-g5slot="' + s0 + '"]', (e) => e.classList.contains('shut'))); await p.click('.g153 .g5meal[data-g5slot="' + s0 + '"] [data-a="g153Fold"]'); ok('طيّ الوجبة يُحفظ بعد إعادة العرض');
-  const k = await p.evaluate(() => { const m = ZN_dist(); return [Math.round(m.reduce((a, r) => a + DPEngine.countsVals(r, DATA).k, 0)), document.querySelector('.g153 .g5en .g5v b').textContent]; }); assert.strictEqual(String(k[0]), k[1]); ok('«تحليل اليوم» = مجموع الوجبات (' + k[1] + ' سعرة)');
+  for (const w of [1280, 1440]) { await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(150);
+    const g = await p.$$eval('.g153 .g5meal:not(.shut) .eqli', (x) => x.map((li) => { const t = li.querySelector('.eqlt'), b = t.querySelector('b'); return [Math.round(t.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height / parseFloat(getComputedStyle(b).lineHeight))]; }));
+    assert(g.length && g.every((v) => v[0] >= 160 && v[1] <= 2), w + ': ' + JSON.stringify(g)); }
+  await p.setViewportSize({ width: 1440, height: 900 }); ok('2.46: اسم الصنف بعرض كافٍ (≥ 160 بكسل، سطر أو سطران) على 1280 و1440 — لا ينضغط بجوار «تحليل اليوم»');
+  const k = await p.evaluate(() => { const m = ZN_dist(); return [Math.round(m.reduce((a, r) => a + DPEngine.countsVals(r, DATA).k, 0)), document.querySelector('.f246bar .f246c b').firstChild.textContent.trim()]; }); assert.strictEqual(String(k[0]), k[1]); ok('شريط الأهداف = مجموع الوجبات (' + k[1] + ' سعرة)؛ 2.47: «تحليل اليوم» المكرر حُذف');
   // نظام الجرامات
   await p.evaluate(() => { DPApp.A.new('ath'); }); await p.fill('[data-f="name"]', 'رياضي').catch(() => { });
   const ath = await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur) || DPApp.S.draft; if (!c) return 'nocli'; if (c.kind !== 'athlete') return 'nokind'; Object.assign(c, { sex: 'ذكر', age: 28, weight: 80, height: 180 }); try { DPApp.A.gen(); } catch (e) { return 'noplan:' + e.message; } if (!c.plan || c.plan.kind !== 'athlete') return 'noplan'; DPApp.S.page = 0; DPApp.A.tab('plan'); return 'ok'; });

@@ -231,6 +231,21 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
 .spk{animation:spk 2.4s ease-in-out infinite;transform-origin:19px 5px}
 @keyframes spk{0%,100%{opacity:.2;scale:.6}50%{opacity:1;scale:1.1}}
 .lk{transition:translate .4s}.feat:hover .lk,.card:hover .lk{translate:0 2px}
+/* 2.63 نيوترشن كوفي */
+.nc{background:linear-gradient(180deg,#fff 0,#F4FAF6 45%,#FBF8F3 100%)}
+.ncv{margin:0;border-radius:22px;overflow:hidden;background:#14263A;box-shadow:var(--sh);position:relative}
+.ncbar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#0F2234;color:#9FB3C4;font-size:12px}
+.ncbar i{width:9px;height:9px;border-radius:50%;background:#33475B}.ncbar i:first-child{background:#E0533D}.ncbar span{margin-inline-start:8px}
+.ncv video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#14263A;object-fit:cover}
+.ncv figcaption{background:#0F2234;color:#9FB3C4;font-size:12px;padding:7px 14px;text-align:center}
+@media (max-width:640px){.nc .float.d2{display:none}}
+.ncic{background:#F4FAF6!important;padding:0!important;overflow:hidden}.ncic img{width:100%;height:100%;object-fit:contain}
+.ncbrand{display:flex;align-items:center;gap:12px;margin-top:16px}
+.ncbrand img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(15,77,60,.18))}
+.ncbrand b{display:block;font-weight:800;font-size:26px;color:#0F4D3C;line-height:1.2}
+.ncbrand small{display:block;color:var(--mut);font-size:14px;letter-spacing:.3px}
+.nc h2{margin-top:10px}
+.nc .btn{background:#0F4D3C}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.doodles svg *{stroke-dashoffset:0!important}.ai-ic .dr{stroke-dashoffset:0}}
 </style>
 </head>
@@ -238,7 +253,7 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
 <header class="nav" id="nav">
   <div class="wrap">
     <a class="logo" href="#top" aria-label="زنها Pro">/*PROLOGO*/</a>
-    <nav class="links" aria-label="أقسام الصفحة"><a href="#pro">للأخصائيين</a><a href="#client">لعملائك</a><a href="#features">المميزات</a><a href="#ai">المساعد الذكي</a><a href="#safe">الأمان</a></nav>
+    <nav class="links" aria-label="أقسام الصفحة"><a href="#pro">للأخصائيين</a><a href="#client">لعملائك</a><a href="#features">المميزات</a><a href="#ai">المساعد الذكي</a><a href="#nc">نيوترشن كوفي</a><a href="#safe">الأمان</a></nav>
     <a class="btn" href="/*APPURL*/">تسجيل الدخول</a>
   </div>
 </header>
@@ -380,6 +395,34 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
   </div>
 </section>
 
+<!-- ٥ب) 2.63 نيوترشن كوفي: الصالون العلمي (تسجيل حقيقي من غرفة) -->
+<section class="sec nc" id="nc">
+  <div class="wrap split">
+    <div class="media rv">
+      <div class="ring"></div>
+      <figure class="ncv">
+        <div class="ncbar" aria-hidden="true"><i></i><i></i><i></i><span>نيوترشن كوفي — غرفة مباشرة</span></div>
+        <video id="ncVid" muted loop playsinline preload="none" poster="img/nc_demo.jpg" width="1280" height="720" aria-label="تسجيل حقيقي من غرفة نيوترشن كوفي: كتاب مفتوح على نفس الصفحة للكل، تظليل ومؤشرات الحاضرين، محادثة، ثم سبورة مشتركة عليها خطوات القراءة"><source src="img/nc_demo.webm" type="video/webm"><source src="img/nc_demo.mp4" type="video/mp4"></video>
+        <figcaption>تسجيل حقيقي من غرفة على «نيوترشن كوفي»</figcaption>
+      </figure>
+      <div class="float" style="top:-4%;inset-inline-end:-3%"><span class="ic ncic"><img src="img/nc_cup.webp" width="40" height="40" alt=""></span><span><b>مباشر الآن</b><small>٤ أخصائيين في الغرفة</small></span></div>
+      <div class="float d2" style="bottom:12%;inset-inline-start:-4%"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span><b>د. سارة بتتكلم</b><small>والباقي بيظللوا على نفس الصفحة</small></span></div>
+    </div>
+    <div class="rv">
+      <span class="kick"><i></i> جديد في «زنها Pro»</span>
+      <div class="ncbrand"><img src="img/nc_cup.webp" width="72" height="72" alt=""><div><b>نيوترشن كوفي</b><small>Nutrition Coffee</small></div></div>
+      <h2>صالون علمي على <span class="hl">فنجان قهوة</span></h2>
+      <p class="lead">غرف صوتية مباشرة يتجمع فيها أخصائيين التغذية وطلبتها: نقرأ كتاب أو بحث على نفس الصفحة، ونرسم على سبورة مشتركة، ونتناقش بالصوت.</p>
+      <ul class="ticks">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg>كتاب واحد للكل: الصفحة اللي بيعرضها المقدّم بتظهر عند الجميع، مع التظليل والتعليقات.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg>سبورة لا نهائية ومساعد علمي بيرجع للنص اللي بتقروه.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg>ادعُ زمايلك وطلبتك برابط على واتساب: المسجّل يدخل بحسابه، والباقي باسمه من غير حساب.</li>
+      </ul>
+      <a class="btn" href="/*APPURL*/#nc">افتح الصالون</a>
+    </div>
+  </div>
+</section>
+
 <!-- ٦) شريط المميزات -->
 <section class="band" id="safe">
   <div class="wrap"><div class="in rv">
@@ -424,13 +467,19 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
   <svg class="curve" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V30C320 -10 720 70 1080 20 1260 0 1360 10 1440 25V60z" fill="#14243A"/></svg>
   <div class="wrap">
     <div><a class="logo" href="#top" aria-label="زنها Pro">/*PROLOGO_DARK*/</a><p>نظام أخصائي التغذية العربي: «زنها Pro» للأخصائي، وتطبيق «زنها» لعميله.</p></div>
-    <div><h4>زنها Pro</h4><ul><li><a href="/*APPURL*/">تسجيل الدخول</a></li><li><a href="#pro">للأخصائيين</a></li><li><a href="#ai">المساعد الذكي</a></li></ul></div>
+    <div><h4>زنها Pro</h4><ul><li><a href="/*APPURL*/">تسجيل الدخول</a></li><li><a href="#pro">للأخصائيين</a></li><li><a href="#ai">المساعد الذكي</a></li><li><a href="#nc">نيوترشن كوفي</a></li></ul></div>
     <div><h4>لعملائك</h4><ul><li><a href="#client">تطبيق «زنها»</a></li><li><a href="#features">مميزات «زنها»</a></li><li><a href="#safe">الخصوصية والأمان</a></li></ul></div>
     <div class="copy"><span>© <span id="yr">2026</span> زنها</span><span>صُنع للعيادات العربية</span></div>
   </div>
 </footer>
 
 <script>
+  (function () {      // 2.63 فيديو نيوترشن كوفي: يتحمّل ويشتغل لما يبان بس، ومن غير حركة لو المستخدم طالب تقليلها
+    var v = document.getElementById('ncVid'); if (!v) return; var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm) { v.controls = true; return; }
+    if (!('IntersectionObserver' in window)) { v.preload = 'auto'; v.autoplay = true; v.play && v.play().catch(function () {}); return; }
+    new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); } var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; }); } else v.pause(); }); }, { threshold: .35 }).observe(v);
+  })();
 (function () {
   var nav = document.getElementById('nav'), on = function () { nav.classList.toggle('solid', scrollY > 30); }; on(); addEventListener('scroll', on, { passive: true });
   document.getElementById('yr').textContent = new Date().getFullYear();

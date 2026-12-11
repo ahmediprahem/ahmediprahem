@@ -1,11 +1,11 @@
 // «المتوفر عندي» و«أكمل ملفك» والكارب سايكل مع أيام التمرين (0.52) من طرف إلى طرف:
 // العميل يختار لكل وجبة ما عنده (✓) أو يقدر يوفّره (◐) مع حد أدنى (بروتين ونشوية) و«لا أريد سناك» ← يصل «حصة» ويظهر في صفحته ويستعمله المحرك؛
 // بعد 3 أيام «أكمل ملفك» سؤال في كل صفحة ← يصل ملفه (الخصر، العمل، التمرين وأيامه، المتابعة)؛ وخطة كارب سايكل من البنك تضع الكارب العالي على أيام تمرينه.
-const assert = require('assert'), linked = require('./hx_link_helper');
+const W = require('./wdg_helper'), assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const { d, m, hxCheck, cPoll, C, close } = await linked('pantry', errs);
-  await m.waitForSelector('.pancard [data-act="panGo"]'); await m.click('.pancard [data-act="panGo"]'); await m.waitForSelector('.scr.pan');
+  await W.waitAll(m); await m.waitForSelector('.pancard [data-act="panGo"]'); await m.click('.pancard [data-act="panGo"]'); await m.waitForSelector('.scr.pan');
   assert(/الفطور/.test(await m.textContent('.scr.pan h2'))); assert(await m.isDisabled('.foot .btn:not(.sec)'), 'التالي معطّل قبل اختيار بروتين');
   const tap = async (i) => { await m.click('.scr.pan .fgrid .food >> nth=' + i); };
   await tap(0); await tap(1); await tap(1); assert(/اختر نشوية/.test(await m.textContent('.scr.pan')));
@@ -26,7 +26,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   assert(hit >= 5, 'أيام فطور من المتوفر: ' + hit); assert(!c.plan.days.some((dd) => dd.slots.some((s) => s.type === 'S')), 'بلا سناك');
   ok('«حصة»: القائمة تصل مشفّرة وتظهر في صفحة العميل («🛒 المتوفر عند العميل»)، «اجعل الوجبات 3» لمن لا يريد سناك، والمحرك يبني الفطور من المتوفر عنده');
   await m.evaluate(() => { const S = window.HissatiApp.state(); S.planAt = Date.now() - 4 * 864e5; delete S.prof; }); await m.click('[data-act="tab"][data-v="plan"]'); await m.click('[data-act="tab"][data-v="today"]');      /* 2.04: «أكمل ملفك» المنفصل باقٍ لعملاء ما قبل الدمج فقط */
-  await m.waitForSelector('[data-act="pfGo"]'); await m.click('[data-act="pfGo"]'); await m.waitForSelector('.rq h2'); assert(/محيط خصرك/.test(await m.textContent('.rq h2')));
+  await W.waitAll(m); await m.waitForSelector('[data-act="pfGo"]'); await m.click('[data-act="pfGo"]'); await m.waitForSelector('.rq h2'); assert(/محيط خصرك/.test(await m.textContent('.rq h2')));
   await m.fill('#pfNum', '٩٤'); await m.click('.foot .btn:not(.sec)'); await m.click('.rqo:has-text("عمل مكتبي")'); await m.click('.rqo:has-text("مصري")'); await m.click('.foot .btn:not(.sec)');
   await m.click('.rqo:has-text("متزوج")'); await m.click('.rqo:has-text("نقص فيتامين د")'); await m.click('.rqo:has-text("أنيميا")'); await m.click('.foot .btn:not(.sec)');
   await m.click('.rqo:has-text("نعم")'); assert(/نوع تمرينك/.test(await m.textContent('.rq h2'))); await m.click('.rqo:has-text("حديد")'); await m.click('.foot .btn:not(.sec)');

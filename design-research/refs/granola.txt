@@ -1,0 +1,296 @@
+https://www.granola.ai/
+Features
+
+Notepad
+
+The AI notepad for people in back-to-back meetings
+
+Chat
+
+AI chat that already knows what you're working on
+
+Mobile & Watch
+
+Meeting notes on the go and for your phone calls
+
+MCP
+
+Use meeting context across all your tools and agents
+
+Voice typing by Granola
+New
+
+Free for all Granola users. Learn more →
+
+Enterprise
+Pricing
+Blog
+Careers
+Talk to sales
+Download
+New
+Crunched 2026 is here
+The AI notepad for back-to-back meetings
+
+Notes, actions and memory.
+
+Without a meeting bot.
+
+Download for free
+
+Available for macOS, Windows, iOS, Android
+
+Effortless notes, enhanced instantly.
+
+Uses your computer audio, so doesn’t invite a bot
+
+Private by default, easy to share if you choose
+
+Works with Zoom, Google Meet, Teams and every other meeting app.
+
+Q3 GTM sync
+Today
+4
+
+confirm ICP alignment
+
+Deal stalls - sales input
+
+Q3 messaging rollout, are teams ready??
+
+ICP Alignment Confirmation
+
+• Agreed to narrow Q3 focus to mid-market finance and ops buyers
+
+– SMB deprioritised for the quarter
+
+– Paid campaigns paused until ICP doc is confirmed
+
+Deal Stalls: Sales Input
+
+• Jack flagged deals stalling at business case stage
+
+– Marketing to build a business case template
+
+– CS to share proof points from successful onboardings
+
+• Follow-up scheduled for Tuesday
+
+Q3 Messaging Rollout
+
+• Sales and CS do not yet feel briefed on new messaging
+
+– Lunch and learn session agreed
+
+Next Steps
+
+• Tanya: Update ICP doc and pause paid campaigns
+
+• Rob: Scope business case template by Tuesday
+
+• Jack: Collate CS proof points by Tuesday
+
+Enhancing notes
+For the doers
+
+Trusted by teams we admire
+
+Granola helps you before, during and after your meetings.
+Before the meeting
+In the meeting
+After the meeting
+Start your meeting prepared
+
+Granola syncs with your calendar and preps a Brief before every external meeting: who’s attending, what you discussed last time, and what matters now.
+
+Northwind Sync
+Today
+2
+Write notes...
+Your Brief
+
+Alex Park’s (VP at Northwind) team pushed back on pricing overnight, bringing a counter-proposal to today’s call.
+
+•
+Alex email this morning notes the push-back is team-driven, not executive-level.
+•
+Q3 implementation is a hard constraint on Northwind’s side, flagged in prior syncs. Last delivery timeline mentioned targets August 2026.
+•
+EU data residency is still open from the procurement intro two weeks ago; no update from Alex’s side since.
+Give your full attention
+
+Don’t choose between listening and taking good notes. Write down as much or as little as you like - Granola uses meeting context to write clear notes, personal to you.
+
+Northwind Sync
+Today
+2
+Write notes...
+Post-meeting admin, done
+
+Notes, action items, and follow-ups are ready the moment the meeting ends, so you can move things forward.
+
+Northwind Sync
+Today
+2
+
+Q3 roadmap check-in
+
+• Walked through priorities for the quarter
+
+• Two initiatives pulled forward from Q4
+
+• One project deprioritized pending more research
+
+Design system rollout
+
+• Phase 1 shipping next week
+
+• Blocked on documentation site
+
+• Tanya offered to pair on the doc structure
+
+Onboarding improvements
+
+• Brainstormed ways to improve new-user onboarding
+
+• Three angles: in-app tour, intro video, sample data
+
+• Jack to spec out the in-app tour direction
+
+Next steps
+
+• Sam to draft doc outline by Friday
+
+• Jess to set up the A/B test plan
+
+• Sync again Friday
+
+List actions
+Write follow-up email
+Draft project plan
+
+Granola Chat
+
+Perfect
+meeting
+memory
+
+What did I promise to do in my meetings this week?
+
+Team stand-ups
+Helping busy people through busy days
+4.96 out of 5 from 14,800 ratings on the App Store
+“
+Granola was one of those things that just clicked instantly. It’s seamless and very purpose-built.”
+Karri Saarinen
+CEO of Linear
+“
+It’s the easiest AI notetaker to start using “out of the box,” and it gets better with more meetings”
+Olivia Moore
+Partner at Andreessen Horowitz
+“
+It’s actually unbelievable how good Granola is.”
+Guillermo Rauch
+CEO of Vercel
+“
+If you are in a lot of meetings, this is a gamechanger.”
+Deedy Das
+Partner at Menlo Ventures
+“
+Granola generates the best meeting notes of anything I’ve tried so far.”
+Nat Friedman
+
+Features
+
+Works everywhere you do, how you do
+Download for free
+Humans in the room, not bots
+
+Granola’s AI note taker doesn’t join the meeting. Instead, it transcribes in the background while you stay present
+
+Works with all meeting apps
+
+Zoom, Meet, Teams, Huddles, in-person, on-the-go: capture conversations wherever you have them.
+
+Private by default, ready to share
+
+Your notes are just for you. Search them, polish them, analyze them, then send them as you like. Granola is SOC 2 Type II certified and committed to GDPR compliance. Read about security.
+
+Made for in-person meetings too
+
+Walking meetings, conferences or coffee catchups - use the iPhone or Android app to take notes anywhere.
+
+Download for mobile
+Syncs with your calendar
+
+Granola integrates with your calendar and automatically detects upcoming meetings. One click, and you’ll have every conversation captured and easy to find.
+
+Granola MCP Connector
+
+Use your meeting notes anywhere
+Download for free
+No more copy-pasting meeting transcripts into AI tools.
+
+Connect Granola in a few clicks and your AI apps become aware of your meeting notes. So you can power what you’re working on with what you talked about.
+
+Frequently asked questions
+What is Granola?
+
+Granola is the AI notepad for people in back-to-back meetings. You jot rough notes during the meeting and Granola enhances them with context from the transcript. Granola uses your device's audio, works with Zoom, Google Meet, Teams and other meeting apps, and runs on macOS, Windows, iOS and Android.
+
+What is an AI notepad?
+
+An AI notepad is a notes app where you write what matters and AI fills in the detail. Granola uses your device's audio to transcribe the conversation, then combines the transcript with your rough notes into notes you can edit, search and share. Read more on what an AI notepad is.
+
+Is Granola free?
+
+Yes. The Basic plan is $0 per user per month. The Business plan is $14 and the Enterprise plan starts from $35 per user per month. Basic shows meeting history from the last 30 days. Business and Enterprise include unlimited meeting history.
+
+Which meeting apps does Granola work with?
+
+Granola runs on Mac and Windows alongside the meeting apps you already use, including Zoom, Google Meet, Teams and Slack huddles. The Granola app for iPhone and Android covers in-person meetings and phone calls. An in-chat notification and a video watermark can let everyone in the meeting know when Granola is transcribing. Granola is available in 31 languages on desktop and 17 on mobile.
+
+Unlimited meeting notes for free
+
+Take as many notes as you’d like. Upgrade to view and work with notes older than 30 days.
+
+Download for free
+View pricing
+Features
+Notepad
+Chat
+Voice typing
+MCP
+Mobile
+Product
+Pricing
+Enterprise
+Integrations
+AI note taker
+AI meeting assistant
+For sales
+For product management
+Explore more…
+Company
+Customers
+Careers
+Press
+Events
+Startup program
+Student program
+Nonprofit program
+Resources
+Blog
+Security
+Trust Center
+Transparency
+Help Center
+API / Developers
+Status
+Affiliates
+Contact us
+Terms
+Privacy
+License
+© Granola, Inc. 2026
+Made with ♥ in Shoreditch

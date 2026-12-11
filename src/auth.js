@@ -29,6 +29,9 @@
       v.addEventListener('error', swap);
     });
   }
+  // 2.49 زر «إظهار كلمة السر» لكل خانة كلمة سر (شاشة الدخول والإعدادات)
+  function pwEyes(root) { [].forEach.call((root || document).querySelectorAll('input[type="password"]:not([data-eye])'), function (i) { i.dataset.eye = 1; var w = document.createElement('span'); w.className = 'pwwrap'; i.parentNode.insertBefore(w, i); w.appendChild(i); var b = document.createElement('button'); b.type = 'button'; b.className = 'pweye'; b.setAttribute('aria-label', 'إظهار كلمة السر'); b.title = 'إظهار كلمة السر'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; b.onclick = function () { var sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.innerHTML = sh ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; b.title = sh ? 'إخفاء كلمة السر' : 'إظهار كلمة السر'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', sh); i.focus(); }; w.appendChild(b); }); }
+  if (window.MutationObserver) { var pwMo = new MutationObserver(function () { pwEyes(); }); var pwGo = function () { pwEyes(); pwMo.observe(document.body, { childList: true, subtree: true }); }; if (document.body) pwGo(); else document.addEventListener('DOMContentLoaded', pwGo); }
   function gate(inner, wide, back) {
     var g = $('#gate'), cfg = gateCfg(), sig = JSON.stringify([cfg.splash, cfg.video.length]); document.body.classList.add('gating'); g.style.display = 'flex'; g.style.background = bgCss(cfg);
     if (!g.querySelector('#gsp') || g.dataset.sig !== sig) { g.dataset.sig = sig; g.innerHTML = '<div id="gsp">' + splashHtml(cfg, 'gvid') + '</div><div class="gcard" id="gcard"></div>'; bindVideo(g); }
@@ -66,7 +69,11 @@
       get: function (u) { return kvGet(db, 'kv', 'rem:' + String(u || '').toLowerCase()); },
       pw: async function (r) { try { return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: H.ub64(r.iv) }, await devKey(), H.ub64(r.ct))); } catch (e) { return null; } },
       clear: async function (u) { await kvDel(db, 'kv', 'rem:' + String(u || '').toLowerCase()); },
-      signOut: async function (u) { var r = await kvGet(db, 'kv', 'rem:' + String(u || '').toLowerCase()); if (!r) return; if (r.fill) { r.stay = false; await kvPut(db, 'kv', r); } else await kvDel(db, 'kv', 'rem:' + String(u).toLowerCase()); },
+      // 2.49 ثقة Google: بعد أول دخول بكلمة السر على هذا الجهاز تُحفظ مشفّرة بمفتاح الجهاز، فيكفي دخول Google بعدها (لا تُستعمل بلا اتصال، ويلغيها «قفل/خروج»)
+      gsave: async function (u, pw) { var k = await devKey(), iv = H.rand(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, enc.encode(pw))); await kvPut(db, 'kv', { key: 'gtrust:' + u.toLowerCase(), u: u, iv: H.b64(iv), ct: H.b64(ct), exp: Date.now() + 90 * 864e5 }); },
+      gget: async function (u) { var r = await kvGet(db, 'kv', 'gtrust:' + String(u || '').toLowerCase()); return r && r.exp > Date.now() ? r : null; },
+      gclear: function (u) { return kvDel(db, 'kv', 'gtrust:' + String(u || '').toLowerCase()); },
+      signOut: async function (u) { await kvDel(db, 'kv', 'gtrust:' + String(u || '').toLowerCase()); var r = await kvGet(db, 'kv', 'rem:' + String(u || '').toLowerCase()); if (!r) return; if (r.fill) { r.stay = false; await kvPut(db, 'kv', r); } else await kvDel(db, 'kv', 'rem:' + String(u).toLowerCase()); },
       prefs: async function () { return (await kvGet(db, 'kv', 'prefs')) || { stay: false, fill: false }; },
       setPrefs: function (stay, fill) { return kvPut(db, 'kv', { key: 'prefs', stay: !!stay, fill: !!fill }); },
       staying: async function () { var all = (await kvAll(db, 'kv')).filter(function (r) { return r.key.indexOf('rem:') === 0 && r.stay && r.exp > Date.now(); }); all.sort(function (a, b) { return b.last - a.last; }); return all[0] || null; }
@@ -135,11 +142,12 @@
       var P = function (a) { return { u: a.u, n: p.n, exp: p.exp, sd: a.sd, it: a.it }; };
       var keep = async function (a) { EMCUR = { a: a, em: em, x: x }; a.at = Date.now(); await kvPut(db, 'kv', a); await kvPut(db, 'kv', { key: 'token:' + a.u.toLowerCase(), token: x.lic, u: a.u, em: 1 }); };
       var st = await REM.staying(); if (x.needProf) x.needWa = 0;      // 2.35: شاشة «ملفك» بعد الدخول بتطلب الجوال، فمفيش خانة واتساب منفصلة
-      if (acct && st && !x.needWa && st.u.toLowerCase() === acct.u.toLowerCase()) { var pw0 = await REM.pw(st); if (pw0 && await H.checkPw(pw0, acct)) { await keep(acct); await REM.save(acct.u, pw0, { stay: true, fill: st.fill }); return enter(P(acct), pw0, true); } await REM.clear(st.u); }
+      if (acct && st && !x.needWa && st.u.toLowerCase() === acct.u.toLowerCase()) { var pw0 = await REM.pw(st); if (pw0 && await H.checkPw(pw0, acct)) { await keep(acct); await REM.save(acct.u, pw0, { stay: true, fill: st.fill }); if (!x.offline) await REM.gsave(acct.u, pw0); return enter(P(acct), pw0, true); } await REM.clear(st.u); }
+      if (acct && !x.offline && !x.needWa) { var gt = await REM.gget(acct.u), pwg = gt ? await REM.pw(gt) : null; if (pwg && await H.checkPw(pwg, acct)) { await keep(acct); await REM.gsave(acct.u, pwg); if (x.needPw) apost('/api/auth/setpw', { h: await acctHash(em, pwg) }).catch(function () { }); return enter(P(acct), pwg, false); } if (gt) await REM.gclear(acct.u); }      // 2.49 دخول Google موثَّق: لا تُطلب كلمة سر الجهاز مرة أخرى
       var pr = await REM.prefs(), hello = '<h2>' + (x.needPw && !acct ? 'أكمل حسابك يا ' : 'مرحباً ') + esc(p.n || '') + '</h2><p class="small">دخلت بالبريد <b dir="ltr">' + esc(em) + '</b>' + (x.offline ? ' (بلا اتصال — تُستعمل آخر رخصة محفوظة)' : '') + '.</p>' + (p.trial ? '<div class="gok">🎁 تجربتك المجانية: باقٍ <b>' + Math.max(0, Math.ceil((p.exp * 1000 - Date.now()) / 864e5)) + '</b> يوماً</div>' : '');
       var old = !acct && !rs && p.lu ? await kvGet(db, 'kv', 'token:' + String(p.lu).toLowerCase()) : null, po = null; if (old && !old.em) { try { po = await H.verify(window.ADMIN_PUB, old.token); } catch (e) { po = null; } }
-      if (x.pw && !x.needWa && (acct ? await H.checkPw(x.pw, acct) : !old)) { var a0 = acct || Object.assign({ key: 'emacct:' + em, em: em, u: u }, await H.makeVerifier(x.pw)); await keep(a0); if (rs) await kvDel(db, 'kv', 'emreset:' + em); var pr0 = await REM.prefs(); if (pr0.stay || pr0.fill) await REM.save(a0.u, x.pw, { stay: pr0.stay, fill: pr0.fill }); return enter(P(a0), x.pw, pr0.stay); }      // 1.65 كلمة سر الحساب = كلمة سر الجهاز
-      if (acct) gate(hello + '<label for="ep">كلمة سر هذا الجهاز</label><input id="ep" type="password" autocomplete="current-password"><div id="eerr"></div>' + remBox(pr, false) + '<p><button id="ebtn">دخول</button></p><p class="small">كلمة السر هذه تفتح بياناتك المحفوظة على هذا الجهاز فقط. <button class="link" id="eforgot" type="button">نسيت كلمة السر؟</button></p>');
+      if (x.pw && !x.needWa && (acct ? await H.checkPw(x.pw, acct) : !old)) { var a0 = acct || Object.assign({ key: 'emacct:' + em, em: em, u: u }, await H.makeVerifier(x.pw)); await keep(a0); if (rs) await kvDel(db, 'kv', 'emreset:' + em); var pr0 = await REM.prefs(); if (pr0.stay || pr0.fill) await REM.save(a0.u, x.pw, { stay: pr0.stay, fill: pr0.fill }); if (!x.offline) await REM.gsave(a0.u, x.pw); return enter(P(a0), x.pw, pr0.stay); }      // 1.65 كلمة سر الحساب = كلمة سر الجهاز
+      if (acct) gate(hello + '<label for="ep">كلمة سر هذا الجهاز</label><input id="ep" type="password" autocomplete="current-password"><div id="eerr"></div>' + remBox(pr, false) + '<p><button id="ebtn">دخول</button></p><p class="small">كلمة السر هذه تفتح بياناتك المحفوظة على هذا الجهاز، وتُطلب مرة واحدة فقط: بعدها يكفي دخولك بحساب Google على هذا الجهاز. <button class="link" id="eforgot" type="button">نسيت كلمة السر؟</button></p>');
       else if (po) gate(hello + '<div class="gok">رُبط بريدك بحسابك السابق «' + esc(po.n || p.lu) + '». اكتب كلمة سرك المعتادة مرة واحدة لتبقى بياناتك كما هي، وبعدها تدخل ببريدك.</div><label for="ep">كلمة سرك الحالية في «زنها Pro»</label><input id="ep" type="password" autocomplete="current-password"><div id="eerr"></div>' + remBox(pr, false) + '<p><button id="ebtn">متابعة</button></p>');
       // 1.93 جهاز جديد بـ Google وللحساب كلمة سر على الخادم: تُطلب «كلمة سر حسابك» ويتحقق منها الخادم (كلمة سر واحدة على كل الأجهزة)، لا كلمة جديدة للجهاز
       var acctPw = !acct && !po && !x.needPw && !x.pw && !x.offline && !!window.GOOGLE_CID, M = { reset: 0 };
@@ -158,6 +166,7 @@
         if (x.needWa && $('#ewa')) { var wa = waVal(); if (!wa) return bad('اكتب رقم واتساب صحيحاً (مثل 1001234567 بعد اختيار الدولة)', 1); var pf = await apost('/api/profile', { wa: wa }); if (!pf.ok && pf.code !== 'access') return bad(pf.error || 'تعذّر حفظ رقم الواتساب', 1); x.needWa = 0; }      // 1.88
         if (x.needPw) { var sp = await apost('/api/auth/setpw', { h: await acctHash(em, pw) }); if (!sp.ok) console.warn('setpw', sp.error); }      // 1.65
         await keep(a); if (rs) await kvDel(db, 'kv', 'emreset:' + em); var stay = $('#rmStay').checked, fl = $('#rmFill').checked; if (stay || fl) await REM.save(a.u, pw, { stay: stay, fill: fl }); else { await REM.clear(a.u); await REM.setPrefs(false, false); }
+        if (!x.offline) await REM.gsave(a.u, pw);
         await enter(P(a), pw, stay);
       };
       var afg = $('#eacctfg'); if (afg) afg.onclick = function () {      // 1.93 نسيت كلمة سر الحساب: دخولك بـ Google يكفي لتعيين كلمة جديدة لحسابك
@@ -183,7 +192,7 @@
       var nv = await H.makeVerifier(newPw), key = await H.dataKey(newPw, nv.sd, nv.it); await window.HApp.reencrypt(key);
       var a2 = Object.assign({}, EMCUR.a, nv); await kvPut(db, 'kv', a2); EMCUR.a = a2;
       try { var vc2 = await vaultCred(a2.u, newPw); if (vc2 && window.HApp.vaultRekey) await window.HApp.vaultRekey(vc2); } catch (e) { console.warn('vault rekey', e); }      // 1.89: الخزنة تنتقل للمفتاح الجديد
-      var st = await REM.staying(), pr = await REM.prefs(); if ((st && st.u.toLowerCase() === a2.u.toLowerCase()) || pr.fill) await REM.save(a2.u, newPw, { stay: !!(st && st.u.toLowerCase() === a2.u.toLowerCase()), fill: pr.fill }); else await REM.clear(a2.u);
+      var st = await REM.staying(), pr = await REM.prefs(); if ((st && st.u.toLowerCase() === a2.u.toLowerCase()) || pr.fill) await REM.save(a2.u, newPw, { stay: !!(st && st.u.toLowerCase() === a2.u.toLowerCase()), fill: pr.fill }); else await REM.clear(a2.u); if (await REM.gget(a2.u)) await REM.gsave(a2.u, newPw);      // 2.49
       return { server: srv.ok };
     };
     // ---------- 1.65 الدخول بحساب Google أو بالبريد وكلمة السر (خطة «زنها السحابي» المرحلة 1). أول دخول بـ Google = تجربة مجانية 14 يوماً.

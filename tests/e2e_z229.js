@@ -47,7 +47,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   assert.strictEqual((await L()).hg[si], '1');
   ok('بعد ما يخلّص الوجبة: «حسّيت بإيه بعدها؟» (لسه جعان / مظبوط / تقيلة) بلمسة');
   // ===== 4) موجة الاشتهاء
-  await m.click('[data-act="tab"][data-v="today"]'); await m.click('.z9belt [data-act="z9CrOpen"]'); await m.click('[data-act="z9Cr"][data-v="sweet"]'); await m.waitForSelector('.z9wave');
+  await m.click('[data-act="tab"][data-v="today"]'); await m.evaluate(() => { const A = window.HissatiApp; A.state().hw = ['habits', 'z9']; A.render(); }); await m.click('.wtile[data-w="z9"]'); await m.click('.z9belt [data-act="z9CrOpen"]'); await m.click('[data-act="z9Cr"][data-v="sweet"]'); await m.waitForSelector('.z9wave');
   const t1 = await m.textContent('.z9t'); assert(/^(10:00|9:5\d)$/.test(t1.trim()), t1); await m.waitForTimeout(3200); assert.notStrictEqual((await m.textContent('.z9t')).trim(), t1.trim(), 'العداد واقف');
   assert(/الموجة بتعلى/.test(await m.textContent('.z9cw'))); await m.click('[data-act="z9CrEnd"][data-v="pass"]'); await m.waitForSelector('.toast:has-text("عدّيت الموجة")');
   const cr = (await L()).cr; assert(cr.length === 1 && cr[0].k === 'sweet' && cr[0].r === 'pass');
@@ -64,7 +64,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   assert.deepStrictEqual((await L()).wr, ['أكل فيه ملح كتير']);
   ok('لو سجّل وزن أعلى: «الرقم طلع شوية؟ عادي 💙» وسبب مؤقت بلمسة (ملح، مية، دورة…) يوصل الأخصائي');
   // ===== 6) أسئلتي للزيارة
-  await m.click('[data-act="tab"][data-v="plan"]'); await m.click('[data-act="tab"][data-v="today"]'); await m.waitForSelector('.apc .z9vq');
+  await m.click('[data-act="tab"][data-v="plan"]'); await m.click('[data-act="tab"][data-v="today"]'); await m.click('.hmwait [data-act="waitAll"]').catch(() => { }); if (!(await m.locator('.sheet .apc').count())) await m.click('.hmwl'); await m.waitForSelector('.apc .z9vq');
   await m.fill('#z9Vq', 'ينفع أبدأ جيم الأسبوع ده؟'); await m.click('[data-act="z9VqAdd"]'); await m.waitForSelector('.apc .z9vq li'); await m.waitForTimeout(2800);
   ok('«أسئلتي للزيارة» على كارت الموعد: يكتب السؤال وقت ما يفتكره');
   // ===== Pro: كل ده يوصل

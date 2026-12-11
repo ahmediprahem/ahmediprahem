@@ -8,10 +8,10 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const C = () => p.evaluate(() => JSON.parse(JSON.stringify(DPApp.S.clients.find((x) => x.code === DPApp.S.cur))));
   await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); Object.assign(c, { sex: 'أنثى', age: 35, weight: 90, height: 165, goal: DATA.settings.goals[1][0], activity: DATA.settings.activity[1][0], meals: 4, meds: 'ميتفورمين 500 مرتين، وأتورفاستاتين 20', targetW: 80, targetBy: new Date(Date.now() + 98 * 864e5).toISOString().slice(0, 10) }); });
   const t0 = await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return JSON.stringify(E_T = window.DPApp && DPApp.E ? DPApp.E.targets : null) && null; });
-  await p.evaluate(() => DPApp.A.genOpen(1)); await p.waitForSelector('.gensteps.g171');
-  const steps = await p.$$eval('.gensteps.g171 li', (x) => x.map((l) => l.textContent.trim())); assert.strictEqual(steps.length, 4); assert(/الاحتياج/.test(steps[0]) && /النظام والشكل/.test(steps[1]) && /الوجبات/.test(steps[2]) && /المراجعة والإرسال/.test(steps[3]));
-  assert(/1 من 4/.test(await p.textContent('.genstepm'))); ok('المسار أربع خطوات: الاحتياج، النظام والشكل، الوجبات، المراجعة والإرسال');
-  await p.waitForSelector('.g171need'); assert(await p.$('.g171need [data-f="kcalManual"]') && await p.$('.g171need [data-f="macroMode"]') && await p.$('.g171need #tg'));
+  await p.evaluate(() => DPApp.A.genOpen(1)); await p.waitForSelector('.gensteps.f246steps');      // 2.47: خمس خطوات (الحصص خطوة ظاهرة)
+  const steps = await p.$$eval('.gensteps.f246steps li', (x) => x.map((l) => l.textContent.trim())); assert.strictEqual(steps.length, 5); assert(/الاحتياج/.test(steps[0]) && /النظام والشكل/.test(steps[1]) && /الحصص/.test(steps[2]) && /الوجبات/.test(steps[3]) && /مراجعة الخطة كما يراها العميل/.test(steps[4]));
+  ok('المسار خمس خطوات: الاحتياج، النظام والشكل، الحصص، الوجبات، المراجعة والإرسال');
+  await p.waitForSelector('.g171need'); assert(await p.$('.g171need [data-f="kcalManual"]') && await p.$('.g171need [data-f="macroMode"]') && await p.$('.g171need .eqbig'));
   const rt = await p.textContent('.g171rate'); assert(/الوزن المستهدف 80/.test(rt) && /500–750/.test(rt) && /ACC\/AHA\/TOS/.test(rt)); assert(!(await p.$('.g171rate .warn')), '0.7 كجم/أسبوع ضمن الحد');
   ok('① الاحتياج: السعرات اليدوية وطريقة الماكروز هنا، واقتراح العجز من الوزن المستهدف بمرجعه');
   const dt = await p.textContent('.g171drug'); assert(/ميتفورمين/.test(dt) && /B12/.test(dt) && /ستاتين/.test(dt) && /الجريب فروت/.test(dt) && !/وارفارين/.test(dt)); ok('تنبيهات تداخل الدواء مع الغذاء من نص الأدوية (ميتفورمين، ستاتين) بمراجعها');
@@ -21,7 +21,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await p.evaluate(() => DPApp.A.tab('client')); await p.waitForSelector('.cf151'); assert.strictEqual(await p.locator('.cf151 .g171ro, .cf151 [data-f="kcalManual"], .cf151 details.fold[data-fold="mxOpen"], .cf151 #tg').count(), 0, '1.98: لا سعرات ولا ماكروز في «البيانات»');
   await p.evaluate(() => DPApp.A.genOpen(1)); await p.waitForSelector('.g171need [data-f="kcalManual"]'); ok('1.98: السعرات والماكروز في ① الاحتياج وحده، ولا تظهر في «البيانات»');
   await p.evaluate(() => DPApp.A.gen()); await p.waitForFunction(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return c.plan && c.plan.days && c.plan.days.length; });
-  await p.evaluate(() => DPApp.A.genOpen(4)); await p.waitForSelector('.g171cnt'); assert.strictEqual(await p.locator('.g171cnt .g171c').count(), 4); assert(/3 من 4/.test(await p.textContent('.genstepm'))); ok('العدّاد اللحظي (المخطط مقابل الهدف) في خطوة الوجبات');
+  await p.evaluate(() => { DPApp.A.genOpen(4); DPApp.A.genEs(5); }); await p.waitForSelector('.f246bar'); assert.strictEqual(await p.locator('.f246bar .f246c').count(), 4); ok('العدّاد اللحظي (المخطط مقابل الهدف) في خطوة الوجبات');      // 2.47: شريط الأهداف الواحد
   await p.evaluate(() => DPApp.A.genOpen(5)); await p.waitForSelector('.g171rev'); assert(await p.$('.g171shop') && (await p.locator('.g171shop tr').count()) > 3); assert(await p.$('[data-g171v="next"]'));
   await p.fill('[data-g171v="next"]', '2026-12-20'); await p.press('[data-g171v="next"]', 'Tab'); assert.strictEqual((await C()).planValid.next, '2026-12-20'); assert(!(await p.$('.g171blk')));
   ok('④ المراجعة والإرسال: قائمة المشتريات، وصلاحية الخطة وموعد المتابعة (يُحفظ)');

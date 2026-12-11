@@ -1,0 +1,241 @@
+https://docs.livekit.io/reference/components/agents-ui/component/agent-audio-visualizer-bar/ 200
+Skip to main content
+DOCS
+Search...
+Ctrl
+K
+to ask AI
+Ask AI
+Introduction
+Introduction
+Build Agents
+Build Agents
+Agent Frontends
+Agent Frontends
+Test & Evaluate
+Test & Evaluate
+Telephony
+Telephony
+Robotics
+Robotics
+WebRTC Transport
+WebRTC Transport
+Manage & Deploy
+Manage & Deploy
+References
+References
+Agents UI
+FRAMEWORK
+Overview
+BLOCKS
+AgentSessionView - 01
+Agent Popup - 01
+COMPONENTS
+Media controls
+AgentControlBar
+AgentTrackControl
+AgentTrackToggle
+Audio visualizers
+AgentAudioVisualizerBar
+AgentAudioVisualizerGrid
+AgentAudioVisualizerRadial
+AgentAudioVisualizerWave
+AgentAudioVisualizerAura
+Session management
+AgentSessionProvider
+AgentDisconnectButton
+StartAudioButton
+Chat components
+AgentChatIndicator
+AgentChatTranscript
+Miscellaneous
+NextJS API Token Route
+ReactShaderToy
+Agent Audio Visualizer – Bar
+
+An audio visualization of linear bouncing bars.
+
+Ask about this page
+Ask Claude
+Copy page
+View markdown
+Usage
+
+This demo uses your device's microphone.
+
+Code
+Props
+'use client';
+
+
+import { useSession, useAgent } from '@livekit/components-react';
+import { AgentSessionProvider } from '@/components/agents-ui/agent-session-provider';
+import { AgentAudioVisualizerBar } from '@/components/agents-ui/agent-audio-visualizer-bar';
+
+
+const TOKEN_SOURCE = TokenSource.endpoint('/api/token');
+
+
+export function Demo() {
+  const { audioTrack, state } = useAgent();
+
+
+  return (
+    <AgentAudioVisualizerBar
+      size="lg"
+      color={undefined}
+      barCount={5}
+      state={state}
+      audioTrack={audioTrack}
+    />
+  );
+}
+
+
+export default function DemoWrapper({ session }) {
+  const session = useSession(TOKEN_SOURCE);
+
+
+  return (
+    <AgentSessionProvider session={session}>
+      <Demo />
+    </AgentSessionProvider>
+  );
+}
+Reveal code
+Features
+Visualize an agent's audio track
+Configure the number of bars used in the visualizer
+Select from five sizes: icon, sm, md, lg, and xl
+Responds to agent state with unique animations
+Installation
+pnpm dlx shadcn@latest add @agents-ui/agent-audio-visualizer-bar
+Props
+PROP NAME	TYPE	DEFAULT
+
+size?
+	
+enum
+	
+md
+
+
+state?
+	
+enum
+	
+connecting
+
+
+color?
+	
+`#${string}`
+	
+–
+
+
+barCount?
+	
+number
+	
+–
+
+
+audioTrack?
+	
+LocalAudioTrack | RemoteAudioTrack | TrackReferenceOrPlaceholder
+	
+–
+
+
+volumeBands?
+	
+number[]
+	
+–
+
+
+motion?
+	
+AgentMotionPreference
+	
+auto
+
+
+className?
+	
+string
+	
+–
+
+
+children?
+	
+ReactNode
+	
+–
+
+
+ref?
+	
+Ref<HTMLDivElement>
+	
+–
+
+
+...props?
+	ComponentProps<'div'>
+
+On this page
+
+Usage
+Features
+Installation
+Props
+
+Previous
+
+Media controls: AgentTrackToggle
+
+Up Next
+
+AgentAudioVisualizerGrid
+
+The open source framework and cloud platform for voice, video, and physical AI agents.
+
+PRODUCTS
+Agent platform
+Media server
+SDKs
+Cloud dashboard
+Security
+Terms of service
+RESOURCES
+Documentation
+Community
+Startup Program
+Coding agent support
+Brand assets
+Video codecs
+Codec bitrates
+WebRTC browser test
+Connection test
+COMPANY
+About
+Blog
+Careers
+Open source
+KEEP IN TOUCH
+369 Sutter St, San Francisco, CA
+
+© 2026 LiveKit. Engineered and designed worldwide. All rights reserved.
+
+Terms of Service
+|
+Cookie Policy
+|
+Cookie Preferences
+|
+Privacy Policy
+|
+Security

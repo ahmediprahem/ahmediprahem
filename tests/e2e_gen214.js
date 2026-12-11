@@ -22,7 +22,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   // الحصص
   await p.evaluate(() => DPApp.A.new('ex')); await p.fill('[data-f="name"]', 'منى'); await p.press('[data-f="name"]', 'Tab');
   await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); Object.assign(c, { sex: 'أنثى', age: 30, weight: 75, height: 165, goal: DATA.settings.goals[2][0], activity: DATA.settings.activity[2][0] }); DPApp.A.genOpen(4); DPApp.A.genEs(5); });
-  await p.waitForSelector('[data-a="genBlank"]'); assert.strictEqual(await p.locator('[data-a="genEqBuild"]').count(), 1); ok('الحصص: زر «✍ ابدأ من الصفر» بجانب «⚙ ولّد خطة الأسبوع بالبدائل»');
+  await p.waitForSelector('[data-a="genBlank"]'); assert.strictEqual(await p.locator('.f246act [data-a="f246Go"][data-v="4"]').count(), 1); ok('الوجبات: زر «✍ اكتب الخطة يدوياً من الصفر» بجانب «✔ انتهيت: ولّد الخطة» (2.47)');
   await p.click('[data-a="genBlank"]'); await p.waitForSelector('.genedit [data-cell="0,0,0"]');
   c = await C(); assert(c.plan.blank); assert.strictEqual(c.plan.days.length, 7); assert(c.plan.days.every((d) => d.slots.length > 0 && d.slots.every((s) => s.lines.length === 0)));
   ok('خطة حصص فارغة: 7 أيام بوجباتها بلا أصناف، والمحرّر داخل المسار');
