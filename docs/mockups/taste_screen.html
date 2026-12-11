@@ -1,0 +1,136 @@
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><html lang="ar" dir="rtl">
+<title>ذوقك في الأكل</title>
+<meta name="claude:search" content="نموذج تفاعلي لشاشة واحدة في تطبيق تغذية عربي يختار فيها العميل الأكلات اللي بيحبها بلمسة واحدة من ست مجموعات، ويحدد اللي مش بياكله خالص، ويشوف تحت معاينة حية لوجباته الأربع. شكل تطبيق موبايل فاتح بأزرار شرائح ملونة وزر برتقالي. يشبه شاشات اختيار الاهتمامات في تطبيقات الأكل.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a shipped mobile app screen
+   IDEA a food-court menu you tick, with the plate you'll get drawn live underneath
+   PICTURE the screen itself, plus the live four-meal preview
+   COLOUR warm peach ground, white cards, Zenha orange action, mint for love, coral for never
+   TYPE IBM Plex Sans Arabic throughout
+   LAYOUT one phone column (max 440px) centred; same on laptop */
+:root{color-scheme:light;--bg:#fff6f0;--card:#fff;--ink:#2a1f1a;--mute:#7b6a60;--line:#f0e2d8;--or:#e35a0c;--or2:#ff8a3d;--love:#0f8a5f;--loveBg:#e3f7ee;--no:#c2362b;--noBg:#fdeceb;--sug:#a2918a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#efe6df;color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.app{max-width:440px;margin:0 auto;background:var(--bg);min-height:100svh;position:relative;padding-bottom:120px}
+.top{background:linear-gradient(180deg,#ffe7d6,#fff6f0);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px;position:sticky;top:0;z-index:5}
+.bar{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.back{width:36px;height:36px;border-radius:50%;border:0;background:#fff;font-size:18px;color:var(--ink)}
+.prog{height:6px;background:#f3d9c7;border-radius:9px;margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;width:55.5%;background:var(--or);border-radius:9px}
+.search{margin-top:12px;position:relative}
+.search input{width:100%;font:inherit;font-size:16px;padding:11px 42px 11px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.search input:focus{outline:2px solid var(--or2);border-color:transparent}
+.search span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.wrap{padding:6px 16px 0}
+h1{font-size:28px;line-height:1.2;margin:12px 0 10px}
+.fox{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:18px;padding:12px;box-shadow:0 1px 0 var(--line)}
+.fox svg{flex:none;width:46px;height:46px}
+.fox p{margin:0;font-size:15px}
+.fox b{color:var(--or)}
+.grp{background:var(--card);border-radius:18px;padding:12px 12px 6px;margin-top:12px;box-shadow:0 1px 0 var(--line)}
+.gh{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:8px}
+.gh .dot{width:10px;height:10px;border-radius:50%}
+.gh small{margin-inline-start:auto;font-weight:500;color:var(--love);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:transform .12s}
+.chip:active{transform:scale(.95)}
+.chip .e{font-size:18px}
+.chip.love{background:var(--loveBg);border-color:var(--love);color:#0b5e41;font-weight:600}
+.chip.love::after{content:"✓";font-weight:700}
+.chip.no{background:var(--noBg);border-color:var(--no);color:var(--no);font-weight:600}
+.chip.no::after{content:"✕";font-weight:700}
+.chip.dim{opacity:.38}
+.more{font:inherit;font-size:14px;border:0;background:none;color:var(--or);padding:10px 4px;cursor:pointer;font-weight:600}
+.never{background:#fff;border:1.5px dashed #ecc3bf}
+.never .gh{color:var(--no)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 8px}
+.empty{background:#fff;border-radius:18px;padding:18px;margin-top:12px;text-align:center;color:var(--mute)}
+.prev{background:#fff;border-radius:18px;padding:14px 12px;margin-top:16px;box-shadow:0 1px 0 var(--line)}
+.prev h2{font-size:18px;margin:0 0 2px}
+.meal{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.meal:first-of-type{border-top:0}
+.meal b{font-size:14px;padding-top:4px}
+.pl{display:flex;flex-wrap:wrap;gap:6px}
+.pl span{font-size:13px;padding:4px 9px;border-radius:999px;background:var(--loveBg);color:#0b5e41;white-space:nowrap}
+.pl span.s{background:#f6f1ee;color:var(--sug);border:1px dashed #d9ccc5}
+.key{display:flex;gap:14px;font-size:13px;color:var(--mute);margin:6px 0 4px;flex-wrap:wrap}
+.key i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-inline-end:4px}
+.foot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:linear-gradient(180deg,rgba(255,246,240,0),var(--bg) 26%);padding:22px 16px calc(env(safe-area-inset-bottom,0px) + 14px);z-index:6}
+.cnt{font-size:14px;color:var(--mute);text-align:center;margin-bottom:8px}
+.cnt b{color:var(--love)}
+.next{width:100%;font:inherit;font-size:17px;font-weight:700;border:0;border-radius:16px;padding:14px;background:var(--or);color:#fff;cursor:pointer}
+.next:focus-visible,.chip:focus-visible,.more:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.note{font-size:13px;color:var(--mute);text-align:center;margin:18px 0 0}
+@media(prefers-reduced-motion:reduce){.chip{transition:none}}
+</style>
+
+<div class="app">
+  <div class="top">
+    <div class="bar"><button class="back" aria-label="رجوع">›</button><span>الخطوة 5 من 9</span></div>
+    <div class="prog"><i></i></div>
+    <label class="search"><span>⌕</span><input id="q" type="search" placeholder="دوّر على أكلة… (مثلاً: كبدة، شوفان)" autocomplete="off"></label>
+  </div>
+  <div class="wrap">
+    <h1>ذوقك في الأكل</h1>
+    <div class="fox">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 6l12 12-6 8z" fill="#f08a3c"/><path d="M42 6L30 18l6 8z" fill="#f08a3c"/><path d="M9 10l7 8-3 4z" fill="#ffd9bf"/><path d="M39 10l-7 8 3 4z" fill="#ffd9bf"/><ellipse cx="24" cy="28" rx="15" ry="13" fill="#f4a261"/><path d="M24 41c-7 0-11-4-11-8 4 2 7 2 11-1 4 3 7 3 11 1 0 4-4 8-11 8z" fill="#fff4ea"/><circle cx="18" cy="27" r="2.2" fill="#2a1f1a"/><circle cx="30" cy="27" r="2.2" fill="#2a1f1a"/><ellipse cx="24" cy="33" rx="2.4" ry="1.7" fill="#2a1f1a"/></svg>
+      <p>المس الأكل اللي <b>بتحبه</b> وبس. مش لازم تختار كتير، اللي ناقص هنكمّله بأشهر الأكلات، وتقدر تغيّره بعدين.</p>
+    </div>
+    <div id="groups"></div>
+    <div class="grp never" id="never"></div>
+    <div class="prev">
+      <h2>وجباتك هتبقى كده</h2>
+      <div class="key"><span><i style="background:var(--loveBg);border:1px solid var(--love)"></i>من اختيارك</span><span><i style="background:#f6f1ee;border:1px dashed #d9ccc5"></i>مقترح، تقدر تغيّره</span></div>
+      <div id="meals"></div>
+    </div>
+    <p class="note">نموذج للعرض: الأكلات من قاعدة زنها، وترتيب «الأشهر» مقترح ومحتاج مراجعة.</p>
+  </div>
+  <div class="foot">
+    <div class="cnt" id="cnt"></div>
+    <button class="next" id="next">التالي</button>
+  </div>
+</div>
+
+<script>
+{
+const DATA={"pro":[["فراخ","🍗",[0,1,1,0]],["بيض","🥚",[1,1,1,1]],["فول","🫘",[1,1,1,0]],["جبنة قريش","🧀",[1,1,0,1]],["تونة","🐟",[1,1,1,1]],["سمك بلطي","🐟",[0,1,1,0]],["لحمة","🥩",[0,1,1,0]],["طعمية","🧆",[0,1,1,0]],["عدس","🫘",[0,1,1,0]],["جبنة رومي","🧀",[1,0,1,0]],["لحمة مفرومة","🥩",[0,1,1,0]],["سلمون","🐟",[0,1,1,0]],["جمبري","🦐",[0,1,1,0]],["حمص","🫘",[0,1,1,1]],["موتزاريلا","🧀",[1,1,1,1]],["ديك رومي","🦃",[0,1,1,0]]],"carb":[["عيش بلدي","🍞",[1,1,1,0]],["رز أبيض","🍚",[0,1,1,0]],["مكرونة","🍝",[0,1,1,0]],["بطاطس","🥔",[0,1,1,1]],["شوفان","🥣",[1,0,0,1]],["توست","🍞",[1,1,1,1]],["فينو","🥖",[1,0,1,1]],["بطاطا","🍠",[0,1,1,1]],["رز بني","🍚",[0,1,1,0]],["فريك","🌾",[0,1,1,0]],["كشري","🍲",[0,1,1,0]],["قلقاس","🥔",[0,1,1,0]],["بليلة","🌾",[1,0,0,1]]],"dairy":[["زبادي","🥣",[1,1,1,1]],["لبن (حليب)","🥛",[1,0,0,1]],["زبادي يوناني","🥣",[1,0,0,1]],["لبنة","🥣",[1,1,1,1]],["لبن خالي الدسم","🥛",[1,0,0,1]],["زبادي كامل","🥣",[1,1,1,1]]],"veg":[["خيار","🥒",[1,1,1,1]],["طماطم","🍅",[1,1,1,1]],["خس","🥬",[0,1,1,0]],["جزر","🥕",[0,1,1,0]],["فلفل رومي","🫑",[1,1,1,1]],["كوسا","🥒",[0,1,1,0]],["ملوخية","🥬",[0,1,1,0]],["سبانخ","🥬",[0,1,1,0]],["بروكلي","🥦",[0,1,1,0]],["باذنجان","🍆",[0,1,1,0]],["جرجير","🥬",[0,1,1,0]],["بامية","🫛",[0,1,1,0]]],"fruit":[["موز","🍌",[1,1,1,1]],["تفاح","🍎",[1,1,1,1]],["برتقال","🍊",[1,1,1,1]],["جوافة","🍐",[1,1,1,1]],["مانجو","🥭",[1,1,1,1]],["فراولة","🍓",[1,1,1,1]],["عنب","🍇",[1,1,1,1]],["بطيخ","🍉",[1,1,1,1]],["خوخ","🍑",[1,1,1,1]],["تين شوكي","🍈",[1,1,1,1]]],"fat":[["زيت زيتون","🫒",[1,1,1,0]],["لوز","🌰",[1,0,0,1]],["طحينة","🥜",[1,1,1,1]],["زبدة فول سوداني","🥜",[0,1,1,0]],["أفوكادو","🥑",[1,1,1,1]],["زيتون","🫒",[1,1,1,1]],["عين جمل","🌰",[1,0,0,1]],["زبدة","🧈",[1,1,1,0]],["فول سوداني","🥜",[1,0,0,1]]]};
+const GR=[['pro','البروتين','#ff7a59'],['carb','النشويات','#ffc94d'],['dairy','الألبان','#7fb0ff'],['veg','الخضار','#3fbf93'],['fruit','الفاكهة','#ff8fb1'],['fat','الدهون الصحية','#c9a0ff']];
+const NEVER=['بيض','سمك بلطي','لبن (حليب)','لحمة','جمبري','باذنجان','بامية','جبنة رومي'];
+const MEALS=[['فطور',0,{pro:2,carb:1,dairy:1,fruit:1}],['غداء',1,{pro:3,carb:2,veg:2}],['عشاء',2,{pro:2,carb:1,veg:1}],['سناك',3,{fruit:2,fat:1}]];
+const ALL={};GR.forEach(([k])=>DATA[k].forEach(x=>{ALL[x[0]]={n:x[0],e:x[1],m:x[2],g:k}}));
+const st={};const open={};let q='';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const chip=(n,mode)=>{const f=ALL[n],s=st[n]||'';const cls=s==='love'?'love':s==='no'?'no':'';const dim=mode==='love'&&s==='no'?' dim':'';
+  return '<button class="chip '+cls+dim+'" data-n="'+esc(n)+'" data-mode="'+mode+'" aria-pressed="'+(s===(mode==='never'?'no':'love'))+'"><span class="e">'+f.e+'</span>'+esc(n)+'</button>'};
+function draw(){
+  const g=document.getElementById('groups');let html='',hits=0;
+  GR.forEach(([k,l,c])=>{let list=DATA[k].map(x=>x[0]);
+    if(q){list=list.filter(n=>n.includes(q));hits+=list.length;if(!list.length)return}
+    const show=q||open[k]?list:list.slice(0,8);const nl=list.filter(n=>st[n]==='love').length;
+    html+='<section class="grp"><div class="gh"><span class="dot" style="background:'+c+'"></span>'+l+(nl?'<small>'+nl+' ✓</small>':'')+'</div><div class="chips">'+show.map(n=>chip(n,'love')).join('')+'</div>'+
+      (!q&&list.length>8?'<button class="more" data-k="'+k+'">'+(open[k]?'أقل':'+ '+(list.length-8)+' كمان')+'</button>':'<div style="height:6px"></div>')+'</section>'});
+  if(q&&!hits)html='<div class="empty">مالقيناش «'+esc(q)+'». اكتبها لأخصائيك في الشات وهو يضيفها.</div>';
+  g.innerHTML=html;
+  document.getElementById('never').innerHTML='<div class="gh">في أكل مش بتاكله خالص؟</div><p class="hint">حساسية أو مش بتحبه. مش هيظهر في خطتك أبداً.</p><div class="chips">'+NEVER.map(n=>chip(n,'never')).join('')+'</div><div style="height:8px"></div>';
+  let mh='';MEALS.forEach(([name,i,need])=>{let items=[];
+    Object.keys(need).forEach(r=>{const pool=DATA[r].map(x=>x[0]).filter(n=>ALL[n].m[i]&&st[n]!=='no');
+      const mine=pool.filter(n=>st[n]==='love');const pick=mine.slice(0,need[r]).map(n=>[n,0]);
+      pool.filter(n=>st[n]!=='love').slice(0,Math.max(0,need[r]-pick.length)).forEach(n=>pick.push([n,1]));items=items.concat(pick)});
+    mh+='<div class="meal"><b>'+name+'</b><div class="pl">'+items.map(([n,s])=>'<span'+(s?' class="s"':'')+'>'+ALL[n].e+' '+esc(n)+'</span>').join('')+'</div></div>'});
+  document.getElementById('meals').innerHTML=mh;
+  const L=Object.values(st).filter(v=>v==='love').length,N=Object.values(st).filter(v=>v==='no').length;
+  document.getElementById('cnt').innerHTML=L?'اخترت <b>'+L+'</b> أكلة'+(N?' · '+N+' مش بتاكلها':'')+'. الباقي هنكمّله بالأشهر':'مش لازم تختار حاجة. لو دوست «التالي» هنحط الأشهر';
+}
+document.addEventListener('click',e=>{const c=e.target.closest('.chip');
+  if(c){const n=c.dataset.n,want=c.dataset.mode==='never'?'no':'love';st[n]=st[n]===want?'':want;draw();return}
+  const m=e.target.closest('.more');if(m){open[m.dataset.k]=!open[m.dataset.k];draw();return}
+  if(e.target.id==='next'){e.target.textContent='تمام ✓ اتحفظ ذوقك';setTimeout(()=>e.target.textContent='التالي',1400)}});
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim();draw()});
+['فراخ','بيض','فول','عيش بلدي','رز أبيض','خيار','طماطم','موز','زبادي'].forEach(n=>st[n]='love');st['باذنجان']='no';
+draw();
+}
+</script>
