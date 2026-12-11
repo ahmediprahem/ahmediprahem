@@ -322,6 +322,7 @@ function handle(p) {
     notify('🏅 مكافأة جديدة من أخصائيك', n); return true; }
   if (p.t === 'supp' && Array.isArray(p.list)) { S.supps = p.list.slice(0, 20).map((x) => ({ n: String(x.n || '').slice(0, 60), k: x.k === 'h' ? 'h' : 's', dose: String(x.dose || '').slice(0, 120), note: String(x.note || '').slice(0, 120), warn: String(x.warn || '').slice(0, 160) })); notify('💊 رشّح لك أخصائيك مكملات', S.supps.map((x) => x.n).join('، ')); return true; }
   if (p.t === 'prof') { if (p.dname) S.dname = String(p.dname).slice(0, 60); S.dph = okPh(p.dph); if (p.pf !== undefined) S.dpf = okPf(p.pf); return true; }      // 2.35: ملف الأخصائي (تخصص، متابعة، مكان، نبذة، صفحات، وجوال لو اختار)      // صورة الأخصائي (زنها Pro 1.42)
+  if (p.t === 'sub') { const D = (x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || '')); S.sub = p.on && D(p.end) ? { st: ['active', 'paused', 'stopped'].includes(p.st) ? p.st : 'active', end: p.end, left: Math.max(0, Math.min(3650, +p.left || 0)), frz: p.frz && D(p.frz.from) && D(p.frz.to) ? { from: p.frz.from, to: p.frz.to } : null } : null; return true; }      // 2.79 حالة اشتراكي (تواريخ بس، من غير مبالغ)
   if (p.t === 'gate') { setGate(p.on ? { on: 1, hour: p.hour } : null); return true; }
   if (p.t === 'read') { S.msgs.forEach((m) => { if (m.from === 'c' && m.ts <= p.upTo) m.read = true; }); return true; }
   if (p.t === 'msgdel') { const m = S.msgs.find((x) => x.from === 'd' && x.ts === p.ts); if (m) { m.del = 1; m.t = ''; delete m.vo; delete m.doc; } return true; }   // 1.09 حذف الأخصائي لرسالته
@@ -521,6 +522,22 @@ function aprSheet() {
 }
 function aprKeep() { if (!sheet || sheet.t !== 'apr') return; const g = (id) => { const e = document.getElementById(id); return e ? e.value : undefined; }; const n = g('aprN'), d = g('aprD'), t = g('aprT'); if (n !== undefined) sheet.note = n; if (d !== undefined) sheet.pd = d; if (t !== undefined) sheet.pt = t; }
 ['input', 'change'].forEach((ev) => document.addEventListener(ev, (e) => { const id = e.target && e.target.id; if (sheet && sheet.t === 'apr' && (id === 'aprN' || id === 'aprD' || id === 'aprT')) sheet[id === 'aprN' ? 'note' : id === 'aprD' ? 'pd' : 'pt'] = e.target.value; }, true));      // الحفظ أثناء الكتابة (إعادة الرسم لا تمسح ما كُتب)
+// 2.79 حالة اشتراكي من أخصائيك: في «ملفي الصحي» دايماً، وفي الرئيسية لو قرب ينتهي أو انتهى أو متجمّد
+function subSt() {
+  const s = S.sub; if (!s) return null; const t = dkey(new Date()), d = Math.round((new Date(s.end + 'T12:00') - new Date(t + 'T12:00')) / 864e5), f = (x) => new Date(x + 'T12:00').toLocaleDateString('ar', { day: 'numeric', month: 'long' });
+  if (s.st === 'stopped') return { k: 'stop', ic: '⛔', t: 'برنامجك متوقف حالياً' };
+  if (s.st === 'paused') return { k: 'pause', ic: '⏸', t: 'اشتراكك موقوف مؤقتاً', x: 'متبقٍ لك ' + s.left + ' يوم تبدأ لما تستأنف مع أخصائيك' };
+  if (s.frz && s.frz.from <= t && t <= s.frz.to) return { k: 'frz', ic: '🧊', t: 'اشتراكك مجمّد حتى ' + f(s.frz.to), x: 'أيام التجميد اتضافت، وينتهي اشتراكك ' + f(s.end) };
+  if (d < 0) return { k: 'exp', ic: '💳', t: 'انتهى اشتراكك ' + f(s.end), x: 'راسل أخصائيك للتجديد' };
+  if (d === 0) return { k: 'soon', ic: '💳', t: 'ينتهي اشتراكك اليوم', x: 'راسل أخصائيك للتجديد' };
+  if (d <= 8) return { k: 'soon', ic: '💳', t: 'ينتهي اشتراكك بعد ' + d + (d === 1 ? ' يوم' : d === 2 ? ' يومين' : ' أيام'), x: 'في ' + f(s.end) + ' — راسل أخصائيك للتجديد' };
+  return { k: 'ok', ic: '💳', t: 'اشتراكك ساري حتى ' + f(s.end), x: 'متبقٍ ' + d + ' يوم' };
+}
+function subCard(home) {
+  const z = subSt(); if (!z || (home && !['soon', 'exp', 'frz'].includes(z.k))) return '';
+  return '<section class="card stack subc subc-' + z.k + '"><div class="row"><span style="font-size:22px">' + z.ic + '</span><div style="flex:1"><h3>' + esc(z.t) + '</h3>' + (z.x ? '<p class="dim">' + esc(z.x) + '</p>' : '') + '</div>'
+    + (z.k === 'soon' || z.k === 'exp' ? '<button class="btn sm sec" data-act="chat">راسل أخصائيك</button>' : '') + '</div></section>';
+}
 function apCard() {
   const a = apNext(); if (!a) return ''; const tmr = dkey(new Date(now() + 864e5)), tdy = dkey(new Date()), soon = a.d === tmr || a.d === tdy, c = (S.apConf || {})[a.id] || a.conf;
   const when = new Date(a.d + 'T12:00').toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' }) + ' • ' + hm12(a.t) + (a.mode ? ' • ' + a.mode : '');
@@ -1690,6 +1707,7 @@ function waitItems() {
   const L = [], add = (k, html, ic, t, act, v, lbl) => { if (html) L.push({ k, html, ic, t, act, v: v || '', lbl }); };
   const fw = S.fw === 'pending', inst = !fw && !(installState() === 'done' || installState() === 'desktop') ? installCard('today') : '', notif = !fw && (installState() === 'done' || installState() === 'desktop') ? notifCard(true) : '';
   const ap = apNext(), tdy = dkey(new Date()), tmr = dkey(new Date(now() + 864e5)), wk = wkCard(), bd = bdCard();
+  { const sz = subSt(); add('sub', subCard(true), sz ? sz.ic : '', sz ? sz.t : '', 'chat', '', 'راسل أخصائيك'); }      // 2.79 أولوية: الاشتراك قرّب ينتهي/انتهى/متجمّد
   add('zb', typeof zbBan === 'function' ? zbBan() : '', '🧍', 'وصلك «زنها بودي» من أخصائيك', 'zbOpen', '', 'شوفه');
   add('zren', renameCard(), '✨', '«زنها» صار «زِنها»', 'waitOpen', 'zren', 'التفاصيل');
   add('fw', fw ? firstWinCard() : '', '💧', 'ابدأ يومك: اشرب أول كوب ماء', 'firstWin', '', 'شربت');
@@ -1988,7 +2006,7 @@ function tabFile() {
   const names = []; Lb.forEach((l) => { if (!names.includes(l.n)) names.push(l.n); });
   const lrows = names.length ? names.map((n) => { const arr = Lb.filter((l) => l.n === n).sort((a, b) => a.ts - b.ts), a = arr[arr.length - 1], b = arr[arr.length - 2]; return '<div class="hpr"><span>' + esc(n) + '</span><b>' + hfN(a.v) + ' ' + esc(a.u || '') + '</b>' + hfDelta(a.v, b && b.v) + '<span class="dim">' + hfD(a.ts) + '</span></div>'; }).join('') : '<p class="dim">سجّل نتائج فحوصاتك (السكر، الدهون، الفيتامينات…) لتجمعها في مكان واحد.</p>';
   const bd = S.bodies || [], pics = bd.length ? '<div class="row hfph"><figure><img alt="" src="' + bd[0].th + '"><figcaption>البداية • ' + hfD(bd[0].ts) + '</figcaption></figure>' + (bd.length > 1 ? '<figure><img alt="" src="' + bd[bd.length - 1].th + '"><figcaption>الآن • ' + hfD(bd[bd.length - 1].ts) + '</figcaption></figure>' : '') + '</div>' : '<p class="dim">صورة «قبل» الآن تقارنها بعد أسابيع بالفرق الذي لا يظهر في الميزان.</p>';
-  return '<div class="row" style="justify-content:space-between"><h2>ملفي الصحي</h2></div>'
+  return '<div class="row" style="justify-content:space-between"><h2>ملفي الصحي</h2></div>' + subCard(false)
     + '<section class="card stack"><div class="stats3">' + tile(lw != null ? hfN(lw) : null, 'الوزن (كجم)') + tile(bmi, 'مؤشر الكتلة') + tile(mi.waist != null ? hfN(mi.waist) : ((S.checks || []).slice(-1)[0] || {}).waist, 'الخصر (سم)') + '</div><div class="stats3">' + tile(I1.fat != null ? hfN(I1.fat) + '%' : null, 'دهون InBody') + tile(I1.mus != null ? hfN(I1.mus) : null, 'عضل (كجم)') + tile(Lb.length || null, 'فحوصات') + '</div>'
     + '<label class="whrow"><span>أرسل قياساتي ونتائجي الجديدة لأخصائيي تلقائياً</span><input type="checkbox" data-act="hfTog"' + (S.hfSend === 0 ? '' : ' checked') + '></label>'
     + (unsent ? '<button class="btn sm sec" data-act="hfSendAll">أرسل ' + unsent + ' محفوظة على جوالي فقط</button>' : '') + '<p class="dim">بيانات صحية حساسة: تُشفَّر على جوالك ولا يقرؤها إلا أخصائيك. لا تفسير طبي هنا، وأخصائيك هو من يقرأ نتائجك.</p></section>'

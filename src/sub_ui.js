@@ -170,5 +170,14 @@ function sbRail() { var b = document.querySelector('[data-a="subs"] em'), n = S.
     return out.sort(function (a, b) { return a.pri - b.pri; });
   };
 })(wkItems);
-window.SBX = { left: sbLeft, paid: sbPaid, renew: sbRenew, extend: sbExtend, day: sbDay, state: sbState, freeze: sbFreeze, unfreeze: sbUnfreeze, arch: sbArch, unarch: sbUnarch, add: sbAdd };       // للاختبارات
+// 2.79 حالة الاشتراك تتبعت لـ«زنها» (تواريخ وحالة بس — من غير مبالغ ولا طريقة الدفع)، بنفس طريقة مزامنة المواعيد
+function sbHxPay(c) { if (!sbHas(c) || c.arch) return { t: 'sub', on: 0 }; var s = c.sub; return { t: 'sub', on: 1, st: s.status || 'active', end: s.end, left: s.status === 'paused' ? (s.left || 0) : 0, frz: s.frz ? { from: s.frz.from, to: s.frz.to } : null }; }
+function hxSubSync(c, force) {
+  if (!c || !c.hx || !c.hx.cid || typeof hxSend !== 'function') return Promise.resolve(); var p = sbHxPay(c), sig = JSON.stringify(p);
+  if (!force && (c.hx.sbSig || JSON.stringify({ t: 'sub', on: 0 })) === sig) return Promise.resolve(); c.hx.sbSig = sig; persist(c);
+  return hxSend(c, p).catch(function () { c.hx.sbSig = ''; });
+}
+(function (f) { sbRe = function () { var c = cur(); if (c) hxSubSync(c); return f.apply(this, arguments); }; })(sbRe);
+if (typeof hxApptSyncAll === 'function') (function (f) { hxApptSyncAll = function (force) { var r = f.apply(this, arguments); S.clients.forEach(function (c) { if (c.hx && c.hx.planV) hxSubSync(c, force); }); return r; }; })(hxApptSyncAll);
+window.SBX = { left: sbLeft, paid: sbPaid, renew: sbRenew, extend: sbExtend, day: sbDay, state: sbState, freeze: sbFreeze, unfreeze: sbUnfreeze, arch: sbArch, unarch: sbUnarch, add: sbAdd, hxPay: sbHxPay, hxSync: function (c, f) { return hxSubSync(c, f); } };       // للاختبارات
 (function (f) { wkRail = function () { f.apply(this, arguments); sbRail(); }; })(wkRail);
