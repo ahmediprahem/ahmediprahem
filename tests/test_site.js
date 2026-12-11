@@ -2,7 +2,7 @@
 const assert = require('assert'), path = require('path'), fs = require('fs'), d1 = require('./d1_shim.js'), { fileUrl, TMP } = require('./_tmp.js');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); };
 (async () => {
-  const wf = path.join(TMP, 'site_worker_test.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/site/index.mjs'), wf); const W = await import(fileUrl(wf));
+  const wf = path.join(TMP, 'site_worker_test.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/site/index.mjs'), wf); fs.copyFileSync(path.resolve(__dirname, '../worker/site/nc_do.mjs'), path.join(TMP, 'nc_do.mjs')); const W = await import(fileUrl(wf));
   const db = d1(); await db.prepare('CREATE TABLE specialists (email TEXT PRIMARY KEY, name TEXT, exp INTEGER, status TEXT, lic TEXT, created INTEGER, updated INTEGER, updated_by TEXT, last_seen INTEGER, note TEXT, devmax INTEGER DEFAULT 2)').run(); await db.prepare('CREATE TABLE spdevices (email TEXT NOT NULL, dev TEXT NOT NULL, label TEXT, first INTEGER, last INTEGER, PRIMARY KEY (email, dev))').run();
   const t = Math.floor(Date.now() / 1000); for (const r of [['ok@x.com', 'د. نعم', t + 999, 'active', 'aa.bb'], ['old@x.com', 'منتهٍ', t - 10, 'active', 'cc.dd'], ['off@x.com', 'موقوف', 0, 'off', 'ee.ff'], ['nolic@x.com', 'بلا رخصة', 0, 'active', null]]) await db.prepare('INSERT INTO specialists (email, name, exp, status, lic) VALUES (?, ?, ?, ?, ?)').bind(...r).run();
   const env = { ADB: db, ASSETS: { fetch: async () => new Response('<html>site</html>') } };

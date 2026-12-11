@@ -108,3 +108,34 @@
 @media (prefers-reduced-motion:reduce){#nc .k-vrec i{animation:none}#nc .k-vupb i{transition:none}}
 
 @media print{html.k-printing .k-print a{color:#1A7A50;text-decoration:none;font-weight:700}}
+/* 2.72 نص المحاضرة والمساعد */
+#nc .k-vmb.live .ki{animation:ktrp 1.4s ease-in-out infinite}
+@keyframes ktrp{50%{opacity:.35}}
+#nc .k-sheet .box.wide{max-width:640px}
+#nc .k-trst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border-radius:14px;background:var(--k-s2);margin-bottom:12px}
+#nc .k-trst span{flex:1 1 200px;font-size:13px;line-height:1.7;color:var(--k-tx2)}
+#nc .k-trst.live span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#F25C5C;margin-inline-end:6px;animation:ktrp 1.4s ease-in-out infinite}
+#nc .k-trask{margin-bottom:12px}
+#nc .k-trrow{display:flex;gap:8px}#nc .k-trrow .k-in{flex:1;min-width:0}
+#nc .k-tra{margin-top:10px;padding:12px;border-radius:14px;border:1px solid var(--k-bd2);background:var(--k-s1)}
+#nc .k-tra p{margin:0 0 8px;line-height:1.8}#nc .k-tra .q{color:var(--k-tx2);font-size:13px}
+#nc .k-trd{border-top:1px solid var(--k-bd2);padding:10px 0}
+#nc .k-trd>summary{cursor:pointer;font-weight:700;padding:4px 0;min-height:32px}
+#nc .k-trd h3{font-size:14px;margin:14px 0 6px}
+#nc .k-trl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#nc .k-trl li{display:flex;gap:8px;align-items:baseline;line-height:1.8;font-size:14px}
+#nc .k-trl.tr{max-height:46vh;overflow:auto}
+#nc .k-trl .k-vref{flex:none}
+#nc .k-trq{margin:10px 0;padding:10px;border-radius:12px;background:var(--k-s2)}
+#nc .k-trq ol{margin:6px 0;padding-inline-start:22px;line-height:1.8}
+#nc .k-trq details summary{cursor:pointer;color:var(--k-tx2);font-size:13px}
+#nc .k-vnote.err{color:#F25C5C}
+.k-print h3.s{font-size:13pt;margin:10pt 0 4pt}
+.k-print .k-trl{list-style:none;padding:0;margin:0}.k-print .k-trl li{margin:3pt 0}
+.k-print .k-trq{margin:6pt 0;page-break-inside:avoid}
+#nc .k-sheet .k-trw{color:var(--k-tx);font-weight:700;padding:10px 12px;border-radius:12px;background:var(--k-s2)}
+#nc .k-trrow .k-pri{flex:0 0 auto;width:auto;min-width:72px;padding:0 18px}
+#nc .k-trd,#nc .k-trd>summary,#nc .k-trd details{background:transparent;color:var(--k-tx);border-radius:0;box-shadow:none}
+#nc .k-trd h3{color:var(--k-tx2)}
+#nc .k-trq,#nc .k-trq b,#nc .k-trq li{color:var(--k-tx)}
+#nc .k-trl b,#nc .k-tra b{color:var(--k-tx)}

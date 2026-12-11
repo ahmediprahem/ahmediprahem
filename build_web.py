@@ -35,7 +35,7 @@ def kx_scope(css):                              # قواعد القسم تغلب
         return ','.join(out) + '{' + ';'.join(d if '!important' in d or not d.strip() else d + '!important' for d in m.group(2).split(';')) + '}'
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
     return re.sub(r'([^{}]+?)\{([^{}]*)\}', lambda m: m.group(0) if m.group(1).strip().startswith('@') else sel(m), css)
-NC_JS = ('nc_core.js', 'nc_room.js', 'nc_voice.js', 'nc_book.js', 'nc_board.js', 'nc_ai.js', 'nc_kit.js', 'nc_video.js')      # 2.69 nc_kit.js آخر واحد: واجهة الكيت فوق نفس المنطق
+NC_JS = ('nc_core.js', 'nc_room.js', 'nc_voice.js', 'nc_book.js', 'nc_board.js', 'nc_ai.js', 'nc_kit.js', 'nc_video.js', 'nc_tr.js')      # 2.69 nc_kit.js آخر واحد: واجهة الكيت فوق نفس المنطق
 def nc_scope(css):                              # 2.61 Nutrition Coffee: الثيم يفرض !important على كل <button>؛ نرفع أولوية #nc ونضيف !important لخصائص الشكل في قواعد الأزرار فقط
     P = 'html:not(#kq):not(#kw) '
     js = ''.join(R(f) for f in NC_JS + ('nc_guest.js',))
@@ -58,7 +58,7 @@ def nc_fonts():                                   # 2.69 خطوط كيت Nutriti
         out += "@font-face{font-family:'%s';font-style:normal;font-display:swap;font-weight:%s;src:url(data:font/woff2;base64,%s) format('woff2');unicode-range:%s}\n" % (fam, w, base64.b64encode(open(os.path.join(H, 'assets', 'fonts', f), 'rb').read()).decode(), rng)
     return out
 def kx_js():
-    return R('kit_home.js') + '\n' + R('soc_xel_data.js') + '\n' + R('soc_zmedia_data.js') + '\n' + R('soc_qrlib.js') + '\n' + R('soc_engine.js') + '\n' + R('soc_ui.js') + '\n' + R('soc_ed.js') + '\n' + R('soc_xel.js') + '\n' + R('soc_zmedia.js') + '\n' + R('soc_qr.js') + '\n' + R('nc_core.js') + '\n' + R('nc_room.js') + '\n' + R('nc_voice.js') + '\n' + R('nc_book.js') + '\n' + R('nc_board.js') + '\n' + R('nc_ai.js') + '\n' + R('nc_kit.js') + '\n' + R('nc_video.js')
+    return R('kit_home.js') + '\n' + R('soc_xel_data.js') + '\n' + R('soc_zmedia_data.js') + '\n' + R('soc_qrlib.js') + '\n' + R('soc_engine.js') + '\n' + R('soc_ui.js') + '\n' + R('soc_ed.js') + '\n' + R('soc_xel.js') + '\n' + R('soc_zmedia.js') + '\n' + R('soc_qr.js') + '\n' + R('nc_core.js') + '\n' + R('nc_room.js') + '\n' + R('nc_voice.js') + '\n' + R('nc_book.js') + '\n' + R('nc_board.js') + '\n' + R('nc_ai.js') + '\n' + R('nc_kit.js') + '\n' + R('nc_video.js') + '\n' + R('nc_tr.js')
 
 def wala_fonts():
     out = ''

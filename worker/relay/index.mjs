@@ -4,7 +4,7 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.65';      // 2.70 «ذوقك في الأكل» شاشة واحدة في «زنها»؛ 2.61 مساعد Nutrition Coffee (ncask/ncexp/ncq/ncdeb/ncboard/ncnotes)؛ 2.59 مصفوفة «اكتب موضوعك» ووضع social (2.54)؛ 2.44 استرجاع نسخة العميل برابط من أخصائيه (arm 48 ساعة، مرة واحدة)؛ 2.43 نسخة العميل الاحتياطية المشفّرة (/v1/cbk/put)؛ 2.41 سقف يومي إجمالي للذكاء الاصطناعي يضبطه المالك من الإدارة (aicfg)؛ 2.38 «احفظ عندي»: نسخة الأخصائي الدائمة من الفحص (doc/keep)؛ 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
+const VER = '1.66';      // 2.72 تفريغ صوت الفيديو في «نيوترشن كوفي» (/v1/ai/nctr: Workers AI ثم Groq بسقف مجاني) ووضع nclec لأدوات المذاكرة؛ 2.70 «ذوقك في الأكل» شاشة واحدة في «زنها»؛ 2.61 مساعد Nutrition Coffee (ncask/ncexp/ncq/ncdeb/ncboard/ncnotes)؛ 2.59 مصفوفة «اكتب موضوعك» ووضع social (2.54)؛ 2.44 استرجاع نسخة العميل برابط من أخصائيه (arm 48 ساعة، مرة واحدة)؛ 2.43 نسخة العميل الاحتياطية المشفّرة (/v1/cbk/put)؛ 2.41 سقف يومي إجمالي للذكاء الاصطناعي يضبطه المالك من الإدارة (aicfg)؛ 2.38 «احفظ عندي»: نسخة الأخصائي الدائمة من الفحص (doc/keep)؛ 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
 //      // 2.29 اسأل عن وجبتك (mealqa) وصوّر التلاجة (fridge)
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -238,6 +238,13 @@ const AI_P = {
   ncboard: 'أنت «Nutrition AI» داخل جلسة قراءة جماعية لأخصائيي تغذية. مصدرك الأول نص الصفحة المرسل text والمقطع المحدد q ورقم الصفحة p واسم الكتاب book. ' + 'لا تذكر أبداً مراجع أو دراسات أو مؤلفين أو سنوات أو مجلات أو روابط أو أرقام صفحات غير موجودة حرفياً في النص المرسل. ما تضيفه من خارج النص ضعه فقط في الحقل المخصص له، فهو معرفة عامة تحتاج تحققاً. لا تشخّص ولا تصف علاجاً أو جرعات لشخص بعينه. ' + 'حوّل الطلب ask (ومعه text أو الكلام المنطوق tr إن وُجد) إلى مخطط بسيط قابل للتعديل على السبورة. layout = flow لمسار أو خطوات أو آلية، أو mind لخريطة ذهنية لمفهوم. '
     + 'nodes = من ٤ إلى ١٤ عقدة، لكل عقدة id قصير وlabel لا يزيد عن ٥ كلمات وkind = start أو step أو key أو end. edges = روابط from وto (بأرقام id) وlabel اختياري قصير جداً. title = عنوان المخطط. note = تنبيه إن كان جزء منه معرفة عامة تحتاج تحققاً. '
     + 'لا تضع أرقاماً أو جرعات أو قيماً مرجعية. أعد: {"ok":true,"title":"","layout":"","nodes":[{"id":"","label":"","kind":""}],"edges":[{"from":"","to":"","label":""}],"note":""}',
+  nclec: 'أنت «Nutrition AI» تجهّز أدوات مذاكرة لأخصائيي تغذية من تفريغ صوتي آلي لمحاضرة tr (كل سطر يبدأ بوقته [دقيقة:ثانية]) وعنوانها title. '
+    + 'التفريغ آلي وقد يحوي أخطاء سمع: لا تضف معلومة لم تُقل، ولا مراجع، ولا أرقام من عندك، ولا تصحّح كلام المحاضر علمياً. اكتب بالعربية البسيطة. '
+    + 'outline = ٣ إلى ١٠ عناوين لأجزاء المحاضرة بالترتيب، لكل عنوان t = وقت بدايته بالثواني من التفريغ. '
+    + 'terms = حتى ١٢ مصطلحاً قالها المحاضر: t المصطلح كما قيل (ومعه الإنجليزي بين قوسين لو قيل)، d معناه في جملة من كلام المحاضر نفسه. '
+    + 'nums = حتى ١٢ رقماً أو حداً قاله المحاضر حرفياً (جرامات، نسب، حدود طبيعية…): n الرقم بوحدته كما قيل، what على إيه بالظبط، t وقته بالثواني. '
+    + 'quiz = ٥ أسئلة اختيار من متعدد من كلام المحاضرة بس: q السؤال، opts أربع اختيارات قصيرة، a رقم الصح من 0 لـ 3، why سطر يشرح من كلام المحاضر. '
+    + 'لو التفريغ قصير أو مش مفهوم أعد ok:false وreason. أعد JSON فقط: {"ok":true,"outline":[{"t":0,"title":""}],"terms":[{"t":"","d":""}],"nums":[{"n":"","what":"","t":0}],"quiz":[{"q":"","opts":["","","",""],"a":0,"why":""}]}',
   ncnotes: 'أنت «Nutrition AI» تكتب ملاحظات اجتماع لجلسة قراءة جماعية لأخصائيي تغذية، من التفريغ الصوتي tr (لمن وافقوا فقط) وموضوع الجلسة topic وما ظلّلوه hl. لا تضف معلومة لم تُقل، ولا مراجع، ولا تنسب كلاماً لشخص لم يقله. '
     + 'summary = ٣ إلى ٦ نقاط ملخص. decisions = ما اتُّفق عليه. questions = أسئلة بقيت مفتوحة. todo = مهام للمتابعة. القوائم الفارغة مسموحة. أعد: {"ok":true,"summary":[""],"decisions":[""],"questions":[""],"todo":[""]}',
   social: 'أنت كاتب محتوى سوشيال لأخصائي تغذية في مصر. اكتب نصوص تصميم واحد عن الموضوع topic بالعامية المصرية الواضحة والمهذبة، بنبرة tone (warm = دافئة، pro = مهنية، fun = خفيفة). '
@@ -388,6 +395,12 @@ function aiClean(mode, o, J) {                                        // لا ي
     if (mode === 'ncdeb') { const side = (v) => (Array.isArray(v) ? v : []).slice(0, 4).map((x) => ({ p: nr(x && x.p, 260), basis: x && x.basis === 'text' ? 'text' : 'general', str: lv(x && x.str) })).filter((x) => x.p); return { ok: true, claim: aiStr(o.claim, 300) || aiStr(J.claim || J.q, 300), pro: side(o.pro), con: side(o.con), settle: nr(o.settle, 300), note: nr(o.note, 300), p: J.p | 0 }; }
     if (mode === 'ncboard') { const ids = new Set(), nodes = (Array.isArray(o.nodes) ? o.nodes : []).slice(0, 16).map((x) => ({ id: aiStr(x && x.id, 12), label: aiStr(x && x.label, 60), kind: ['start', 'step', 'key', 'end'].includes(x && x.kind) ? x.kind : 'step' })).filter((x) => x.id && x.label && !ids.has(x.id) && ids.add(x.id));
       return { ok: true, title: aiStr(o.title, 80), layout: o.layout === 'mind' ? 'mind' : 'flow', nodes, edges: (Array.isArray(o.edges) ? o.edges : []).slice(0, 30).map((x) => ({ from: aiStr(x && x.from, 12), to: aiStr(x && x.to, 12), label: aiStr(x && x.label, 30) })).filter((x) => ids.has(x.from) && ids.has(x.to) && x.from !== x.to), note: nr(o.note, 300) }; }
+    if (mode === 'nclec') {      // 2.72: الأرقام لازم تكون اتقالت فعلاً (أرقامها موجودة في التفريغ)، والأوقات جوه مدة التفريغ
+      const tmax = Math.max(0, aiF(J._tmax) || 0), T = (v) => { const n = Math.round(aiF(v)); return isFinite(n) && n >= 0 && n <= tmax + 5 ? n : -1; }, dig = (t) => String(t).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g, ' ').trim().split(/\s+/).filter(Boolean), ND = dig(src).join(' ');
+      return { ok: true, outline: (Array.isArray(o.outline) ? o.outline : []).slice(0, 10).map((x) => ({ t: T(x && x.t), title: nr(x && x.title, 80) })).filter((x) => x.title && x.t >= 0),
+        terms: (Array.isArray(o.terms) ? o.terms : []).slice(0, 12).map((x) => ({ t: aiStr(x && x.t, 60), d: nr(x && x.d, 220) })).filter((x) => x.t && x.d),
+        nums: (Array.isArray(o.nums) ? o.nums : []).slice(0, 12).map((x) => ({ n: aiStr(x && x.n, 40), what: nr(x && x.what, 160), t: T(x && x.t) })).filter((x) => x.n && x.what && dig(x.n).every((d) => (' ' + ND + ' ').includes(' ' + d + ' '))),
+        quiz: (Array.isArray(o.quiz) ? o.quiz : []).slice(0, 6).map((x) => { const op = (Array.isArray(x && x.opts) ? x.opts : []).slice(0, 4).map((y) => aiStr(y, 90)); return { q: nr(x && x.q, 240), opts: op, a: Math.round(aiF(x && x.a)), why: nr(x && x.why, 220) }; }).filter((x) => x.q && x.opts.length === 4 && x.opts.every(Boolean) && x.a >= 0 && x.a <= 3) }; }
     if (mode === 'ncnotes') return { ok: true, summary: L(o.summary, 6, 240), decisions: L(o.decisions, 6, 240), questions: L(o.questions, 6, 240), todo: L(o.todo, 6, 240) };
   }
   if (mode === 'social') {    // 2.54 «اكتب موضوعك»: خانات الطلب فقط، بطولها الأقصى، وأي نص فيه رقم غير مذكور في الموضوع أو الحقائق أو فيه سعرات/أسعار/نتائج يُترك فارغاً
@@ -502,6 +515,50 @@ async function aiCount(db, k, lim) {
   if (!/^ai\.(ip|img)\./.test(k)) await run(db, "INSERT INTO kv (k, v) VALUES (?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1", 'aiall.' + aiDay());
   return true;
 }
+// ---------- 2.72 تفريغ صوت الفيديو المؤقت في «نيوترشن كوفي» (المرحلة 3، مجاني بسقف): جهاز المضيف بيبعت مقاطع WAV ‏16 كيلوهرتز أحادي ≤ ٣٠ ثانية
+// Workers AI Whisper (داخل الحساب، الحصة المجانية اليومية) أولاً، ولو السقف خلص أو فشل ⇐ Groq Whisper (مفتاحه موجود). الصوت مابيتخزنش هنا خالص، والنص بيرجع للمضيف بس.
+// الحدود بالثواني (يتغيروا من غير كود): NC_TR_CF_MIN (دقائق/يوم على Cloudflare، الافتراضي ١٥٠ ≈ ٧ آلاف وحدة من ١٠ آلاف مجانية، والباقي للنماذج التانية والصور)،
+// NC_TR_GQ_MIN (دقائق/يوم على Groq، الافتراضي ٤٢٠ من ٤٨٠ مجانية)، NC_TR_GQ_HR (دقائق/ساعة، الافتراضي ١١٠ من ١٢٠)، NC_TR_PER (دقائق/يوم لكل أخصائي، الافتراضي ١٢٠).
+export const TR = { maxSec: 31, cfMin: 150, gqMin: 420, gqHr: 110, perMin: 120, cfModel: '@cf/openai/whisper-large-v3-turbo', gqModel: 'whisper-large-v3-turbo', gqUrl: 'https://api.groq.com/openai/v1/audio/transcriptions',
+  hint: 'محاضرة تغذية علاجية باللهجة المصرية فيها مصطلحات إنجليزي: بروتين، كربوهيدرات، إنسولين، BMI، كالوري.' };
+const trNum = (v, d) => (v === undefined || v === null || String(v).trim() === '' || isNaN(+v) ? d : Math.max(0, +v));
+export function wavInfo(u8) {                                        // WAV PCM ‏16 بت أحادي ١٦ كيلوهرتز بس (الجهاز بيحوّل)، والمدة من البايتات مش من كلام العميل
+  if (u8.length < 44) return null; const d = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), tag = (o) => String.fromCharCode(u8[o], u8[o + 1], u8[o + 2], u8[o + 3]);
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE' || tag(12) !== 'fmt ' || d.getUint16(20, true) !== 1 || d.getUint16(22, true) !== 1 || d.getUint32(24, true) !== 16000 || d.getUint16(34, true) !== 16) return null;
+  let o = 12; while (o + 8 <= u8.length) { const id = tag(o), n = d.getUint32(o + 4, true); if (id === 'data') return { sec: Math.min(n, u8.length - o - 8) / 32000 }; o += 8 + n + (n & 1); } return null;
+}
+async function trAdd(db, k, add, cap) {                              // عدّاد ثواني: يرجع false لو الإضافة هتعدّي السقف (من غير ما يزود)
+  const r = await one(db, 'SELECT v FROM kv WHERE k = ?', k), n = r ? +r.v || 0 : 0; if (n + add > cap) return false;
+  await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(Math.round((n + add) * 10) / 10)); return true;
+}
+const trSegs = (L, sec) => (Array.isArray(L) ? L : []).map((x) => ({ s: Math.max(0, Math.min(sec, +(x && x.start) || 0)), e: Math.max(0, Math.min(sec, +(x && x.end) || 0)), x: aiStr(x && x.text, 400) })).filter((x) => x.x).slice(0, 60);
+async function aiTr(req, env, db, path, body, J) {
+  const a = await authed(req, db, path, body); if (a.e) return a.e; if (!a.who || a.who.role !== 'd') return err(403, 'role', 'التفريغ متاح للأخصائيين بس');
+  const b64 = String(J.wav || ''); if (!b64 || b64.length > 1400000 || !/^[A-Za-z0-9+/=]+$/.test(b64)) return err(413, 'big', 'المقطع الصوتي كبير أو مش سليم');
+  let u8; try { u8 = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); } catch (e) { return err(400, 'wav', 'المقطع الصوتي مش سليم'); }
+  const w = wavInfo(u8); if (!w || w.sec < 0.5 || w.sec > TR.maxSec) return err(400, 'wav', 'المقطع لازم يكون WAV أحادي ١٦ كيلوهرتز وأقل من ٣٠ ثانية');
+  const day = aiDay(), hr = new Date().toISOString().slice(0, 13), sec = Math.round(w.sec * 10) / 10;
+  if (!await trAdd(db, 'tr.d.' + a.id + '.' + day, sec, trNum(env.NC_TR_PER, TR.perMin) * 60)) return err(429, 'trlimit', 'وصلت لحد التفريغ النهارده (' + trNum(env.NC_TR_PER, TR.perMin) + ' دقيقة). كمّل بكرة.');
+  const lang = J.lang === 'en' ? 'en' : 'ar', hint = aiStr(J.hint, 200) || TR.hint, out = { ok: true, sec };
+  if (env.AI && env.AI.run && await trAdd(db, 'tr.cf.' + day, sec, trNum(env.NC_TR_CF_MIN, TR.cfMin) * 60)) {
+    try {
+      const r = await env.AI.run(TR.cfModel, { audio: b64, task: 'transcribe', language: lang, vad_filter: true, initial_prompt: hint });
+      const segs = trSegs(r && r.segments, sec), text = aiStr(r && r.text, 4000); if (segs.length || text) return json(Object.assign(out, { by: 'cf', text, segs: segs.length ? segs : [{ s: 0, e: sec, x: text.slice(0, 400) }] }));
+      return json(Object.assign(out, { by: 'cf', text: '', segs: [] }));      // سكوت
+    } catch (e) { await trAdd(db, 'tr.cf.' + day, -sec, 1e9); }      // الفشل مايتحسبش
+  }
+  if (env.GROQ_API_KEY && await trAdd(db, 'tr.gq.' + day, sec, trNum(env.NC_TR_GQ_MIN, TR.gqMin) * 60)) {
+    if (!await trAdd(db, 'tr.gqh.' + hr, sec, trNum(env.NC_TR_GQ_HR, TR.gqHr) * 60)) { await trAdd(db, 'tr.gq.' + day, -sec, 1e9); return err(429, 'trbusy', 'التفريغ زحمة الساعة دي. هنكمّل بعد شوية.'); }
+    try {
+      const fd = new FormData(); fd.append('file', new Blob([u8], { type: 'audio/wav' }), 'a.wav'); fd.append('model', TR.gqModel); fd.append('language', lang); fd.append('response_format', 'verbose_json'); fd.append('temperature', '0'); fd.append('prompt', hint);
+      const r = await fetch(TR.gqUrl, { method: 'POST', headers: { authorization: 'Bearer ' + env.GROQ_API_KEY }, body: fd, signal: AbortSignal.timeout(25000) });
+      if (r.ok) { const j = await r.json(), segs = trSegs(j.segments, sec), text = aiStr(j.text, 4000); return json(Object.assign(out, { by: 'groq', text, segs: segs.length || !text ? segs : [{ s: 0, e: sec, x: text.slice(0, 400) }] })); }
+    } catch (e) { /* تحت */ }
+    await trAdd(db, 'tr.gq.' + day, -sec, 1e9); await trAdd(db, 'tr.gqh.' + hr, -sec, 1e9);
+  }
+  await trAdd(db, 'tr.d.' + a.id + '.' + day, -sec, 1e9);
+  return err(429, 'trbusy', 'التفريغ المجاني خلص النهارده. جرّب بكرة.');
+}
 async function aiFood(req, env, db, path, body, J) {
   const mode = String(J.mode || ''); if (!AI_P[mode]) return err(400, 'mode', 'نوع تحليل غير معروف');
   if (mode === 'supp' && env.AI_SUPP !== '1') return err(503, 'nosupp', 'تقييم المكملات قريباً');
@@ -555,9 +612,10 @@ async function aiFood(req, env, db, path, body, J) {
     if (mode === 'ncexp') X.level = ['beg', 'int', 'adv'].includes(J.level) ? J.level : 'int';
     if (mode === 'ncdeb') X.claim = aiStr(J.claim, 300);
     if (mode === 'ncboard') { X.ask = aiStr(J.ask, 300); X.tr = aiStr(J.tr, 3000); if (X.ask.length < 2 && X.tr.length < 10) return err(400, 'empty', 'اكتب المطلوب رسمه'); }
-    if (mode === 'ncnotes') { X.topic = aiStr(J.topic, 300); X.tr = aiStr(J.tr, 8000); X.hl = aiArr(J.hl, 30, 200); delete X.text; if (X.tr.length < 20 && !X.hl.length) return err(400, 'empty', 'لسه مفيش كلام كفاية للملاحظات'); }
+    if (mode === 'nclec') { X.title = aiStr(J.title, 120); X.tr = aiStr(J.tr, 14000); delete X.text; delete X.q; J._tmax = Math.max(0, Math.min(86400, aiF(J.tmax) || 0)); if (X.tr.length < 200) return err(400, 'empty', 'التفريغ لسه قصير. كمّل الفيديو شوية وجرّب تاني'); }
+    else if (mode === 'ncnotes') { X.topic = aiStr(J.topic, 300); X.tr = aiStr(J.tr, 8000); X.hl = aiArr(J.hl, 30, 200); delete X.text; if (X.tr.length < 20 && !X.hl.length) return err(400, 'empty', 'لسه مفيش كلام كفاية للملاحظات'); }
     else if (X.text.length < 20 && X.q.length < 4 && !(X.ask && X.ask.length > 1)) return err(400, 'empty', 'مفيش نص في الصفحة دي (ممكن تكون صورة ممسوحة)');
-    J._src = [X.text, X.q, X.tr || '', (X.hl || []).join(' ')].join(' '); J.p = X.p; J.level = X.level; ut = 'المدخل: ' + JSON.stringify(X);
+    J._src = [X.text || '', X.q || '', X.tr || '', (X.hl || []).join(' ')].join(' '); J.p = X.p; J.level = X.level; ut = 'المدخل: ' + JSON.stringify(X);
   } else if (mode === 'social') {    // 2.54: الموضوع والنبرة وخانات التصميم (أدوار وأطوال ونص القالب) وحقائق اختارها الأخصائي — بلا أي بيانات عن العملاء
     const topic = aiStr(J.topic, 160); if (topic.length < 2) return err(400, 'empty', 'اكتب الموضوع');
     const fs = (Array.isArray(J.fields) ? J.fields : []).slice(0, 40).map((f) => ({ id: aiStr(f && f.id, 40), role: aiStr(f && f.role, 30), max: Math.max(4, Math.min(240, Math.round(+(f && f.max) || 40))), lines: Math.max(1, Math.min(8, Math.round(+(f && f.lines) || 1))), old: aiStr(f && f.old, 240) })).filter((f) => /^[\w.-]+$/.test(f.id));
@@ -794,7 +852,7 @@ const AI_PV = {
 // ويفشل في المكملات والأعشاب فلا يُستعمل فيها؛ وGemini Flash بطيء (~28 ث) فلا يُستعمل. يُغيَّر بلا كود: AI_ORDER_TEXT / _PHOTO / _LABEL / _STORE / _SUPP / _HERB
 const AI_ORD = { text: ['gl', 'groq', 'cf', 'zai', 'nv', 'or'], photo: ['gl', 'groq', 'cf', 'zai'], dine: ['gl', 'groq', 'cf', 'zai'], fridge: ['gl', 'groq', 'cf', 'zai'], mealqa: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], label: ['gl', 'groq', 'cf', 'zai'], store: ['gl', 'groq', 'cf', 'zai'], supp: ['gl', 'groq', 'zai', 'nv', 'or'], herb: ['gl', 'groq', 'zai', 'nv', 'or'], meal: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], recipe: ['gl', 'groq', 'zai', 'cf', 'nv', 'or'], social: ['gl', 'groq', 'goss', 'gql3', 'zai', 'cf', 'nv', 'or'], plan: ['goss', 'gl', 'groq'], tplan: ['gl', 'groq', 'zai'], lab: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], labv: ['groq', 'cf'], meds: ['gl', 'groq', 'zai', 'cf'], inbody: ['goss', 'groq', 'gq20', 'gql3', 'cf', 'cfl3', 'cfq3'], bodytx: ['goss', 'groq', 'gq20', 'gql3', 'cf'] };      // 1.80: معيار 30 وصفاً حقيقياً (2026-11-28): Gemini 90% (1.4 ث)، Groq 97% (6.8 ث)، GLM 53% (15.6 ث)      // Groq (Qwen 3.8) قارب Gemini في كل الأنواع؛ Z.ai الأضعف والأكثر انشغالاً فآخراً
 // 2.59 مصفوفة «اكتب موضوعك» (social، نص عربي قصير بلا صور ولا بيانات صحية): Gemini الأدق والأسرع ← Groq Qwen ← gpt-oss-120b ← Llama 3.3 70B (حدود Groq يومية مستقلة لكل نموذج فتزيد السعة) ← Z.ai ← Cloudflare ← NVIDIA ← OpenRouter — docs/ai_matrix_AR.md
-['ncask', 'ncexp', 'ncq', 'ncdeb', 'ncboard', 'ncnotes'].forEach((m) => { AI_ORD[m] = AI_ORD.social; });      // 2.61 Nutrition Coffee: نص عربي من صفحة كتاب ⇐ نفس مصفوفة النص القصير
+['ncask', 'ncexp', 'ncq', 'ncdeb', 'ncboard', 'ncnotes', 'nclec'].forEach((m) => { AI_ORD[m] = AI_ORD.social; });      // 2.61 Nutrition Coffee: نص عربي من صفحة كتاب ⇐ نفس مصفوفة النص القصير
 export { AI_PV, AI_ORD };
 async function aiTick(db, p, day) { const k = 'ai.p.' + day + '.' + p, r = await one(db, 'SELECT v FROM kv WHERE k = ?', k); await run(db, 'INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String((r ? +r.v || 0 : 0) + 1)); }
 export function aiJson(t) {                                          // رد نصي ← كائن: يحذف التفكير والأسوار، ويأخذ أول { إلى آخر }، ويصلح الفواصل الزائدة
@@ -806,7 +864,7 @@ export function aiGuard(mode, c) {                                   // حارس
   if (!c || !c.ok) return '';                                          // «ليس طعاماً / غير واضح» رد مشروع
   if (mode === 'meal') return c.meals.some((m) => m.pattern !== 'free' && !AR.test(m.understood + m.rotation.join('') + m.always.join(''))) ? 'lang' : '';      // 1.78: الفهم والأصناف بالعربية
   if (mode === 'recipe') return AR.test(c.title + c.ingredients.join('')) ? '' : 'lang';
-  if (mode.startsWith('nc')) { const v = mode === 'ncask' ? c.answer : mode === 'ncexp' ? c.explain : mode === 'ncq' ? c.qs.map((x) => x.q).join('') : mode === 'ncdeb' ? c.pro.concat(c.con).map((x) => x.p).join('') : mode === 'ncboard' ? c.nodes.map((x) => x.label).join('') : c.summary.join('') + c.todo.join('');
+  if (mode.startsWith('nc')) { const v = mode === 'ncask' ? c.answer : mode === 'ncexp' ? c.explain : mode === 'ncq' ? c.qs.map((x) => x.q).join('') : mode === 'ncdeb' ? c.pro.concat(c.con).map((x) => x.p).join('') : mode === 'ncboard' ? c.nodes.map((x) => x.label).join('') : mode === 'nclec' ? c.terms.map((x) => x.d).join('') + c.quiz.map((x) => x.q).join('') : c.summary.join('') + c.todo.join('');
     return !v ? 'empty' : AR.test(v) ? '' : 'lang'; }
   if (mode === 'social') { const v = Object.values(c.fields).join(''); return !v ? 'empty' : AR.test(v) ? '' : 'lang'; }
   if (mode === 'fname') return c.en && /[A-Za-z]{3}/.test(c.en) ? '' : 'lang';
@@ -1091,6 +1149,7 @@ async function api(req, env, url, ctx) {
   }
   if (p === '/v1/push/key' && method === 'GET') return json({ ok: true, key: (await vapid(db)).pub });
   if (p === '/v1/ai/food' && method === 'POST') return aiFood(req, env, db, path, body, J);
+  if (p === '/v1/ai/nctr' && method === 'POST') return aiTr(req, env, db, path, body, J);      // 2.72 تفريغ صوت الفيديو المؤقت
   if (p === '/v1/ai/recipe-img' && method === 'POST') return aiImg(req, env, db, path, body, J);      // 1.80 (ر5)
   if (p === '/v1/food/lookup' && method === 'POST') return foodLookup(req, env, db, path, body, J);
   if (p === '/v1/labs/ref' && method === 'POST') return labRef(req, env, db, path, body, J);      // 1.98 مدى مرجعي لقياس جديد
