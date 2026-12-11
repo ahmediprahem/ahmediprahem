@@ -121,7 +121,7 @@ function vtBoot(cfg) {
   var vc = cfg && cfg.vcred; if (!vc || !vc.vid || !DB) return Promise.resolve();
   VT.shown = 0; return vtLoad().then(function () {
     var st = VT.st, same = st.vid === vc.vid;
-    VT.st = Object.assign(st, { key: VKEY, on: 1, auto: 1, id: vc.id, dev: st.dev || vtDevName(), vid: vc.vid, auth: vc.auth, enc: vc.enc, sync: 1, tomb: st.tomb || [], seenVer: same ? st.seenVer || 0 : 0, syncAt: same ? st.syncAt || 0 : 0 });
+    VT.st = Object.assign(st, { key: VKEY, on: 1, auto: 1, id: vc.id, dev: st.dev || vtDevName(), vid: vc.vid, auth: vc.auth, enc: vc.enc, sync: 1, tomb: st.tomb || [], seenVer: same && st.m245 ? st.seenVer || 0 : 0, syncAt: same ? st.syncAt || 0 : 0, m245: 1 });      // 2.45: مرة واحدة يُعاد السحب من الأول (أجهزة علّمت نسخ غيرها «مسحوبة» بالخطأ القديم)؛ الدمج لا يكرر شيئاً
     if (!same && S.clients.length) VT.dirtyAt = Date.now();      // 2.45: جهاز جديد فاضي ما يرفعش نسخة فاضية قبل ما يسحب                                  // أول مرة على هذا المفتاح: ما على الجهاز يُرفع أيضاً
     return vtSave();
   }).then(function () {
