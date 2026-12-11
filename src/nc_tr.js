@@ -18,31 +18,38 @@ function ntIn(t) { if (!NT) return 0; for (var i = 0; i < NT.cov.length; i++) if
 
 // ---------- الالتقاط: captureStream (كروم) وإلا createMediaElementSource (سفاري وفايرفوكس) — الصوت بيكمل يطلع عادي
 function ntOk() { var v = NV && NV.a && NV.a.v; return !!(v && (window.AudioContext || window.webkitAudioContext)); }
-function ntStart() {
-  var r = NR, v = NV && NV.a && NV.a.v; if (!r || !r.vid || !v || NT) return;
+// 2.77 (طلب المالك: «اعتمد أنسب طريقة متاحة»): يوتيوب = مشاركة صوت التبويب ده (getDisplayMedia) — كروم/إيدج على الكمبيوتر بس؛ والوقت من مشغّل يوتيوب نفسه
+function ntYtOk() { var md = navigator.mediaDevices; return !!(md && md.getDisplayMedia && (window.AudioContext || window.webkitAudioContext) && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)); }
+function ntCt(T) { return T.v ? T.v.currentTime || 0 : T.a.time(); }
+function ntRate(T) { if (T.v) return T.v.playbackRate || 1; try { return +T.a.p.getPlaybackRate() || 1; } catch (e) { return 1; } }
+function ntHold(T) { return T.v ? T.v.paused || T.v.seeking || T.v.ended : !T.a.playing() || (NV && NV.duck && NV.duck < 1); }      // يوتيوب: صوت التبويب فيه أصوات الحاضرين كمان، فبنوقّف وحد بيتكلم (نفس إشارة خفض الصوت)
+function ntStart(ds) {
+  var r = NR, v = NV && NV.a && NV.a.v, yt = !!ds; if (!r || !r.vid || (!v && !yt) || NT) return;
   var AC = window.AudioContext || window.webkitAudioContext, ctx, src;
   try {
     ctx = new AC();
-    if (v.captureStream && !/firefox/i.test(navigator.userAgent)) { var ms = v.captureStream(); if (!ms.getAudioTracks().length) throw new Error('noaud'); src = ctx.createMediaStreamSource(ms); }
+    if (yt) { if (!ds.getAudioTracks().length) throw new Error('noaud'); src = ctx.createMediaStreamSource(ds); v = null; }
+    else if (v.captureStream && !/firefox/i.test(navigator.userAgent)) { var ms = v.captureStream(); if (!ms.getAudioTracks().length) throw new Error('noaud'); src = ctx.createMediaStreamSource(ms); }
     else { src = v._ntSrc || (v._ntSrc = ctx.createMediaElementSource(v)); src.connect(ctx.destination); }
   } catch (e) { ncToast('المتصفح ده مش بيسمح بالتفريغ. جرّب كروم على الكمبيوتر.', 'err'); try { ctx.close(); } catch (x) { /* */ } return; }
   var pr = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
-  NT = { vid: r.vid.id, v: v, ctx: ctx, src: src, pr: pr, mute: mute, ratio: ctx.sampleRate / 16000, ph: 0, acc: 0, cnt: 0, C: null, q: [], busy: 0, sec: 0, cov: ntCov(ntSegs()), err: 0 };
+  NT = { vid: r.vid.id, v: v, a: NV.a, ds: ds || null, ctx: ctx, src: src, pr: pr, mute: mute, ratio: ctx.sampleRate / 16000, ph: 0, acc: 0, cnt: 0, C: null, q: [], busy: 0, sec: 0, cov: ntCov(ntSegs()), err: 0 };
   pr.onaudioprocess = function (e) { ntBlock(e.inputBuffer.getChannelData(0)); };
   src.connect(pr); pr.connect(mute); mute.connect(ctx.destination); if (ctx.resume) ctx.resume();
   NT.iv = setInterval(ntWatch, 1000); ntUi();
 }
 function ntStop(why) {
-  var T = NT; if (!T) return; NT = null; clearInterval(T.iv); try { T.pr.onaudioprocess = null; T.src.disconnect(); T.pr.disconnect(); T.mute.disconnect(); } catch (e) { /* */ }
-  if (T.v._ntSrc && T.v === (NV && NV.a && NV.a.v)) try { T.src.connect(T.ctx.destination); } catch (e) { /* */ }      // سفاري: المصدر مربوط بالعنصر للأبد، فالصوت لازم يفضل طالع
+  var T = NT; if (!T) return; NT = null; clearInterval(T.iv); if (T.ds) try { T.ds.getTracks().forEach(function (k) { k.stop(); }); } catch (e) { /* */ }
+  try { T.pr.onaudioprocess = null; T.src.disconnect(); T.pr.disconnect(); T.mute.disconnect(); } catch (e) { /* */ }
+  if (T.v && T.v._ntSrc && T.v === (NV && NV.a && NV.a.v)) try { T.src.connect(T.ctx.destination); } catch (e) { /* */ }      // سفاري: المصدر مربوط بالعنصر للأبد، فالصوت لازم يفضل طالع
   else try { T.ctx.close(); } catch (e) { /* */ }
   if (why !== 'kill') ntUi();
 }
-function ntWatch() { var T = NT; if (!T) return; if (!NV || !NV.a || NV.a.v !== T.v || !NR || !NR.vid || NR.vid.id !== T.vid) return ntStop('kill'); if (T.v.paused && T.C) ntFlush(); }
+function ntWatch() { var T = NT; if (!T) return; if (!NV || !NV.a || (T.v ? NV.a.v !== T.v : NV.a !== T.a) || !NR || !NR.vid || NR.vid.id !== T.vid) return ntStop('kill'); if (ntHold(T) && T.C) ntFlush(); }
 function ntBlock(inp) {                                                  // كل ~٩٠ مللي ثانية: صوت الجزء اللي اتشغل للتو
-  var T = NT, v = T && T.v; if (!T || !v) return;
-  var ct = v.currentTime || 0, rate = v.playbackRate || 1, dt = inp.length / T.ctx.sampleRate * rate;
-  if (v.paused || v.seeking || v.ended || ntIn(ct)) { if (T.C) ntFlush(); return; }
+  var T = NT; if (!T || (!T.v && !T.a)) return;
+  var ct = ntCt(T), rate = ntRate(T), dt = inp.length / T.ctx.sampleRate * rate;
+  if (ntHold(T) || ntIn(ct)) { if (T.C) ntFlush(); return; }
   var C = T.C; if (C && Math.abs(ct - C.last - dt) > 1.5) { ntFlush(); C = null; }      // حد قدّم أو رجّع
   if (!C) C = T.C = { t0: Math.max(0, ct - dt), last: ct, buf: new Int16Array(16000 * (NT_MAX + 1)), n: 0, ss: 0 };
   C.last = ct;
@@ -68,7 +75,7 @@ function ntPump() {
   var T = NT; if (!T || T.busy || !T.q.length) return; var c = T.q.shift(), r = NR; T.busy = 1;
   ntApi('/v1/ai/nctr', { wav: c.wav, lang: 'ar' }).then(function (j) {
     if (NT !== T) return; T.busy = 0; T.err = 0; T.sec += c.sec;
-    var k = c.sec > 0 ? (c.t1 - c.t0) / c.sec : 1; if (!(k > 0.4 && k < 3)) k = (T.v.playbackRate || 1);
+    var k = c.sec > 0 ? (c.t1 - c.t0) / c.sec : 1; if (!(k > 0.4 && k < 3)) k = ntRate(T);
     var segs = (j.segs || []).map(function (s) { return { t: Math.round((c.t0 + s.s * k) * 10) / 10, e: Math.round((c.t0 + s.e * k) * 10) / 10, x: String(s.x || '').trim() }; }).filter(function (s) { return s.x; });
     if (segs.length && NR === r) ncSend({ t: 'vtr', op: 'add', vid: T.vid, segs: segs });
     if (T.off && !T.q.length) return ntStop(); ntUi(); ntPump();
@@ -86,7 +93,7 @@ function ntUi() { if (typeof nvStudyUi === 'function' && NV) nvStudyUi(); ntShee
 var ntStudy0 = nvStudyUi;
 nvStudyUi = function () {
   ntStudy0(); var r = NR, s = NCX.root && NCX.root.querySelector('#ncvstudy'); if (!s || !r || !r.vid) return;
-  var n = ntSegs().length, live = !!NT && !NT.off, show = n || ntLec() || (nvCtl() && r.vid.kind === 'file' && !NCX.guest);
+  var n = ntSegs().length, live = !!NT && !NT.off, show = n || ntLec() || (nvCtl() && (r.vid.kind === 'file' || (r.vid.kind === 'yt' && ntYtOk())) && !NCX.guest);
   if (!show) return;
   s.insertAdjacentHTML('beforeend', '<button type="button" class="k-vmb' + (live ? ' live' : '') + '" data-nc="ntOpen" style="--c:#9B8CFF" aria-label="نص المحاضرة والمساعد">' + ki('cc', 18) + '<span>' + (live ? 'بيتفرّغ…' : n ? 'النص والمساعد' : 'فرّغ المحاضرة') + '</span></button>');
 };
@@ -105,8 +112,9 @@ function ntSumHtml(L) { return L.summary && L.summary.length ? '<h3>ملخص ا�
 function ntMindHtml(L) { var m = L.mind; return m && m.b && m.b.length ? '<h3>المخطط الذهني</h3><div class="k-mindv"><b class="c">' + ncEsc(m.c || 'المحاضرة') + '</b>' + m.b.map(function (x, i) { return '<div class="br" style="--c:' + NT_COL[i % NT_COL.length] + '"><b>' + ncEsc(x.l) + '</b>' + x.k.map(function (k) { return '<span>' + ncEsc(k) + '</span>'; }).join('') + '</div>'; }).join('') + '</div>' : ''; }
 function ntSheetHtml() {
   var r = NR, v = r.vid, segs = ntSegs(), c = nvCtl(), L = ntLec(), why = ntReady(), mins = Math.round((segs.length ? segs[segs.length - 1].e : 0) / 60), h = '';
-  if (v.kind !== 'file') h += '<p class="k-vnote">فيديوهات يوتيوب مابتتفرّغش من هنا لأن الصوت من موقع تاني. ارفع المحاضرة كملف عشان تتفرّغ.</p>';
+  if (v.kind !== 'file' && !(v.kind === 'yt' && ntYtOk())) h += '<p class="k-vnote">' + (v.kind === 'yt' ? 'تفريغ يوتيوب بيشتغل من كروم أو إيدج على الكمبيوتر (بمشاركة صوت التبويب). أو ارفع المحاضرة كملف.' : 'الفيديو ده مابيتفرّغش من هنا.') + '</p>';
   else if (c && !NCX.guest) {
+    if (v.kind === 'yt' && !(NT && !NT.off)) h += '<p class="k-vnote">يوتيوب: هيطلب منك تشارك <b>التبويب ده</b> — اختاره وفعّل «مشاركة صوت التبويب». وبيقف لوحده وحد من الحاضرين بيتكلم.</p>';
     h += NT && !NT.off ? '<div class="k-trst live"><span>بيتفرّغ من جهازك وانت بتتفرّج' + (NT.sec ? ' • ' + ncAr(Math.round(NT.sec / 60)) + ' دقيقة' : '') + '</span><button type="button" class="k-btn" data-nc="ntOff">وقّف</button></div>'
       : '<div class="k-trst"><span>' + (r.vtr && r.vtr.on && r.vtr.by ? 'التفريغ كان شغال من جهاز ' + ncEsc(r.vtr.by) + '. ' : '') + 'الصوت بيتفرّغ وانت بتتفرّج، والأجزاء اللي اتفرّغت قبل كده بتتخطّى.</span><button type="button" class="k-pri" data-nc="ntOn"' + (why ? ' disabled title="محتاج ربط محطة زنها"' : '') + '>' + ki('cc', 18) + 'فرّغ صوت الفيديو</button></div>';
   } else if (!segs.length) h += '<p class="k-vnote">المضيف لسه مافرّغش المحاضرة.</p>';
@@ -133,14 +141,24 @@ function ntTrText(max) {                                                  // ا�
   var S = ntSegs(), L = S.map(function (s) { return '[' + ntTs(s.t) + '] ' + s.x; }), all = L.join('\n'); if (all.length <= max) return all;
   var k = all.length / max, out = [], acc = 0; L.forEach(function (l, i) { acc += 1; if (acc >= k || i === 0) { acc -= k; out.push(l); } }); return out.join('\n').slice(0, max);
 }
+function ntYtGo(r) {
+  var md = navigator.mediaDevices, o = { video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude', systemAudio: 'exclude' };
+  var p; try { p = (NT_X && NT_X.dm ? NT_X.dm(o) : md.getDisplayMedia(o)); } catch (e) { p = Promise.reject(e); }
+  p.then(function (ds) {
+    ds.getVideoTracks().forEach(function (k) { k.stop(); });      // الصورة مش محتاجينها
+    if (!ds.getAudioTracks().length) { ds.getTracks().forEach(function (k) { k.stop(); }); return ncToast('ماوصلش صوت. اختار «التبويب ده» وفعّل «مشاركة صوت التبويب»', 'err'); }
+    ds.getAudioTracks()[0].addEventListener('ended', function () { if (NT && NT.ds === ds) NCA.ntOff(); });
+    ntStart(ds); if (!NT) return; ncSend({ t: 'vtr', op: 'on', vid: r.vid.id, on: 1 }); if (!NV.a.playing()) ncToast('شغّل الفيديو والتفريغ هيبدأ لوحده', 'ok'); ntSheetUi();
+  }, function (e) { ncToast(e && e.name === 'NotAllowedError' ? 'اتلغت مشاركة الصوت' : 'المتصفح مابيسمحش بمشاركة صوت التبويب', 'err'); });
+}
 Object.assign(NCA, {
   ntOpen: function () { var r = NR; if (!r || !r.vid) return; var d = kSheet('vtr', 'نص المحاضرة والمساعد', ''); d.querySelector('.box').classList.add('wide'); ntSheetUi(); },
   ntOn: function () {
-    var r = NR; if (!r || !r.vid || r.vid.kind !== 'file' || !nvCtl() || NT) return; if (ntReady()) return ncToast('التفريغ محتاج ربط «محطة زنها» من الإعدادات', 'err');
-    if (!ntOk()) return ncToast('شغّل الفيديو الأول، أو جرّب متصفح تاني', 'err');
-    var go = function () { ntStart(); if (!NT) return; ncSend({ t: 'vtr', op: 'on', vid: r.vid.id, on: 1 }); if (!r.vid.playing) ncToast('شغّل الفيديو والتفريغ هيبدأ لوحده', 'ok'); ntSheetUi(); };
+    var r = NR, yt = r && r.vid && r.vid.kind === 'yt'; if (!r || !r.vid || (r.vid.kind !== 'file' && !yt) || !nvCtl() || NT) return; if (ntReady()) return ncToast('التفريغ محتاج ربط «محطة زنها» من الإعدادات', 'err');
+    if (yt ? !ntYtOk() || !NV || !NV.a || !NV.a.ready : !ntOk()) return ncToast(yt ? 'تفريغ يوتيوب محتاج كروم أو إيدج على الكمبيوتر، والفيديو يكون اتحمّل' : 'شغّل الفيديو الأول، أو جرّب متصفح تاني', 'err');
+    var go = function () { if (yt) return ntYtGo(r); ntStart(); if (!NT) return; ncSend({ t: 'vtr', op: 'on', vid: r.vid.id, on: 1 }); if (!r.vid.playing) ncToast('شغّل الفيديو والتفريغ هيبدأ لوحده', 'ok'); ntSheetUi(); };
     if (ncLS('trok')) return go();
-    var d = kSheet('vtrok', 'قبل ما نفرّغ', '<p>هنبعت صوت الفيديو بس (مش مايكات الحاضرين) مقاطع صغيرة لخدمة تفريغ (Cloudflare، وGroq لو الأولى زحمة)، ومش بيتحفظ هناك.</p><p>النص بيظهر للحاضرين، وبيتمسح مع الفيديو لما الغرفة تتقفل.</p><p class="k-trw">اتأكد إن من حقك تفرّغ المحاضرة دي.</p>', '<button type="button" class="k-pri" id="nctrok">' + ki('cc', 18) + 'موافق، فرّغ</button>');
+    var d = kSheet('vtrok', 'قبل ما نفرّغ', (yt ? '<p>هنطلب منك تشارك صوت <b>التبويب ده</b>. التفريغ بيقف لوحده وحد من الحاضرين بيتكلم، علشان أصواتهم ماتتبعتش.</p>' : '') + '<p>هنبعت صوت الفيديو بس (مش مايكات الحاضرين) مقاطع صغيرة لخدمة تفريغ (Cloudflare، وGroq لو الأولى زحمة)، ومش بيتحفظ هناك.</p><p>النص بيظهر للحاضرين، وبيتمسح مع الفيديو لما الغرفة تتقفل.</p><p class="k-trw">اتأكد إن من حقك تفرّغ المحاضرة دي.</p>', '<button type="button" class="k-pri" id="nctrok">' + ki('cc', 18) + 'موافق، فرّغ</button>');
     d.querySelector('#nctrok').onclick = function () { ncLS('trok', 1); d.remove(); go(); NCA.ntOpen(); };
   },
   ntOff: function () { var T = NT; if (!T) return; ntFlush(); T.pr.onaudioprocess = null; T.off = 1; ncSend({ t: 'vtr', op: 'on', vid: T.vid, on: 0 }); if (!T.busy && !T.q.length) ntStop(); else ntUi(); },      // اللي اتسجّل بيكمل يتفرّغ وبعدين يقفل

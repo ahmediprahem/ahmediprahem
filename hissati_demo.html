@@ -1091,7 +1091,7 @@ html:has(.scr.qz),body:has(.scr.qz){background:#fff!important}body:has(.scr.qz):
 .opt:active{transform:scale(.98)}.opt b{font-size:calc(17px*var(--fs))}.opt .d{color:var(--mut);font-size:calc(14px*var(--fs));line-height:1.55}
 .opt .sym{width:44px;height:44px;border-radius:14px;background:rgba(127,127,160,.14);display:grid;place-items:center;font-size:24px;font-weight:700}
 .opt .orow{display:flex;align-items:center;gap:14px}.opt .badge{font-size:12px;font-weight:700;color:var(--mint);background:rgba(111,227,169,.16);border-radius:99px;padding:1px 10px;align-self:flex-start}
-.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:120px;flex:none;direction:ltr}.wk i{height:11px;border-radius:4px}
+span.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:120px;flex:none;direction:ltr}span.wk i{height:11px;border-radius:4px}
 .scr.qz .opt{background:#fff}.scr.qz .opt.on{border-color:var(--acc);background:var(--accS)}.scr.qz .opt.on .sym{background:var(--acc);color:#fff}.scr.qz .opt .sym{background:rgba(16,23,54,.07)}.scr.qz .opt .badge{color:var(--ok);background:var(--okS)}
 .opt.on{border-color:var(--mint)}
 
@@ -1496,6 +1496,11 @@ html body .alm.alm-appt .btn.sec{background:rgba(255,255,255,.55)!important;colo
 .tlpl{display:flex;flex-wrap:wrap;gap:6px}.tlpl span{font-size:calc(13px*var(--fs));padding:3px 9px;border-radius:99px;background:var(--okS,rgba(111,227,169,.17));color:var(--ok,var(--mint));white-space:nowrap}
 .tlpl span.s{background:transparent;color:var(--mut);border:1px dashed var(--mut)}
 .tlnone{text-align:center}
+/* 2.74 الالتزام آخر ٧ أيام: في النص وبعرض الكارت (كانت قاعدة أيقونة الخطة span.wk بتصغّرها لـ120px) */
+.adhwk{width:100%;max-width:420px;margin-inline:auto;justify-items:center}
+.adhwk div{width:100%}
+.hpr .eq{color:var(--mut);font-weight:600;white-space:nowrap}
+.hfatt{margin-top:4px}
 
 /* ==========================================================================
    «حصتي» — themes.css  •  ثيم «وردة» (data-theme="rose") وثيم «نبض» (data-theme="pulse")
@@ -4912,8 +4917,7 @@ function scrWk() {
     + '<div class="banner info">' + I('check') + '<span>لقراءة صادقة: نفس اليوم والساعة كل أسبوع، على الريق بعد دخول الحمام، وبملابس خفيفة. الخصر عند مستوى السُّرة بعد الزفير.</span></div>'
     + '<div class="field"><label for="wkW">الوزن (كجم) <span class="req">*</span></label><input class="inp" id="wkW" inputmode="decimal" data-numf="1" placeholder="مثال: 84.5" value="' + esc(x.w || '') + '"></div>'
     + '<div class="field"><label for="wkWs">الخصر (سم) — اختياري</label><input class="inp" id="wkWs" inputmode="decimal" data-numf="1" placeholder="مثال: 92" value="' + esc(x.waist || '') + '"></div>'
-    + '<div class="row wkph"><button class="btn sec" data-act="wkPic" data-v="inb">' + I('camera') + (x.inb ? ' ✓ صورة الإنبودي' : ' صورة الإنبودي') + '</button><button class="btn sec" data-act="wkPic" data-v="lab">' + I('camera') + (x.lab ? ' ✓ صورة التحاليل' : ' صورة التحاليل') + '</button></div>'
-    + (x.inb || x.lab ? '<div class="row">' + ['inb', 'lab'].filter((k) => x[k]).map((k) => '<img class="wkth" alt="" src="' + x[k].th + '">').join('') + '</div>' : '') + '</div></div>'
+    + '<p class="dim" style="margin:0">صورة الـInBody والتحاليل بقت في «ملفي الصحي»، كل واحدة في قسمها.</p>' + '</div></div>'
     + '<div class="foot"><button class="btn" data-act="wkSend">أرسل لأخصائيك</button></div></div>';
 }
 function scrBody() {
@@ -4924,10 +4928,13 @@ function scrBody() {
     + '<label class="consent"><input type="checkbox" id="bdPub"' + (x.pub ? ' checked' : '') + '><span>أوافق أن ينشرها أخصائيي كقصة نجاح <b>بعد إخفاء الوجه وأي بيانات تدل عليّ</b> (اختياري، ويمكنني سحب الموافقة لاحقاً).</span></label></div></div>'
     + '<div class="foot"><button class="btn" data-act="bdSend"' + (x.img ? '' : ' disabled') + '>أرسل لأخصائيك</button></div></div>';
 }
+// 2.74 (طلب المالك): مؤشر الميزان ثابت مع التاريخ — القياسات بتترتّب بالتاريخ (مش بترتيب الإدخال)، والفرق دايماً عن القياس اللي قبله زمنياً، و«ثابت» لما مفيش تغيير
+function chkByDate() { return (S.checks || []).filter((c) => c && c.w != null).slice().sort((a, b) => a.ts - b.ts); }
+function wDelta(a, b) { if (a == null || b == null) return '<span></span>'; const d = Math.round((a - b) * 10) / 10; return '<span class="' + (d < 0 ? 'dn' : d > 0 ? 'up' : 'eq') + '" title="عن القياس اللي قبله">' + (d < 0 ? '↓ ' + Math.abs(d) : d > 0 ? '↑ ' + d : '= ثابت') + '</span>'; }
 function hpTop() {                                   // «صفحتي الصحية»: صورتي، بياناتي، آخر القياسات وصور التقدم
-  const p = S.p, ch = (S.checks || []).slice(-6), bd = (S.bodies || []).slice(-6), a = (S.prof || {}).a || {};
+  const p = S.p, chA = chkByDate(), ch = chA.slice(-6), ch0 = chA.length > 6 ? chA[chA.length - 7] : null, bd = (S.bodies || []).slice(-6), a = (S.prof || {}).a || {};
   const facts = [p.age ? p.age + ' سنة' : '', p.height ? p.height + ' سم' : '', (p.cond || []).join('، '), (p.allg || []).length ? 'حساسية: ' + p.allg.join('، ') : '', a.job || '', a.tr === 'نعم' ? 'أتمرن ' + (a.trD || []).length + ' أيام' : ''].filter(Boolean);
-  const rows = ch.map((c, i) => { const prev = i ? ch[i - 1].w : null, d = prev != null ? Math.round((c.w - prev) * 10) / 10 : null; return '<div class="hpr"><span>' + new Date(c.ts).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + '</span><b>' + c.w + ' كجم</b>' + (d != null ? '<span class="' + (d <= 0 ? 'dn' : 'up') + '">' + (d <= 0 ? '↓ ' : '↑ ') + Math.abs(d) + '</span>' : '<span></span>') + '<span class="dim">' + (c.waist ? 'خصر ' + c.waist : '') + '</span></div>'; }).join('');
+  const rows = ch.map((c, i) => { const prev = i ? ch[i - 1].w : ch0 ? ch0.w : null; return '<div class="hpr"><span>' + new Date(c.ts).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + '</span><b>' + c.w + ' كجم</b>' + wDelta(c.w, prev) + '<span class="dim">' + (c.waist ? 'خصر ' + c.waist : '') + '</span></div>'; }).join('');
   const nxt = S.planAt ? (mqSet() ? mqFmt(mqSnz('w') ? mqSnz('w').until : mqNext(now())) + ' • ' + hm12(S.mq.t) : new Date(wkBase() + WKD).toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'short' })) : '';
   return '<section class="card stack hp"><div class="row"><button class="hpav" data-act="avPic" aria-label="صورتي">' + (S.avatar ? '<img alt="" src="' + S.avatar + '">' : I('user')) + '</button><div style="flex:1"><h2>صفحتي الصحية</h2><div class="dim">' + esc(facts.join(' • ') || 'بياناتي') + '</div></div></div>'
     + (rows ? '<h3>قياساتي الأسبوعية</h3>' + rows : '<p class="dim">قياسك الأسبوعي يظهر هنا.</p>') + (nxt ? '<div class="row"><p class="dim" style="margin:0">موعد القياس القادم: ' + esc(nxt) + '</p><button class="btn sm sec" data-act="mqEdit">تغيير</button></div>' : '') + (V.mqE ? '<div class="stack">' + mqEdit(V.mqE, 'mqSave') + '</div>' : '')
@@ -6833,7 +6840,7 @@ function tabPlan() {
   const chips = DATA.dayNames.map((n, i) => { const [a, b] = itemsOfDay(i); return '<button class="' + (S.day === i ? 'on' : '') + (i === TODAY ? ' today' : '') + '" data-act="day" data-v="' + i + '"><b>' + esc(String(n).replace('ال', '')) + '</b><span>' + (S.gate && i !== TODAY ? '🔒' : b && i <= TODAY ? Math.round(a / b * 100) + '%' : '—') + '</span></button>'; }).join('');
   return '<div class="row" style="justify-content:space-between"><h2>خطتي</h2></div>' + planSeg()
     + '<div class="dim">من ' + esc(S.dname) + ' • ' + (S.pm && S.pm.sys === 'g' ? 'نظام الجرامات: السعرات حسب نوع كل يوم' : S.pm && S.pm.ready ? esc(S.pm.ready.name) + ' • متوسط ' + DATA.kcal + ' سعرة' : DATA.kcal + ' سعرة يومياً') + ' • الإصدار ' + S.pv + '</div>'
-    + '<div class="daychips">' + chips + '</div>' + (hid ? '<section class="card stack gatec"><div class="gl">🔒</div><p class="mut">' + (S.day !== TODAY ? 'خطتك تظهر يوماً بيوم: يُفتح كل يوم في وقته بعد إرسال تسجيل اليوم السابق.' : 'أرسل تسجيل أمس من «اليوم» ليُفتح جدول اليوم.') + '</p></section>' : '') + (hid || S.day !== TODAY ? '' : waterRow()) + (hid ? '' : (dayPlan(S.day).type ? '<div class="banner info">' + I('dumbbell') + '<span><b>' + esc(dayPlan(S.day).type) + '</b> • ' + dayPlan(S.day).kcal + ' سعرة' + (dayPlan(S.day).p != null ? ' • بروتين ' + dayPlan(S.day).p + ' • كارب ' + dayPlan(S.day).c + ' • دهون ' + dayPlan(S.day).f + ' جم' : '') + '</span></div>' : '') + (S.day === TODAY ? '<button class="btn sm sec mtbtn" data-act="mtOpen">' + I('clock') + ' مواعيد وجباتي</button>' : '') + planMeals(S.day) + (S.day === TODAY && !(sheet && sheet.t === 'daylog') ? dayLogCard(TODAY) : '') + ((dayPlan(S.day).tips || []).length ? '<div class="banner info">' + I('sparkle') + '<span>' + dayPlan(S.day).tips.map(esc).join(' • ') + '</span></div>' : '')) + rqCard(false);
+    + '<div class="daychips">' + chips + '</div>' + (hid ? '<section class="card stack gatec"><div class="gl">🔒</div><p class="mut">' + (S.day !== TODAY ? 'خطتك تظهر يوماً بيوم: يُفتح كل يوم في وقته بعد إرسال تسجيل اليوم السابق.' : 'أرسل تسجيل أمس من «اليوم» ليُفتح جدول اليوم.') + '</p></section>' : '') + (hid || S.day !== TODAY ? '' : waterRow()) + (hid ? '' : (dayPlan(S.day).type ? '<div class="banner info">' + I('dumbbell') + '<span><b>' + esc(dayPlan(S.day).type) + '</b> • ' + dayPlan(S.day).kcal + ' سعرة' + (dayPlan(S.day).p != null ? ' • بروتين ' + dayPlan(S.day).p + ' • كارب ' + dayPlan(S.day).c + ' • دهون ' + dayPlan(S.day).f + ' جم' : '') + '</span></div>' : '') + (S.day === TODAY ? '<button class="btn sm sec mtbtn" data-act="mtOpen">' + I('clock') + ' مواعيد وجباتي</button>' : '') + planMeals(S.day) + (S.day === TODAY && !(sheet && sheet.t === 'daylog') ? dayLogCard(TODAY) : '') + ((dayPlan(S.day).tips || []).length ? '<div class="banner info">' + I('sparkle') + '<span>' + dayPlan(S.day).tips.map(esc).join(' • ') + '</span></div>' : '')) + rqCard(false) + suppCard();
 }
 function tabPrefs() {
   const lv = foodsOf('love').length, no = foodsOf('no').length;
@@ -6867,7 +6874,7 @@ function tabFile() {
   const tile = (v, l) => '<div class="st"><b>' + (v == null || v === '' ? '—' : v) + '</b><small>' + l + '</small></div>';
   const unsent = [].concat(M, S.inb || [], Lb).filter((x) => x.s === 0).length;
   const sec = (ic, t, b, act, lab) => '<section class="card stack hfs"><div class="row" style="justify-content:space-between"><h3>' + ic + ' ' + t + '</h3><button class="btn sm sec" data-act="' + act + '">' + I('plus') + ' ' + lab + '</button></div>' + b + '</section>';
-  const wl = (S.checks || []).slice(-4).reverse().map((c, i, a) => '<div class="hpr"><span>' + hfD(c.ts) + '</span><b>' + c.w + ' كجم</b>' + hfDelta(c.w, a[i + 1] && a[i + 1].w) + '<span class="dim">' + (c.waist ? 'خصر ' + c.waist : '') + '</span></div>').join('');
+  const wl = chkByDate().slice(-5).reverse().map((c, i, a) => i > 3 ? '' : '<div class="hpr"><span>' + hfD(c.ts) + '</span><b>' + c.w + ' كجم</b>' + wDelta(c.w, a[i + 1] && a[i + 1].w) + '<span class="dim">' + (c.waist ? 'خصر ' + c.waist : '') + '</span></div>').join('');
   const mrows = HF_M.map((m) => { const arr = M.filter((x) => x[m[0]] != null), a = arr[arr.length - 1], b = arr[arr.length - 2]; return a ? '<div class="hpr"><span>' + m[1] + '</span><b>' + hfN(a[m[0]]) + ' سم</b>' + hfDelta(a[m[0]], b && b[m[0]]) + '<span class="dim">' + hfD(a.ts) + '</span></div>' : ''; }).join('');
   const inb = (S.inb || []).slice(-1)[0], prev = (S.inb || []).slice(-2, -1)[0];
   const irows = inb ? '<div class="stats3">' + HF_I.filter((f) => inb[f[0]] != null).slice(0, 6).map((f) => '<div class="st"><b>' + hfN(inb[f[0]]) + '</b><small>' + f[1] + ' (' + f[2] + ')</small>' + hfDelta(inb[f[0]], prev && prev[f[0]]) + '</div>').join('') + '</div><p class="dim">آخر قياس: ' + hfD(inb.ts) + '</p>' : '<p class="dim">سجّل نتيجة جهاز InBody لتتابع الدهون والعضل والماء.</p>';
@@ -6880,8 +6887,8 @@ function tabFile() {
     + (unsent ? '<button class="btn sm sec" data-act="hfSendAll">أرسل ' + unsent + ' محفوظة على جوالي فقط</button>' : '') + '<p class="dim">بيانات صحية حساسة: تُشفَّر على جوالك ولا يقرؤها إلا أخصائيك. لا تفسير طبي هنا، وأخصائيك هو من يقرأ نتائجك.</p></section>'
     + sec('⚖', 'الوزن', (wl || '<p class="dim">قياسك الأسبوعي يظهر هنا.</p>') + '<p class="dim">المنحنى الكامل في «تقدّمي».</p>', 'wkGo', 'قياس الأسبوع')
     + sec('📏', 'قياسات الجسم', mrows || '<p class="dim">الخصر والصدر والأرداف والذراع والفخذ، كل أسبوعين مثلاً.</p>', 'hfNew" data-v="meas', 'قياس جديد')
-    + sec('🧬', 'InBody', irows, 'hfNew" data-v="inb', 'نتيجة جديدة')
-    + sec('🔬', 'الفحوصات', lrows, 'hfNew" data-v="lab', 'فحص جديد')
+    + sec('🧬', 'InBody', irows + '<div class="row hfatt"><button class="btn sm sec" data-act="attInb">' + I('camera') + ' ارفع صورة ورقة InBody</button></div>', 'hfNew" data-v="inb', 'نتيجة جديدة')      // 2.74: الصور في أقسامها (كانت في قياس الوزن)
+    + sec('🔬', 'الفحوصات', lrows + '<div class="row hfatt"><button class="btn sm sec" data-act="' + (window.HXD ? 'labAtt' : 'attLabImg') + '">' + I('camera') + ' ارفع صورة تحليل</button></div>', 'hfNew" data-v="lab', 'فحص جديد')
     + sec('📸', 'صور التحول', pics, 'bdGo', 'صورة تقدم');
 }
 function scrHF() {
@@ -6916,9 +6923,9 @@ function tabProgress() {
   }
   const bars = [6, 5, 4, 3, 2, 1, 0].map((back) => { const dt = new Date(now() - back * 86400000), n = DATA.dayNames[dt.getDay()] || '', v = adhBack(back); return '<div><b>' + (v == null ? '' : Math.round(v * 100)) + '</b><i class="' + (v == null ? 'na' : v < .6 ? 'lo' : '') + '" style="height:' + (v == null ? 6 : Math.max(6, v * 80)) + 'px"></i><small>' + esc(String(n).replace('ال', '').slice(0, 3)) + '</small></div>'; }).join('');
   const sw = stepsWeek();
-  return hpTop() + (sw.nd ? '<section class="card stack"><h3>👣 خطواتي آخر 7 أيام</h3><div class="stats3"><div class="st"><b>' + sw.tot.toLocaleString('ar') + '</b><small>خطوة</small></div><div class="st"><b>' + sw.avg.toLocaleString('ar') + '</b><small>متوسط يومي</small></div><div class="st"><b>' + sw.nd + '</b><small>أيام مسجّلة</small></div></div><p class="dim">سجّلها من «تسجيل اليوم» كما يعرضها عدّاد جوالك أو ساعتك.</p></section>' : '') + suppCard() + ptsCard() + '<h2>تقدّمي</h2><section class="card stack"><div class="row" style="justify-content:space-between"><h3>الوزن</h3><span class="dim">' + (W.length > 1 ? (diff <= 0 ? diff + ' كجم منذ البداية' : '+' + diff + ' كجم') : '') + '</span></div>' + chart
+  return hpTop() + (sw.nd ? '<section class="card stack"><h3>👣 خطواتي آخر 7 أيام</h3><div class="stats3"><div class="st"><b>' + sw.tot.toLocaleString('ar') + '</b><small>خطوة</small></div><div class="st"><b>' + sw.avg.toLocaleString('ar') + '</b><small>متوسط يومي</small></div><div class="st"><b>' + sw.nd + '</b><small>أيام مسجّلة</small></div></div><p class="dim">سجّلها من «تسجيل اليوم» كما يعرضها عدّاد جوالك أو ساعتك.</p></section>' : '') + ptsCard() + '<h2>تقدّمي</h2><section class="card stack"><div class="row" style="justify-content:space-between"><h3>الوزن</h3><span class="dim">' + (W.length > 1 ? (diff <= 0 ? diff + ' كجم منذ البداية' : '+' + diff + ' كجم') : '') + '</span></div>' + chart
     + '<div class="row"><input class="inp" id="wIn" type="text" data-numf="1" autocomplete="off" inputmode="decimal" placeholder="وزن اليوم (كجم)" style="flex:1"><button class="btn sm" data-act="weigh">' + I('scale') + ' سجّل</button></div></section>'
-    + '<section class="card stack"><div class="row" style="justify-content:space-between"><h3>الالتزام آخر 7 أيام</h3><span class="dim">% من الأصناف</span></div><div class="wk">' + bars + '</div></section>'
+    + '<section class="card stack"><div class="row" style="justify-content:space-between"><h3>الالتزام آخر 7 أيام</h3><span class="dim">% من الأصناف</span></div><div class="wk adhwk">' + bars + '</div></section>'
     + '<section class="card achcard"><div class="row" style="justify-content:space-between"><h3>🏅 إنجازاتي</h3><span class="dim">' + (S.ach || []).length + ' شهادة</span></div><button class="btn sm" data-act="achs">' + I('sparkle') + ' عرض إنجازاتي وشهاداتي</button></section>' + habitsProgress();
 }
 
@@ -7048,6 +7055,10 @@ async function docSend(file) {          // 2.20 مستند (تقرير طبيب�
     const doc = await HXD.upload(blob, pdf ? (file.name || 'مستند.pdf') : 'مستند.jpg', (p, o) => api('POST', p, o)), ts = now(), m = { from: 'c', t: '📄 مستند', ts, doc, fl: 1 };
     S.msgs.push(m); S.msgs = S.msgs.slice(-300); save(); await send({ t: 'msg', text: m.t, doc, fl: 1, ts }); toast('وصل المستند لأخصائيك'); render();
   } catch (e) { toast(e.message || 'تعذّر إرسال المستند'); }
+}
+async function labImgSend(file) {          // 2.74 صورة تحليل من «ملفي الصحي ← الفحوصات» (لو خزنة المستندات مش متاحة): نفس مسار صور القياس القديم (wkimg lab)
+  if (!file) return; toast('جارٍ تجهيز صورة التحليل…');
+  try { const x = await picPrep(file), ts = now(), t = '🔬 أرسلتُ صورة تحليل — تجدها في ملفي (الوسائط ← التحاليل)'; send({ t: 'wkimg', id: pid(), kind: 'lab', img: x.img.split(',')[1], ts }); S.msgs.push({ from: 'c', t, ts }); S.msgs = S.msgs.slice(-300); save(); send({ t: 'msg', text: t, ts }); toast('وصلت صورة التحليل لأخصائيك'); render(); } catch (e) { toast(e.message); }
 }
 async function inbSend(file) {
   if (!file) return; toast('جارٍ تجهيز صورة InBody…');
@@ -7935,6 +7946,7 @@ document.addEventListener('click', (e) => {
     case 'attGal': sheet = null; attFile(0, picSend); break;
     case 'attCam': sheet = null; attFile(1, picSend); break;
     case 'attInb': sheet = null; attFile(0, inbSend); break;
+    case 'attLabImg': sheet = null; attFile(0, labImgSend); break;
     case 'attMeal': sheet = { t: 'att', k: 'meal' }; break;
     case 'attMealGo': { sheet = null; const si = +v; attFile(1, (f) => phTake(f, si)); break; }
     case 'attDoc': sheet = null; attFile(0, docSend, 'image/*,application/pdf'); break;

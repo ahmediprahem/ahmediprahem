@@ -2,13 +2,13 @@
 // المحطة مُحاكاة جوه الصفحة (ncTrT.api) — مفيش أي استدعاء لـ Cloudflare أو Groq.
 const {chromium,devices}=require('playwright'),ck=require('./cookie.js'),fs=require('fs'),B='http://127.0.0.1:8799';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),out=[],ok=(n,c,x)=>{const l=(c?'PASS ':'FAIL ')+n+(x!==undefined?' → '+x:'');out.push(l);console.log(l);};
-const MOCK=()=>{window.__calls=[];ncTrT.api((p,b)=>{window.__calls.push({p,mode:b.mode,len:b.wav?b.wav.length:0,b});
+const MOCK=()=>{window.__calls=[];const F=((p,b)=>{window.__calls.push({p,mode:b.mode,len:b.wav?b.wav.length:0,b});
   if(p==='/v1/ai/nctr'){const s=atob(b.wav),hd=s.slice(0,4)+s.slice(8,12),sr=s.charCodeAt(24)|(s.charCodeAt(25)<<8)|(s.charCodeAt(26)<<16),sec=(s.length-44)/32000,k=window.__calls.filter(c=>c.p===p).length;
     if(hd!=='RIFFWAVE'||sr!==16000)return Promise.reject(Object.assign(new Error('wav'),{code:'wav'}));
     return Promise.resolve({ok:true,by:'cf',sec,segs:[{s:0.5,e:sec/2,x:'المقطع '+k+' أوله: المحاضر بيتكلم عن البروتين بعد التمرين وأهمية توزيعه على اليوم'},{s:sec/2,e:sec-0.2,x:'المقطع '+k+' آخره: الجرعة اللي اتقالت ١.٦ جرام لكل كيلو من وزن الجسم في اليوم'}]});}
   if(b.mode==='ncask')return Promise.resolve({ok:true,answer:'قال إن الجرعة ١.٦ جرام لكل كيلو.',inText:true,quote:'الجرعة اللي اتقالت ١.٦ جرام لكل كيلو',beyond:'',conf:'hi',p:0});
   if(b.mode==='nclec')return Promise.resolve({ok:true,summary:[{h:'ليه البروتين بعد التمرين',pts:['المحاضر وضّح إن العضلات بتحتاج بروتين بعد التمرين علشان تبني نفسها (Muscle protein synthesis).','توزيع البروتين على وجبات اليوم أحسن من أكله مرة واحدة.']},{h:'الجرعة اليومية',pts:['الجرعة اللي اتقالت ١.٦ جرام لكل كيلو من وزن الجسم في اليوم.','الجرعة بتتقسم على ٣ أو ٤ وجبات.']}],mind:{c:'البروتين والتمرين',b:[{l:'التوقيت',k:['بعد التمرين','على مدار اليوم']},{l:'الجرعة',k:['١.٦ جم لكل كجم','على ٣–٤ وجبات']},{l:'الهدف',k:['بناء العضلات','الاستشفاء']},{l:'المصادر',k:['بيض','فراخ','بقوليات']}]},outline:[{t:0,title:'البروتين بعد التمرين'},{t:60,title:'الجرعة اليومية'}],terms:[{t:'تخليق البروتين',d:'بناء بروتين العضلات بعد المجهود'}],nums:[{n:'1.6 جم/كجم',what:'بروتين يومي',t:61}],quiz:[{q:'كام الجرعة اللي اتقالت؟',opts:['0.8','1.2','1.6','3'],a:2,why:'اتقالت عند الدقيقة الأولى'}]});
-  return Promise.reject(new Error('?'));});};
+  return Promise.reject(new Error('?'));});F.dm=o=>window.__dm?window.__dm(o):Promise.reject(Object.assign(new Error('x'),{name:'NotAllowedError'}));ncTrT.api(F);};
 (async()=>{
   const H=ck('host@x.com');let r=await fetch(B+'/api/nc/rooms',{method:'POST',headers:{cookie:H,'content-type':'application/json'},body:JSON.stringify({title:'محاضرة البروتين',type:'open',comm:'clinical',aud:'all',priv:'public',dur:60})});const id=(await r.json()).id;
   const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});const errs=[];
@@ -75,7 +75,19 @@ const MOCK=()=>{window.__calls=[];ncTrT.api((p,b)=>{window.__calls.push({p,mode:
   // التبديل ليوتيوب بيمسح النص
   await h.p.evaluate(()=>NCA.ntOn());await sleep(300);await h.p.evaluate(()=>ncSend({t:'vid',op:'load',kind:'yt',ref:'dQw4w9WgXcQ',title:'يوتيوب'}));await sleep(1200);
   ok('فيديو جديد: النص والأدوات اتمسحوا عند الكل والالتقاط وقف',await m.p.evaluate(()=>!NR.vtr&&!NR.vlec)&&await h.p.evaluate(()=>!NT&&!NR.vtr));
-  await h.p.evaluate(()=>NCA.ntOpen());await sleep(300);ok('يوتيوب: رسالة إنه مابيتفرّغش',await h.p.evaluate(()=>/يوتيوب مابتتفرّغش/.test(document.querySelector('.k-sheet[data-k=vtr]').textContent)));
+  // 2.77 يوتيوب: صوت التبويب (getDisplayMedia مُحاكى) والوقت من مشغّل يوتيوب (مُحاكى — يوتيوب الحقيقي مابيشتغلش هنا)
+  await h.p.evaluate(()=>NCA.ntOpen());await sleep(300);ok('يوتيوب على الكمبيوتر: زرار التفريغ وشرح مشاركة التبويب',await h.p.evaluate(()=>/تشارك التبويب ده/.test(document.querySelector('.k-sheet[data-k=vtr]').textContent)));
+  ok('يوتيوب على الموبايل: مافيش التقاط',await m.p.evaluate(()=>!ncTrT.nt()&&!/تشارك التبويب ده/.test(document.body.textContent)));
+  await h.p.evaluate(()=>{const a=NV.a;let pl=0,base=40,t0=0;const now=()=>performance.now()/1000;a.p={playVideo(){if(!pl){pl=1;t0=now();}},pauseVideo(){if(pl){base+=now()-t0;pl=0;}},seekTo(t){base=t;t0=now();},getCurrentTime(){return pl?base+now()-t0:base},getPlaybackRate(){return 1},setPlaybackRate(){},setVolume(){},getDuration(){return 600}};a.ready=1;a.playing=()=>!!pl;window.__yt={play:()=>a.p.playVideo(),pause:()=>a.p.pauseVideo()};
+    window.__dm=o=>{window.__dmo=o;const ac=new AudioContext(),os=ac.createOscillator(),d=ac.createMediaStreamDestination();os.frequency.value=300;os.connect(d);os.start();return Promise.resolve(d.stream);};
+    localStorage.removeItem('nc.trok');window.__calls=[];});
+  await h.p.evaluate(()=>NCA.ntOn());await sleep(300);ok('موافقة يوتيوب فيها شرح مشاركة التبويب',await h.p.evaluate(()=>/صوت <b>التبويب ده<\/b>|صوت التبويب ده/.test(document.querySelector('.k-sheet[data-k=vtrok]').innerHTML)));
+  await h.p.evaluate(()=>document.querySelector('#nctrok').click());await sleep(500);
+  ok('طلبنا صوت التبويب ده من غير صوت النظام',await h.p.evaluate(()=>window.__dmo&&window.__dmo.preferCurrentTab===true&&window.__dmo.systemAudio==='exclude'&&!!NT&&!!NT.ds));
+  await h.p.evaluate(()=>NCA.nvPlay());await sleep(31000);await h.p.evaluate(()=>NCA.nvPause());await sleep(2500);
+  const yc=await h.p.evaluate(()=>window.__calls.filter(c=>c.p==='/v1/ai/nctr').length),ys=await m.p.evaluate(()=>(NR.vtr&&NR.vtr.segs||[]).map(s=>s.t));
+  ok('يوتيوب: اتبعت مقطع واتوزّع النص بوقت المشغّل',yc>=1&&ys.length>=1&&ys[0]>=0&&ys[0]<35,yc+' '+JSON.stringify(ys));
+  await h.p.evaluate(()=>NCA.ntOff());await sleep(800);ok('يوتيوب: «وقّف» قفل مشاركة الصوت',await h.p.evaluate(()=>!NT));
   // قفل الغرفة: النسخة اللي عند العضو تفضل لملف المذاكرة
   await h.p.evaluate(()=>{ncSend({t:'vid',op:'load',kind:'file',ref:'/nc/test/clip.webm',title:'تاني'});});await sleep(2000);
   await h.p.evaluate(()=>ncSend({t:'vtr',op:'add',vid:NR.vid.id,segs:[{t:3,e:5,x:'جملة قبل القفل'}]}));await sleep(700);

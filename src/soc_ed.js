@@ -194,6 +194,14 @@ function socDownload(blob, name) { var a = document.createElement('a'), u = URL.
 function sedExport(kind) { var d = ED.d, g = sedGate(d); if (g) { sedMsg('⚠ ' + g, 1); ED.tool = 'text'; sedPanel(); return Promise.resolve('blocked'); }
   if (SOC_SUM[d.tid] && !d.numsOk) { if (!confirm('الأرقام في قالب الحصاد أمثلة. اتأكدت إنها أرقام عيادتك الحقيقية ومن غير أسماء؟')) return Promise.resolve('cancel'); d.numsOk = 1; sedSaveSoon(); }
   var base = sedSlug((d.brand || {}).handle) + '_' + (d.tid || 'design'), nn = function (i) { return ('0' + (i + 1)).slice(-2); }; sedMsg('بنجهّز الملف…');
+  if (kind === 'feed') return sedJpgs(d).then(function (L) {      // 2.77 (طلب المالك): التصميم بيروح «التثقيف» جاهز — الأخصائي يختار: لعملائه فوراً، أو «رشّحه للكل» (مراجعة الإدارة)
+    return Promise.all(L.slice(0, 4).map(function (x) { return fdShrink(x.blob); })).then(function (xs) {
+      FD.files.forEach(function (x) { if (x.url) URL.revokeObjectURL(x.url); });
+      FD.files = xs.map(function (x, i) { x.url = URL.createObjectURL(x.blob); x.name = base + '_' + nn(i) + '.jpg'; x.size = x.blob.size; return x; });
+      FD.f = { kind: 'image', scope: 'mine', title: String(d.name || '').slice(0, 80), body: '', link: '' }; FD.fromSoc = L.length;
+      sedClose(); A.feed(); toast(L.length > 4 ? 'اتنقلت أول ٤ شرائح لـ«التثقيف» — اختار الجمهور وانشر' : 'التصميم في «التثقيف» — اختار الجمهور وانشر'); return 'feed';
+    });
+  });
   if (kind === 'jpg') return sedJpgs(d, ED.pi).then(function (L) { socDownload(L[0].blob, base + '_' + nn(ED.pi) + '.jpg'); sedMsg('✓ نزلت الشريحة ' + SOC.ar(ED.pi + 1)); return 'jpg'; });
   return sedJpgs(d).then(function (L) { return Promise.all(L.map(function (x) { return sedBytes(x.blob).then(function (b) { x.bytes = b; return x; }); })); }).then(function (L) {
     if (kind === 'pdf') { socDownload(socPdf(L), base + '.pdf'); sedMsg('✓ نزل PDF بـ' + SOC.ar(L.length) + ' صفحة'); return 'pdf'; }
@@ -231,7 +239,7 @@ Object.assign(A, {
   sedPal: function (v) { if (v === 'clinic') { var base = SOC.pal(typeof ED.d.pal === 'string' ? ED.d.pal : 'zenha'), r = socClinicPal(typeof ED.d.pal === 'object' ? ED.d.pal : base); ED.d.pal = r.pal; ED.palNotes = r.notes.join(' '); } else { ED.d.pal = v; ED.palNotes = ''; } sedChanged(); sedPanel(); },
   sedFixContrast: function () { var P = JSON.parse(JSON.stringify(socPalOf(ED.d))), n = []; if (SOC.contrast(P.ink, P.bg) < 4.5) { P.ink = SOC.fixContrast(P.ink, P.bg, 4.5); n.push('لون النص'); } if (SOC.contrast(P.on1, P.a1) < 4.5) { P.a1 = SOC.fixContrast(P.a1, P.on1, 4.5); n.push('اللون الأساسي'); } if (SOC.contrast(P.ci || P.ink, P.card) < 4.5) { P.ci = SOC.fixContrast(P.ci || P.ink, P.card, 4.5); n.push('نص البطاقات'); } ED.d.pal = P; ED.palNotes = n.length ? 'اتعدّل: ' + n.join('، ') + ' لأقرب درجة مقروءة.' : ''; sedChanged(); sedPanel(); },
   sedExpMenu: function () { var m = $('#sedmenu'), b = $('#soced .sedexp'); if (!m) return; if (!m.hidden) { m.hidden = true; b.setAttribute('aria-expanded', 'false'); return; } var n = ED.d.pages.length;
-    m.innerHTML = '<button type="button" role="menuitem" data-a="sedExport" data-v="jpg">JPG للشريحة الحالية</button>' + (n > 1 ? '<button type="button" role="menuitem" data-a="sedExport" data-v="zip">ZIP بـ' + SOC.ar(n) + ' شرائح مرقّمة</button>' : '') + '<button type="button" role="menuitem" data-a="sedExport" data-v="pdf">PDF ' + (n > 1 ? 'بـ' + SOC.ar(n) + ' صفحات' : '') + '</button><button type="button" role="menuitem" data-a="sedExport" data-v="share">مشاركة</button>';
+    m.innerHTML = '<button type="button" role="menuitem" data-a="sedExport" data-v="jpg">JPG للشريحة الحالية</button>' + (n > 1 ? '<button type="button" role="menuitem" data-a="sedExport" data-v="zip">ZIP بـ' + SOC.ar(n) + ' شرائح مرقّمة</button>' : '') + '<button type="button" role="menuitem" data-a="sedExport" data-v="pdf">PDF ' + (n > 1 ? 'بـ' + SOC.ar(n) + ' صفحات' : '') + '</button><button type="button" role="menuitem" data-a="sedExport" data-v="share">مشاركة</button>' + (typeof FD !== 'undefined' ? '<button type="button" role="menuitem" data-a="sedExport" data-v="feed">📣 انشر في «التثقيف»</button>' : '');
     m.hidden = false; b.setAttribute('aria-expanded', 'true'); m.querySelector('button').focus(); },
   sedExport: function (v) { var m = $('#sedmenu'); if (m) m.hidden = true; return sedExport(v); }
 });

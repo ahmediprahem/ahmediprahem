@@ -442,7 +442,7 @@ export class NcRoom {
   }
   vtrReset(quiet) { if (this.kv('vtr') || this.kv('vlec')) { this.kv('vtr', null); this.kv('vlec', null); if (!quiet) this.cast({ t: 'vtr', op: 'reset' }); } }      // عند القفل: من غير بث، عشان النسخة اللي على الأجهزة تدخل ملف المذاكرة
   vtr(ws, a, x) {                                                     // 2.72 تفريغ صوت الفيديو المؤقت: جهاز المضيف/المقدّم بيبعت المقاطع المتفرّغة، والكل بيشوف النص؛ وبيتمسح مع الفيديو
-    const v = this.kv('vid'), op = String(x.op || ''); if (!v || v.kind !== 'file' || String(x.vid || '') !== v.id) return;
+    const v = this.kv('vid'), op = String(x.op || ''); if (!v || (v.kind !== 'file' && v.kind !== 'yt') || String(x.vid || '') !== v.id) return;      // 2.77 يوتيوب كمان (صوت التبويب)
     if (!this.ctl(a)) return this.send(ws, { t: 'err', code: 'present', error: 'المضيف أو المقدّم بس يفرّغ الفيديو' });
     const lim = (v.dur || 86400) + 5, T = (n) => { n = +n; return isFinite(n) && n >= 0 && n <= lim ? Math.round(n * 10) / 10 : null; };
     if (op === 'on') { const o = this.kv('vtr') || { vid: v.id, segs: [] }; o.vid = v.id; o.on = x.on ? 1 : 0; o.by = a.name; this.kv('vtr', o); return this.cast({ t: 'vtr', op: 'on', on: o.on, by: a.name }); }
@@ -469,6 +469,7 @@ export class NcRoom {
     if (B && up && up.uid) { try { await B.resumeMultipartUpload(up.key, up.uid).abort(); } catch (e) { /* اتلغى أو خلص */ } }
     if (B && f) { try { await B.delete(f.key); } catch (e) { /* قاعدة اليوم هتمسحه */ } }
     if (up) this.kv('vup', null); if (f) { this.kv('vfile', null); this.vtrReset(); }      // 2.72 التفريغ وأدوات المذاكرة بيتمسحوا مع الفيديو
+    if (idle && !f) this.vtrReset(1);                                    // 2.77 تفريغ يوتيوب (مفيش ملف): بيتمسح برضه بعد ربع ساعة فاضية
     if (idle && f) { const v = this.kv('vid'); if (v && v.kind === 'file') { this.kv('vid', null); const st = this.kv('state') || {}, m = this.kv('meta') || {}; if (st.mode === 'video') { st.mode = m.hasBook ? 'book' : 'board'; this.kv('state', st); } } }
   }
   async vup(req, u, em, m) {                                          // 2.71 رفع الفيديو المؤقت: أجزاء ٨ ميجا لـ R2 multipart، والعرض للكل بعد آخر جزء
@@ -533,7 +534,7 @@ export class NcRoom {
     const c = this.kv('consent') || []; if (c.includes(a.id)) { c.splice(c.indexOf(a.id), 1); this.kv('consent', c); }
     await this.provDrop(a);
     if (!this.peers(ws).length) { const v = this.kv('via'); if (v === 'st' || v === 'dy') await this.provEnd(v); this.kv('via', ''); this.kv('rbad', []);
-      if (this.kv('vfile') || this.kv('vup')) { const t = now() + num(this.env.NC_VID_IDLE_MS, NC.vidIdle); this.kv('vdel', t); const cur = await this.s.storage.getAlarm(); if (!cur || cur > t) await this.s.storage.setAlarm(t); } }
+      if (this.kv('vfile') || this.kv('vup') || this.kv('vtr') || this.kv('vlec')) { const t = now() + num(this.env.NC_VID_IDLE_MS, NC.vidIdle); this.kv('vdel', t); const cur = await this.s.storage.getAlarm(); if (!cur || cur > t) await this.s.storage.setAlarm(t); } }
     await this.report(ws);
   }
 }
