@@ -93,11 +93,16 @@ const SEG = { lean: { ra: { kg: 3.9, pct: 108 }, la: { kg: 3.75, pct: 104 }, tr:
   await d.click('[data-a="zbPrintX"]'); await d.waitForSelector('.zbdlg', { state: 'detached' });
   ok('طباعة A4: نسخة الأخصائي (ECW وBMR والمراجع) ونسخة العميل بدونها، وألوان أو أبيض وأسود بالنقوش');
   // ===== 4) اعتماد وتطبيق
+  await d.evaluate(() => { const S = ZBPRO.state(), cv = document.createElement('canvas'); cv.width = 60; cv.height = 80; cv.getContext('2d').fillRect(0, 0, 60, 80); S.thumb = cv.toDataURL('image/jpeg', 0.7); S.wkid = null; });      // 2.74: كأنها ورقة اترفعت
   await d.click('[data-a="zbApply"]'); await d.waitForSelector('.toast:has-text("اتعتمد")');
   const c = await C(); assert.strictEqual(c.med.body.length, 1); const vis = c.med.visits.find((x) => x.src === 'zb'); assert(vis && vis.w === 84.6 && vis.bf === 26.8 && vis.mm === 35.2 && vis.visc === 11 && vis.mf === 1);
   assert.strictEqual(c.weight, 84.6); assert.strictEqual(c.bf, 26.8); assert.strictEqual(c.kcalManual, A.kcal); assert.strictEqual(c.proRef, 'actual'); assert(Math.abs(c.proGkg * 84.6 - A.pr) < 1);
   assert((c.appts || []).some((x) => /InBody/.test(x.note) && x.d === '2027-01-15'), JSON.stringify(c.appts));
   ok('«اعتماد وتطبيق»: الفحص في الملف الطبي (زيارة InBody)، الوزن والدهون، السعرات والبروتين على الخطة، وموعد القياس الجاي بعد 6 أسابيع');
+  assert(/^data:image\/jpeg/.test(c.med.body[0].img || ''), '2.74: صورة الورقة اتحفظت مع الفحص');
+  await d.evaluate(() => DPApp.A.tab('med')); await d.waitForSelector('.mfinbim img'); assert(/زنها بودي/.test(await d.textContent('.mfinbim')));
+  await d.evaluate(() => { DPApp.A.tab('ph'); DPApp.A.mdT('inb'); }); await d.waitForSelector('.mdcard .mdgrid img'); assert(/صور InBody/.test(await d.textContent('.mdcard')));
+  await d.evaluate(() => DPApp.A.tab('body')); ok('2.74: ورقة InBody اللي اتحلّلت في «زنها بودي» بتظهر تلقائياً في قسم InBody بالملف الطبي وفي «الوسائط ← InBody»');
   // ===== 5) الإرسال لـ«زنها» — نسخة العميل فقط
   const pl = await d.evaluate(() => ZBPRO.payload()); const pj = JSON.stringify(pl);
   assert(!/ecwr|"pa"|katch|mif|Barakat|Iraki|conf|flags|coach/.test(pj), pj.slice(0, 500)); assert(pl.fig && pl.fig.s.tr && pl.v && pl.tx.seg.rl);

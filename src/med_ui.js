@@ -136,7 +136,9 @@ function mfSections(c) {
   var bc = MF_B.map(function (q) { return mfCell(q[1], q[2], mfPts(c, 'b', q[0])); }).join('');
   var b = mfSec('b', '📏 قياسات الجسم', (S.mfAdd === 'b' ? mfForm('b', MF_B) : '') + (bc ? '<div class="mfcs">' + bc + '</div>' : '<p class="small dim">لا قياسات بعد.</p>'));
   var ic = MF_I.map(function (q) { return mfCell(q[1], q[2], mfPts(c, 'i', q[0])); }).join('');
-  var i = mfSec('i', '🧬 InBody', (S.mfAdd === 'i' ? mfForm('i', MF_I) : '') + (ic ? '<div class="mfcs">' + ic + '</div>' : '<p class="small dim">لا قراءات InBody بعد.</p>'));
+  var im = typeof mdInb === 'function' ? mdInb(c).slice(-4) : [];      // 2.74 صور الورق (من «زنها» ومن «زنها بودي») جوّه قسم InBody
+  var i = mfSec('i', '🧬 InBody', (S.mfAdd === 'i' ? mfForm('i', MF_I) : '') + (ic ? '<div class="mfcs">' + ic + '</div>' : '<p class="small dim">لا قراءات InBody بعد.</p>')
+    + (im.length ? '<div class="mdgrid mfinbim">' + im.slice().reverse().map(function (q) { return '<figure><img alt="ورقة InBody ' + esc(mdDate(q.ts)) + '" src="' + q.img + '" data-a="ciZoom" loading="lazy"><figcaption>' + (q.zb ? 'زنها بودي' : 'من «زنها»') + ' • ' + esc(mdDate(q.ts)) + '</figcaption></figure>'; }).join('') + '</div>' : ''));
   var lf = S.mfAdd === 'l' ? '<div class="mfform"><div class="row"><div class="mflab"><label for="mf_lab">الفحص</label><select id="mf_lab">' + mfLabOpts() + '</select></div><div><label for="mf_lv">النتيجة</label><input id="mf_lv" inputmode="decimal" autocomplete="off"></div><div><label for="mf_d">التاريخ</label><input type="date" id="mf_d" value="' + medToday() + '"></div></div>'
     + '<div class="row mfnew" hidden><div><label for="mf_ln">اسم الفحص</label><input id="mf_ln" autocomplete="off" placeholder="مثل: الأميليز"></div><div><label for="mf_lu">الوحدة (اختياري)</label><input id="mf_lu" autocomplete="off" placeholder="مثل: وحدة/ل"></div></div>'
     + '<p class="two"><button data-a="mfSave" data-v="l">حفظ</button><button class="sec" data-a="mfAdd" data-v="l">إلغاء</button></p></div>' : '';

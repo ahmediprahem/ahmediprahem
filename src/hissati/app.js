@@ -472,8 +472,7 @@ function scrWk() {
     + '<div class="banner info">' + I('check') + '<span>لقراءة صادقة: نفس اليوم والساعة كل أسبوع، على الريق بعد دخول الحمام، وبملابس خفيفة. الخصر عند مستوى السُّرة بعد الزفير.</span></div>'
     + '<div class="field"><label for="wkW">الوزن (كجم) <span class="req">*</span></label><input class="inp" id="wkW" inputmode="decimal" data-numf="1" placeholder="مثال: 84.5" value="' + esc(x.w || '') + '"></div>'
     + '<div class="field"><label for="wkWs">الخصر (سم) — اختياري</label><input class="inp" id="wkWs" inputmode="decimal" data-numf="1" placeholder="مثال: 92" value="' + esc(x.waist || '') + '"></div>'
-    + '<div class="row wkph"><button class="btn sec" data-act="wkPic" data-v="inb">' + I('camera') + (x.inb ? ' ✓ صورة الإنبودي' : ' صورة الإنبودي') + '</button><button class="btn sec" data-act="wkPic" data-v="lab">' + I('camera') + (x.lab ? ' ✓ صورة التحاليل' : ' صورة التحاليل') + '</button></div>'
-    + (x.inb || x.lab ? '<div class="row">' + ['inb', 'lab'].filter((k) => x[k]).map((k) => '<img class="wkth" alt="" src="' + x[k].th + '">').join('') + '</div>' : '') + '</div></div>'
+    + '<p class="dim" style="margin:0">صورة الـInBody والتحاليل بقت في «ملفي الصحي»، كل واحدة في قسمها.</p>' + '</div></div>'
     + '<div class="foot"><button class="btn" data-act="wkSend">أرسل لأخصائيك</button></div></div>';
 }
 function scrBody() {
@@ -1948,7 +1947,7 @@ function tabPlan() {
   const chips = DATA.dayNames.map((n, i) => { const [a, b] = itemsOfDay(i); return '<button class="' + (S.day === i ? 'on' : '') + (i === TODAY ? ' today' : '') + '" data-act="day" data-v="' + i + '"><b>' + esc(String(n).replace('ال', '')) + '</b><span>' + (S.gate && i !== TODAY ? '🔒' : b && i <= TODAY ? Math.round(a / b * 100) + '%' : '—') + '</span></button>'; }).join('');
   return '<div class="row" style="justify-content:space-between"><h2>خطتي</h2></div>' + planSeg()
     + '<div class="dim">من ' + esc(S.dname) + ' • ' + (S.pm && S.pm.sys === 'g' ? 'نظام الجرامات: السعرات حسب نوع كل يوم' : S.pm && S.pm.ready ? esc(S.pm.ready.name) + ' • متوسط ' + DATA.kcal + ' سعرة' : DATA.kcal + ' سعرة يومياً') + ' • الإصدار ' + S.pv + '</div>'
-    + '<div class="daychips">' + chips + '</div>' + (hid ? '<section class="card stack gatec"><div class="gl">🔒</div><p class="mut">' + (S.day !== TODAY ? 'خطتك تظهر يوماً بيوم: يُفتح كل يوم في وقته بعد إرسال تسجيل اليوم السابق.' : 'أرسل تسجيل أمس من «اليوم» ليُفتح جدول اليوم.') + '</p></section>' : '') + (hid || S.day !== TODAY ? '' : waterRow()) + (hid ? '' : (dayPlan(S.day).type ? '<div class="banner info">' + I('dumbbell') + '<span><b>' + esc(dayPlan(S.day).type) + '</b> • ' + dayPlan(S.day).kcal + ' سعرة' + (dayPlan(S.day).p != null ? ' • بروتين ' + dayPlan(S.day).p + ' • كارب ' + dayPlan(S.day).c + ' • دهون ' + dayPlan(S.day).f + ' جم' : '') + '</span></div>' : '') + (S.day === TODAY ? '<button class="btn sm sec mtbtn" data-act="mtOpen">' + I('clock') + ' مواعيد وجباتي</button>' : '') + planMeals(S.day) + (S.day === TODAY && !(sheet && sheet.t === 'daylog') ? dayLogCard(TODAY) : '') + ((dayPlan(S.day).tips || []).length ? '<div class="banner info">' + I('sparkle') + '<span>' + dayPlan(S.day).tips.map(esc).join(' • ') + '</span></div>' : '')) + rqCard(false);
+    + '<div class="daychips">' + chips + '</div>' + (hid ? '<section class="card stack gatec"><div class="gl">🔒</div><p class="mut">' + (S.day !== TODAY ? 'خطتك تظهر يوماً بيوم: يُفتح كل يوم في وقته بعد إرسال تسجيل اليوم السابق.' : 'أرسل تسجيل أمس من «اليوم» ليُفتح جدول اليوم.') + '</p></section>' : '') + (hid || S.day !== TODAY ? '' : waterRow()) + (hid ? '' : (dayPlan(S.day).type ? '<div class="banner info">' + I('dumbbell') + '<span><b>' + esc(dayPlan(S.day).type) + '</b> • ' + dayPlan(S.day).kcal + ' سعرة' + (dayPlan(S.day).p != null ? ' • بروتين ' + dayPlan(S.day).p + ' • كارب ' + dayPlan(S.day).c + ' • دهون ' + dayPlan(S.day).f + ' جم' : '') + '</span></div>' : '') + (S.day === TODAY ? '<button class="btn sm sec mtbtn" data-act="mtOpen">' + I('clock') + ' مواعيد وجباتي</button>' : '') + planMeals(S.day) + (S.day === TODAY && !(sheet && sheet.t === 'daylog') ? dayLogCard(TODAY) : '') + ((dayPlan(S.day).tips || []).length ? '<div class="banner info">' + I('sparkle') + '<span>' + dayPlan(S.day).tips.map(esc).join(' • ') + '</span></div>' : '')) + rqCard(false) + suppCard();
 }
 function tabPrefs() {
   const lv = foodsOf('love').length, no = foodsOf('no').length;
@@ -1995,8 +1994,8 @@ function tabFile() {
     + (unsent ? '<button class="btn sm sec" data-act="hfSendAll">أرسل ' + unsent + ' محفوظة على جوالي فقط</button>' : '') + '<p class="dim">بيانات صحية حساسة: تُشفَّر على جوالك ولا يقرؤها إلا أخصائيك. لا تفسير طبي هنا، وأخصائيك هو من يقرأ نتائجك.</p></section>'
     + sec('⚖', 'الوزن', (wl || '<p class="dim">قياسك الأسبوعي يظهر هنا.</p>') + '<p class="dim">المنحنى الكامل في «تقدّمي».</p>', 'wkGo', 'قياس الأسبوع')
     + sec('📏', 'قياسات الجسم', mrows || '<p class="dim">الخصر والصدر والأرداف والذراع والفخذ، كل أسبوعين مثلاً.</p>', 'hfNew" data-v="meas', 'قياس جديد')
-    + sec('🧬', 'InBody', irows, 'hfNew" data-v="inb', 'نتيجة جديدة')
-    + sec('🔬', 'الفحوصات', lrows, 'hfNew" data-v="lab', 'فحص جديد')
+    + sec('🧬', 'InBody', irows + '<div class="row hfatt"><button class="btn sm sec" data-act="attInb">' + I('camera') + ' ارفع صورة ورقة InBody</button></div>', 'hfNew" data-v="inb', 'نتيجة جديدة')      // 2.74: الصور في أقسامها (كانت في قياس الوزن)
+    + sec('🔬', 'الفحوصات', lrows + '<div class="row hfatt"><button class="btn sm sec" data-act="' + (window.HXD ? 'labAtt' : 'attLabImg') + '">' + I('camera') + ' ارفع صورة تحليل</button></div>', 'hfNew" data-v="lab', 'فحص جديد')
     + sec('📸', 'صور التحول', pics, 'bdGo', 'صورة تقدم');
 }
 function scrHF() {
@@ -2031,7 +2030,7 @@ function tabProgress() {
   }
   const bars = [6, 5, 4, 3, 2, 1, 0].map((back) => { const dt = new Date(now() - back * 86400000), n = DATA.dayNames[dt.getDay()] || '', v = adhBack(back); return '<div><b>' + (v == null ? '' : Math.round(v * 100)) + '</b><i class="' + (v == null ? 'na' : v < .6 ? 'lo' : '') + '" style="height:' + (v == null ? 6 : Math.max(6, v * 80)) + 'px"></i><small>' + esc(String(n).replace('ال', '').slice(0, 3)) + '</small></div>'; }).join('');
   const sw = stepsWeek();
-  return hpTop() + (sw.nd ? '<section class="card stack"><h3>👣 خطواتي آخر 7 أيام</h3><div class="stats3"><div class="st"><b>' + sw.tot.toLocaleString('ar') + '</b><small>خطوة</small></div><div class="st"><b>' + sw.avg.toLocaleString('ar') + '</b><small>متوسط يومي</small></div><div class="st"><b>' + sw.nd + '</b><small>أيام مسجّلة</small></div></div><p class="dim">سجّلها من «تسجيل اليوم» كما يعرضها عدّاد جوالك أو ساعتك.</p></section>' : '') + suppCard() + ptsCard() + '<h2>تقدّمي</h2><section class="card stack"><div class="row" style="justify-content:space-between"><h3>الوزن</h3><span class="dim">' + (W.length > 1 ? (diff <= 0 ? diff + ' كجم منذ البداية' : '+' + diff + ' كجم') : '') + '</span></div>' + chart
+  return hpTop() + (sw.nd ? '<section class="card stack"><h3>👣 خطواتي آخر 7 أيام</h3><div class="stats3"><div class="st"><b>' + sw.tot.toLocaleString('ar') + '</b><small>خطوة</small></div><div class="st"><b>' + sw.avg.toLocaleString('ar') + '</b><small>متوسط يومي</small></div><div class="st"><b>' + sw.nd + '</b><small>أيام مسجّلة</small></div></div><p class="dim">سجّلها من «تسجيل اليوم» كما يعرضها عدّاد جوالك أو ساعتك.</p></section>' : '') + ptsCard() + '<h2>تقدّمي</h2><section class="card stack"><div class="row" style="justify-content:space-between"><h3>الوزن</h3><span class="dim">' + (W.length > 1 ? (diff <= 0 ? diff + ' كجم منذ البداية' : '+' + diff + ' كجم') : '') + '</span></div>' + chart
     + '<div class="row"><input class="inp" id="wIn" type="text" data-numf="1" autocomplete="off" inputmode="decimal" placeholder="وزن اليوم (كجم)" style="flex:1"><button class="btn sm" data-act="weigh">' + I('scale') + ' سجّل</button></div></section>'
     + '<section class="card stack"><div class="row" style="justify-content:space-between"><h3>الالتزام آخر 7 أيام</h3><span class="dim">% من الأصناف</span></div><div class="wk adhwk">' + bars + '</div></section>'
     + '<section class="card achcard"><div class="row" style="justify-content:space-between"><h3>🏅 إنجازاتي</h3><span class="dim">' + (S.ach || []).length + ' شهادة</span></div><button class="btn sm" data-act="achs">' + I('sparkle') + ' عرض إنجازاتي وشهاداتي</button></section>' + habitsProgress();
@@ -2163,6 +2162,10 @@ async function docSend(file) {          // 2.20 مستند (تقرير طبيب�
     const doc = await HXD.upload(blob, pdf ? (file.name || 'مستند.pdf') : 'مستند.jpg', (p, o) => api('POST', p, o)), ts = now(), m = { from: 'c', t: '📄 مستند', ts, doc, fl: 1 };
     S.msgs.push(m); S.msgs = S.msgs.slice(-300); save(); await send({ t: 'msg', text: m.t, doc, fl: 1, ts }); toast('وصل المستند لأخصائيك'); render();
   } catch (e) { toast(e.message || 'تعذّر إرسال المستند'); }
+}
+async function labImgSend(file) {          // 2.74 صورة تحليل من «ملفي الصحي ← الفحوصات» (لو خزنة المستندات مش متاحة): نفس مسار صور القياس القديم (wkimg lab)
+  if (!file) return; toast('جارٍ تجهيز صورة التحليل…');
+  try { const x = await picPrep(file), ts = now(), t = '🔬 أرسلتُ صورة تحليل — تجدها في ملفي (الوسائط ← التحاليل)'; send({ t: 'wkimg', id: pid(), kind: 'lab', img: x.img.split(',')[1], ts }); S.msgs.push({ from: 'c', t, ts }); S.msgs = S.msgs.slice(-300); save(); send({ t: 'msg', text: t, ts }); toast('وصلت صورة التحليل لأخصائيك'); render(); } catch (e) { toast(e.message); }
 }
 async function inbSend(file) {
   if (!file) return; toast('جارٍ تجهيز صورة InBody…');
@@ -3050,6 +3053,7 @@ document.addEventListener('click', (e) => {
     case 'attGal': sheet = null; attFile(0, picSend); break;
     case 'attCam': sheet = null; attFile(1, picSend); break;
     case 'attInb': sheet = null; attFile(0, inbSend); break;
+    case 'attLabImg': sheet = null; attFile(0, labImgSend); break;
     case 'attMeal': sheet = { t: 'att', k: 'meal' }; break;
     case 'attMealGo': { sheet = null; const si = +v; attFile(1, (f) => phTake(f, si)); break; }
     case 'attDoc': sheet = null; attFile(0, docSend, 'image/*,application/pdf'); break;

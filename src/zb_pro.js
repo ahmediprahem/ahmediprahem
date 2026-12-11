@@ -78,10 +78,12 @@ function zbLoader(c) {
   return '<div class="zbload" id="zbload" role="progressbar" aria-label="قراءة الفحص" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + n + '" style="--p:' + n + '%"><div class="zbldf" aria-hidden="true"><div class="zbldg">' + f + '</div><div class="zbldc">' + f + '</div></div>'
     + '<div class="zbldx"><b><span class="zbldn">' + n + '</span><small>%</small></b><p class="zbldt" aria-live="polite">' + esc(ZBS.st || '') + '</p></div></div>';
 }
+function zbThumb(blob) { return lb7ImgEl(blob).then(function (im) { var k = Math.min(1, 1100 / Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height)), cv = document.createElement('canvas'); cv.width = Math.round((im.naturalWidth || im.width) * k); cv.height = Math.round((im.naturalHeight || im.height) * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); return cv.toDataURL('image/jpeg', 0.75); }); }
 function zbRead(c, blob) {
   var pdf = blob.type === 'application/pdf', creep = 0; ZBS.st = pdf ? 'بنفتح ملف PDF على جهازك…' : 'بنفتح الصورة على جهازك…'; ZBS.err = ''; ZBS.prog = 2; main();
   var stop = function () { if (creep) clearInterval(creep); creep = 0; };
   if (!pdf) try { if (ZBS.img) URL.revokeObjectURL(ZBS.img); ZBS.img = URL.createObjectURL(blob); } catch (e) { }
+  ZBS.thumb = null; ZBS.wkid = null; if (!pdf) zbThumb(blob).then(function (u) { ZBS.thumb = u; }, function () { });      // 2.74: نسخة مصغّرة من الورقة تتحفظ مع الفحص (الوسائط والملف الطبي)
   var crop = null;
   return (pdf ? (zbProg(20, 'بنقرا الأرقام من الملف على جهازك…'), lb7Pdf(blob)) : lb7ImgEl(blob).then(function (im) { zbProg(5, 'بنقرا الأرقام من الورقة على جهازك…'); return lb7Ocr([lb7Prep(im, 'gray'), lb7Prep(im)], true, function (f) { zbProg(5 + f * 75); }); })).then(function (r) {
     zbProg(82, 'بنخفي الاسم والبيانات الشخصية…'); var clean = zbDeid(r.t); crop = zbCrop(r); if (clean.replace(/\D/g, '').length < 6) throw new Error('لم أقرأ أرقام كفاية في الورقة. صوّرها من قريب وبإضاءة كويسة ومن غير ميل.');
@@ -300,7 +302,9 @@ function zbPayload(c, A, T) {                           // نسخة العميل
 }
 function zbSave(c, A, T) {
   var m = medOf(c); m.body = m.body || []; var r = { id: ZBS.id, at: Date.now(), sc: JSON.parse(JSON.stringify(ZBS.sc)), o: JSON.parse(JSON.stringify(ZBS.o)), tx: JSON.parse(JSON.stringify(T)), vm: ZBS.vm, vkg: ZBS.vkg, vlv: ZBS.vlv };
+  if (ZBS.thumb && !ZBS.wkid) r.img = ZBS.thumb;      // 2.74 صورة الورقة (لو جت من «زنها» فهي أصلاً في الوسائط)
   m.body = m.body.filter(function (x) { return x.id !== r.id; }).concat([r]).sort(function (a, b) { return a.sc.date < b.sc.date ? -1 : a.sc.date > b.sc.date ? 1 : a.at - b.at; }).slice(-60);
+  var withImg = m.body.filter(function (x) { return x.img; }); withImg.slice(0, Math.max(0, withImg.length - 12)).forEach(function (x) { delete x.img; });      // آخر 12 صورة بس علشان حجم الملف
   var v = { id: 'v' + ZBS.id, d: ZBS.sc.date || medToday(), mf: 1, src: 'zb' }, map = { w: 'w', bf: 'pbf', mm: 'smm', visc: 'vfl', bmr: 'bmr' };
   for (var k in map) if (A.v[map[k]] != null) v[k] = A.v[map[k]]; if (A.v.tbw && A.v.w) v.water = ZB.r1(A.v.tbw / A.v.w * 100);
   m.visits = m.visits.filter(function (x) { return x.id !== v.id; }).concat([v]); ZBS.saved = r.id; return r;
@@ -309,7 +313,7 @@ Object.assign(A, {
   zbManual: function () { var c = zbC(); if (!c) return; zbStart(c, zbBase(c), 'manual'); main(); var i = document.getElementById('zbv_w'); if (i) i.focus(); },
   zbHinb: function () { var c = zbC(), h = c && ((c.hx || {}).inb || []).slice(-1)[0]; if (!h) return; var sc = zbBase(c); sc.date = new Date(h.ts).toISOString().slice(0, 10);
     [['w', 'w'], ['fat', 'pbf'], ['mus', 'smm'], ['visc', 'vfl'], ['bmr', 'bmr']].forEach(function (q) { if (h[q[0]] != null) sc.v[q[1]] = +h[q[0]]; }); if (h.water != null && sc.v.w) sc.v.tbw = ZB.r1(sc.v.w * h.water / 100); zbStart(c, sc, 'hinb'); main(); },
-  zbImg: function (v) { var c = zbC(), q = c && ((c.hx || {}).wkimgs || []).filter(function (x) { return x.id === v; })[0]; if (!q) return; fetch(q.img).then(function (r) { return r.blob(); }).then(function (b) { zbRead(c, b); }); },
+  zbImg: function (v) { var c = zbC(), q = c && ((c.hx || {}).wkimgs || []).filter(function (x) { return x.id === v; })[0]; if (!q) return; fetch(q.img).then(function (r) { return r.blob(); }).then(function (b) { zbRead(c, b); ZBS.wkid = v; }); },
   zbDoc: function (v) { var c = zbC(), f = lb7Find(+v); if (!c || !f) return; ZBS.st = 'جارٍ فك تشفير الملف…'; main(); HXD.blob(lb7Doc(f.m), lb7Post).then(function (b) { zbRead(c, b); }).catch(function (e) { ZBS.st = ''; ZBS.err = e.message; main(); }); },
   zbOpen: function (v) { var c = zbC(), r = zbList(c).filter(function (x) { return x.id === v; })[0]; if (r) { zbLoad(c, r); ZBS.by = ''; main(); } },
   zbNew: function () { var c = zbC(); if (!c) return; if (ZBS.sc && !ZBS.saved && !confirm('الفحص الحالي مش محفوظ. تبدأ فحص جديد؟')) return; ZBS.sc = null; ZBS.saved = ''; ZBS.err = ''; main(); },

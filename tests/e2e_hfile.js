@@ -3,7 +3,7 @@ const assert = require('assert'), linked = require('./hx_link_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 (async () => {
   const { d, m, hxCheck, cPoll, C, close } = await linked('hfile', errs);
-  assert.strictEqual(await m.locator('.tabbar button').count(), 4); await m.click('[data-act="tab"][data-v="me"]'); await m.click('[data-act="sub"][data-v="progress"]'); await m.click('[data-act="sub"][data-v="file"]'); await m.waitForSelector('.hfs');
+  assert.strictEqual(await m.locator('.tabbar button').count(), 5); await m.click('[data-act="tab"][data-v="me"]'); await m.click('[data-act="sub"][data-v="progress"]'); await m.click('[data-act="sub"][data-v="file"]'); await m.waitForSelector('.hfs');
   assert((await m.textContent('h2')).includes('ملفي الصحي')); assert.strictEqual(await m.locator('.hfs').count(), 5, 'خمسة أقسام: الوزن والقياسات وInBody والفحوصات وصور التحول');
   const tiles = await m.textContent('.card.stack .stats3'); assert(/88/.test(tiles) && /مؤشر الكتلة/.test(tiles), 'ملخص: الوزن ومؤشر الكتلة'); assert(/33\.5|33.5/.test(await m.textContent('.card.stack .stats3')) , 'مؤشر الكتلة 88 كجم و162 سم');
   ok('تبويب «ملفي» (٦ تبويبات): ملخص بالوزن ومؤشر الكتلة وخمسة أقسام');
@@ -20,6 +20,12 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await cPoll(); await hxCheck(); const c = await C(); const x = c.hx;
   assert.strictEqual((x.meas || []).length, 1); assert.strictEqual(x.meas[0].waist, 92); assert.strictEqual(x.meas[0].chest, 104.5); assert.strictEqual((x.inb || []).length, 1); assert.strictEqual(x.inb[0].fat, 28.5); assert.strictEqual((x.labs || []).length, 2); assert.strictEqual(x.labs[1].v, 31);
   ok('تصل «حصة» مشفّرةً: قياسات الجسم وInBody والفحوصات بقيمها');
+  // 2.74: صورة ورقة InBody وصورة التحليل من أقسامها في «ملفي الصحي» (اتشالوا من قياس الوزن)
+  const inbB = m.locator('.hfs:has(h3:has-text("InBody")) [data-act="attInb"]'), labB = m.locator('.hfs:has(h3:has-text("الفحوصات")) [data-act="labAtt"], .hfs:has(h3:has-text("الفحوصات")) [data-act="attLabImg"]');
+  assert.strictEqual(await inbB.count(), 1); assert.strictEqual(await labB.count(), 1);
+  const [fc] = await Promise.all([m.waitForEvent('filechooser'), inbB.click()]); await fc.setFiles(require('path').join(__dirname, 'fixtures/inbody.jpg')); await m.waitForSelector('.toast:has-text("وصلت صورة InBody")');
+  await cPoll(); await hxCheck(); assert(((await C()).hx.wkimgs || []).some((q) => q.kind === 'inb'), 'وصلت الأخصائي في الوسائط ← InBody');
+  ok('«ملفي الصحي»: «ارفع صورة ورقة InBody» جوّه قسم InBody و«ارفع صورة تحليل» جوّه الفحوصات، والصورة بتوصل الأخصائي');
   await m.click('[data-act="hfTog"]'); assert.strictEqual(await m.evaluate(() => window.HissatiApp.state().hfSend), 0);
   await m.click('[data-act="hfNew"][data-v="meas"]'); await m.fill('#hf_waist', '90'); await m.click('[data-act="hfSave"]'); await m.waitForSelector('.hfs'); assert.strictEqual(await m.evaluate(() => window.HissatiApp.state().meas[1].s), 0, 'محفوظ على الجوال فقط');
   await cPoll(); await hxCheck(); assert.strictEqual(((await C()).hx.meas || []).length, 1, 'لم يُرسل');

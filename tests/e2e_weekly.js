@@ -13,19 +13,22 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   await m.click('[data-act="wkGo"]'); await m.waitForSelector('#wkW'); assert(/على الريق بعد دخول الحمام/.test(await m.textContent('.scr')));
   await m.click('[data-act="wkSend"]'); await m.waitForSelector('.toast:has-text("اكتب وزنك")');
   await m.fill('#wkW', '٨٤٫٥'); await m.fill('#wkWs', '93');
-  const [fc] = await Promise.all([m.waitForEvent('filechooser'), m.click('[data-act="wkPic"][data-v="inb"]')]); await fc.setFiles(path.join(__dirname, 'fixtures/inbody.jpg')); await m.waitForSelector('.wkth');
-  assert.strictEqual(await m.inputValue('#wkW'), '84.5', 'القيم تبقى بعد اختيار الصورة'); await m.click('[data-act="wkSend"]'); await m.waitForSelector('.toast:has-text("وصل قياس الأسبوع")');
-  ok('قياس الأسبوع: تعليمات ثابتة للقياس، الوزن إجباري (أرقام عربية ٨٤٫٥)، الخصر وصورة الإنبودي اختيارية، ويُرسل');
+  assert(!(await m.$('[data-act="wkPic"]')) && /بقت في «ملفي الصحي»/.test(await m.textContent('.scr')), '2.74: صور InBody والتحاليل مش في قياس الوزن');
+  assert.strictEqual(await m.inputValue('#wkW'), '84.5'); await m.click('[data-act="wkSend"]'); await m.waitForSelector('.toast:has-text("وصل قياس الأسبوع")');
+  ok('قياس الأسبوع: تعليمات ثابتة للقياس، الوزن إجباري (أرقام عربية ٨٤٫٥)، الخصر اختياري، ويُرسل (صور InBody والتحاليل اتنقلت لأقسامها في «ملفي الصحي»)');
   await W.waitAll(m); await m.click('[data-act="bdGo"]'); assert(await m.isDisabled('[data-act="bdSend"]'));
   const [fc2] = await Promise.all([m.waitForEvent('filechooser'), m.click('[data-act="bdPic"]')]); await fc2.setFiles(path.join(__dirname, 'fixtures/body.jpg')); await m.waitForSelector('.bdpv');
   assert(/بعد إخفاء الوجه/.test(await m.textContent('.consent'))); assert(!(await m.isChecked('#bdPub')), 'الموافقة على النشر غير مفعّلة افتراضياً'); await m.check('#bdPub'); await m.click('[data-act="bdSend"]'); await m.waitForSelector('.toast:has-text("صورة التقدم")');
   await W.waitAll(m); assert.strictEqual(await m.locator('.wkc').count(), 0, 'البطاقتان تختفيان'); await W.closeSheet(m);
   ok('صورة التقدم: تعليمات ثابتة، موافقة النشر منفصلة وغير مفعّلة افتراضياً وتذكر إخفاء الوجه، والبطاقتان تختفيان بعد الإرسال');
+  // 2.74: صورة InBody بقت من «ملفي الصحي ← InBody»
+  await m.click('[data-act="tab"][data-v="me"]'); await m.click('[data-act="sub"][data-v="progress"]').catch(() => { }); await m.click('[data-act="sub"][data-v="file"]'); await m.waitForSelector('.hfs [data-act="attInb"]');
+  const [fc] = await Promise.all([m.waitForEvent('filechooser'), m.click('.hfs [data-act="attInb"]')]); await fc.setFiles(path.join(__dirname, 'fixtures/inbody.jpg')); await m.waitForSelector('.toast:has-text("وصلت صورة InBody")');
   // 0.60: «صفحتي الصحية» انتقلت من «تقدّمي» إلى «أنا»
   await m.click('[data-act="tab"][data-v="me"]'); await m.click('[data-act="sub"][data-v="progress"]'); const hp = await m.textContent('.hp'); assert(/صفحتي الصحية/.test(hp) && /84.5 كجم/.test(hp) && /خصر 93/.test(hp) && /موعد القياس القادم/.test(hp), hp); assert(await m.locator('.hpb img').count() === 1);
   ok('«صفحتي الصحية» في «أنا»: بياناتي، القياسات الأسبوعية بالأسهم، موعد القياس القادم، وصور التقدم');
   await cPoll(); await d.evaluate(() => DPApp.A.tab('hx')); await hxCheck(); let c = await C();
-  assert.strictEqual(c.weight, 84.5); assert.strictEqual(c.hx.checks[0].waist, 93); assert.strictEqual(c.hx.wkimgs[0].kind, 'inb'); assert(c.hx.bodies[0].pub); assert(c.med.visits.some((v) => v.w === 84.5 && v.waist === 93));
+  assert.strictEqual(c.weight, 84.5); assert.strictEqual(c.hx.checks[0].waist, 93); assert(c.hx.bodies[0].pub); assert(c.med.visits.some((v) => v.w === 84.5 && v.waist === 93));
   await d.click('.rail [data-a="home"]'); const td = await d.textContent('.wktodo'); assert(/قياس أسبوعي جديد/.test(td) && /صورة تقدم جديدة/.test(td), td);
   await d.click('.wktodo .wkgo:has-text("قياس أسبوعي جديد")'); await d.waitForSelector('.ci'); const ci = await d.textContent('.ci'); assert(/قياسات «زنها» الأسبوعية/.test(ci) && /في «الوسائط»/.test(ci), ci);      // 2.02: الصور في «الوسائط»
   await d.click('.rail [data-a="home"]'); await d.click('.wktodo .wkgo:has-text("صورة تقدم جديدة")'); await d.waitForSelector('main .mdba img'); assert(/يوافق على نشر/.test(await d.textContent('main .mdcard')));

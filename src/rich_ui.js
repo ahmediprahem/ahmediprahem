@@ -39,7 +39,11 @@ function phCard(c) {
 // ---------- 2.02 «الوسائط» (البند 6 في docs/todo_199_AR.md): «صور الوجبات» صار أربعة تبويبات — قبل وبعد، الوجبات، InBody، التحاليل.
 // كلها صور يرسلها العميل من «زنها» أصلاً (c.hx.bodies، c.hx.photos، c.hx.wkimgs بنوعيها) — لا تغيير في الرسائل ولا المحطة؛ صور التقدم وصور القياس الأسبوعي خرجت من «الحضور».
 var MD_T = [['body', 'قبل وبعد'], ['meal', 'الوجبات'], ['inb', 'InBody'], ['lab', 'التحاليل']];
-function mdImgs(c, k) { var x = c.hx || {}; return k === 'body' ? (x.bodies || []) : k === 'meal' ? (x.photos || []) : (x.wkimgs || []).filter(function (q) { return q.kind === k; }); }
+function mdImgs(c, k) { var x = c.hx || {}; if (k === 'inb') return mdInb(c); return k === 'body' ? (x.bodies || []) : k === 'meal' ? (x.photos || []) : (x.wkimgs || []).filter(function (q) { return q.kind === k; }); }
+// 2.74 (طلب المالك): صور InBody = اللي بعتها العميل من «زنها» + ورق InBody اللي اتحلّل في «زنها بودي» (تتحفظ تلقائياً مع الفحص في c.med.body[].img)
+function mdInb(c) { var x = c.hx || {}, L = (x.wkimgs || []).filter(function (q) { return q.kind === 'inb'; }), b = (c.med && c.med.body) || [];
+  b.forEach(function (r) { if (r.img) L = L.concat([{ id: r.id, ts: Date.parse(((r.sc && r.sc.date) || '') + 'T12:00') || r.at, img: r.img, zb: 1 }]); });
+  return L.slice().sort(function (a, b2) { return a.ts - b2.ts; }); }
 function mdDate(t) { return new Date(t).toLocaleDateString('ar', { day: 'numeric', month: 'short', year: 'numeric' }); }
 function mdGrid(L, cap) { return '<div class="mdgrid">' + L.slice().reverse().map(function (q) { return '<figure><img alt="' + esc(cap) + ' ' + mdDate(q.ts) + '" src="' + q.img + '" data-a="ciZoom" loading="lazy"><figcaption>' + esc(cap) + ' • ' + mdDate(q.ts) + '</figcaption></figure>'; }).join('') + '</div>'; }
 function mdBody(c) {
