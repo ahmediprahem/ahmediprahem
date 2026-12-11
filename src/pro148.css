@@ -134,3 +134,7 @@ html.dark .sbtabs{background:rgba(255,255,255,.06)}html.dark .sbtabs button.on,h
 .ucard.sbfrz,.ucard.sbarch{border-inline-start:3px solid var(--zh-sky,#3D7FB0)}
 .ucard.sbarch{border-inline-start-color:var(--zh-ink2,#5B6670)}
 .cfhead .cfact{z-index:3}
+/* 2.77 الدعوات في بيانات العميل */
+.refcard .refc{font-size:18px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.refcard .reflist{margin:6px 0 0;padding:0;list-style:none}.refcard .reflist li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--c-border,#E3E8E6)}
+.refcard .reflist .chk{margin-inline-start:auto;font-size:13px}

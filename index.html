@@ -2794,6 +2794,10 @@ html.dark .sbtabs{background:rgba(255,255,255,.06)}html.dark .sbtabs button.on,h
 .ucard.sbfrz,.ucard.sbarch{border-inline-start:3px solid var(--zh-sky,#2A6FBA)}
 .ucard.sbarch{border-inline-start-color:var(--zh-ink2,#5B6670)}
 .cfhead .cfact{z-index:3}
+/* 2.77 الدعوات في بيانات العميل */
+.refcard .refc{font-size:18px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.refcard .reflist{margin:6px 0 0;padding:0;list-style:none}.refcard .reflist li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--c-border,#E3E8E6)}
+.refcard .reflist .chk{margin-inline-start:auto;font-size:13px}
 /* ================= 1.50: شكل 1.49 الزجاجي كما هو + طيّ الشريط الجانبي وقائمة المحادثات + حذف المكرر */
 /* زر الطي بجانب الشعار */
 html:not(#mxz):not(#mxy) #hd .ntrcol{width:34px!important;height:34px!important;min-width:0!important;padding:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center;flex:none;box-shadow:none!important;order:0;background:rgba(23,45,67,.06)!important;border:1px solid rgba(23,45,67,.10)!important;color:inherit!important}
@@ -13345,6 +13349,39 @@ A.ciVisit = function () {
   if (adAny) { m.adime = m.adime || []; m.adime.push(n); S.ad169 = false; }
   persist(c).then(function () { toast('✓ سُجّلت زيارة ' + (c.name || '') + (today ? ' وحضور اليوم' : '')); main(); if (typeof wkRail === 'function') wkRail(); });
 };
+// ---------- 2.77 (طلب المالك، بند Pro10): كود الدعوة في تسجيل العميل يدوياً + ربط تلقائي بصاحب الكود + عدد الدعوات لكل عميل + المكافأة اللي الأخصائي يحددها
+// (الكود والدعوات كانوا من 0.56 للعملاء المربوطين بـ«زنها» عن طريق دعوة «زنها» بس، والعدد في «الحضور» بس)
+function refOf(c) { if (!c.ref) { c.ref = (c.code || 'C').replace(/\W/g, '').slice(-3) + Math.random().toString(36).slice(2, 6).toUpperCase(); persist(c); } return c.ref; }
+function refSrc(code, self) { code = String(code || '').trim().toUpperCase(); return code ? S.clients.filter(function (x) { return x !== self && String(x.ref || '').toUpperCase() === code; })[0] || null : null; }
+function refCard(c) {
+  var P = ptsCfg(), refs = c.refs || [], src = c.refBy ? refSrc(c.refBy, c) : null;
+  return '<div class="ucard refcard"><h3>🤝 الدعوات</h3><div class="row">'
+    + '<div><label for="cf_ref">دخل بكود دعوة من عميل (اختياري)</label><input id="cf_ref" maxlength="12" dir="ltr" autocomplete="off" placeholder="مثال: 001K7QZ" value="' + esc(c.refBy || '') + '"></div>'
+    + '<div><span class="small">كود دعوته هو</span><p><b class="refc" dir="ltr">' + esc(refOf(c)) + '</b> <button class="sec sm" data-a="refCopy">نسخ</button></p></div></div>'
+    + (c.refBy ? '<p class="small">' + (src ? '✓ مربوط بـ<button class="link" data-a="pick" data-v="' + esc(src.code) + '">' + esc(src.name || src.code) + '</button>' : '⚠ الكود ده مش لأي عميل عندك') + '</p>' : '')
+    + '<p><b>دعا ' + num(refs.length) + (refs.length === 1 ? ' عميل' : ' عملاء') + '</b>' + (P.refTxt ? ' • المكافأة: ' + esc(P.refTxt) : ' • <button class="link" data-a="setGo" data-v="hx">حدد مكافأة الدعوة</button>') + '</p>'
+    + (refs.length ? '<ul class="reflist">' + refs.map(function (q, i) { return '<li><button class="link" data-a="pick" data-v="' + esc(q.code) + '">' + esc(q.name || q.code) + '</button> <small class="dim">' + esc(new Date(q.at).toLocaleDateString('ar')) + '</small> <label class="chk"><input type="checkbox" data-refpaid="' + i + '"' + (q.paid ? ' checked' : '') + '> اتسلّمت المكافأة</label></li>'; }).join('') + '</ul>' : '')
+    + '</div>';
+}
+function refLink(c, code) {
+  code = String(code || '').trim().toUpperCase().slice(0, 12); var old = c.refBy, o = old ? refSrc(old, c) : null;
+  if (o && old !== code) { o.refs = (o.refs || []).filter(function (q) { return q.code !== c.code; }); persist(o); }
+  if (!code) { delete c.refBy; persist(c); return null; }
+  c.refBy = code; var src = refSrc(code, c); if (src && !(src.refs || []).some(function (q) { return q.code === c.code; })) { src.refs = (src.refs || []).concat([{ code: c.code, name: c.name, at: Date.now() }]); persist(src); if (typeof ptsSync === 'function') ptsSync(src); }
+  persist(c); return src;
+}
+(function (f) { clientTab = function (c) { var h = f.apply(this, arguments); return c ? h + refCard(c) : h; }; })(clientTab);
+document.addEventListener('change', function (e) {
+  var t = e.target, c = cur(); if (!c || !t) return;
+  if (t.id === 'cf_ref') { var src = refLink(c, t.value); toast(!t.value.trim() ? 'اتشال كود الدعوة' : src ? '🤝 اتربط بـ«' + (src.name || src.code) + '» (دعا ' + (src.refs || []).length + ')' : '⚠ الكود اتحفظ بس مش لأي عميل عندك'); main(); }
+  else if (t.hasAttribute && t.hasAttribute('data-refpaid')) { var q = (c.refs || [])[+t.getAttribute('data-refpaid')]; if (q) { q.paid = t.checked ? Date.now() : 0; persist(c); } }
+});
+A.refCopy = function () { var c = cur(); if (!c) return; var t = refOf(c); try { navigator.clipboard.writeText(t).then(function () { toast('اتنسخ ' + t); }, function () { toast(t); }); } catch (e) { toast(t); } };
+window.REFX = { link: refLink, src: refSrc, of: refOf };
+// ---------- 2.77 (طلب المالك، بند زنها6): لينك صفحة تحميل «زنها» على موقع «زنها Pro» (/zenha/) — يتنسخ من نموذج دعوة «زنها»
+function zdlUrl() { var o = ''; try { o = /^https:/.test(location.origin) ? location.origin : ''; } catch (e) { } return (o || 'https://login.zenhapro.com') + '/zenha/'; }
+(function (f) { hxInvForm = function () { var h = f.apply(this, arguments); return h + '<p class="small zdl">📲 لينك تحميل «زنها» للعميل: <b dir="ltr">' + esc(zdlUrl()) + '</b> <button class="sec sm" data-a="zdlCopy">نسخ</button></p>'; }; })(hxInvForm);
+A.zdlCopy = function () { var u = zdlUrl(); try { navigator.clipboard.writeText(u).then(function () { toast('اتنسخ لينك تحميل «زنها»'); }, function () { toast(u); }); } catch (e) { toast(u); } };
 
 // ================= 0.66: برنامج التمرين وقائمة التسوق للعميل + استيراد عميل جاهز (يُدمج داخل app.js عند /*GYMUI*/)
 // c.work = برنامج التمرين (أيام، تمارين، فيديو لكل تمرين: يوتيوب أو رابط أو فيديو مرفوع على المحطة)، c.shop = قائمة التسوق، c.rawSnap = خطة غذائية جاهزة (لقطة «حصتي»).
