@@ -51,14 +51,18 @@ const wav = (sec, o = {}) => {                                         // WAV PC
 
   // 5) nclec: الأرقام لازم تكون اتقالت، والأوقات جوه مدة التفريغ، والكويز ٤ اختيارات
   const T = Array.from({ length: 30 }, (_, i) => '[' + String(Math.floor(i * 20 / 60)).padStart(2, '0') + ':' + String(i * 20 % 60).padStart(2, '0') + '] الكلام عن البروتين ' + (i === 3 ? 'والجرعة ١.٦ جرام لكل كيلو' : 'والعضلات بعد التمرين')).join('\n');
-  const out = { ok: true, outline: [{ t: 0, title: 'مقدمة' }, { t: 9999, title: 'خارج المدة' }], terms: [{ t: 'تخليق البروتين', d: 'بناء بروتين العضلات' }],
+  const out = { ok: true, summary: [{ h: 'البروتين بعد التمرين', pts: ['المحاضر قال إن الجرعة 1.6 جرام لكل كيلو في اليوم.', 'نقطة فيها رقم ما اتقالش 3.5 جرام.', 'العضلات بتحتاج بروتين بعد التمرين (Muscle protein synthesis).'] }, { h: 'فاضي', pts: [] }],
+    mind: { c: 'البروتين', b: [{ l: 'الجرعة', k: ['1.6 جم/كجم', '9 جرام غلط'] }, { l: '', k: ['x'] }, { l: 'التوقيت', k: ['بعد التمرين'] }] }, outline: [{ t: 0, title: 'مقدمة' }, { t: 9999, title: 'خارج المدة' }], terms: [{ t: 'تخليق البروتين', d: 'بناء بروتين العضلات' }],
     nums: [{ n: '1.6 جم/كجم', what: 'بروتين يومي', t: 60 }, { n: '2.2 جم/كجم', what: 'رقم ما اتقالش', t: 60 }], quiz: [{ q: 'كام؟', opts: ['1', '2', '3', '4'], a: 0, why: 'اتقال' }, { q: 'ناقص', opts: ['1', '2'], a: 0 }] };
   globalThis.fetch = async (u) => new Response(JSON.stringify(/generativelanguage/.test(String(u)) ? { candidates: [{ content: { parts: [{ text: JSON.stringify(out) }] } }] } : { choices: [{ message: { content: JSON.stringify(out) } }] }), { status: 200 });
   env.GEMINI_API_KEY = 'g'; env.AI_ROUTE = '1';
   r = await call(dr, '/v1/ai/food', { mode: 'nclec', title: 'بروتين', tr: T, tmax: 600 }); assert.strictEqual(r.s, 200, JSON.stringify(r.j));
   assert.deepStrictEqual(r.j.outline.map((x) => x.t), [0]); assert.deepStrictEqual(r.j.nums.map((x) => x.n), ['1.6 جم/كجم']); assert.strictEqual(r.j.quiz.length, 1); assert.strictEqual(r.j.terms.length, 1);
   assert.strictEqual((await call(dr, '/v1/ai/food', { mode: 'nclec', title: 'x', tr: 'قصير' })).s, 400); assert.strictEqual((await call(cl, '/v1/ai/food', { mode: 'nclec', title: 'x', tr: T })).s, 403);
+  assert.deepStrictEqual(r.j.summary, [{ h: 'البروتين بعد التمرين', pts: ['المحاضر قال إن الجرعة 1.6 جرام لكل كيلو في اليوم.', 'العضلات بتحتاج بروتين بعد التمرين (Muscle protein synthesis).'] }]);
+  assert.deepStrictEqual(r.j.mind, { c: 'البروتين', b: [{ l: 'الجرعة', k: ['1.6 جم/كجم'] }, { l: 'التوقيت', k: ['بعد التمرين'] }] });
+  const big = await call(dr, '/v1/ai/food', { mode: 'nclec', title: 'طويلة', tr: T.repeat(40), tmax: 600 }); assert.strictEqual(big.s, 200);
   assert.deepStrictEqual(W.AI_ORD.nclec, W.AI_ORD.social);
-  ok('أدوات المذاكرة: رقم ما اتقالش بيتشال، ووقت خارج المحاضرة بيتشال، والكويز لازم ٤ اختيارات، والنص القصير مرفوض، وللأخصائي بس');
+  ok('أدوات المذاكرة: الملخص الشامل والمخطط الذهني (نقطة أو فكرة فيها رقم ما اتقالش بتتشال، والفرع الفاضي بيتشال)، ورقم ما اتقالش بيتشال، ووقت خارج المحاضرة بيتشال، والكويز لازم ٤ اختيارات، والنص القصير مرفوض، وللأخصائي بس');
   console.log('\nنجح', n, 'اختبارات تفريغ المحاضرة في المحطة');
 })().catch((e) => { console.error(e); process.exit(1); });

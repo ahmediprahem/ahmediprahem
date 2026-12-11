@@ -454,7 +454,10 @@ export class NcRoom {
     }
     if (op === 'lec') {                                               // نتيجة «أدوات المذاكرة» (فهرس، مصطلحات، أرقام، كويز) — نص منقّى بس
       const r = x.res && typeof x.res === 'object' ? x.res : {}, A = (L, n) => (Array.isArray(L) ? L : []).slice(0, n);
-      const res = { outline: A(r.outline, 10).map((z) => ({ t: T(z && z.t), title: clean(z && z.title, 80) })).filter((z) => z.t !== null && z.title),
+      const mi = r.mind && typeof r.mind === 'object' ? r.mind : {};
+      const res = { summary: A(r.summary, 10).map((z) => ({ h: clean(z && z.h, 80), pts: A(z && z.pts, 8).map((y) => clean(y, 320)).filter(Boolean) })).filter((z) => z.h && z.pts.length),      // 2.73 الملخص الشامل والمخطط الذهني
+        mind: { c: clean(mi.c, 60), b: A(mi.b, 7).map((z) => ({ l: clean(z && z.l, 40), k: A(z && z.k, 5).map((y) => clean(y, 50)).filter(Boolean) })).filter((z) => z.l) },
+        outline: A(r.outline, 10).map((z) => ({ t: T(z && z.t), title: clean(z && z.title, 80) })).filter((z) => z.t !== null && z.title),
         terms: A(r.terms, 12).map((z) => ({ t: clean(z && z.t, 60), d: clean(z && z.d, 220) })).filter((z) => z.t && z.d),
         nums: A(r.nums, 12).map((z) => ({ n: clean(z && z.n, 40), what: clean(z && z.what, 160), t: T(z && z.t) })).filter((z) => z.n && z.what),
         quiz: A(r.quiz, 6).map((z) => ({ q: clean(z && z.q, 240), opts: A(z && z.opts, 4).map((y) => clean(y, 90)), a: (z && z.a) | 0, why: clean(z && z.why, 220) })).filter((z) => z.q && z.opts.length === 4 && z.opts.every(Boolean) && z.a >= 0 && z.a <= 3) };

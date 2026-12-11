@@ -139,3 +139,11 @@
 #nc .k-trd h3{color:var(--k-tx2)}
 #nc .k-trq,#nc .k-trq b,#nc .k-trq li{color:var(--k-tx)}
 #nc .k-trl b,#nc .k-tra b{color:var(--k-tx)}
+/* 2.73 الملخص الشامل والمخطط الذهني في لوحة النص */
+#nc .k-trd h4{font-size:14px;margin:12px 0 4px;color:var(--k-tx)}
+#nc .k-trl.sum li{display:list-item;list-style:disc;margin-inline-start:18px}
+#nc .k-mindv{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+#nc .k-mindv .c{align-self:flex-start;padding:8px 14px;border-radius:14px;background:#0F4D3C;color:#fff}
+#nc .k-mindv .br{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:14px;border:1px solid var(--c);border-inline-start-width:5px}
+#nc .k-mindv .br b{color:var(--c);margin-inline-end:4px}
+#nc .k-mindv .br span{padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--k-tx);font-size:13px}

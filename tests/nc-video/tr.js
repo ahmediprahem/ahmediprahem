@@ -7,7 +7,7 @@ const MOCK=()=>{window.__calls=[];ncTrT.api((p,b)=>{window.__calls.push({p,mode:
     if(hd!=='RIFFWAVE'||sr!==16000)return Promise.reject(Object.assign(new Error('wav'),{code:'wav'}));
     return Promise.resolve({ok:true,by:'cf',sec,segs:[{s:0.5,e:sec/2,x:'المقطع '+k+' أوله: المحاضر بيتكلم عن البروتين بعد التمرين وأهمية توزيعه على اليوم'},{s:sec/2,e:sec-0.2,x:'المقطع '+k+' آخره: الجرعة اللي اتقالت ١.٦ جرام لكل كيلو من وزن الجسم في اليوم'}]});}
   if(b.mode==='ncask')return Promise.resolve({ok:true,answer:'قال إن الجرعة ١.٦ جرام لكل كيلو.',inText:true,quote:'الجرعة اللي اتقالت ١.٦ جرام لكل كيلو',beyond:'',conf:'hi',p:0});
-  if(b.mode==='nclec')return Promise.resolve({ok:true,outline:[{t:0,title:'البروتين بعد التمرين'},{t:60,title:'الجرعة اليومية'}],terms:[{t:'تخليق البروتين',d:'بناء بروتين العضلات بعد المجهود'}],nums:[{n:'1.6 جم/كجم',what:'بروتين يومي',t:61}],quiz:[{q:'كام الجرعة اللي اتقالت؟',opts:['0.8','1.2','1.6','3'],a:2,why:'اتقالت عند الدقيقة الأولى'}]});
+  if(b.mode==='nclec')return Promise.resolve({ok:true,summary:[{h:'ليه البروتين بعد التمرين',pts:['المحاضر وضّح إن العضلات بتحتاج بروتين بعد التمرين علشان تبني نفسها (Muscle protein synthesis).','توزيع البروتين على وجبات اليوم أحسن من أكله مرة واحدة.']},{h:'الجرعة اليومية',pts:['الجرعة اللي اتقالت ١.٦ جرام لكل كيلو من وزن الجسم في اليوم.','الجرعة بتتقسم على ٣ أو ٤ وجبات.']}],mind:{c:'البروتين والتمرين',b:[{l:'التوقيت',k:['بعد التمرين','على مدار اليوم']},{l:'الجرعة',k:['١.٦ جم لكل كجم','على ٣–٤ وجبات']},{l:'الهدف',k:['بناء العضلات','الاستشفاء']},{l:'المصادر',k:['بيض','فراخ','بقوليات']}]},outline:[{t:0,title:'البروتين بعد التمرين'},{t:60,title:'الجرعة اليومية'}],terms:[{t:'تخليق البروتين',d:'بناء بروتين العضلات بعد المجهود'}],nums:[{n:'1.6 جم/كجم',what:'بروتين يومي',t:61}],quiz:[{q:'كام الجرعة اللي اتقالت؟',opts:['0.8','1.2','1.6','3'],a:2,why:'اتقالت عند الدقيقة الأولى'}]});
   return Promise.reject(new Error('?'));});};
 (async()=>{
   const H=ck('host@x.com');let r=await fetch(B+'/api/nc/rooms',{method:'POST',headers:{cookie:H,'content-type':'application/json'},body:JSON.stringify({title:'محاضرة البروتين',type:'open',comm:'clinical',aud:'all',priv:'public',dur:60})});const id=(await r.json()).id;
@@ -57,6 +57,17 @@ const MOCK=()=>{window.__calls=[];ncTrT.api((p,b)=>{window.__calls.push({p,mode:
   const pf=await m.p.evaluate(()=>ncVidT.study('full','all')),ps=await m.p.evaluate(()=>ncVidT.study('sum','all'));
   ok('PDF كامل: النص كله + الأدوات + «من كلام المحاضر، راجعه»',/نص المحاضرة/.test(pf)&&/المقطع 2 آخره/.test(pf)&&/من كلام المحاضر، راجعه/.test(pf)&&/الإجابة: 1\.6/.test(pf));
   ok('PDF ملخص: الأدوات من غير النص الكامل',/فهرس المحاضرة/.test(ps)&&!/<h2>نص المحاضرة/.test(ps));
+  ok('اللوحة فيها الملخص الشامل والمخطط الذهني',await m.p.evaluate(()=>{const t=document.querySelector('.k-sheet[data-k=vtr]').textContent;return /ملخص المحاضرة/.test(t)&&/المخطط الذهني/.test(t)&&document.querySelectorAll('.k-mindv .br').length===4;}));
+  ok('الملخص في أول ملف المذاكرة قبل العلامات',(()=>{const a=pf.indexOf('<h2>ملخص المحاضرة'),b=pf.indexOf('k-mind'),c=pf.indexOf('<h2>كل العلامات');return a>0&&b>a&&c>b;})());
+  // تنزيل PDF حقيقي (مش نافذة طباعة)
+  let printed=0;await h.p.exposeFunction('__pr',()=>{printed++;});await h.p.evaluate(()=>{window.print=()=>window.__pr();});
+  await h.p.evaluate(()=>NCA.nvStudy());await sleep(300);await h.p.evaluate(()=>document.querySelector('.k-sheet[data-k=study] [data-kind=full]').click());
+  const [dl]=await Promise.all([h.p.waitForEvent('download',{timeout:30000}),h.p.evaluate(()=>NCA.nvPdf())]);const fp=__dirname+'/tr_study.pdf';await dl.saveAs(fp);const buf=fs.readFileSync(fp);
+  ok('اتنزّل ملف PDF على طول من غير نافذة الطباعة',buf.slice(0,5).toString()==='%PDF-'&&/\.pdf$/.test(dl.suggestedFilename())&&printed===0,dl.suggestedFilename()+' '+Math.round(buf.length/1024)+'KB');
+  const info=require('child_process').execSync('pdfinfo "'+fp+'"').toString();const np=+(/Pages:\s+(\d+)/.exec(info)||[])[1];ok('الملف سليم ويتقري (pdfinfo)',np>=2&&/A4|595 x 842/.test(info),np+' صفحة');
+  require('child_process').execSync('pdftoppm -r 60 -png "'+fp+'" "'+__dirname+'/tr_pg"');
+  // من الموبايل كمان
+  const [dl2]=await Promise.all([m.p.waitForEvent('download',{timeout:30000}),m.p.evaluate(()=>ncTrT.pdf('sum','all'))]);const b2=fs.readFileSync(await dl2.path());ok('ملخص PDF من الموبايل',b2.slice(0,5).toString()==='%PDF-',Math.round(b2.length/1024)+'KB');
   // واحد دخل متأخر
   const late=await join('salma@x.com');await sleep(1500);ok('اللي دخل متأخر عنده النص والأدوات',await late.p.evaluate(()=>NR.vtr&&NR.vtr.segs.length===4&&!!NR.vlec));
   // الإيقاف من المضيف
