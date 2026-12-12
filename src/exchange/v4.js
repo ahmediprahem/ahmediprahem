@@ -38,8 +38,11 @@ hero=function(){
 }
 mealCard=function(j){
  let a=day().meals[j],off=kept(day(),j),dish=a.dish&&(!a.link||a.link===v4Sig(a))?esc(a.dish):''
- return v4Card(j).replace('</section>','<div style="padding:10px 14px;border-top:1px solid #edf2f1">'+(dish&&/^data:image\/(webp|jpeg|png);base64,/.test(a.image||'')?'<img style="width:74px;border-radius:12px" alt="صورة مقترحة" src="'+esc(a.image)+'">':'')+(dish?'<b>'+dish+'</b>':'')+'<div class=buttons>'+btn('تعديل الاسم','v4Rename('+j+')','',off)+btn('بنك الوجبات','v4Pick('+j+')','',off)+btn('✦ مساعد زنها','v4Ask('+j+')','',off)+'</div></div></section>')
+ return v4Card(j).replace('</section>','<div style="padding:10px 14px;border-top:1px solid #edf2f1">'+(dish&&/^data:image\/(webp|jpeg|png);base64,/.test(a.image||'')?'<img style="width:74px;border-radius:12px" alt="صورة مقترحة" src="'+esc(a.image)+'">':'')+(dish?'<b>'+dish+'</b>':'')+'<div class=buttons>'+btn('تعديل الاسم','v4Rename('+j+')','',off)+btn('بنك الوجبات','v4Pick('+j+')','',off)+btn('✦ مساعد زنها','v4Ask('+j+')','',off)+'</div>'+(day().openPlan?v4Left():'')+'</div></section>')
 }
+// 2.93: في التوزيع الحر المرجع الوحيد محفظة اليوم: لا هدف لكل وجبة، والمتبقي من إجمالي اليوم
+function v4Left(){let p=day(),t=nutrition(p.goal),u=nutrition(used(p)),r=t.map((v,i)=>v-u[i])
+ return '<small class=v4left style="display:block;margin-top:6px;color:#4b6360">المتبقي من اليوم: '+round(r[0])+' سعرة　 بروتين '+fmt(r[2])+'　 كارب '+fmt(r[1])+'　 دهون '+fmt(r[3])+' جم</small>'}
 function v4Rename(j){
  if(kept(day(),j))return
  let a=day().meals[j]

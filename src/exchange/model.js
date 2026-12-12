@@ -37,7 +37,7 @@ var ZenExchange = (function () {
       if (r.items.every(function (x) { return map[x.name] != null; }))
         recipes.push({name:r.name,items:r.items.map(function (x) {return {id:map[x.name],e:x.e,lock:false};})});
     });
-    var bank=(D.bank||[]).filter(b=>b.on&&!E.reviewMeal(b)&&b.ing.length&&!cx.isExcluded(b.n)&&!(client.excludedMeals||[]).includes(b.n)&&b.ing.every(i=>map[i.n]!=null&&i.e>0)).map(b=>({name:b.n,types:b.m,items:b.ing.map(i=>({id:map[i.n],e:i.e}))}));
+    var bank=(D.bank||[]).filter(b=>b.on&&!E.mealHeld(b)&&b.ing.length&&!cx.isExcluded(b.n)&&!(client.excludedMeals||[]).includes(b.n)&&b.ing.every(i=>map[i.n]!=null&&i.e>0)).map(b=>({name:b.n,types:b.m,items:b.ing.map(i=>({id:map[i.n],e:i.e}))}));
     var layouts=[3,4,5,6].map(n=>E.slots(n,D).filter(s=>s.active).map(s=>({si:s.i,type:s.type,name:s.name,time:D.times[s.i],pct:s.pct})));
     return { layouts:layouts,bank:bank,foods:foods, ex:D.EX, groups:D.groups, week:plan.days.map(function (dy) {
       return {name:dy.name, slots:dy.slots.map(function (s) {return {name:s.name,time:s.time||'',type:s.type};})};
@@ -61,7 +61,7 @@ var ZenExchange = (function () {
         var originals=dy.slots;
         dy.slots=layout.map(function(t){
           var old=originals.find(s=>s.si===t.si);
-          return old?Object.assign(old,{pct:t.pct,targetKcal:Math.round(next.targets.kcal*t.pct)}):Object.assign({lines:[],target:Array(13).fill(0)},t);
+          return old?Object.assign(old,{pct:t.pct}):Object.assign({lines:[],target:Array(13).fill(0)},t); // 2.93: الحر بلا هدف سعرات لكل وجبة
         });
         var prev=base;
         base={meals:d.layout.map(si=>prev.meals[prev.layout.indexOf(si)]||{title:'',dish:'',items:[]})};

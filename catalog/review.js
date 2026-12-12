@@ -51,6 +51,6 @@ batch('سناك',40,[36,33,38],[50,56,57,58,310,54],[61,62,295,296],[],'S')
 batch('رمضان',20,[267,3,271],[14,24,286],[40,287,39],[36,187],'B')
 assert.equal(meals.length,500)
 assert.ok(foods.length+D.foods.length>=600)
-const audit={foods:D.foods.map(f=>({name:f.n,enabled:!!f.on,missing:!(f.gpe>0&&f.upe>0&&f.mac?.length===4)})),meals:D.bank.map(b=>({id:b.id,name:b.n,hold:E.reviewMeal(b),missing:b.ing.filter(i=>!D.foods.some(f=>f.n===i.n&&f.on)).map(i=>i.n)}))}
+const audit={foods:D.foods.map(f=>({name:f.n,enabled:!!f.on,missing:!(f.gpe>0&&f.upe>0&&f.mac?.length===4)})),meals:D.bank.map(b=>({id:b.id,name:b.n,hold:E.mealHeld(b),book:E.bookTagged(b),missing:b.ing.filter(i=>!D.foods.some(f=>f.n===i.n&&f.on)).map(i=>i.n)}))}
 if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({audit,foods,meals},null,2))
 console.log({baseFoods:audit.foods.length,enabled:audit.foods.filter(f=>f.enabled).length,missing:audit.foods.filter(f=>f.missing).length,baseMeals:audit.meals.length,hold:audit.meals.filter(b=>b.hold).length,unavailable:audit.meals.filter(b=>b.missing.length).length,foods:foods.length,meals:meals.length})

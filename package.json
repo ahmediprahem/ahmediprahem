@@ -1,6 +1,6 @@
 {
   "name": "hessa-app",
-  "version": "2.9.2",
+  "version": "2.9.3",
   "private": true,
   "description": "حصة (Hissa/Hessa) — تطبيق تغذية علاجية عربي مبني على نظام الحصص والبدائل، مع المساعد dt/hamed",
   "scripts": {
@@ -8,7 +8,7 @@
     "test": "node tests/run_all.js --node",
     "test:e2e": "node tests/run_all.js --e2e",
     "test:word": "node tests/run_all.js --word",
-    "test:exchange": "node tests/test_exchange_studio.js && node tests/test_exchange_host.js && node tests/test_exchange_v4.js && node tests/test_exchange_v4_host.js",
+    "test:exchange": "node tests/test_exchange_studio.js && node tests/test_exchange_host.js && node tests/test_exchange_v4.js && node tests/test_exchange_v4_host.js && node tests/test_exchange_v4_soft.js",
     "test:all": "node tests/run_all.js"
   },
   "devDependencies": { "@zxing/library": "^0.21.3", "playwright": "^1.56.0" },

@@ -244,16 +244,17 @@ E.ctx = function (client, D) {
   E.dayStats = function (day, T, D) {
     var nom = [0, 0, 0], act = [0, 0, 0], got = new Array(13).fill(0), by = {}; D.foods.forEach(function (f) { by[f.n] = f; });
     day.slots.forEach(function (s) { s.lines.forEach(function (ln) { if (ln.missing) return; got[ln.g] += ln.e; for (var k = 0; k < 3; k++) nom[k] += ln.e * D.EX[ln.g][k]; var f = by[ln.name]; if (f) E.lineMacros(f, ln.e).forEach(function (v, k) { act[k] += v; }); }); });
-    if(day.eqv) day.slots.forEach(function(slot){
-      if(slot.targetKcal==null) slot.targetKcal=Math.round(T.kcal*(slot.pct||0));
-      slot.actualKcal=slot.kcal=Math.round(E.countsVals(E.slotReq(slot),D).k);
-      slot.deltaKcal=slot.actualKcal-slot.targetKcal;
-    });
+    if (day.eqv) { var free = !!(day.exchangeStudio && day.exchangeStudio.free); day.slots.forEach(function (slot) {      // 2.93: السعرات من الحصص الفعلية؛ اليوم الحر بلا هدف لكل وجبة (المرجع محفظة اليوم)
+      slot.actualKcal = slot.kcal = Math.round(E.countsVals(E.slotReq(slot), D).k);
+      if (free) { delete slot.targetKcal; delete slot.deltaKcal; return; }
+      if (slot.targetKcal == null) slot.targetKcal = Math.round(T.kcal * (slot.pct || 0));
+      slot.deltaKcal = slot.actualKcal - slot.targetKcal;
+    }); }
     day.nominal = nom; day.actual = act; day.got = got; day.okNominal = Math.abs(nom[0] - T.cho) <= D.settings.tol[0] && Math.abs(nom[1] - T.pro) <= D.settings.tol[1] && Math.abs(nom[2] - T.fat) <= D.settings.tol[2]; return day;
   };
   E.state = function (client, D, opt) {
     opt = opt || {}; var T = E.targets(client, D), cx = E.ctx(client, D), meals = +client.meals || 5;
-    var bank = D.bank.filter(function (b) { return b.on && !E.reviewMeal(b) && cx.isExcluded(b.n) === false && !(client.excludedMeals || []).includes(b.n); }).map(function (b) {
+    var bank = D.bank.filter(function (b) { return b.on && !E.mealHeld(b) && cx.isExcluded(b.n) === false && !(client.excludedMeals || []).includes(b.n); }).map(function (b) {
       var prof = new Array(13).fill(0), okk = true, ings = [];
       b.ing.forEach(function (ig) { var f = cx.byName[ig.n]; if (!f || !cx.ok(f) || cx.avoid[f.n]) okk = false; else { prof[f.g] += ig.e; ings.push({ f: f, e: ig.e }); } });
       return okk && ings.length ? { b: b, prof: prof, ings: ings } : null;
@@ -722,8 +723,11 @@ E.ctx = function (client, D) {
     var bad = ['min', 'max', 'scal'].filter(function (f) { return b[f] !== undefined && (!isFinite(+b[f]) || +b[f] < 0); }); if (bad.length) return 'قيمة ' + bad[0] + ' غير صالحة';
     return null;
   };
-  E.reviewMeal = function(b){return !b.custom && (/الكتيّب/.test(b.note||'') || E.reviewIds.indexOf(b.id)>=0);};
-  E.reviewIds=['M001', 'M002', 'M003', 'M004', 'M005', 'M006', 'M007', 'M008', 'M009', 'M014', 'M015', 'M016', 'M017', 'M018', 'M022', 'M023', 'M027', 'M028', 'M030', 'M031', 'M032', 'M033', 'M034', 'M035', 'M036', 'M037', 'M039', 'M040', 'M046', 'M047', 'M051', 'M052', 'M053', 'M054', 'M055', 'M057', 'M058', 'M059', 'M067', 'M071', 'M072'];
+  // 2.93: الوسم «الكتيّب» معلومة مصدر فقط ولا يعطّل وجبة. تُعزل عن التوليد التلقائي (المحرك + بنك الاستوديو) فقط الوجبات ذات الخطأ المؤكد
+  // في docs/MEALS_REVIEW.md (tools/meal_review.js)، وتبقى في «بنك الوجبات» بمعرّفها؛ تعديلها من البنك (edited) أو وجبة الأخصائي (custom) يرفع العزل.
+  E.bookTagged = function (b) { return /الكتيّب/.test(b.note || ''); };
+  E.mealHoldIds = { M003: 'الاسم «بالعدس» والمكوّنات أرز فقط: حصة البقوليات ناقصة', M005: 'الاسم «كبة بطاطا» والمكوّن لحم مفروم فقط: النشويات ناقصة', M007: 'جميد (لبن مجفف) والمكوّن صدر دجاج فقط: الألبان ناقصة', M008: 'جميد + لبن رائب والمكوّن لحم مفروم فقط: الألبان ناقصة', M014: 'شاورما دجاج بمكوّن لحم مفروم بدل الدجاج', M015: 'شاورما دجاج بمكوّن لحم غنم بدل الدجاج', M018: 'صيادية السمك بلا سمك وبمكوّن لحم مفروم', M030: 'مقلوبة الفول بلا فول وبمكوّن لحم مفروم', M035: 'فطائر جبنة بلا جبنة وبمكوّن لحم مفروم', M047: 'كبة بلبن بلا لبن: الألبان ناقصة', M072: 'مسخن (الملاحظة: 30 غم دجاج) بمكوّن لحم مفروم بدل الدجاج' };
+  E.mealHeld = function (b) { return !!b && !b.custom && !b.edited && Object.prototype.hasOwnProperty.call(E.mealHoldIds, b.id); };
   E.buildMealBank = function (D, baseBank, S) {            // نقية: تُرجع {bank, issues} دون المساس بـD (يستعملها المحرر لمعرفة «الأصل» الذي يقارن به تعديلك)
     var M = (S && S.meals) || {}, over = M.over || {}, del = M.deleted || [], issues = [], ids = {}, cl = function (b) { var c = Object.assign({}, b); c.m = (b.m || []).map(function (x) { return x ? 1 : 0; }); c.ing = (b.ing || []).map(function (i) { return Object.assign({}, i); }); return c; };
     var bank = baseBank.map(cl); bank.forEach(function (b) { ids[b.id] = 1; });
@@ -739,7 +743,6 @@ E.ctx = function (client, D) {
       ['min', 'max', 'scal'].forEach(function (k) { if (o[k] !== undefined) t[k] = +o[k]; }); if (Array.isArray(o.ing)) t.ing = o.ing.map(function (i) { return Object.assign({}, i); });
       var er = E.validateMeal(D, t); if (er) { issues.push({ id: b.id, msg: 'تعديل مرفوض: ' + er }); return b; } t.edited = 1; return t;
     }).filter(function (b) { return del.indexOf(b.id) < 0; });
-    bank.forEach(function(b){ if(E.reviewMeal(b)) b.on=0; });
     return { bank: bank, issues: issues };
   };
   E.applyMealSettings = function (D, baseBank, S) { var r = E.buildMealBank(D, baseBank, S); D.bank = r.bank; D._mealIssues = r.issues; return r.bank; };
@@ -1201,6 +1204,9 @@ E.ctx = function (client, D) {
     for (var g = 0; g < 13; g++) { var s = 0; for (var k = 0; k < md.length; k++) { var v = +md[k][g] || 0; if (v && !sl[k].active) return null; s += v; } if (Math.abs(s - (+cn[g] || 0)) > 1e-9) return null; }
     return md.map(function (r) { return r.map(Number); });
   };
+  // 2.93: تفضيلات التوزيع المقترح مرنة (Soft Constraints) — غرامة بوحدة (سعرة)² لكل حصة فوق التفضيل، لا منع. Infinity = منع (للمقارنة فقط).
+  // pref: [وجبة رئيسية، سناك]. هذه أرقام ضبط لترتيب الاقتراح، لا قواعد سريرية؛ الأخصائي يعدّل التوزيع دائماً.
+  E.distSoft = { on: true, pref: { starch: [5, 1], fat: [4, 2], veg: 3, other: 2 }, w: { over: 6400, snackLegVeg: 2500, dairyMix: 4000 } };
   E.suggestDist = function (counts, meals, D) {      // اقتراح التوزيع (الأخصائي يعدّله)؛ ما لم يتسع في سقوف الوجبات يُضاف إلى الوجبة المناسبة فيطابق المجموع الجدول التركيبي دائماً
     var cn = counts.map(Number), al = E.allocateDay(cn, 0, meals, D, 1, true), ps = al.perSlot.map(function (r) { return r.map(function (v) { return Math.round(v); }); }), sl = E.slots(meals, D);
     for (var g = 0; g < 13; g++) { var sum = ps.reduce(function (a, r) { return a + r[g]; }, 0), left = Math.round(cn[g] || 0) - sum; if (!left) continue;
@@ -1232,31 +1238,36 @@ E.ctx = function (client, D) {
         donor[g]--; ps[q.i][g]++; return true;
       });
     });
-    // Refine generated suggestions only. Never normalize a specialist's own grid.
-    var active=sl.filter(function(q){return q.active;}), total=E.countsVals(cn,D).k;
-    var gap=sl.map(function(q){return E.countsVals(ps[q.i],D).k-total*q.pct;});
-    var unit=D.EX.map(function(x){return 4*(x[0]+x[1])+9*x[2];});
-    for(var pass=0;pass<48;pass++){
-      var bestMove=null, gain=0;
-      active.forEach(function(from){
-        var a=ps[from.i];
-        if(gap[from.i]<=0||a.reduce(function(s,x){return s+x;},0)<=1)return;
-        active.forEach(function(to){
-          var b=ps[to.i];
-          if(gap[to.i]>=0)return;
-          [0,6,7,8,10,11,1,9].forEach(function(g){
-            if(a[g]<1||(!b[g]&&nG(b)>=capOf(to)))return;
-            if(to.type==='S'&&(g===1||g===9))return;
-            var limit=g===0?(to.type==='S'?1:5):g===11?(to.type==='S'?2:4):g===9?3:2;
-            if(b[g]>=limit||(!b[g]&&g>=6&&g<=8&&b.slice(6,9).some(Boolean)))return;
-            var k=unit[g], improvement=2*k*(gap[from.i]-gap[to.i]-k);
-            if(improvement>gain){gain=improvement;bestMove=[from.i,to.i,g];}
+    // Refine generated suggestions only (never a specialist's own grid): moves one exchange between meals to reduce the kcal gap
+    // against the meal shares. Preferences per meal are soft (E.distSoft): a move pays a penalty, never a ban. Hard rules
+    // (allergies, exclusions, safety) live in food selection and E.checkPlan, not here.
+    var SF = E.distSoft, act = sl.filter(function (q) { return q.active; }), total = E.countsVals(cn, D).k;
+    var gap = sl.map(function (q) { return E.countsVals(ps[q.i], D).k - total * q.pct; });
+    var unit = D.EX.map(function (x) { return 4 * (x[0] + x[1]) + 9 * x[2]; });
+    var mul = function (w, x) { return x > 0 ? w * x : 0; };
+    var pen = function (r, t) { var P = SF.pref, W = SF.w, s = t === 'S' ? 1 : 0, v = 0;
+      v += mul(W.over, r[0] - P.starch[s]) + mul(W.over, r[11] - P.fat[s]) + mul(W.over, r[9] - P.veg);
+      [1, 6, 7, 8, 10].forEach(function (g) { v += mul(W.over, r[g] - P.other); });
+      if (s) v += mul(W.snackLegVeg, r[1] + r[9]);
+      v += mul(W.dairyMix, (r[6] > 0) + (r[7] > 0) + (r[8] > 0) - 1);
+      return v; };
+    for (var pass = 0; SF.on && pass < 48; pass++) {
+      var best = null, gain = 0;
+      act.forEach(function (from) {
+        var a = ps[from.i]; if (gap[from.i] <= 0 || a.reduce(function (x, y) { return x + y; }, 0) <= 1) return;
+        act.forEach(function (to) {
+          var b = ps[to.i]; if (gap[to.i] >= 0) return;
+          [0, 6, 7, 8, 10, 11, 1, 9].forEach(function (g) {
+            if (a[g] < 1 || (!b[g] && nG(b) >= capOf(to))) return;
+            var k = unit[g], fit = 2 * k * (gap[from.i] - gap[to.i] - k);
+            var a2 = a.slice(), b2 = b.slice(); a2[g]--; b2[g]++;
+            var dp = pen(a2, from.type) + pen(b2, to.type) - pen(a, from.type) - pen(b, to.type), net = fit - dp;
+            if (net > gain) { gain = net; best = [from.i, to.i, g]; }
           });
         });
       });
-      if(!bestMove)break;
-      var src=bestMove[0], dst=bestMove[1], group=bestMove[2];
-      ps[src][group]--;ps[dst][group]++;gap[src]-=unit[group];gap[dst]+=unit[group];
+      if (!best) break;
+      ps[best[0]][best[2]]--; ps[best[1]][best[2]]++; gap[best[0]] -= unit[best[2]]; gap[best[1]] += unit[best[2]];
     }
     return ps;
   };      // اقتراح التوزيع (الأخصائي يعدّله)

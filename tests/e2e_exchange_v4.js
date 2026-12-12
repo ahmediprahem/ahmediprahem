@@ -23,15 +23,16 @@ const SEL = 'iframe[title="استوديو الحصص"]';
   const o = await f.evaluate(() => ({ open: state.days.some((x) => x.openPlan), meals: state.days[0].meals.length, review: boot.bank.length }));
   assert(!o.open); if (SHOT) await d.screenshot({ path: SHOT + '_old_desk.png' });
   await closeStudio(f); assert.strictEqual(await C('return JSON.stringify(c.plan);'), old.plan, 'الخطة القديمة تغيّرت بمجرد الفتح');
-  ok('الخطة القديمة (توزيع محدّد، ' + o.meals + ' وجبات) تفتح في الاستوديو كما هي، والإغلاق لا يغيّرها');
+  const sw0 = await m.locator('[data-act="swapGo"]').count();
+  ok('الخطة القديمة (توزيع محدّد، ' + o.meals + ' وجبات) تفتح في الاستوديو كما هي، والإغلاق لا يغيّرها؛ و«بدّلت صنف» في «زنها» كما هو (' + sw0 + ')');
 
   // ---- 2) بنك الوجبات داخل الاستوديو بلا وجبات المراجعة، وكتالوج المراجعة غير مفعّل
-  const EN = require('../src/engine'), DJ = require('../src/data.json'), rv = DJ.bank.filter((b) => b.on && EN.reviewMeal(b)).map((b) => b.n);
+  const EN = require('../src/engine'), DJ = require('../src/data.json'), rv = DJ.bank.filter((b) => b.on && EN.mealHeld(b)).map((b) => b.n), tg = DJ.bank.filter((b) => EN.bookTagged(b) && !EN.mealHeld(b)).map((b) => b.n);
   const bk = { review: rv.length, ids: rv }; assert(bk.review > 0);
   f = null; await d.click('[data-a="exStudioOpen"]:not([data-v])'); f = await frame();
-  const inBank = await f.evaluate((ids) => boot.bank.filter((b) => ids.includes(b.name)).length, bk.ids); await closeStudio(f);
-  assert.strictEqual(inBank, 0, 'وجبة مراجعة ظاهرة في البنك');
-  ok('بنك الاستوديو: ' + o.review + ' وجبة، ولا تظهر فيه وجبات «الكتيّب» الموقوفة للمراجعة (' + bk.review + ')');
+  const inBank = await f.evaluate((ids) => boot.bank.filter((b) => ids.includes(b.name)).length, bk.ids), tagIn = await f.evaluate((ids) => boot.bank.filter((b) => ids.includes(b.name)).length, tg); await closeStudio(f);
+  assert.strictEqual(inBank, 0, 'وجبة بخطأ مؤكد ظاهرة في البنك'); assert(tagIn > 20, 'وجبات «الكتيّب» السليمة غائبة');
+  ok('بنك الاستوديو: ' + o.review + ' وجبة، فيها ' + tagIn + ' من وجبات «الكتيّب»، وبلا الـ' + bk.review + ' ذات الخطأ المؤكد');
 
   // ---- 3) «توزيع حر من الصفر» بعد فحص السلامة (من خطوة الحصص)
   const arch0 = await d.evaluate(() => (DPApp.S.versions || []).filter((v) => v.kind === 'arch').length);
@@ -81,10 +82,16 @@ const SEL = 'iframe[title="استوديو الحصص"]';
   assert(man.length === 1 && sv.arch >= arch0, 'لم تُؤرشف الخطة السابقة');      // الأرشيف لا يكرر نسخة مطابقة: الخطة المرسلة مؤرشفة من قبل فتُعلَّم «manual»
   ok('الحفظ: أسبوع حر (6 وجبات يوم 1)، الاسمان والصورة محفوظة، والخطة السابقة في الأرشيف (معلّمة «حفظ يدوي»)، ولا إرسال');
 
-  // ---- 8) السعرات الاسمية مقابل المستهدفة
-  sv.kcal.forEach((k) => { assert(Number.isFinite(k[0]) && Number.isFinite(k[1]), JSON.stringify(k)); assert.strictEqual(k[2], k[1] - k[0]); assert.strictEqual(k[1], k[3]); });
-  const sumT = sv.kcal.reduce((a, k) => a + k[0], 0), sumA = sv.kcal.reduce((a, k) => a + k[1], 0);
-  ok('السعرات: لكل وجبة مستهدف/اسمي/فرق (يوم 1: مستهدف ' + sumT + ' • اسمي ' + sumA + ' • هدف اليوم ' + Math.round(sv.T) + ')');
+  // ---- 8) النمط الحر: لا هدف سعرات لكل وجبة؛ سعرات الوجبة من حصصها الفعلية، والمرجع محفظة اليوم
+  sv.kcal.forEach((k) => { assert(k[0] === undefined && k[2] === undefined, 'هدف لكل وجبة في اليوم الحر: ' + JSON.stringify(k)); assert(Number.isFinite(k[1])); assert.strictEqual(k[1], k[3]); });
+  const sumA = sv.kcal.reduce((a, k) => a + k[1], 0);
+  ok('التوزيع الحر بلا هدف سعرات لكل وجبة: سعرات كل وجبة من حصصها الفعلية (يوم 1: ' + sumA + ' من محفظة اليوم، هدف اليوم ' + Math.round(sv.T) + ')');
+  // اتساق السعرات: الخطة = المعاينة/الطباعة = الاستوديو = «زنها»
+  const k0 = sv.kcal.map((k) => k[3]);
+  await d.evaluate(() => DPApp.A.genOpen(5)); await d.waitForTimeout(500);
+  const pr = await d.evaluate(() => [...document.querySelectorAll('td.o small')].map((e) => +(/(\d+) سعرة/.exec(e.textContent) || [])[1]).filter(Number.isFinite));
+  assert.deepStrictEqual(pr.slice(0, k0.length), k0, 'المعاينة/الطباعة: ' + pr.slice(0, 8).join(','));
+  const ks = await C('return planOf(c).snap().days[0].slots.map(function (s) { return s.kcal; });'); assert.deepStrictEqual(ks, k0, 'لقطة العميل');
   if (SHOT) { await d.evaluate(() => DPApp.A.genOpen(5)); await d.waitForTimeout(500); await d.screenshot({ path: SHOT + '_saved.png' }); }
 
   // ---- 9) إعادة التحميل وإعادة الفتح
@@ -92,7 +99,11 @@ const SEL = 'iframe[title="استوديو الحصص"]';
   await d.reload(); await login(d); await d.evaluate((v) => DPApp.A.pick(v), code); await d.waitForTimeout(300);
   await d.evaluate(() => DPApp.A.genOpen(5)); await d.waitForSelector('[data-a="exStudioOpen"]:not([data-v])'); await d.click('[data-a="exStudioOpen"]:not([data-v])'); f = await frame();
   const re = await f.evaluate(() => ({ open: state.days[0].openPlan, n: state.days[0].meals.length, t: state.days[0].meals[0].title, dish: state.days[0].meals[0].dish }));
-  assert(re.open && re.n === 6 && re.t === 'فطار الشغل' && re.dish === 'فول بالزيت', JSON.stringify(re)); await closeStudio(f);
+  assert(re.open && re.n === 6 && re.t === 'فطار الشغل' && re.dish === 'فول بالزيت', JSON.stringify(re));
+  const kst = await f.evaluate(() => [...document.querySelectorAll('section.meal .cardtop small')].map((e) => +(/(\d+) سعرة/.exec(e.textContent) || [])[1]));
+  assert.deepStrictEqual(kst, k0, 'الاستوديو: ' + kst.join(',')); assert(await f.$('.v4left'), 'لا يظهر المتبقي من اليوم');
+  ok('اتساق السعرات في يوم 1: الخطة = المعاينة/الطباعة = الاستوديو = لقطة «زنها» (' + k0.join('، ') + ')، و«المتبقي من اليوم» ظاهر في كل وجبة');
+  await closeStudio(f);
   assert.strictEqual(await C('return JSON.stringify(c.plan.days[0].slots.map(function (s) { return [s.exchangeName || "", s.mealLabel || "", s.lines.map(function (l) { return [l.name, l.e]; })]; }));'), snap0);
   ok('بعد إعادة تحميل الصفحة: الاستوديو يفتح بالتوزيع الحر نفسه (6 وجبات والأسماء)');
 
@@ -104,8 +115,11 @@ const SEL = 'iframe[title="استوديو الحصص"]';
   await d.click('main .gensend [data-a="hxSendPlan"]'); await d.waitForFunction(() => (DPApp.S.clients.find((x) => x.code === DPApp.S.cur).hx || {}).planV >= 2, null, { timeout: 15000 });
   await cPoll(); await m.waitForTimeout(400); const mt = await m.evaluate(() => document.body.innerText);
   assert(/فطار الشغل|فول بالزيت|شوفان بالموز/.test(mt) || await m.evaluate(() => JSON.stringify(window.HissatiApp.state()).includes('فطار الشغل')), 'الخطة لم تصل لزنها');
+  assert.strictEqual(S.days.every((dy) => dy.free === 1), true, 'free=1');
+  await m.evaluate(() => { const A = window.HissatiApp; A.render(); }); await m.waitForTimeout(300);
+  assert.strictEqual(await m.locator('[data-act="swapGo"], .it .sw[data-act="swap"]').count(), 0, 'أداة استبدال ظاهرة في يوم حر');
   if (SHOT) await m.screenshot({ path: SHOT + '_client.png' });
-  ok('«زنها»: وصلت الخطة الحرة بأسماء الوجبات، بلا محفظة الأخصائي ولا بدائل الأيام الحرة');
+  ok('«زنها»: وصلت الخطة الحرة بأسماء الوجبات، بلا محفظة الأخصائي ولا بدائل، وبلا «بدّلت صنف» ولا زر استبدال');
 
   // ---- 11) الجوال 390px
   await d.setViewportSize({ width: 390, height: 844 }); await d.evaluate(() => DPApp.A.genOpen(5)); await d.waitForSelector('[data-a="exStudioOpen"]:not([data-v])');

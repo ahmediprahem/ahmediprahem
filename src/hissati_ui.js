@@ -280,13 +280,14 @@ function hxSnap(c) {
   return {
     kcal: Math.round(T.kcal || 0), pro: Math.round(T.pro || 0), cho: Math.round(T.cho || 0), fat: Math.round(T.fat || 0), water: Math.round((T.water || 0) * 100) / 100, groups: D.groups,
     dayNames: p.days.map(function (d, i) { return dayName(p, i); }),
-    days: p.days.map(function (d) {
-      return { slots: d.slots.map(function (s) {
-        return { name: mealNm(p, s), type: s.type, time: s.time || '', kcal: Math.round(p.method==="eqv"?E.countsVals(E.slotReq(s),D).k:s.kcal || 0), meal: s.mealLabel || s.meal || '', lines: s.lines.map(function (l) {
+    days: p.days.map(function (d) {      // 2.93: free=1 لأيام التوزيع الحر (يخفي أدوات الاستبدال في «زنها»)، والسعرات = actualKcal للخطط المعدلة في V4 وkcal المحفوظ للقديمة
+      var fr = { slots: d.slots.map(function (s) {
+        return { name: mealNm(p, s), type: s.type, time: s.time || '', kcal: Math.round(s.actualKcal != null ? s.actualKcal : s.kcal || 0), meal: s.mealLabel || s.meal || '', lines: s.lines.map(function (l) {
           var alts = []; if (!(d.exchangeStudio && d.exchangeStudio.free)) try { alts = E.alternatives(l, s.type, p, D, 10).filter(function (a) { return av.indexOf(a.name) < 0; }).slice(0, 6).map(function (a) { return [a.name, a.text]; }); } catch (e) { }
           return [l.g, l.name, l.label || l.text, alts];
         }) };
       }) };
+      if (d.exchangeStudio && d.exchangeStudio.free) fr.free = 1; return fr;
     })
   };
 }

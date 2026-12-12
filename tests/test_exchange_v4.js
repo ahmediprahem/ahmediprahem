@@ -3,8 +3,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const E=require('../src/engine'),D=require('../src/data.json'),X=require('../src/exchange/model'),search=require('../src/exchange/search')
 const c={age:32,sex:'ذكر',weight:80,height:175,goal:D.settings.goals[2][0],activity:D.settings.activity[2][0],meals:5}
 const plan=E.eqvPlan(c,D),initial=X.read(E,D,c,plan)
-assert.equal(D.bank.filter(E.reviewMeal).length,41)
-assert.equal(initial.bank.length,106)
+assert.equal(D.bank.filter(E.bookTagged).length,41)          // 2.93: وسم «الكتيّب» لا يعطّل
+assert.equal(D.bank.filter(E.mealHeld).length,11)            // العزل للأخطاء المؤكدة فقط (docs/MEALS_REVIEW.md)
+assert(D.bank.filter(E.bookTagged).every(b=>b.on))
+assert.equal(initial.bank.length,136)
+assert(!E.mealHeld(Object.assign({},D.bank.find(b=>b.id==='M003'),{edited:1})))   // التصحيح من البنك يرفع العزل
 const forms=new Set(D.foods.flatMap(search))
 assert(forms.size>=1500)
 assert(search(D.foods[39]).includes('بندورة'))
