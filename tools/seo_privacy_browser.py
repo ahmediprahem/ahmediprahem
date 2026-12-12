@@ -80,8 +80,9 @@ function loaded(f){
     f.onload=()=>{clearTimeout(fail);resolve(f.contentWindow)};
   });
 }
-async function openPage(path){
+async function openPage(path,withReferrer=false){
   const f=document.createElement('iframe');f.hidden=true;const pending=loaded(f);
+  if(!withReferrer)f.referrerPolicy='no-referrer';
   f.src=path;document.body.append(f);return pending;
 }
 function clean(w){return !w.mockLoads&&!w.dataLayer&&!w.document.querySelector('script[src]')}
@@ -99,6 +100,8 @@ async function run(){
   check(a.mockLoads===1&&script.referrerPolicy==='no-referrer','تحميل البديل المحلي مرة واحدة بعد القبول دون إحالة');
   const b=await openPage('/dietitian-software/');
   check(b.mockLoads===1,'تطبيق الموافقة في صفحة تسويقية أخرى على الأصل نفسه');
+  const referred=await openPage('/about/',true);
+  check(referred.document.referrer.includes('/check.html')&&clean(referred),'منع التحميل عند إحالة من مسار غير معتمد');
   const home=await openPage('/');
   check(clean(home),'مفتاح الإصدار المغلق يمنع التحميل حتى مع موافقة محفوظة');
   for(const path of ['/calories/','/bmi/','/foods/','/supplements/','/about/?q=synthetic','/about/#unknown']){
@@ -119,6 +122,14 @@ async function run(){
   check(localStorage.getItem(key)==='no'&&clean(first)&&clean(second),'سحب الموافقة يوقف القياس في الإطارين بعد إعادة التحميل');
   second.probe(app);
   check(clean(second),'لا أحداث بعد سحب الموافقة');
+  first.acceptTest=true;button(first).click();
+  const mock=first.document.querySelector('script[src]');
+  if(!first.mockLoads)await new Promise((ok,no)=>{mock.onload=ok;mock.onerror=no});
+  const reset=loaded(first.frameElement);
+  first.Storage.prototype.setItem=()=>{throw new Error('synthetic quota')};
+  button(first).click();
+  const restored=await reset;
+  check(localStorage.getItem(key)===null&&clean(restored),'سحب الموافقة عند تعذر الكتابة بإزالة الاختيار السابق');
   statusBox.textContent='نجح '+count+' من اختبارات الموافقة المحلية';
 }
 run().catch(e=>{statusBox.textContent='تعذر اجتياز الاختبار '+(count+1)+' · '+e.message})
