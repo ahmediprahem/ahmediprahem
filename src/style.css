@@ -691,3 +691,8 @@ body:has(.chwrap) #dtfab,body:has(.chwrap) #navfab{display:none!important}
 html:not(#pw1):not(#pw2):not(#pw3) .pwwrap>button.pweye{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:#6b7a90!important;cursor:pointer}
 html:not(#pw1):not(#pw2):not(#pw3) .pwwrap>button.pweye:hover,html:not(#pw1):not(#pw2):not(#pw3) .pwwrap>button.pweye:focus-visible{background:transparent!important;color:#1f2d3d!important}
 .pweye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 2.89: أصناف ممنوعة في البحث، خطأ الحقل، علامة المسودة */
+.fopt.off{cursor:not-allowed;opacity:.62;background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(217,83,79,.05) 8px 16px)}.fopt.off:hover{background:#fdf1f0}.fopt.off small{white-space:normal;color:#a33a36}
+.agerr{display:block;color:#b42318;font-size:12px;font-weight:700;margin-top:3px}
+.draftmark{border:2px dashed #b42318;color:#b42318;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700;text-align:center}
+.a289st{margin-inline-start:6px}
