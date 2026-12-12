@@ -27,12 +27,15 @@ async function client(p, name) {
   ok('شلال الطاقة: الحرق ' + T0.b + ' ← الثبات ' + T0.td + ' ← الهدف ' + T0.k + ' بأرقام المحرك نفسه');
   await p.click('[data-a="gsGo"][data-v="3"]'); await p.waitForSelector('.gentab.gs.gs3');
   // ---- الشارت الأسبوعي
-  assert.strictEqual(await p.locator('.gswd').count(), 7); assert.strictEqual(await p.locator('.gswd .gsbv').count(), 7); assert(/سعرات/.test(await p.getAttribute('.gswd', 'aria-label')));
-  await p.click('[data-a="gsMet"][data-v="p"]'); assert.strictEqual(await p.getAttribute('[data-a="gsMet"][data-v="p"]', 'aria-checked'), 'true'); assert(/بروتين/.test(await p.getAttribute('.gswd', 'aria-label')));
-  await p.click('[data-a="gsDay"][data-v="2"]'); assert.strictEqual(await p.getAttribute('.gswd[data-v="2"]', 'aria-pressed'), 'true'); assert.strictEqual(await p.evaluate(() => DPApp.S.athDay), 2);
-  await p.click('[data-a="gsMet"][data-v="k"]'); await p.click('[data-a="gsDay"][data-v="0"]');
+  const REV = async () => { await p.click('[data-a="gsDlg"][data-v="rev"]'); await p.waitForSelector('#gsdlgh .gsdlg'); };
+  assert.strictEqual(await p.locator('.gsdays2 .gswd').count(), 7); await REV();
+  assert.strictEqual(await p.locator('#gsdlgh .gsweek .gswd').count(), 7); assert.strictEqual(await p.locator('#gsdlgh .gswd .gsbv').count(), 7); assert(/سعرات/.test(await p.getAttribute('#gsdlgh .gswd', 'aria-label')));
+  await p.click('#gsdlgh [data-a="gsMet"][data-v="p"]'); assert.strictEqual(await p.getAttribute('#gsdlgh [data-a="gsMet"][data-v="p"]', 'aria-checked'), 'true'); assert(/بروتين/.test(await p.getAttribute('#gsdlgh .gswd', 'aria-label')));
+  if (SHOT) await p.waitForTimeout(800), await p.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove())), await p.screenshot({ path: SHOT + '_revdlg.png' });
+  await p.click('#gsdlgh .gsweek [data-a="gsDay"][data-v="2"]'); await p.waitForSelector('.gsdlg', { state: 'detached' }); assert.strictEqual(await p.getAttribute('.gsdays2 .gswd[data-v="2"]', 'aria-pressed'), 'true'); assert.strictEqual(await p.evaluate(() => DPApp.S.athDay), 2);
+  await REV(); await p.click('#gsdlgh [data-a="gsMet"][data-v="k"]'); await p.click('#gsdlgh .gsweek [data-a="gsDay"][data-v="0"]'); await p.waitForSelector('.gsdlg', { state: 'detached' });
   if (SHOT) await p.waitForTimeout(800), await p.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove())), await p.evaluate(() => scrollTo(0, 0)), await p.screenshot({ path: SHOT + '_review.png' });
-  ok('الشارت الأسبوعي: ٧ أعمدة مقابل خط الهدف، تبديل المقياس (سعرات/بروتين)، والضغط يغيّر اليوم في المحرر');
+  ok('«مراجعة الأسبوع»: الشارت ٧ أعمدة مقابل خط الهدف، تبديل المقياس (سعرات/بروتين)، والضغط على يوم يقفل النافذة ويفتحه في المحرر');
   // ---- BUG-05: جرامات غير صالحة
   const g0 = await p.locator('input[data-ag="0,0,0"]').inputValue(), plan0 = await C(p, 'return JSON.stringify(c.plan);');
   for (const bad of ['0', '-20', '5000']) { const inp = p.locator('input[data-ag="0,0,0"]'); await inp.fill(bad); await inp.press('Tab'); await p.waitForTimeout(150);
@@ -41,17 +44,17 @@ async function client(p, name) {
   // ---- BUG-01: صنف ممنوع (تجنّب)
   const nm = await C(p, 'return c.plan.days[0].meals[0].items[0].n;');
   await C(p, 'c.avoid = [a]; DPApp.A.gsDay(0);', nm); await p.waitForSelector('.gscf [data-a="gsFixIt"]');
-  assert.strictEqual(await p.locator('.gsck.st-block').count(), 1);
-  await p.fill('#aadd_0_1', nm.slice(0, 6)); await p.waitForSelector('#fres_0_1 .fopt.off'); assert(/⛔/.test(await p.textContent('#fres_0_1 .fopt.off')));
+  assert(/مانع/.test(await p.textContent('.gsend2')));
+  await p.click('[data-a="gsDlg"][data-v="add|0,1"]'); await p.waitForSelector('#gsdlgh #aadd_0_1'); await p.fill('#aadd_0_1', nm.slice(0, 6)); await p.waitForSelector('#fres_0_1 .fopt.off'); assert(/⛔/.test(await p.textContent('#fres_0_1 .fopt.off')));
   await p.locator('#fres_0_1 .fopt.off').first().dispatchEvent('mousedown'); assert.notStrictEqual(await p.inputValue('#aadd_0_1'), nm, 'الممنوع لا يُختار');
   const r1 = await p.evaluate((id) => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return Ath.addItem(c.plan, window.ATHLETE, 0, 1, id, 100, DPGS.calc(c), DPGS.ctx(c)); }, await C(p, 'return c.plan.days[0].meals[0].items[0].id;'));
   assert.strictEqual(r1.ok, false); assert(r1.codes.indexOf('AVOID') >= 0);
-  await p.fill('#aadd_0_1', ''); await p.click('.gscf [data-a="gsFixIt"]'); await p.waitForSelector('#asw_0_0_0 select'); assert(await p.locator('#asw_0_0_0 select option').count() > 1);
+  await p.keyboard.press('Escape'); await p.waitForSelector('.gsdlg', { state: 'detached' }); await p.click('.gscf [data-a="gsFixIt"]'); await p.waitForSelector('#asw_0_0_0 select'); assert(await p.locator('#asw_0_0_0 select option').count() > 1);
   if (SHOT) await p.waitForTimeout(800), await p.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove())), await p.locator('.gsval').screenshot({ path: SHOT + '_excluded.png' });
   ok('صنف «تجنّب»: مانع في الفحص بزر «استبدل» يفتح البدائل، ومعلَّم ⛔ في البحث ولا يُختار، والمحرك يرفض إضافته (AVOID)');
   // ---- BUG-02: الإرسال ممنوع (بعميل «زنها» صوري بلا شبكة)
   await p.evaluate(() => { window.__net = 0; const f = window.fetch; window.fetch = function () { window.__net++; return f.apply(this, arguments); }; const W = window.WebSocket; window.WebSocket = function () { window.__net++; return new W(...arguments); }; });
-  await C(p, 'c.hx = { fake: 1 }; DPApp.A.gsDay(0);'); await p.waitForSelector('.gssend [data-a="hxSendPlan"][disabled]');
+  await C(p, 'c.hx = { fake: 1 }; DPApp.A.gsDay(0);'); await REV(); await p.waitForSelector('#gsdlgh .gssend [data-a="hxSendPlan"][disabled]');
   await p.evaluate(() => DPApp.A.hxSendPlan()); assert(/لا تُرسل الخطة/.test(await lastToast(p)));
   await C(p, 'c.avoid = []; c.plan.days[1].meals[0].items = []; Ath.dayStats(c.plan.days[1]); DPApp.A.gsDay(0);'); await p.waitForSelector('.gsvi:has-text("وجبة فارغة")');
   await p.evaluate(() => DPApp.A.hxSendPlan()); assert(/لا تُرسل الخطة/.test(await lastToast(p)));
@@ -62,8 +65,8 @@ async function client(p, name) {
   await p.click('[data-a="gsUndo"]').catch(() => { }); await C(p, 'delete c.hx; c.plan = JSON.parse(a); DPApp.A.gsDay(0);', plan0);
   // ---- BUG-03: أهداف قديمة لا تظهر ✓
   await C(p, 'c.weight = 92; DPApp.A.gsDay(0);'); await p.waitForSelector('.gsstale');
-  assert(/تحتاج تحديث/.test(await p.textContent('.gssticky'))); assert.strictEqual(await p.locator('.gssticky .a289st').count(), 1);
-  assert(await p.locator('.gsdiff tr').count() >= 2); assert.strictEqual(await p.locator('.gsck.st-ok').count(), 0);
+  assert(/تحتاج تحديث/.test(await p.textContent('.gssticky'))); assert(/تحتاج تحديث/.test(await p.textContent('.gssticky .gsprog .gsps')));
+  assert(await p.locator('.gsdiff tr').count() >= 2); assert.strictEqual(await p.locator('.gsprog .gsps.st-ok').count(), 0);
   if (SHOT) await p.waitForTimeout(800), await p.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove())), await p.evaluate(() => scrollTo(0, 0)), await p.screenshot({ path: SHOT + '_stale_top.png' }), await p.locator('.gsval').screenshot({ path: SHOT + '_stale.png' });
   await p.click('.gsstale [data-a="gsRebal"]'); await p.waitForSelector('.gsstale', { state: 'detached' });
   const after = await p.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return { st: Ath.planIsStale(DPGS.calc(c), c.plan, window.ATHLETE).stale, d0: Math.round(c.plan.days[0].got.k), t0: Math.round(c.plan.days[0].t.kcal) }; });
@@ -77,7 +80,8 @@ async function client(p, name) {
   await p.click('[data-a="gsRedo"]'); await p.waitForTimeout(150); assert.strictEqual(await C(p, 'return JSON.stringify(c.plan.days[0]);'), pr);
   ok('«تراجع» يلغي إعادة الموازنة كعملية واحدة، و«إعادة» يرجّعها');
   // ---- م3: تثبيت الوجبة و«وازن اليوم»
-  await p.click('[data-a="gsLockMeal"][data-v="0,0"]'); const m0 = await C(p, 'return JSON.stringify(c.plan.days[0].meals[0].items.map(function (i) { return i.g; }));');
+  const OPT = async (v) => { await p.click('[data-a="gsDlg"][data-v="opt|' + v + '"]'); await p.waitForSelector('#gsdlgh .gsdlg'); };
+  await OPT('0,0'); await p.click('#gsdlgh [data-a="gsLockMeal"][data-v="0,0"]'); assert.strictEqual(await p.getAttribute('#gsdlgh [data-a="gsLockMeal"]', 'aria-pressed'), 'true'); await p.keyboard.press('Escape'); assert(/مثبّتة/.test(await p.textContent('.gsmeal >> nth=0'))); const m0 = await C(p, 'return JSON.stringify(c.plan.days[0].meals[0].items.map(function (i) { return i.g; }));');
   await p.locator('input[data-ag="0,1,0"]').fill('400'); await p.locator('input[data-ag="0,1,0"]').press('Tab'); await p.waitForTimeout(150);
   await p.click('[data-a="gsBalDay"]'); await p.waitForTimeout(150);
   assert.strictEqual(await C(p, 'return JSON.stringify(c.plan.days[0].meals[0].items.map(function (i) { return i.g; }));'), m0, 'المثبّتة لم تتغير');
@@ -85,13 +89,13 @@ async function client(p, name) {
   await p.click('[data-a="gsLockDay"]'); assert(await p.locator('[data-a="gsBalDay"]').isDisabled()); await p.click('[data-a="gsLockDay"]');
   ok('تثبيت الوجبة يحميها من «وازن اليوم»، والباقي يتوزع على باقي الوجبات، وتثبيت اليوم يعطّل الموازنة');
   // ---- م4: «وجباتي»
-  await p.click('[data-a="gsLibSave"][data-v="0,0"]'); await p.waitForTimeout(150);
+  await OPT('0,0'); await p.click('#gsdlgh [data-a="gsLibSave"][data-v="0,0"]'); await p.waitForTimeout(150); await p.keyboard.press('Escape');
   const lib = await p.evaluate(() => DPApp.S.settings.athLib); assert.strictEqual(lib.length, 1); assert.strictEqual(lib[0].name, 'فطاري المفضل'); assert(lib[0].ingredients.every((x) => x.foodId && x.quantity > 0 && 'locked' in x)); assert.strictEqual(lib[0].version, 1);
-  await p.click('[data-a="gsDay"][data-v="1"]'); await p.selectOption('select[data-gslib="1,0"]', lib[0].id); await p.waitForTimeout(200);
+  await p.click('.gsdays2 [data-a="gsDay"][data-v="1"]'); await OPT('1,0'); await p.click('#gsdlgh [data-a="gsLibPick"][data-v="1,0,' + lib[0].id + '"]'); await p.waitForSelector('.gsdlg', { state: 'detached' });
   const used = await C(p, 'return c.plan.days[1].meals[0].items.map(function (i) { return i.id; }).sort().join();');
   assert.strictEqual(used, lib[0].ingredients.map((x) => x.foodId).sort().join()); assert(/فطاري المفضل/.test(await lastToast(p)));
   await C(p, 'c.avoid = [a]; DPApp.A.gsDay(0);', await C(p, 'var by = Ath.index(window.ATHLETE); return by[DPApp.S.settings.athLib[0].ingredients[0].foodId].n;'));
-  await p.click('[data-a="gsDay"][data-v="2"]'); await p.selectOption('select[data-gslib="2,0"]', lib[0].id); await p.waitForTimeout(200); assert(/اتشال/.test(await lastToast(p)), await lastToast(p));
+  await p.click('.gsdays2 [data-a="gsDay"][data-v="2"]'); await OPT('2,0'); await p.click('#gsdlgh [data-a="gsLibPick"][data-v="2,0,' + lib[0].id + '"]'); await p.waitForTimeout(200); assert(/اتشال/.test(await lastToast(p)), await lastToast(p));
   await C(p, 'c.avoid = []; DPApp.A.gsDay(0);'); await p.click('[data-a="gsDay"][data-v="0"]');
   ok('«وجباتي»: حفظ الوجبة بمكوناتها (معرّف/كمية/دور/تثبيت)، واستعمالها في يوم آخر بنفس الأصناف، والممنوع يُشال بالاسم');
   // ---- م6: معاينة العميل معزولة
