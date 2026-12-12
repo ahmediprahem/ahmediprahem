@@ -1,4 +1,3 @@
-process.env.ZP_GS_LEGACY = '1';      // 2.87: يختبر مكوّنات الجرامات من التخطيط القديم الداخلي؛ مسار الاستوديو الافتراضي في e2e_gstudio.js
 // مكتبة الأخصائي والأنظمة الغذائية (0.41؛ تبويب في «الخطط الجاهزة» منذ 0.46): تبويب الأنظمة (10) والمشاكل (10)، تطبيق نظام تلقائياً على عميل حصص وعميل جرامات، الموانع، وبقاء كل شيء قابلاً للتعديل.
 const { fileUrl } = require('./_tmp.js');
 const { chromium } = require('playwright'); const assert = require('assert'), path = require('path'), login = require('./auth_helper');
