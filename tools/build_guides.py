@@ -29,11 +29,17 @@ def render(a, style, header, ld, crumb_html, related_html):
     refs = ''.join('<li>%s</li>' % r for r in a['refs'])
     template = TEMPLATE
     if a['slug'] == 'dietitian-software':
+        template = template.replace(B.CTA, """<section class="cta" id="pricing">
+<h2>الأسعار والاشتراك في زنها Pro</h2>
+<p>اسأل عن سعر الباقة ومدتها وإمكانية التجربة في بلدك عبر حساب زنها الرسمي. يكفي ذكر بلدك وطريقة عمل عيادتك، من دون أي بيانات لعملائك.</p>
+<div class="row"><a class="btn" data-intent="subscription" href="https://www.instagram.com/zenha.pro/" rel="noreferrer">استفسر عن الاشتراك</a>
+<a class="btn ghost" href="https://login.zenhapro.com/">دخول المشتركين</a></div></section>""")
+        template = template.replace('{toc}', '<p><a href="#pricing" data-intent="pricing">الأسعار وطريقة الاشتراك</a></p>\n{toc}')
         template = template.replace('</body>', '<script src="/marketing-analytics.js" defer></script>\n</body>')
     return template.format(
         title=B.esc(a['title']), desc=B.esc(a['description']), url=a['url'], og='og.jpg', ogt=B.esc(a['h1']),
         ld=json.dumps(ld, ensure_ascii=False), style=style, header=header, h1=a['h1_html'], lead=a['lead'],
-        meta='آخر تحديث: %s · إعداد: فريق زنها Pro · مراجعة: %s، أخصائي تغذية' % (a['modified_ar'], S.REVIEWER),
+        meta=('تحديث تحريري: %s · فريق زنها Pro' % a['modified_ar']) if a['slug'] == 'dietitian-software' else 'آخر تحديث: %s · إعداد: فريق زنها Pro · مراجعة: %s، أخصائي تغذية' % (a['modified_ar'], S.REVIEWER),
         toc=B.toc(a['body']), body=B.render_body(a['body']), faq=faq_html, refs=refs, crumbs=crumb_html,
         related='<section class="related"><h2>اقرأ أيضاً</h2><div class="grid">%s</div></section>' % related_html)
 
@@ -60,6 +66,9 @@ def main():
         out = os.path.join(B.LAND, a['slug'])
         os.makedirs(out, exist_ok=True)
         ld = S.ld_for(a, [home, (a['h1'], a['url'])])
+        if a['slug'] == 'dietitian-software':
+            ld['@graph'][0]['about'] = {'@id': B.SITE + '/#software'}
+            ld['@graph'][0].pop('editor', None)
         crumb = '<a href="/">زنها Pro</a> ‹ %s' % B.esc(a['h1'])
         open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(render(a, style, header, ld, crumb, related(arts, a['slug'])))
         print('%s/' % a['slug'])

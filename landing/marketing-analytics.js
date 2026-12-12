@@ -1,36 +1,70 @@
-/* Marketing-only analytics. No calculator inputs, form values or customer data. */
+/* Marketing pages only. Leave off until the GTM container and GA4 settings are approved. */
 (function () {
   'use strict';
-  if (!['zenhapro.com','www.zenhapro.com'].includes(location.hostname) || !['/','/about/','/dietitian-software/'].includes(location.pathname) || location.search || location.hash) return;
+  const approved = false;
+  const pages = ['/', '/about/', '/dietitian-software/'];
+  const key = 'zenha_marketing_v2';
+  const hosts = ['https://www.zenhapro.com', 'https://zenhapro.com'];
+  const clean = () => hosts.includes(location.origin) && pages.includes(location.pathname)
+    && !location.search && (!location.hash || /^#[a-z-]{1,32}$/.test(location.hash))
+    && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1';
+  const footer = document.querySelector('footer');
+  if (!footer || !hosts.includes(location.origin) || !pages.includes(location.pathname)) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.style.cssText = 'font:inherit;padding:10px 16px;border-radius:12px;cursor:pointer;background:white;color:#16324a;margin:12px';
+  footer.appendChild(button);
+  function consent() {
+    try { return localStorage.getItem(key) === 'yes'; } catch (_) { return false; }
+  }
+  function stop() {
+    window['ga-disable-G-WQRNY3KQ5S'] = true;
+    if (window.__zenhaMarketingAnalytics) location.reload();
+  }
   function start() {
-    if (window.__zenhaMarketingAnalytics) return;
+    if (!approved || !clean() || !consent() || location.hash || window.__zenhaMarketingAnalytics) return;
     window.__zenhaMarketingAnalytics = true;
     window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({'gtm.start': Date.now(),event:'gtm.js'});
-    var s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WR7J34V4';
-    document.head.appendChild(s);
+    window.dataLayer.push({'gtm.start': Date.now(), event:'gtm.js'});
+    const script = document.createElement('script');
+    script.async = true;
+    script.referrerPolicy = 'no-referrer';
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WR7J34V4';
+    document.head.appendChild(script);
   }
-  try { if (localStorage.getItem('zenha_marketing_analytics') === 'yes') start(); } catch (_) {}
-  document.addEventListener('click', function (e) {
-    if (!window.__zenhaMarketingAnalytics) return;
-    var link = e.target.closest && e.target.closest('a[href]');
-    if (!link) return;
-    var url = new URL(link.href, location.origin);
-    if (url.origin === 'https://login.zenhapro.com' && url.pathname === '/' && !url.search && !url.hash) {
-      window.dataLayer.push({event:'marketing_app_click'});
-    } else if (url.origin === location.origin && url.pathname === '/dietitian-software/' && !url.search && !url.hash) {
-      window.dataLayer.push({event:'marketing_software_click'});
+  function sync() {
+    button.textContent = consent() ? 'سحب الموافقة على التحليلات' : 'إعدادات التحليلات';
+    if (consent() && approved && clean()) start();
+    else if (window.__zenhaMarketingAnalytics) stop();
+  }
+  button.addEventListener('click', function () {
+    if (!consent() && (!approved || !clean() || location.hash)) {
+      alert('التحليلات الاختيارية متوقفة في هذه الصفحة.');
+      return;
     }
+    const allow = !consent() && confirm('هل تسمح بقياس نقرات أزرار الموقع عبر Google Analytics وGoogle Tag Manager باستخدام ملفات تعريف الارتباط؟ يمكنك سحب الموافقة من أسفل الصفحة.');
+    try { localStorage.setItem(key, allow ? 'yes' : 'no'); }
+    catch (_) { stop(); return; }
+    sync();
   });
-  var b = document.createElement('button');
-  b.type = 'button'; b.textContent = 'إعدادات التحليلات';
-  b.addEventListener('click', function () {
-    var yes = window.confirm('هل توافق على تشغيل تحليلات استخدام الموقع التسويقي؟ يمكنك إلغاء الموافقة من هذا الزر.');
-    try { localStorage.setItem('zenha_marketing_analytics',yes?'yes':'no'); } catch (_) { return; }
-    if (yes) start(); else location.reload();
+  window.addEventListener('storage', sync);
+  window.addEventListener('pageshow', sync);
+  window.addEventListener('hashchange', sync);
+  document.addEventListener('click', function (e) {
+    if (!window.__zenhaMarketingAnalytics || !clean() || !consent()) return;
+    const link = e.target.closest && e.target.closest('a[href]');
+    if (!link || link.closest('form')) return;
+    const intent = link.dataset.intent;
+    const href = link.getAttribute('href');
+    let event;
+    if (href === 'https://login.zenhapro.com/') {
+      event = intent === 'trial' ? 'marketing_trial_click' : 'marketing_app_click';
+    } else if (href === '/dietitian-software/') event = 'marketing_software_click';
+    else if (href === '#pricing') event = 'marketing_pricing_click';
+    else if (href === 'https://www.instagram.com/zenha.pro/') {
+      event = intent === 'subscription' ? 'marketing_subscription_click' : 'marketing_contact_click';
+    } else if (intent === 'registration' && href === '/register/') event = 'marketing_registration_click';
+    if (event) window.dataLayer.push({event});
   });
-  var footer = document.querySelector('footer');
-  if (footer) footer.appendChild(b);
+  sync();
 })();
