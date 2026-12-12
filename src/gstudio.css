@@ -1,0 +1,104 @@
+/* 2.86: «استوديو الجرامات» التجريبي — ثلاث خطوات لعملاء نظام الجرامات */
+.gstry{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:linear-gradient(115deg,rgba(14,127,114,.10),rgba(79,227,164,.10));border:1px solid rgba(14,127,114,.22);font-size:14px}
+.gsexp{display:inline-block;padding:1px 9px;border-radius:20px;background:#0e1440;color:#84f6c6;font-size:12px;font-weight:700;vertical-align:middle}
+.gsbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.gssteps{display:flex;gap:6px;flex:1;min-width:0;background:var(--card,#fff);border:1px solid var(--line,#e0e8e6);border-radius:16px;padding:5px}
+.gentab.gs .gsst{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;border-radius:12px;background:transparent;border:0;color:var(--mut,#5b7270);font-weight:700;font-size:14px;box-shadow:none;white-space:normal;line-height:1.3;text-align:center}
+.gentab.gs .gsst i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(22,50,74,.08);font-size:12px}
+.gentab.gs .gsst.on{background:rgba(14,127,114,.12);color:#0b7d59}
+.gentab.gs .gsst.on i{background:#0b7d59;color:#fff}
+.gentab.gs .gsst.done i{background:rgba(15,159,115,.18);color:#0b7d59}
+.gentab.gs .gsst:disabled{opacity:.45;cursor:not-allowed}
+.gsx{display:flex;align-items:center;gap:8px;font-size:13px}
+.gscols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.gscard{background:var(--card,#fff);border:1px solid var(--line,#e0e8e6);border-radius:18px;padding:18px;margin:0 0 14px}
+.gscard h3{margin:0 0 10px;font-size:18px}
+.gscard h3 small{font-size:13px;font-weight:400;color:var(--mut,#5b7270);margin-inline-start:6px}
+.gsrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gsrow h3{margin:0 0 10px}
+.gstag{font-size:12px;padding:3px 10px;border-radius:20px;background:rgba(15,159,115,.10);color:#0b7d59;margin-bottom:10px}
+.gshero{position:relative;overflow:hidden;color:#fff;border-radius:18px;padding:18px 20px;margin:0 0 14px;background:radial-gradient(ellipse at 0% 110%,#137f79,transparent 68%),linear-gradient(115deg,#12395a,#0e1440)}
+.gshero small{color:#c1ded1;display:block;font-size:12px}
+.gsh1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gsh1 small:first-child{width:100%}
+.gsh1 b{font-size:40px;line-height:1.1;color:#84f6c6;font-family:Alexandria,inherit}
+.gsh2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}
+.gsh2 b{font-size:17px}
+.gsring{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:0 0 10px}
+.gsrg{position:relative;width:132px;height:132px;flex:none}
+.gsrg svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gsrg span{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gsrg b{font-size:22px;font-family:Alexandria,inherit}
+.gsrg small{font-size:11px;color:var(--mut,#5b7270)}
+.gsring ul{list-style:none;margin:0;padding:0;flex:1;min-width:180px}
+.gsring li{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line,#e8eeec)}
+.gsring li i{width:10px;height:10px;border-radius:50%}
+.gsring li small{color:var(--mut,#5b7270);min-width:36px;text-align:left}
+.gsdet{margin:10px 0 0;border:1px solid var(--line,#e0e8e6);border-radius:14px;padding:0 14px;background:rgba(22,50,74,.02)}
+.gsdet>summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:15px}
+.gsdet>summary small{font-weight:400;color:var(--mut,#5b7270);margin-inline-start:6px}
+.gsdb{padding:0 0 12px}
+.gscus{color:#a2620d;font-weight:700}
+.gschk{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-weight:700;cursor:pointer}
+.gschk input{width:20px;height:20px;min-height:0;accent-color:#0b7d59}
+.gsfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 18px}
+.gsopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 12px}
+.gentab.gs .gsopt{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:2px;padding:14px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,#d6e2dd);color:inherit;box-shadow:none;min-height:64px}
+.gsopt small{font-weight:400;color:var(--mut,#5b7270);font-size:13px}
+.gentab.gs .gsopt.on{border-color:#0f9f73;background:rgba(15,159,115,.08);box-shadow:inset 0 0 0 1px #0f9f73}
+.gsopt.on b::before{content:'✓ ';color:#0b7d59}
+.gspick{margin:0 0 12px}
+.gspick small{display:block;margin-top:4px;color:var(--mut,#5b7270)}
+.gsfix{display:flex;flex-wrap:wrap;gap:8px 16px;margin:4px 0 8px}
+.gsfix input{width:18px;height:18px;min-height:0}
+.gsseg{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(22,50,74,.06);margin:0 0 12px}
+.gentab.gs .gsseg button{flex:1;background:transparent;border:0;box-shadow:none;color:var(--mut,#5b7270);padding:9px;border-radius:10px;font-weight:700}
+.gentab.gs .gsseg button.on{background:var(--card,#fff);color:#0b7d59;box-shadow:0 2px 8px rgba(16,45,59,.08)}
+.gssticky{position:sticky;top:64px;z-index:6;background:var(--bg,#f5faf9);padding:6px 0 8px;margin:0 0 10px}
+.gssticky .a212bar{position:static;margin:0 0 8px;max-width:100%;min-width:0}
+.gentab.gs,.gssticky{min-width:0;max-width:100%}
+.gsweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.gentab.gs .gswd{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 4px;border-radius:12px;background:var(--card,#fff);border:1px solid var(--line,#dfe8e5);box-shadow:none;color:inherit;font-size:13px;min-height:44px}
+.gswd small{font-size:11px;color:var(--mut,#5b7270)}
+.gswd i{font-style:normal;font-size:12px}
+.gswd.st-ok i{color:#0b7d59}
+.gentab.gs .gswd.st-warn{border-color:#e9b44c}
+.gentab.gs .gswd.st-block{border-color:#d9534f}
+.gentab.gs .gswd.on{border-color:#0b7d59;background:rgba(15,159,115,.10);box-shadow:inset 0 0 0 1px #0b7d59}
+.gstools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.gstools em{font-style:normal;font-size:12px}
+.gsck{margin-inline-start:auto}
+.gsck.st-ok{color:#0b7d59}
+.gsck.st-warn,.gsck.st-block{color:#a2620d}
+.gsphone{max-width:420px;margin:0 auto 14px;border:1px solid var(--line,#dfe8e5);border-radius:26px;padding:14px;background:var(--card,#fff);box-shadow:0 10px 30px rgba(16,45,59,.08)}
+.gsph{border-radius:18px;padding:14px;color:#fff;margin:0 0 10px;background:radial-gradient(ellipse at 0% 110%,#137f79,transparent 68%),linear-gradient(115deg,#12395a,#0e1440)}
+.gsph small{color:#c1ded1;display:block}
+.gsph b{display:block;font-size:20px}
+.gsph span{font-size:13px}
+.gspm{border:1px solid var(--line,#e6edea);border-radius:14px;padding:10px 12px;margin:0 0 8px}
+.gspi{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px dashed var(--line,#e6edea);font-size:14px}
+.gspi small{color:var(--mut,#5b7270);font-size:12px}
+.gssend h3{margin-top:0}
+@media (max-width:760px){
+  .gscols{grid-template-columns:minmax(0,1fr)}
+  .gsh2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gsst{font-size:12px;padding:9px 4px;gap:4px}
+  .gsst i{width:20px;height:20px}
+  .gsweek{grid-template-columns:repeat(7,minmax(46px,1fr));overflow-x:auto}
+  .gssticky{top:56px}
+  .gscard{padding:14px}
+  .gsh1 b{font-size:32px}
+}
+html.dark .gssticky,[data-theme="dark"] .gssticky{background:var(--bg,#0f1a24)}
+/* ألوان صريحة داخل البطاقات الداكنة (القالب يلوّن b وsmall بلون الحبر) */
+.gentab.gs .gshero,.gentab.gs .gsph{color:#fff}
+.gentab.gs .gshero small,.gentab.gs .gsph small{color:#c1ded1}
+.gentab.gs .gsh1 b{color:#84f6c6}
+.gentab.gs .gsh2 b,.gentab.gs .gsph b,.gentab.gs .gsph span{color:#fff}
+.gentab.gs .gsopt.on{background:rgba(15,159,115,.08);color:inherit}
+.gentab.gs .gsopt.on b{color:#0b7d59}
+@media (max-width:760px){
+  .gentab.gs .gsst{flex-direction:column;gap:3px;font-size:12px;padding:7px 2px}
+  .gsbar{gap:6px}
+  .gsx{width:100%;justify-content:flex-end}
+}
