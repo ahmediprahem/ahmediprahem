@@ -2355,3 +2355,4 @@
   • حدود معروفة: ترجمة يوتيوب الرسمية مش بتتسحب (محتاجة إذن صاحب القناة OAuth)، والبديل استيراد SRT. الموبايل مايقدرش يشارك صوت تبويب (الاستيراد والملف شغالين). القاموس مسودة لسه ماتعتمدتش من المالك. دقة اكتشاف اللغة على يوتيوب وWhisper الحقيقيين ماتجربتش هنا (البيئة مفيهاش يوتيوب ولا مفاتيح).
   • الملفات: src/nc_st.js وsrc/nc_gloss.js وsrc/nc_st.css (جديدة)، src/nc_tr.js، src/lim282.js (عدّاد الذكاء مابيعدّش التفريغ والملخص)، worker/site/static/nc/player.html (جديد)، worker/relay/index.mjs، build_web.py.
   • الاختبار: tests/nc-video/st.js (43)، tests/test_ai_st.js (4)، وفضلوا ناجحين: tr.js (36)، sync.js، test_relay (16)، test_ai_nctr، test_ai_nc، e2e_lim282، وكل test_ai_*. yt.js فيه فحص واحد فاشل قبل التغيير كمان (يوتيوب في البيئة دي بيرجّع «ممنوع التضمين» بدل ما يتأخر).
+  • النشر (بإذن المالك 2026-12-12): المحطة hissati 1.71 (health: reg:true)، وhessanu (النسخة 44ac2395) على login.zenhapro.com — /nc/player بيرد 200، وadmin.html مش منشور (404).
