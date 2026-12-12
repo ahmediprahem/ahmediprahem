@@ -22,7 +22,7 @@ function ntOk() { var v = NV && NV.a && NV.a.v; return !!(v && (window.AudioCont
 function ntYtOk() { var md = navigator.mediaDevices; return !!(md && md.getDisplayMedia && (window.AudioContext || window.webkitAudioContext) && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)); }
 function ntCt(T) { return T.v ? T.v.currentTime || 0 : T.a.time(); }
 function ntRate(T) { if (T.v) return T.v.playbackRate || 1; try { return +T.a.p.getPlaybackRate() || 1; } catch (e) { return 1; } }
-function ntHold(T) { return T.v ? T.v.paused || T.v.seeking || T.v.ended : !T.a.playing() || (NV && NV.duck && NV.duck < 1); }      // يوتيوب: صوت التبويب فيه أصوات الحاضرين كمان، فبنوقّف وحد بيتكلم (نفس إشارة خفض الصوت)
+function ntHold(T) { if (T.remote) return false; return T.v ? T.v.paused || T.v.seeking || T.v.ended : !T.a.playing() || (NV && NV.duck && NV.duck < 1); }      // 2.83 تبويب المحاضرة المستقل: الصوت معزول فمابنوقفش لما حد يتكلم      // يوتيوب: صوت التبويب فيه أصوات الحاضرين كمان، فبنوقّف وحد بيتكلم (نفس إشارة خفض الصوت)
 function ntStart(ds) {
   var r = NR, v = NV && NV.a && NV.a.v, yt = !!ds; if (!r || !r.vid || (!v && !yt) || NT) return;
   var AC = window.AudioContext || window.webkitAudioContext, ctx, src;
@@ -33,19 +33,20 @@ function ntStart(ds) {
     else { src = v._ntSrc || (v._ntSrc = ctx.createMediaElementSource(v)); src.connect(ctx.destination); }
   } catch (e) { ncToast('المتصفح ده مش بيسمح بالتفريغ. جرّب كروم على الكمبيوتر.', 'err'); try { ctx.close(); } catch (x) { /* */ } return; }
   var pr = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
-  NT = { vid: r.vid.id, v: v, a: NV.a, ds: ds || null, ctx: ctx, src: src, pr: pr, mute: mute, ratio: ctx.sampleRate / 16000, ph: 0, acc: 0, cnt: 0, C: null, q: [], busy: 0, sec: 0, cov: ntCov(ntSegs()), err: 0 };
+  NT = { vid: r.vid.id, v: v, a: NV.a, ds: ds || null, ctx: ctx, src: src, pr: pr, mute: mute, ratio: ctx.sampleRate / 16000, ph: 0, acc: 0, cnt: 0, C: null, q: [], busy: 0, sec: 0, cov: ntCov(ntSegs()), err: 0, lg: {} };
   pr.onaudioprocess = function (e) { ntBlock(e.inputBuffer.getChannelData(0)); };
   src.connect(pr); pr.connect(mute); mute.connect(ctx.destination); if (ctx.resume) ctx.resume();
   NT.iv = setInterval(ntWatch, 1000); ntUi();
 }
 function ntStop(why) {
   var T = NT; if (!T) return; NT = null; clearInterval(T.iv); if (T.ds) try { T.ds.getTracks().forEach(function (k) { k.stop(); }); } catch (e) { /* */ }
+  if (T.remote) { if (typeof stRemoteEnd === 'function') stRemoteEnd(T, why); if (why !== 'kill') ntUi(); return; }
   try { T.pr.onaudioprocess = null; T.src.disconnect(); T.pr.disconnect(); T.mute.disconnect(); } catch (e) { /* */ }
   if (T.v && T.v._ntSrc && T.v === (NV && NV.a && NV.a.v)) try { T.src.connect(T.ctx.destination); } catch (e) { /* */ }      // سفاري: المصدر مربوط بالعنصر للأبد، فالصوت لازم يفضل طالع
   else try { T.ctx.close(); } catch (e) { /* */ }
   if (why !== 'kill') ntUi();
 }
-function ntWatch() { var T = NT; if (!T) return; if (!NV || !NV.a || (T.v ? NV.a.v !== T.v : NV.a !== T.a) || !NR || !NR.vid || NR.vid.id !== T.vid) return ntStop('kill'); if (ntHold(T) && T.C) ntFlush(); }
+function ntWatch() { var T = NT; if (!T) return; if (T.remote) { if (!NR || !NR.vid || NR.vid.id !== T.vid) return ntStop('kill'); return; } if (!NV || !NV.a || (T.v ? NV.a.v !== T.v : NV.a !== T.a) || !NR || !NR.vid || NR.vid.id !== T.vid) return ntStop('kill'); if (ntHold(T) && T.C) ntFlush(); }
 function ntBlock(inp) {                                                  // كل ~٩٠ مللي ثانية: صوت الجزء اللي اتشغل للتو
   var T = NT; if (!T || (!T.v && !T.a)) return;
   var ct = ntCt(T), rate = ntRate(T), dt = inp.length / T.ctx.sampleRate * rate;
@@ -73,14 +74,15 @@ function ntWav(pcm) {
 }
 function ntPump() {
   var T = NT; if (!T || T.busy || !T.q.length) return; var c = T.q.shift(), r = NR; T.busy = 1;
-  ntApi('/v1/ai/nctr', { wav: c.wav, lang: 'ar' }).then(function (j) {
-    if (NT !== T) return; T.busy = 0; T.err = 0; T.sec += c.sec;
+  ntApi('/v1/ai/nctr', { wav: c.wav, lang: typeof stLang === 'function' ? stLang() : 'ar', hint: typeof stHint === 'function' ? stHint() : '' }).then(function (j) {
+    if (NT !== T) return; T.busy = 0; T.err = 0; T.sec += c.sec; if (j.lang) T.lg[j.lang] = (T.lg[j.lang] || 0) + c.sec;      // 2.83 اللغة اللي Whisper لقاها
     var k = c.sec > 0 ? (c.t1 - c.t0) / c.sec : 1; if (!(k > 0.4 && k < 3)) k = ntRate(T);
     var segs = (j.segs || []).map(function (s) { return { t: Math.round((c.t0 + s.s * k) * 10) / 10, e: Math.round((c.t0 + s.e * k) * 10) / 10, x: String(s.x || '').trim() }; }).filter(function (s) { return s.x; });
     if (segs.length && NR === r) ncSend({ t: 'vtr', op: 'add', vid: T.vid, segs: segs });
     if (T.off && !T.q.length) return ntStop(); ntUi(); ntPump();
   }, function (e) {
     if (NT !== T) return; T.busy = 0;
+    if (T.remote && (!navigator.onLine || (e && e.net))) { T.pend.push(c); T.cov = T.cov.filter(function (x) { return x !== c.span; }).concat([c.span]); ntUi(); return; }      // 2.83 النت فصل: الجزء يستنى ويتبعت لما يرجع
     if (e && (e.code === 'trlimit' || e.code === 'trbusy' || e.code === 'role')) { ncToast(e.message, 'err'); ncSend({ t: 'vtr', op: 'on', vid: T.vid, on: 0 }); return ntStop(); }
     T.cov = T.cov.filter(function (x) { return x !== c.span; }); T.err++;      // الجزء ده يتفرّغ تاني لما يتشغل
     if (T.err >= 3) { ncToast('التفريغ وقف: ' + ((e && e.message) || 'مشكلة اتصال'), 'err'); return ntStop(); }
@@ -161,7 +163,7 @@ Object.assign(NCA, {
     var d = kSheet('vtrok', 'قبل ما نفرّغ', (yt ? '<p>هنطلب منك تشارك صوت <b>التبويب ده</b>. التفريغ بيقف لوحده وحد من الحاضرين بيتكلم، علشان أصواتهم ماتتبعتش.</p>' : '') + '<p>هنبعت صوت الفيديو بس (مش مايكات الحاضرين) مقاطع صغيرة لخدمة تفريغ (Cloudflare، وGroq لو الأولى زحمة)، ومش بيتحفظ هناك.</p><p>النص بيظهر للحاضرين، وبيتمسح مع الفيديو لما الغرفة تتقفل.</p><p class="k-trw">اتأكد إن من حقك تفرّغ المحاضرة دي.</p>', '<button type="button" class="k-pri" id="nctrok">' + ki('cc', 18) + 'موافق، فرّغ</button>');
     d.querySelector('#nctrok').onclick = function () { ncLS('trok', 1); d.remove(); go(); NCA.ntOpen(); };
   },
-  ntOff: function () { var T = NT; if (!T) return; ntFlush(); T.pr.onaudioprocess = null; T.off = 1; ncSend({ t: 'vtr', op: 'on', vid: T.vid, on: 0 }); if (!T.busy && !T.q.length) ntStop(); else ntUi(); },      // اللي اتسجّل بيكمل يتفرّغ وبعدين يقفل
+  ntOff: function () { var T = NT; if (!T) return; ntFlush(); if (T.pr) T.pr.onaudioprocess = null; if (T.remote && typeof stRemoteOff === 'function') stRemoteOff(T); T.off = 1; ncSend({ t: 'vtr', op: 'on', vid: T.vid, on: 0 }); if (!T.busy && !T.q.length) ntStop(); else ntUi(); },      // اللي اتسجّل بيكمل يتفرّغ وبعدين يقفل
   ntAsk: function (v, b) {
     var r = NR, d = b && b.closest('.k-sheet'), i = d && d.querySelector('#nctrq'), q = (i && i.value || '').trim(); if (!r || !r.vid) return; if (q.length < 2) { if (i) i.focus(); return ncToast('اكتب سؤالك الأول', 'err'); }
     var txt = ntPick(q), a = NT_ASK = { vid: r.vid.id, q: q, busy: 1 }; ntSheetUi();
@@ -186,7 +188,7 @@ function ntOnMsg(x) {
   var r = NR; if (!r) return;
   if (x.op === 'reset') { r.vtr = null; r.vlec = null; NT_ASK = null; }
   else if (x.op === 'on') { r.vtr = r.vtr || { vid: r.vid && r.vid.id, segs: [] }; r.vtr.on = x.on; r.vtr.by = x.by; }
-  else if (x.op === 'add' && r.vid) { var t = r.vtr && r.vtr.vid === r.vid.id ? r.vtr : (r.vtr = { vid: r.vid.id, segs: [], on: 1 }); t.segs = t.segs.concat(x.segs || []).sort(function (a, b) { return a.t - b.t; }); if (NT) NT.cov = NT.cov.concat(ntCov(x.segs)); }
+  else if (x.op === 'add' && r.vid) { var t = r.vtr && r.vtr.vid === r.vid.id ? r.vtr : (r.vtr = { vid: r.vid.id, segs: [], on: 1 }), nw = typeof stDedup === 'function' ? stDedup(t.segs, x.segs || []) : (x.segs || []); t.segs = t.segs.concat(nw).sort(function (a, b) { return a.t - b.t; }); if (NT) NT.cov = NT.cov.concat(ntCov(x.segs)); if (typeof stSaved === 'function') stSaved(r); }      // 2.83 منع التكرار + حفظ على الجهاز
   else if (x.op === 'lec' && x.lec) { r.vlec = x.lec; if (!NCX.root.querySelector('.k-sheet[data-k=vtr]') && r.vid && x.lec.vid === r.vid.id) ncToast('أدوات المذاكرة جاهزة (ملخص، مخطط ذهني، كويز)', 'ok', ['افتحها', function () { NCA.ntOpen(); }]); }
   if (NV) nvStudyUi(); ntSheetUi();
 }

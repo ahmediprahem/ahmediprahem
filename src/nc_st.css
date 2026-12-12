@@ -1,0 +1,22 @@
+/* ================= 2.83 Zenha Smart Transcript (نفس توكنز الكيت) */
+#nc .k-st{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+#nc .k-strow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#nc .k-strow .k-lb{margin:0;min-width:84px}
+#nc .k-st .k-chips{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 auto}
+#nc .k-st .k-chip{display:inline-flex;align-items:center;min-height:36px;cursor:pointer;font-size:13px;color:var(--k-tx2);background:var(--k-s1);border:1px solid var(--k-bd2);padding:6px 14px;border-radius:99px;line-height:1.4}
+#nc .k-st .k-chip:focus-visible{outline:2px solid var(--k-mint);outline-offset:2px}
+#nc .k-st .k-chip.on{background:var(--k-mint);border-color:var(--k-mint);color:var(--k-onm);font-weight:700}
+#nc .k-stsrc{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--k-s2)}
+#nc .k-stsrc>b,#nc .k-stgap>b{font-size:13px;color:var(--k-tx)}#nc .k-stgap>b{color:#F5B941}
+#nc .k-st .wide{width:100%;justify-content:center;min-height:44px}
+#nc .k-file{cursor:pointer;display:flex;align-items:center;justify-content:center}
+#nc .k-file.dis{opacity:.5;pointer-events:none}
+#nc .k-stgap{font-size:13px;line-height:1.9;padding:10px 12px;border-radius:12px;background:rgba(245,185,65,.14);color:var(--k-tx)}
+#nc .k-stgap .k-vref{margin-inline-start:4px}
+#nc .k-gfix{display:inline-block;font-size:12px;padding:0 6px;border-radius:6px;background:rgba(61,163,93,.16);direction:ltr;unicode-bidi:isolate}
+#nc .k-grev{font-size:12px;padding:0 4px;border-radius:5px;background:rgba(245,185,65,.3);color:inherit;unicode-bidi:isolate}
+#nc .k-gorig{display:block;font-size:12px;color:var(--k-mut);margin-top:2px}
+#nc .k-stout h3{font-size:15px;margin:14px 0 6px}#nc .k-stout h4{font-size:14px;margin:10px 0 4px}#nc .k-stout p{margin:4px 0;line-height:1.8;font-size:14px}
+#nc .k-stout .k-stm{font-size:12px;color:var(--k-mut)}
+#nc .k-gtw{overflow-x:auto}#nc .k-gtb{border-collapse:collapse;font-size:13px;min-width:100%}#nc .k-gtb th,#nc .k-gtb td{border:1px solid var(--k-s2);padding:6px 8px;text-align:start;vertical-align:top}
+@media (max-width:640px){#nc .k-st .k-chip{min-height:44px}#nc .k-st .k-btn,#nc .k-st .k-pri{min-height:44px}#nc .k-stgap .k-vref{min-height:44px;display:inline-flex;align-items:center;padding:0 8px}}

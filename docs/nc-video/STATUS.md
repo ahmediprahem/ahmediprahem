@@ -105,3 +105,9 @@
 - `src/*.js` لازم يكون ES5: `npx acorn --ecma5 --silent src/nc_video.js`.
 - البناء: `python3 build_web.py`، وهو بيكتب `worker/site/public` و`index.html` و`admin.html`. حفظ `admin.html` في git عادي، بس مايتنشرش.
 - الكلام اللي في الواجهة بالمصري، وأي نص طبي جديد محتاج موافقة المالك.
+
+## 2.83 «التفريغ الذكي» (2026-12-12)
+- اللغة (تلقائي/عربي/English/مخلوط)، مصادر التفريغ بالترتيب (محفوظ على الجهاز ← SRT/VTT/TXT ← ملف الصوت الأصلي ← تبويب المحاضرة المعزول `/nc/player`)، منع التكرار، الأجزاء الناقصة، الحفظ على جهاز المضيف بس، القاموس المسودة (`src/nc_gloss.js`)، الترجمة العلمية، والملخص العلمي بـ٣ مستويات + PDF.
+- الكود: `src/nc_st.js` و`src/nc_gloss.js` و`src/nc_st.css` و`worker/site/static/nc/player.html`، والمحطة 1.71 (`ncsumc` و`ncsum` و`nctrx` ولغة `nctr`).
+- الاختبار: `tests/nc-video/st.js` (43) و`tests/test_ai_st.js` (4). لقطات: `docs/shots/nc-st/`.
+- لسه: ترجمة يوتيوب الرسمية محتاجة OAuth صاحب القناة؛ القاموس مسودة لحد موافقة المالك؛ دقة اللغة على يوتيوب وWhisper الحقيقيين تتجرّب على الإنتاج.

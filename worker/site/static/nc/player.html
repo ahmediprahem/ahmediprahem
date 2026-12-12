@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تبويب المحاضرة — زنها</title>
+<style>
+:root{--bg:#FBF8F3;--ink:#1f2328;--mut:#5b6470;--acc:#0F4D3C;--acc2:#287E91;--warn:#9a5b00;--warnbg:#fff4e0;--err:#b3261e;--line:#e6e0d6;--card:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--ink:#eef0f2;--mut:#a9b0b8;--acc:#5fd0a8;--acc2:#7cc7d8;--warn:#ffcf7a;--warnbg:#3a2c10;--err:#ff8a80;--line:#2c3238;--card:#1c2024}}
+:root[data-theme="dark"]{--bg:#14171a;--ink:#eef0f2;--mut:#a9b0b8;--acc:#5fd0a8;--acc2:#7cc7d8;--warn:#ffcf7a;--warnbg:#3a2c10;--err:#ff8a80;--line:#2c3238;--card:#1c2024}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mut);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.vid{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.vid iframe,.vid>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+ol.steps{margin:6px 0 10px;padding-inline-start:20px}ol.steps li{margin:6px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.btn.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn[disabled]{opacity:.5;cursor:not-allowed}
+.st{display:flex;align-items:center;gap:10px;margin:10px 0;font-weight:700}.dot{width:12px;height:12px;border-radius:50%;background:#9aa3ad;flex:none}.dot.on{background:#1B7F4B;box-shadow:0 0 0 4px rgba(27,127,75,.18)}.dot.bad{background:var(--err)}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--acc2);transition:width .15s}
+.note{border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}.note.w{background:var(--warnbg);color:var(--warn)}.note.e{background:#fdecec;color:var(--err)}
+.small{font-size:13px;color:var(--mut)}kbd{border:1px solid var(--line);border-radius:6px;padding:0 6px;font-family:inherit}
+.fig{display:flex;gap:8px;align-items:center;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}.fig b{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+  <h1>تبويب المحاضرة</h1>
+  <p class="sub" id="ttl">المحاضرة بتشتغل هنا لوحدها، بعيد عن أصوات الاجتماع، فالتفريغ بيسمع صوتها هي بس.</p>
+  <div class="grid">
+    <div class="card"><div class="vid"><div id="yt"></div></div>
+      <p class="small" id="sync">التشغيل والإيقاف والتقديم ماشيين مع الغرفة تلقائياً. اتحكّم في الفيديو من تبويب الاجتماع.</p></div>
+    <div class="card">
+      <div class="st"><span class="dot" id="dot"></span><span id="stx">مستني مشاركة الصوت</span></div>
+      <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
+      <p class="small">مستوى صوت المحاضرة اللي واصل للتفريغ</p>
+      <ol class="steps">
+        <li>اضغط <b>«ابدأ مشاركة الصوت»</b> تحت.</li>
+        <li>في نافذة المتصفح اختار <b>«هذا التبويب»</b> (تبويب المحاضرة ده، مش تبويب الاجتماع).
+          <div class="fig">🗂️ <span>هذا التبويب • <b>تبويب المحاضرة — زنها</b></span></div></li>
+        <li>اتأكد إن <b>«مشاركة صوت التبويب»</b> شغالة، واضغط «مشاركة».
+          <div class="fig">🔊 <span><b>☑ مشاركة صوت التبويب</b> (Share tab audio)</span></div></li>
+        <li>سيب التبويب ده مفتوح، وارجع لتبويب الاجتماع عادي.</li>
+      </ol>
+      <button class="btn" id="go" aria-label="ابدأ مشاركة صوت تبويب المحاضرة">ابدأ مشاركة الصوت</button>
+      <div id="msg"></div>
+      <p class="small">الصوت مابيتسجلش: بيتقطّع مقاطع صغيرة وتروح لتبويب الاجتماع علشان تتفرّغ، ومش بيتحفظ في أي مكان.</p>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var P = {}; try { P = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}'); } catch (e) { P = {}; }
+  var $ = function (i) { return document.getElementById(i); }, msg = function (t, k) { $('msg').innerHTML = t ? '<div class="note ' + (k || 'w') + '" role="status">' + t + '</div>' : ''; };
+  var stx = function (t, k) { $('stx').textContent = t; $('dot').className = 'dot' + (k ? ' ' + k : ''); };
+  if (!P.ch || !/^[A-Za-z0-9_-]{6,20}$/.test(P.yt || '') || !window.BroadcastChannel) { stx('الرابط ده مش صحيح. افتحه من زرار «تبويب المحاضرة» في الغرفة.', 'bad'); $('go').disabled = true; return; }
+  if (P.title) $('ttl').textContent = 'المحاضرة: ' + String(P.title).slice(0, 120) + ' — بتشتغل هنا لوحدها، بعيد عن أصوات الاجتماع.';
+  var ch = new BroadcastChannel(P.ch), Y = null, yReady = false, S = null, cov = [], cap = null, lastSt = 0, MAX = 28;
+  var post = function (o) { try { ch.postMessage(o); } catch (e) { /* */ } };
+  // ---------- يوتيوب (نفس الغرفة) + المزامنة: كل ٠٫٥ ثانية من تبويب الاجتماع
+  var tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
+  window.onYouTubeIframeAPIReady = function () {
+    Y = new YT.Player('yt', { host: 'https://www.youtube-nocookie.com', videoId: P.yt, playerVars: { playsinline: 1, rel: 0, modestbranding: 1, start: Math.floor(P.t || 0) },
+      events: { onReady: function () { yReady = true; post({ t: 'hello' }); }, onError: function (e) { stx(e.data === 101 || e.data === 150 ? 'صاحب الفيديو مانع تشغيله خارج يوتيوب.' : 'يوتيوب ماقدرش يشغّل الفيديو.', 'bad'); post({ t: 'yterr', code: e.data }); } } });
+  };
+  var now = function () { try { return yReady ? +Y.getCurrentTime() || 0 : 0; } catch (e) { return 0; } }, playing = function () { try { return yReady && Y.getPlayerState() === 1; } catch (e) { return false; } };
+  function sync(s) {
+    if (!yReady) return; var tgt = s.pos + (s.playing ? (Date.now() - s.now) / 1000 * (s.rate || 1) : 0), d = now() - tgt;
+    try { if ((+Y.getPlaybackRate() || 1) !== (s.rate || 1)) Y.setPlaybackRate(s.rate || 1); } catch (e) { /* */ }
+    if (Math.abs(d) > (s.playing ? 0.8 : 0.4)) Y.seekTo(tgt, true);
+    if (s.playing && !playing()) Y.playVideo(); else if (!s.playing && playing()) Y.pauseVideo();
+  }
+  ch.onmessage = function (e) {
+    var m = e.data || {}; if (m.t === 'st') { lastSt = Date.now(); S = m; if (m.cov) cov = m.cov; sync(m); }
+    else if (m.t === 'stop') { stopCap(); stx('التفريغ وقف من تبويب الاجتماع. تقدر تقفل التبويب ده.', ''); }
+    else if (m.t === 'ping') post({ t: 'hello' });
+  };
+  setInterval(function () { post({ t: 'hb', cap: !!cap, playing: playing() }); if (lastSt && Date.now() - lastSt > 5000) msg('تبويب الاجتماع مش بيرد. لو قفلته، افتحه تاني والتفريغ هيكمّل من حيث وقف.', 'w'); }, 1000);
+  addEventListener('pagehide', function () { post({ t: 'bye' }); });
+  // ---------- الالتقاط: صوت التبويب ده بس ⇐ ١٦ كيلوهرتز أحادي ⇐ مقاطع ≤ ٢٨ ثانية بوقت الفيديو
+  function inCov(t) { for (var i = 0; i < cov.length; i++) if (t >= cov[i][0] - 0.3 && t < cov[i][1] - 0.5) return true; return false; }
+  function wav(pcm) {
+    var b = new ArrayBuffer(44 + pcm.length * 2), d = new DataView(b), w = function (o, s) { for (var i = 0; i < s.length; i++) d.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); d.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 16000, true); d.setUint32(28, 32000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, pcm.length * 2, true);
+    for (var i = 0; i < pcm.length; i++) d.setInt16(44 + i * 2, pcm[i], true);
+    var u = new Uint8Array(b), s = ''; for (var k = 0; k < u.length; k += 0x8000) s += String.fromCharCode.apply(null, u.subarray(k, k + 0x8000)); return btoa(s);
+  }
+  function flush() {
+    var C = cap && cap.C; if (!C) return; cap.C = null; var sec = C.n / 16000; if (sec < 1.5) return;
+    if (Math.sqrt(C.ss / C.n) < 0.004) return; post({ t: 'chunk', t0: C.t0, t1: C.last, sec: sec, wav: wav(C.buf.subarray(0, C.n)) });
+  }
+  function block(inp) {
+    var ct = now(), rate = S && S.rate || 1, dt = inp.length / cap.ctx.sampleRate * rate, e = 0, i;
+    for (i = 0; i < inp.length; i += 8) e += inp[i] * inp[i]; var rms = Math.sqrt(e / (inp.length / 8)); cap.lv = rms; if (rms > 0.004) cap.heard = Date.now();
+    if (!playing() || inCov(ct)) { flush(); return; }
+    var C = cap.C; if (C && Math.abs(ct - C.last - dt) > 1.5) { flush(); C = null; }
+    if (!C) C = cap.C = { t0: Math.max(0, ct - dt), last: ct, buf: new Int16Array(16000 * (MAX + 1)), n: 0, ss: 0 };
+    C.last = ct;
+    for (i = 0; i < inp.length; i++) { cap.acc += inp[i]; cap.cnt++; cap.ph += 1; if (cap.ph >= cap.ratio) { cap.ph -= cap.ratio; var s = cap.acc / cap.cnt; cap.acc = 0; cap.cnt = 0; if (C.n < C.buf.length) { C.ss += s * s; C.buf[C.n++] = Math.max(-32768, Math.min(32767, Math.round(s * 32767))); } } }
+    if (C.n >= 16000 * MAX) flush();
+  }
+  function stopCap() { if (!cap) return; flush(); var c = cap; cap = null; try { c.pr.onaudioprocess = null; c.src.disconnect(); c.pr.disconnect(); c.ctx.close(); } catch (e) { /* */ } try { c.ds.getTracks().forEach(function (k) { k.stop(); }); } catch (e) { /* */ } clearInterval(c.iv); $('lvl').style.width = '0'; $('go').disabled = false; $('go').textContent = 'ابدأ مشاركة الصوت'; post({ t: 'cap', on: 0 }); }
+  $('go').onclick = function () {
+    var md = navigator.mediaDevices; if (!md || !md.getDisplayMedia) { msg('المتصفح ده مايقدرش يشارك صوت تبويب. استعمل كروم أو إيدج على الكمبيوتر، أو ارفع ملف الصوت من الغرفة.', 'e'); return; }
+    $('go').disabled = true;
+    md.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude', systemAudio: 'exclude' }).then(function (ds) {
+      var vt = ds.getVideoTracks()[0], surf = vt && vt.getSettings ? vt.getSettings().displaySurface : ''; ds.getVideoTracks().forEach(function (k) { k.stop(); });
+      var at = ds.getAudioTracks()[0];
+      if (!at || at.readyState !== 'live') { ds.getTracks().forEach(function (k) { k.stop(); }); $('go').disabled = false; msg('ماوصلش صوت. اختار <b>«هذا التبويب»</b> وفعّل <b>«مشاركة صوت التبويب»</b> وجرّب تاني.', 'e'); return; }
+      if (surf && surf !== 'browser') { ds.getTracks().forEach(function (k) { k.stop(); }); $('go').disabled = false; msg('اخترت الشاشة أو نافذة كاملة، وده هيسحب أصوات الاجتماع كمان. اختار <b>«هذا التبويب»</b> بس.', 'e'); return; }
+      var AC = window.AudioContext || window.webkitAudioContext, ctx = new AC(), src = ctx.createMediaStreamSource(ds), pr = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
+      cap = { ds: ds, ctx: ctx, src: src, pr: pr, ratio: ctx.sampleRate / 16000, ph: 0, acc: 0, cnt: 0, C: null, lv: 0, heard: 0, t0: Date.now() };
+      pr.onaudioprocess = function (e) { if (cap) block(e.inputBuffer.getChannelData(0)); }; src.connect(pr); pr.connect(mute); mute.connect(ctx.destination); if (ctx.resume) ctx.resume();
+      at.addEventListener('ended', function () { stopCap(); stx('مشاركة الصوت اتقفلت. اضغط «ابدأ مشاركة الصوت» علشان تكمّل من نفس المكان.', 'bad'); });
+      cap.iv = setInterval(function () {
+        if (!cap) return; $('lvl').style.width = Math.min(100, Math.round(cap.lv * 600)) + '%';
+        if (playing() && Date.now() - Math.max(cap.heard, cap.t0) > 8000) { stx('مفيش صوت واصل من المحاضرة', 'bad'); msg('الفيديو شغال بس مفيش صوت بيوصل. اتأكد إن صوت الفيديو مش مكتوم وإنك فعّلت «مشاركة صوت التبويب».', 'w'); }
+        else if (cap.heard && Date.now() - cap.heard < 3000) { stx('بيسمع المحاضرة ويفرّغها', 'on'); msg(''); }
+        else if (!playing()) stx('مستني الفيديو يشتغل', 'on');
+      }, 500);
+      $('go').textContent = 'الصوت متشارك'; post({ t: 'cap', on: 1 }); stx('الصوت متشارك — مستني الفيديو يشتغل', 'on'); msg('');
+    }, function (e) { $('go').disabled = false; msg(e && e.name === 'NotAllowedError' ? 'اتلغت مشاركة الصوت. اضغط تاني لما تكون جاهز.' : 'المتصفح ماسمحش بمشاركة الصوت.', 'e'); });
+  };
+  post({ t: 'hello' });
+})();
+</script>
+</body>
+</html>
