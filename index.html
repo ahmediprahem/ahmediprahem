@@ -10579,11 +10579,11 @@ function hxSetPage() {
 }
 // ---------- 2.88 أسئلة الدعوة: يرى الأخصائي الاستبيان الذي سيصل العميل أول ما يفتح «زنها»، فيحذف ويُرجع ويضيف لهذه الدعوة وحدها، ثم يعتمد ويولّد الرابط.
 // الصيغة نفسها التي يرسلها «استبيان زنها» (إخفاء hide وأسئلة مخصّصة في قسم custom) فتفهمها نسخ «زنها» الحالية والقديمة بلا تغيير في المحطة.
-var HXQ_KEEP = ['safe', 'cond', 'allg', 'meds'];      // أسئلة السلامة والصحة لا تُحذف من دعوة واحدة (تُدار من «استبيان زنها» فقط)
+var HXQ_KEEP = ['safe', 'cond', 'allg', 'meds'];      // أسئلة السلامة والصحة: تُحذف بعد تأكيد (قرار المالك 2026-12-12)؛ الأساسية جداً (lock) وحدها ثابتة لأن الحسابات عليها
 var HXQ_PV = [['tailor', 'مسار التفصيل (حصص، خطة تلقائية)'], ['ex', 'نظام الحصص: استبيانك وخطتك بيدك'], ['g', 'نظام الجرامات (الرياضيون)']];
 function hxCanAuto() { var r = String(hxDef().relay || '').trim().replace(/\/+$/, ''); return HX.loaded === true && hxUrlOk(r); }
 function hxQStart(pv) { pv = pv === 'g' || pv === 'ex' ? pv : 'tailor'; HX.q = { pv: pv, ok: 0, spec: JSON.parse(JSON.stringify(pv === 'g' ? hxForm('g') : HForms.exSpec((eff().forms || {}).ex))) }; }
-function hxQFixed(q) { return !!q.lock || HXQ_KEEP.indexOf(q.id) >= 0; }
+function hxQFixed(q) { return !!q.lock; }
 function hxQCount(sp) { var n = 0; (sp.steps || []).forEach(function (s) { if (!s.hide) s.q.forEach(function (q) { if (!q.hide) n++; }); }); return n; }
 function hxQEditor() {
   var q = HX.q, sp = q.spec, TY = {}; HForms.TYPES.forEach(function (t) { TY[t[0]] = t[1]; });
@@ -10596,7 +10596,7 @@ function hxQEditor() {
       return '<li class="hxqq' + (x.hide ? ' off' : '') + '"><span>' + esc(x.label) + ' <small class="hxqt">' + tag + '</small></span>' + btn + '</li>';
     }).join('') + '</ul></details>';
   }).join('');
-  return '<div class="ucard hxq"><h3>أسئلة الاستبيان الذي سيصل العميل</h3><p class="small">هذه الأسئلة يراها العميل أول ما يفتح «زنها». احذف ما لا تحتاجه أو أضف سؤالاً، ثم اعتمد وولّد الرابط. التعديل لهذه الدعوة فقط ولا يغيّر «استبيان زنها» في الإعدادات. أسئلة السلامة 🔒 ثابتة.</p>'
+  return '<div class="ucard hxq"><h3>أسئلة الاستبيان الذي سيصل العميل</h3><p class="small">هذه الأسئلة يراها العميل أول ما يفتح «زنها». احذف ما لا تحتاجه أو أضف سؤالاً، ثم اعتمد وولّد الرابط. التعديل لهذه الدعوة فقط ولا يغيّر «استبيان زنها» في الإعدادات. البيانات الأساسية 🔒 ثابتة لأن الحسابات تعتمد عليها.</p>'
     + '<div class="row"><div><label for="hxq_pv">نظام الخطة</label><select id="hxq_pv" data-hxq="pv">' + HXQ_PV.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === q.pv ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div></div>'
     + secs
     + '<div class="hxqadd"><b>أضف سؤالاً</b><div class="row"><div><label for="hxq_l">نص السؤال</label><input id="hxq_l" maxlength="160" placeholder="مثال: ما الوجبة التي يصعب عليك الالتزام بها؟"></div><div><label for="hxq_t">نوع الإجابة</label><select id="hxq_t">' + HForms.TYPES.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + '</option>'; }).join('') + '</select></div><div><label for="hxq_o">الخيارات (للاختيار فقط، افصل بفاصلة)</label><input id="hxq_o" maxlength="400" placeholder="نعم، لا، أحياناً"></div></div><button class="sec" data-a="hxQAdd">＋ أضف السؤال</button></div>'
@@ -10754,7 +10754,7 @@ function hxRe() { var keep = [].map.call(document.querySelectorAll('#hxMsg,[data
 // ---------- الإجراءات
 function hxErr(e) { HX.err = e.message; toast('⚠ ' + e.message); main(); }
 Object.assign(A, {
-  hxQDel: function (v) { var p = String(v || '').split(','), s = HX.q && HX.q.spec.steps[+p[0]], x = s && s.q[+p[1]]; if (!x || hxQFixed(x)) return; if (s.custom && s.id === 'inv_x') s.q.splice(+p[1], 1); else if (x.hide) delete x.hide; else x.hide = 1; main(); },
+  hxQDel: function (v) { var p = String(v || '').split(','), s = HX.q && HX.q.spec.steps[+p[0]], x = s && s.q[+p[1]]; if (!x || hxQFixed(x)) return; if (s.custom && s.id === 'inv_x') s.q.splice(+p[1], 1); else if (x.hide) delete x.hide; else { if (HXQ_KEEP.indexOf(x.id) >= 0 && !confirm('هذا سؤال سلامة (' + x.label + '). حذفه يعني ألا يصلك من العميل، فاسأله عنه بنفسك قبل الخطة. أحذفه من هذه الدعوة؟')) return; x.hide = 1; } main(); },
   hxQAdd: function () {
     var l = (($('#hxq_l') || {}).value || '').trim(), t = ($('#hxq_t') || {}).value || 'text', o = (($('#hxq_o') || {}).value || '').split(/[،,\n]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 20);
     if (!l) { toast('اكتب نص السؤال'); var i = $('#hxq_l'); if (i) i.focus(); return; }

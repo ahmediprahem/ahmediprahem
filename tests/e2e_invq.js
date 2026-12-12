@@ -35,14 +35,19 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const c0 = await cnt(); assert(c0 > 10, 'عدد الأسئلة ' + c0);
   ok('«أعد المحاولة» يربط الجهاز تلقائياً ثم يعرض أسئلة الاستبيان (' + c0 + ' سؤالاً) قبل أي رابط');
   // ٣ أسئلة السلامة ثابتة، والحذف والإرجاع
-  const locks = await d.locator('.hxq .hxqlock').count(); assert(locks >= 6, 'أقفال ' + locks);
-  assert(await d.evaluate(() => { const s = DPApp.HXA.st().q.spec; return s.steps.every((st, si) => st.q.every((q, qi) => !(['safe', 'cond', 'allg', 'meds'].includes(q.id) || q.lock) || !document.querySelector('.hxq [data-a="hxQDel"][data-v="' + si + ',' + qi + '"]'))); }));
+  const locks = await d.locator('.hxq .hxqlock').count(); assert(locks === 6, 'أقفال ' + locks);
+  assert(await d.evaluate(() => { const s = DPApp.HXA.st().q.spec; return s.steps.every((st, si) => st.q.every((q, qi) => !q.lock || !document.querySelector('.hxq [data-a="hxQDel"][data-v="' + si + ',' + qi + '"]'))); }));
   const wv = await d.evaluate(() => { const s = DPApp.HXA.st().q.spec; for (let i = 0; i < s.steps.length; i++) { const j = s.steps[i].q.findIndex((q) => q.id === 'x_water'); if (j >= 0) return i + ',' + j; } });
   await d.evaluate((v) => { document.querySelector('.hxq [data-a="hxQDel"][data-v="' + v + '"]').closest('details').open = true; }, wv);
   await d.click('.hxq [data-a="hxQDel"][data-v="' + wv + '"]'); assert.strictEqual(await cnt(), c0 - 1);
   assert(await d.$('.hxq .hxqq.off [data-v="' + wv + '"]')); await d.click('.hxq [data-a="hxQDel"][data-v="' + wv + '"]'); assert.strictEqual(await cnt(), c0);
   await d.click('.hxq [data-a="hxQDel"][data-v="' + wv + '"]');
-  ok('أسئلة السلامة والأساسية 🔒 بلا زر حذف (' + locks + ')، و«✕ حذف» يشطب السؤال وينقص العدد و«↺ إرجاع» يعيده');
+  const sv = await d.evaluate(() => { const s = DPApp.HXA.st().q.spec; for (let i = 0; i < s.steps.length; i++) { const j = s.steps[i].q.findIndex((q) => q.id === 'allg'); if (j >= 0) return i + ',' + j; } });
+  let asked = ''; d.removeAllListeners('dialog'); d.once('dialog', (x) => { asked = x.message(); x.dismiss(); }); await d.evaluate((v) => document.querySelector('.hxq [data-a="hxQDel"][data-v="' + v + '"]').click(), sv); await d.waitForTimeout(150);
+  assert(/سؤال سلامة/.test(asked)); assert.strictEqual(await cnt(), c0 - 1, 'الرفض لا يحذف');
+  d.once('dialog', (x) => x.accept()); await d.evaluate((v) => document.querySelector('.hxq [data-a="hxQDel"][data-v="' + v + '"]').click(), sv); await d.waitForFunction((n) => +document.querySelector('.hxq [data-a="hxQOk"] .num').textContent === n, c0 - 2);
+  await d.evaluate((v) => document.querySelector('.hxq [data-a="hxQDel"][data-v="' + v + '"]').click(), sv); assert.strictEqual(await cnt(), c0 - 1); d.on('dialog', (x) => x.accept());
+  ok('أسئلة السلامة تُحذف بعد تأكيد («سؤال سلامة…»، والرفض لا يحذف)، والبيانات الأساسية الست 🔒 بلا زر حذف، و«✕ حذف» يشطب السؤال وينقص العدد و«↺ إرجاع» يعيده');
   // ٤ إضافة سؤال
   await d.click('.hxq [data-a="hxQAdd"]'); await d.waitForSelector('.toast:has-text("اكتب نص السؤال")');
   await d.fill('#hxq_l', 'ما أصعب وجبة عليك؟'); await d.selectOption('#hxq_t', 'one'); await d.fill('#hxq_o', 'الفطور'); await d.click('.hxq [data-a="hxQAdd"]'); await d.waitForSelector('.toast:has-text("خيارين")');
