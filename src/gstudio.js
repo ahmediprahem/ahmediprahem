@@ -1,4 +1,5 @@
-// ================= 2.86 (طلب المالك 2026-12-12): «استوديو الجرامات» — تجريبي، مفتاح لكل جهاز، والمسار الكلاسيكي يبقى الافتراضي
+// ================= 2.86 (طلب المالك 2026-12-12): «استوديو الجرامات»؛ 2.87 (قرار المالك): صار المسار الوحيد لعملاء الجرامات وأُلغي المسار القديم من الواجهة
+// (الخطوات القديمة تبقى في الكود كبديل داخلي فقط: localStorage zp_gs = '0' للاختبارات القديمة، ولا زر لها في الواجهة.)
 // ثلاث خطوات بدل أربع لعملاء نظام الجرامات فقط: ① الاحتياج والفحص ← ② تصميم الأسبوع ← ③ المراجعة والإرسال.
 // لا يتغير أي حساب ولا شكل بيانات: كل الأرقام من Ath (athlete.js)، والخطة تُحفظ في c.plan كما هي، والإرسال إلى «زنها» والتصدير بالأزرار الحالية.
 // - البيانات تأتي من ملف العميل (أو استبيان «زنها») متعبّأة، والمتقدم (نسبة الدهون، الصيغة، ربط التدريب) مطوي بملخص.
@@ -6,8 +7,7 @@
 // - طريقة البناء (توليد سريع / أصنافي المفضلة / من الصفر) والتنويع (اقتصادي / عملي / متنوع / مخصص) بنسخ وجبات اليوم الأول وضبط جراماتها على أهداف كل يوم (Ath.refit).
 // - محرر اليوم بشريط أهداف ثابت، وتراجع لآخر 30 تعديلاً على الخطة، ومراجعة أسبوع بحدود الفحص الحالية (genAthCheck)، ومعاينة «كما يراها العميل».
 var GS = { K: 'zp_gs', U: {}, open: {}, MAX: 30 };
-function gsFlag() { try { return localStorage.getItem(GS.K) === '1'; } catch (e) { return false; } }
-function gsSetFlag(v) { try { if (v) localStorage.setItem(GS.K, '1'); else localStorage.removeItem(GS.K); } catch (e) { } }
+function gsFlag() { try { return localStorage.getItem(GS.K) !== '0'; } catch (e) { return true; } }
 function gsOn(c) { return !!c && c.kind === 'athlete' && gsFlag(); }
 function gsT(c) { try { return Ath.targets(ec(c), AD); } catch (e) { return null; } }
 function gsHas(c) { return !!(c.plan && c.plan.kind === 'athlete' && c.plan.days && c.plan.days.length); }
@@ -32,7 +32,7 @@ function gsBar(c, g) {
   var st = g.gs || 1, ok = gsReady(c), has = gsHas(c), L = [['الاحتياج والفحص', true], ['تصميم الأسبوع', ok], ['المراجعة والإرسال', ok && has]];
   return '<div class="gsbar"><div class="gssteps" role="tablist" aria-label="خطوات استوديو الجرامات">' + L.map(function (x, i) { var n = i + 1, on = n === st, done = n < st || (n === 1 && ok) || (n === 2 && has);
     return '<button role="tab" aria-selected="' + on + '" class="sec gsst' + (on ? ' on' : '') + (done && !on ? ' done' : '') + '" data-a="gsGo" data-v="' + n + '"' + (x[1] ? '' : ' disabled') + '><i>' + (done && !on ? '✓' : n) + '</i>' + x[0] + '</button>'; }).join('')
-    + '</div><span class="gsx"><span class="gsexp">تجريبي</span><button class="link" data-a="gsOff">المسار الكلاسيكي</button></span></div>';
+    + '</div></div>';
 }
 function gsHero(c, T) {
   if (!T || !(+c.weight > 0)) return '<div class="gshero"><b>أكمل الجنس والعمر والوزن والطول لعرض الاحتياج</b></div>';
@@ -127,21 +127,20 @@ function gsReview(c, g) {
     + '<section class="gscard gssend"><h3>الإرسال</h3>' + (c.hx ? '<p><button data-a="hxSendPlan">' + IC('send') + ' أرسل الخطة إلى «زنها»</button>' + (bad ? ' <small>راجع الأيام المعلّمة قبل الإرسال.</small>' : '') + '</p>' : '<p><button class="sec" data-a="hxSendOrInvite">ادعُ العميل إلى «زنها» لإرسال الخطة</button></p>') + genOut(c) + '</section>';
 }
 
+var GS_MAP = { 1: 2, 2: 4, 3: 5 };      // خطوة الاستوديو ← رقم الخطوة القديمة (g.step) اللي بتستعمله أجزاء تانية (الأرشيف، استيراد «زنها»، «عدّل في المسار»)
+function gsFromStep(c, st) { return st >= 5 ? 3 : st === 4 ? (gsHas(c) ? 3 : 2) : 1; }
 function gsTab(c) {
-  var g = genOf(c); if (!g.gs) g.gs = gsHas(c) && gsReady(c) ? 3 : gsReady(c) ? 2 : 1; if (g.gs > 1 && !gsReady(c)) g.gs = 1; if (g.gs > 2 && !gsHas(c)) g.gs = 2;
+  var g = genOf(c); if (g.gsLast !== g.step) { if (g.gs && g.gsLast !== undefined) g.gs = gsFromStep(c, g.step); g.gsLast = g.step; }
+  if (!g.gs) g.gs = gsHas(c) && gsReady(c) ? 3 : gsReady(c) ? 2 : 1; if (g.gs > 1 && !gsReady(c)) g.gs = 1; if (g.gs > 2 && !gsHas(c)) g.gs = 2;
   var sent = c.hx && c.hx.planV ? '<div class="chkb st-ok gensent">📤 أُرسلت الخطة إلى «زنها» (v' + c.hx.planV + '). أي تعديل يتبعت إصداراً جديداً v' + (c.hx.planV + 1) + '.</div>' : '';
   return '<div class="gentab gs gs' + g.gs + '">' + sent + gsBar(c, g) + (g.gs === 1 ? gsNeed : g.gs === 2 ? gsDesign : gsReview)(c, g) + '</div>';
 }
-genTab = (function (f) { return function (c) {
-  if (gsOn(c)) return gsTab(c);
-  var h = f.apply(this, arguments); if (!c || c.kind !== 'athlete') return h;
-  return '<div class="gstry"><span><b>استوديو الجرامات</b> <span class="gsexp">تجريبي</span> نفس الحسابات في ٣ خطوات أقصر: بيانات متعبّية، وتقسيم الوجبات اختياري، وتراجع ومراجعة للأسبوع.</span><button class="sm" data-a="gsOn">جرّبه</button></div>' + h;
-}; })(genTab);
+genTab = (function (f) { return function (c) { return gsOn(c) ? gsTab(c) : f.apply(this, arguments); }; })(genTab);
+genFlowHead = (function (f) { return function (c) { var h = f.apply(this, arguments); if (!gsOn(c)) return h; var g = genOf(c), L = ['الاحتياج والفحص', 'تصميم الأسبوع', 'المراجعة والإرسال'][(g.gs || 1) - 1]; return h.replace(/ • [^•<]*<\/small>/, ' • ' + L + '</small>'); }; })(genFlowHead);
+function gsSetStep(g, n) { g.gs = n; g.step = GS_MAP[n]; g.gsLast = g.step; }
 
 Object.assign(A, {
-  gsOn: function () { gsSetFlag(true); var c = cur(); if (c) { var g = genOf(c); g.gs = 0; } main(); toast('اتفتح «استوديو الجرامات» التجريبي على الجهاز ده'); },
-  gsOff: function () { gsSetFlag(false); main(); toast('رجعت للمسار الكلاسيكي'); },
-  gsGo: function (v) { var c = cur(); if (!c) return; var g = genOf(c), n = +v; if (n > 1 && !gsReady(c)) { toast('أكمل البيانات وعلّم «راجعت البيانات» أولاً'); return; } if (n > 2 && !gsHas(c)) { toast('ولّد الخطة أولاً'); return; } g.gs = n; save(); genVT(main); scrollTo(0, 0); },
+  gsGo: function (v) { var c = cur(); if (!c) return; var g = genOf(c), n = +v; if (n > 1 && !gsReady(c)) { toast('أكمل البيانات وعلّم «راجعت البيانات» أولاً'); return; } if (n > 2 && !gsHas(c)) { toast('ولّد الخطة أولاً'); return; } gsSetStep(g, n); save(); genVT(main); scrollTo(0, 0); },
   gsRev: function (v, el) { var c = cur(); if (!c) return; var g = genOf(c); if (el.checked) { if (!genBodyOk(c)) { el.checked = false; toast('أكمل الاسم والجنس والعمر والوزن والطول أولاً'); return; } g.rev = Date.now(); } else delete g.rev; save(); main(); },
   gsSet: function (v) { var c = cur(); if (!c) return; var q = String(v).split('|'), g = genOf(c); g[q[0]] = q[1]; save(); main(); },
   gsFix: function (v, el) { var c = cur(); if (!c) return; var g = genOf(c), a = g.gsFix || (g.gsFix = []), i = a.indexOf(v); if (el.checked && i < 0) a.push(v); else if (!el.checked && i >= 0) a.splice(i, 1); save(); },
@@ -155,7 +154,7 @@ Object.assign(A, {
     var b = c.plan ? JSON.stringify(c.plan) : null, m = g.gsm || 'auto';
     if (m === 'blank') { var p = Ath.planWeek(ec(c), AD); p.days.forEach(function (d) { d.meals.forEach(function (x) { x.items = []; x.edited = true; }); Ath.dayStats(d); }); p.blank = true; c.plan = p; }
     else { c.plan = Ath.planWeek(ec(c), AD); var n = gsVary(c, gsFixed(c, g)); if (n) c.plan.varied = g.gsv; }
-    c.planSrc = ''; if (b) gsPush(c, b); S.tab = 'gen'; S.page = 0; S.athDay = 0; g.gs = 3; g.gsView = 'ed'; save(); genVT(main); scrollTo(0, 0);
+    c.planSrc = ''; if (b) gsPush(c, b); S.tab = 'gen'; S.page = 0; S.athDay = 0; gsSetStep(g, 3); g.gsView = 'ed'; save(); genVT(main); scrollTo(0, 0);
     toast(m === 'blank' ? 'وجبات فارغة: أضف أصناف كل وجبة ثم «ضبط الجرامات»' : 'اتولّد الأسبوع' + ((g.gsv || 'var') === 'var' ? '' : ' بتنويع «' + { eco: 'اقتصادي', work: 'عملي', cust: 'مخصص' }[g.gsv] + '»'));
   }
 });

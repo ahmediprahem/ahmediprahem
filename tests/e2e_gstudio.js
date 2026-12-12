@@ -1,4 +1,4 @@
-// 2.86 «استوديو الجرامات» التجريبي: مفتاح لكل جهاز، ٣ خطوات بنفس محرك الجرامات، تقسيم الوجبات اختياري، تنويع، تراجع، معاينة العميل، والجوال
+// 2.86–2.87 «استوديو الجرامات» (المسار الوحيد لعملاء الجرامات): ٣ خطوات بنفس محرك الجرامات، تقسيم الوجبات اختياري، تنويع، تراجع، معاينة العميل، والجوال
 const { fileUrl } = require('./_tmp.js');
 const { chromium } = require('playwright'), assert = require('assert'), path = require('path'), login = require('./auth_helper');
 const Ath = require('../src/athlete.js'), AD = require('../src/athlete.json');
@@ -15,9 +15,9 @@ async function client(p, name) {
   p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); p.on('dialog', (d) => d.accept('x'));
   await p.goto(ADMIN); await login(p); await p.evaluate(() => localStorage.removeItem('zp_gs'));
   await client(p, 'استوديو أول');
-  assert.strictEqual(await p.locator('.gsbar').count(), 0); assert.strictEqual(await p.locator('.gstry [data-a="gsOn"]').count(), 1); assert(await p.locator('.gensetup').count() >= 1);
-  ok('المسار الكلاسيكي يبقى الافتراضي، ومعه بطاقة «جرّب استوديو الجرامات» لعملاء الجرامات فقط');
-  await p.click('.gstry [data-a="gsOn"]'); await p.waitForSelector('.gentab.gs.gs1');
+  await p.waitForSelector('.gentab.gs.gs1'); assert.strictEqual(await p.locator('.gensetup, .gstry, [data-a="gsOff"]').count(), 0); assert.strictEqual(await p.locator('.genstep, .gstp-bar').count(), 0);
+  assert(/الاحتياج والفحص/.test(await p.textContent('.genflowh')), 'رأس المسار');
+  ok('الاستوديو هو المسار الوحيد: يفتح مباشرة من «أنشئ الخطة»، بلا المسار القديم ولا زر الرجوع له، والرأس باسم خطوته');
   assert.strictEqual(await p.locator('.gsst').count(), 3); assert(await p.locator('.gsst[data-v="2"]').isDisabled());
   const hero = await p.textContent('.gshero'), cj = await p.evaluate(() => JSON.parse(JSON.stringify(DPApp.S.clients.find((x) => x.code === DPApp.S.cur)))), t0 = Ath.targets(cj, AD), T = { bmr: Math.round(t0.bmr), k: Math.round(t0.days[0].kcal) };
   assert(hero.includes(String(T.bmr)) && hero.includes(String(T.k)), hero); assert.strictEqual(await p.inputValue('[data-f="weight"]'), '80');
@@ -62,13 +62,13 @@ async function client(p, name) {
   assert(await p.locator('.gssend button[data-a="hxSendOrInvite"], .gssend button[data-a="hxSendPlan"]').count() === 1); assert(await p.locator('.gssend').textContent().then((t) => /PDF/.test(t) && /Word/.test(t)));
   ok('«كما يراها العميل» لليوم المختار بالجرامات والمقادير المنزلية بالعربي، والإرسال إلى «زنها» وPDF وWord بالأزرار الحالية');
   if (SHOT) await p.screenshot({ path: SHOT + '_3.png', fullPage: true });
-  await p.click('[data-a="gsOff"]'); await p.waitForSelector('.gstry'); assert.strictEqual(await p.evaluate(() => localStorage.getItem('zp_gs')), null); assert.strictEqual(await p.locator('.gsbar').count(), 0);
-  await p.click('.tabs button[data-g="plan"]').catch(() => { }); ok('«المسار الكلاسيكي» يقفل الاستوديو والخطة تفضل محفوظة');
-  await p.evaluate(() => DPApp.A.new('ex')); await p.waitForSelector('[data-f="name"]'); await p.evaluate(() => localStorage.setItem('zp_gs', '1'));
-  await p.evaluate(() => { DPApp.S.tab = 'gen'; DPApp.A.tab && DPApp.A.tab('gen'); }); assert.strictEqual(await p.locator('.gsbar, .gstry').count(), 0); ok('عملاء نظام الحصص لا يتأثرون بالمفتاح');
+  await p.evaluate(() => DPApp.A.genOpen('2')); await p.waitForSelector('.gentab.gs.gs1'); ok('«عدّل في المسار» من ملف العميل يفتح ① الاحتياج في الاستوديو');
+  await p.evaluate(() => DPApp.A.genOpen('4')); await p.waitForSelector('.gentab.gs.gs3'); ok('أي مدخل قديم يفتح خطوة الخطة (الأرشيف، النسخ) يوصل لـ③ لما تكون فيه خطة');
+  await p.evaluate(() => DPApp.A.new('ex')); await p.waitForSelector('[data-f="name"]'); await p.fill('[data-f="name"]', 'حصص'); await p.selectOption('[data-f="sex"]', 'ذكر').catch(() => { }); await p.fill('[data-f="age"]', '30'); await p.fill('[data-f="weight"]', '70'); await p.fill('[data-f="height"]', '170');
+  await p.evaluate(() => DPApp.A.genOpen('1')); await p.waitForSelector('.gentab'); assert.strictEqual(await p.locator('.gsbar').count(), 0); ok('عملاء نظام الحصص على مسارهم زي ما هو');
   // ---- الجوال
   const m = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: DPR })).newPage(); m.on('pageerror', (e) => errs.push('m:' + e)); m.on('dialog', (d) => d.accept('x'));
-  await m.goto(ADMIN); await login(m); await m.evaluate(() => localStorage.setItem('zp_gs', '1')); await client(m, 'جوال');
+  await m.goto(ADMIN); await login(m); await client(m, 'جوال');
   const sw = () => m.evaluate(() => document.documentElement.scrollWidth); assert(await sw() <= 393, 'عرض ① ' + await sw());
   if (SHOT) await m.screenshot({ path: SHOT + '_m1.png', fullPage: true });
   await m.check('[data-gsrev]'); await m.click('.gsfoot button[data-v="2"]'); assert(await sw() <= 393, 'عرض ②'); await m.click('[data-a="gsBuild"]'); await m.waitForSelector('.gentab.gs.gs3'); assert(await sw() <= 393, 'عرض ③ ' + await sw());
