@@ -5,8 +5,10 @@
   const pages = ['/', '/about/', '/dietitian-software/'];
   const key = 'zenha_marketing_v2';
   const hosts = ['https://www.zenhapro.com', 'https://zenhapro.com'];
+  const sections = new Set(['#top','#pro','#client','#features','#studio','#ai','#nc','#safe',
+    '#app','#arabic','#clinic','#compare','#file','#local','#plan','#pricing','#privacy','#zenha']);
   const clean = () => hosts.includes(location.origin) && pages.includes(location.pathname)
-    && !location.search && (!location.hash || /^#[a-z-]{1,32}$/.test(location.hash))
+    && !location.search && (!location.hash || sections.has(location.hash))
     && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1';
   const footer = document.querySelector('footer');
   if (!footer || !hosts.includes(location.origin) || !pages.includes(location.pathname)) return;
@@ -17,12 +19,15 @@
   function consent() {
     try { return localStorage.getItem(key) === 'yes'; } catch (_) { return false; }
   }
+  let stopped = false;
   function stop() {
+    if (stopped) return;
+    stopped = true;
     window['ga-disable-G-WQRNY3KQ5S'] = true;
     if (window.__zenhaMarketingAnalytics) location.reload();
   }
   function start() {
-    if (!approved || !clean() || !consent() || location.hash || window.__zenhaMarketingAnalytics) return;
+    if (stopped || !approved || !clean() || !consent() || location.hash || window.__zenhaMarketingAnalytics) return;
     window.__zenhaMarketingAnalytics = true;
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({'gtm.start': Date.now(), event:'gtm.js'});
@@ -51,7 +56,7 @@
   window.addEventListener('pageshow', sync);
   window.addEventListener('hashchange', sync);
   document.addEventListener('click', function (e) {
-    if (!window.__zenhaMarketingAnalytics || !clean() || !consent()) return;
+    if (stopped || !approved || !window.__zenhaMarketingAnalytics || !clean() || !consent()) return;
     const link = e.target.closest && e.target.closest('a[href]');
     if (!link || link.closest('form')) return;
     const intent = link.dataset.intent;

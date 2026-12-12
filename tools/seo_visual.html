@@ -89,6 +89,13 @@ async function show(path=el('page').value,hash=''){
     const r=item.getBoundingClientRect();
     if(r.width && (r.left < -2 || r.right>d.documentElement.clientWidth+2)){issues.push('عنوان أو زر خارج العرض');break}
   }
+  if(path==='/'){
+    const photo=d.querySelector('.hero .photo>img')?.getBoundingClientRect();
+    const badge=d.querySelector('.hero-message')?.getBoundingClientRect();
+    // The portrait occupies the right side of this specific hero image.
+    if(!photo || !badge || badge.right > photo.left + .56*photo.width)
+      issues.push('بطاقة الرسالة تتداخل مع منطقة الوجه');
+  }
   if(busy && path==='/'){
     for(const item of d.querySelectorAll('#acc .item')){
       item.querySelector('button').click();await delay(320);
