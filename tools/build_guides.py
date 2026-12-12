@@ -27,7 +27,10 @@ TEMPLATE = TEMPLATE.replace('لا تبدأ مكملاً أو توقف دواءً
 def render(a, style, header, ld, crumb_html, related_html):
     faq_html = ''.join('<details><summary>%s</summary><p>%s</p></details>' % (B.esc(q), x) for q, x in a['faq'])
     refs = ''.join('<li>%s</li>' % r for r in a['refs'])
-    return TEMPLATE.format(
+    template = TEMPLATE
+    if a['slug'] == 'dietitian-software':
+        template = template.replace('</body>', '<script src="/marketing-analytics.js" defer></script>\n</body>')
+    return template.format(
         title=B.esc(a['title']), desc=B.esc(a['description']), url=a['url'], og='og.jpg', ogt=B.esc(a['h1']),
         ld=json.dumps(ld, ensure_ascii=False), style=style, header=header, h1=a['h1_html'], lead=a['lead'],
         meta='آخر تحديث: %s · إعداد: فريق زنها Pro · مراجعة: %s، أخصائي تغذية' % (a['modified_ar'], S.REVIEWER),
