@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin"><!-- 2.84 يوتيوب محتاج مصدر الصفحة (خطأ 153)؛ الدومين بس من غير المسار -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>تبويب المحاضرة — زنها</title>
 <style>
@@ -62,7 +63,7 @@ ol.steps{margin:6px 0 10px;padding-inline-start:20px}ol.steps li{margin:6px 0}
   // ---------- يوتيوب (نفس الغرفة) + المزامنة: كل ٠٫٥ ثانية من تبويب الاجتماع
   var tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
   window.onYouTubeIframeAPIReady = function () {
-    Y = new YT.Player('yt', { host: 'https://www.youtube-nocookie.com', videoId: P.yt, playerVars: { playsinline: 1, rel: 0, modestbranding: 1, start: Math.floor(P.t || 0) },
+    Y = new YT.Player('yt', { host: 'https://www.youtube-nocookie.com', videoId: P.yt, playerVars: { playsinline: 1, rel: 0, modestbranding: 1, start: Math.floor(P.t || 0), origin: location.origin, widget_referrer: location.origin },
       events: { onReady: function () { yReady = true; post({ t: 'hello' }); }, onError: function (e) { stx(e.data === 101 || e.data === 150 ? 'صاحب الفيديو مانع تشغيله خارج يوتيوب.' : 'يوتيوب ماقدرش يشغّل الفيديو.', 'bad'); post({ t: 'yterr', code: e.data }); } } });
   };
   var now = function () { try { return yReady ? +Y.getCurrentTime() || 0 : 0; } catch (e) { return 0; } }, playing = function () { try { return yReady && Y.getPlayerState() === 1; } catch (e) { return false; } };

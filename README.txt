@@ -2356,3 +2356,8 @@
   • الملفات: src/nc_st.js وsrc/nc_gloss.js وsrc/nc_st.css (جديدة)، src/nc_tr.js، src/lim282.js (عدّاد الذكاء مابيعدّش التفريغ والملخص)، worker/site/static/nc/player.html (جديد)، worker/relay/index.mjs، build_web.py.
   • الاختبار: tests/nc-video/st.js (43)، tests/test_ai_st.js (4)، وفضلوا ناجحين: tr.js (36)، sync.js، test_relay (16)، test_ai_nctr، test_ai_nc، e2e_lim282، وكل test_ai_*. yt.js فيه فحص واحد فاشل قبل التغيير كمان (يوتيوب في البيئة دي بيرجّع «ممنوع التضمين» بدل ما يتأخر).
   • النشر (بإذن المالك 2026-12-12): المحطة hissati 1.71 (health: reg:true)، وhessanu (النسخة 44ac2395) على login.zenhapro.com — /nc/player بيرد 200، وadmin.html مش منشور (404).
+
+2.84 — تصليح: فيديو يوتيوب في «نيوترشن كوفي» كان بيظهر «خطأ في إعدادات مشغّل الفيديو — الخطأ 153» (لقطة المالك من الآيفون)
+  • السبب: الموقع كله بيبعت Referrer-Policy: no-referrer، ويوتيوب بقى بيرفض التضمين لو مفيش مصدر للصفحة.
+  • التصليح: إطار يوتيوب بس (في الغرفة وفي تبويب المحاضرة /nc/player) بيبعت الدومين من غير المسار (strict-origin-when-cross-origin). سياسة باقي الموقع زي ما هي.
+  • الملفات: src/nc_video.js (nvYtFrame)، worker/site/static/nc/player.html. الاختبار: tests/nc-video/ytref.js (يوتيوب الحقيقي: الإطار بيبعت الدومين بس والفيديو جاهز)، وفضلوا ناجحين tr.js (36) وst.js (43) وsync.js (23).

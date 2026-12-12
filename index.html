@@ -24539,11 +24539,18 @@ function nvYtLoad(ok, bad) {
   var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true; s.onerror = function () { done(0); }; document.head.appendChild(s);
   setTimeout(function () { if (!(window.YT && YT.Player) && NV_YTQ.length) done(0); }, 15000);
 }
+// 2.84 يوتيوب بقى بيرفض التضمين من غير مصدر الصفحة (خطأ 153)، والموقع كله no-referrer ⇐ الإطار ده بس بيبعت الأصل (الدومين) من غير المسار
+function nvYtFrame(host, id, pv) {
+  var q = ['enablejsapi=1', 'origin=' + encodeURIComponent(location.origin), 'widget_referrer=' + encodeURIComponent(location.origin)], k;
+  for (k in pv) if (pv.hasOwnProperty(k)) q.push(k + '=' + encodeURIComponent(pv[k]));
+  var f = document.createElement('iframe'); f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin'); f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture'); f.setAttribute('title', 'YouTube');
+  f.style.cssText = 'width:100%;height:100%;border:0'; f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?' + q.join('&'); host.parentNode.replaceChild(f, host); return f;
+}
 function nvYt(el, id, ev) {
   var a = { fine: 0, ready: 0, p: null, st: -1, alive: 1 }, host = document.createElement('div'); el.appendChild(host);
   nvYtLoad(function () {
     if (!a.alive) return;
-    a.p = new YT.Player(host, { host: 'https://www.youtube-nocookie.com', videoId: id, width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0, controls: 0, disablekb: 1, modestbranding: 1, iv_load_policy: 3, fs: 0, origin: location.origin },
+    a.p = new YT.Player(nvYtFrame(host, id, { playsinline: 1, rel: 0, controls: 0, disablekb: 1, modestbranding: 1, iv_load_policy: 3, fs: 0 }), {
       events: { onReady: function () { a.ready = 1; ev.ready(); }, onStateChange: function (e) { a.st = e.data; ev.state(e.data === 1 ? 'play' : e.data === 2 ? 'pause' : e.data === 0 ? 'end' : ''); }, onError: function (e) { ev.err(e.data === 101 || e.data === 150 ? 'embed' : e.data === 100 ? 'gone' : 'bad'); } } });
   }, function () { if (a.alive) ev.err('load'); });
   a.play = function () { if (a.ready) a.p.playVideo(); };

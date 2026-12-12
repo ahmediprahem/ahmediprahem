@@ -9,7 +9,7 @@ test -s "$ROOT/worker/site/public/nc/app.js" || { echo "شغّل python3 build_w
 mkdir -p "$D/public" "$D/vids"
 cp "$ROOT/worker/site/index.mjs" "$ROOT/worker/site/nc_do.mjs" "$ROOT/worker/site/bill_site.mjs" "$D/"
 cp -r "$ROOT/worker/site/public/." "$D/public/"
-cp "$ROOT"/tests/nc-video/{cookie.js,sync.js,yt.js,upl.js,tr.js,st.js} "$D/"
+cp "$ROOT"/tests/nc-video/{cookie.js,sync.js,yt.js,upl.js,tr.js,st.js,ytref.js} "$D/"
 # الإعدادات: نسخة من المعاينة + وضع التجربة (ملفات /nc/test مسموحة، ومهلة الحذف ٥ ثواني، والكنس لأي ملف أقدم من ٢٠ ثانية)
 sed -e 's/^\[vars\]$/[vars]\nNC_DEV = "1"\nNC_VID_IDLE_MS = "5000"\nNC_VID_KEEP_MS = "20000"/' "$ROOT/worker/site/wrangler.preview.toml" > "$D/wrangler.toml"
 # مفتاح جلسة للتجربة بس (cookie.js بيوقّع بيه). مفيش مفاتيح صوت: الاختبارات بتعمل route لـ /av.
