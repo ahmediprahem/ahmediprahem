@@ -188,6 +188,18 @@ body:not(.gating) main{padding-bottom:92px}
 .hxtop h2{margin:0}
 .hxreq.wait,.hxinv.exp{opacity:.75}
 .hxinv.made{border-color:var(--g);box-shadow:0 0 0 2px rgba(58,127,83,.18)}
+/* 2.88 أسئلة الدعوة */
+.hxq .hxqs{border:1px solid var(--line,#e2e6ef);border-radius:10px;margin:8px 0;background:var(--card,#fff)}
+.hxq .hxqs summary{cursor:pointer;padding:10px 12px;display:flex;gap:8px;align-items:center;min-height:44px}
+.hxq .hxqs ul{list-style:none;margin:0;padding:0 8px 8px}
+.hxq .hxqq{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 4px;border-top:1px solid var(--line,#eef0f5);min-height:44px}
+.hxq .hxqq>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.hxq .hxqq.off>span{opacity:.5;text-decoration:line-through}
+.hxq .hxqt{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:rgba(15,159,115,.1);color:#0b7d59;margin-inline-start:4px}
+.hxq .hxqlock{min-width:44px;text-align:center}
+.hxq .hxqq button{min-height:40px;flex:none}
+.hxq .hxqadd{border:1px dashed var(--line,#cfd5e2);border-radius:10px;padding:10px 12px;margin:10px 0}
+.hxqok{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .hxrh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .hxrh small{display:block;color:#667}
 .hxkv{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:6px 0 10px;font-size:14px}
@@ -10309,16 +10321,16 @@ function hxRegister(relay, regKey, name, lic) {
 }
 // ---------- قوائم النظام التي يختار منها العميل (تُرفق بالدعوة؛ بيانات عامة لا بيانات شخصية)
 function hxForm(sys) { return HForms.normalize(((eff().forms || {})[sys]), sys); }   // الاستبيان المعتمد (إعدادات «الاستبيانات»)
-function hxCat(sys, path) {
+function hxCat(sys, path, form) {      // 2.88 form: استبيان معدّل لهذه الدعوة فقط (من «أسئلة الدعوة»)
   var b = BR();
   if (sys === 'g') {                                                 // نظام الجرامات: أغذيته وفئاتها، والمراحل وأنواع الأيام
     var AD = window.ATHLETE, fc = [], fi = {}; AD.foods.forEach(function (f) { if (fi[f.g] === undefined) { fi[f.g] = fc.length; fc.push(f.g); } });
-    return { v: 1, sys: 'g', dname: HX.st.name, clinic: b.clinic || '', days: D.days, form: hxForm('g'), fcats: fc, foods: AD.foods.filter(function (f) { return !f.hidden; }).map(function (f) { return [f.n, fi[f.g]]; }),
+    return { v: 1, sys: 'g', dname: HX.st.name, clinic: b.clinic || '', days: D.days, form: form ? HForms.normalize(form, 'g') : hxForm('g'), fcats: fc, foods: AD.foods.filter(function (f) { return !f.hidden; }).map(function (f) { return [f.n, fi[f.g]]; }),
       phases: AD.phases.map(function (x) { return x.n; }), dayTypes: AD.dayTypes.map(function (x) { return x.n; }), conditions: D.conditions.slice(), allergens: D.allergens.map(function (a) { return a.label; }) };
   }
   var tl = path === 'tailor';
   return {
-    v: 1, sys: 'ex', path: tl ? 'tailor' : 'custom', form: HForms.exSpec((eff().forms || {}).ex), dname: HX.st.name, clinic: b.clinic || '', groups: D.groups, days: D.days,      // 1.04: الاستبيان الموحّد للجميع (+ أسئلة الأخصائي المضافة)
+    v: 1, sys: 'ex', path: tl ? 'tailor' : 'custom', form: HForms.exSpec(form || (eff().forms || {}).ex), dname: HX.st.name, clinic: b.clinic || '', groups: D.groups, days: D.days,      // 1.04: الاستبيان الموحّد للجميع (+ أسئلة الأخصائي المضافة)
     bank: D.bank.filter(function (x) { return x.on; }).map(function (x) { return [x.n, x.m, ((x.ing || [])[0] || {}).n || '']; }),
     foods: D.foods.filter(function (f) { return f.on !== 0; }).map(function (f) { var m = E.fmeta(f); return [f.n, f.g, (f.m || []).join(''), m.r, m.cz, m.x ? 1 : 0, f.dn || '']; }),      // التفصيل: وجبات الصنف ودوره ومطبخه لاختيار أكلات كل وجبة
     conditions: D.conditions.slice(), allergens: D.allergens.map(function (a) { return a.label; }),      // كل الحالات (قواعدها الجديدة تعمل مع v2)
@@ -10339,8 +10351,8 @@ function hxCredMake(h, inv, un, pw) {                              // اسم م�
 }
 // 1.16: pre = ما يعرفه الأخصائي عن العميل (الجنس، العمر، الطول، الوزن) يُعبّأ مسبقاً، مشفّراً بمفتاح مشتق من رمز الدعوة فلا تقرؤه المحطة (قرار المالك)
 function hxPre(c) { if (!c) return null; var o = {}; if (c.sex) o.sex = c.sex; ['age', 'height', 'weight'].forEach(function (k) { if (+c[k] > 0) o[k] = +c[k]; }); return Object.keys(o).length ? o : null; }
-function hxInvite(label, phone, days, sys, path, pre) {
-  var tok = HXC0.token(), exp = Math.floor(Date.now() / 1000) + days * 86400, h, cat = hxCat(sys, path);
+function hxInvite(label, phone, days, sys, path, pre, form) {
+  var tok = HXC0.token(), exp = Math.floor(Date.now() / 1000) + days * 86400, h, cat = hxCat(sys, path, form);
   return Promise.all([HXC0.tokenHash(tok), HXC0.fpOf(HX.st.ident.encPub)]).then(function (r) {
     h = r[0]; HX.st.inv[h] = { tok: tok, fp: r[1], label: label, phone: phone, exp: exp, at: Date.now(), sys: sys === 'g' ? 'g' : 'ex', path: sys === 'g' ? 'g' : path === 'tailor' ? 'tailor' : 'custom' };      // المسار: tailor تفصيل (v2 وخطة تلقائية) • g جرامات • custom يحدده الأخصائي
     return (pre ? HXC0.sha256('pre.' + tok).then(function (k) { return HXC0.gSeal(HXC0.b64u(k), pre); }).then(function (b) { cat.pre = b; }) : Promise.resolve()).then(function () { return hxFetch('POST', '/v1/invites', { h: h, label: label, exp: exp, cat: cat }, true); });
@@ -10565,12 +10577,42 @@ function hxSetPage() {
       : '<div class="ucard"><div class="row"><div><label>عنوان المحطة (Cloudflare Worker)</label><input id="hx_relay" dir="ltr" placeholder="https://hissati.example.workers.dev" value="' + esc(relay) + '"></div><div><label>مفتاح التسجيل (REG_KEY)</label><input id="hx_key" dir="ltr" type="password" autocomplete="off" value="' + esc(d.regKey || '') + '"></div><div><label>اسمك كما يراه العميل</label><input id="hx_name" value="' + esc(st.name || BR().specialist || firstName() || '') + '"></div></div>'
       + '<p><button data-a="hxReg">ربط هذا الجهاز بالمحطة</button></p>' + (HX.err ? '<div class="warn">' + esc(HX.err) + '</div>' : '') + '<p class="small">لا محطة بعد؟ اتبع «worker/relay/DEPLOY_AR.md» (حساب Cloudflare مجاني، 10 دقائق) ثم الصق العنوان والمفتاح هنا.' + (admin ? ' عند الربط يُحفظ العنوان والمفتاح في إعداداتك ويصلان المستخدمين مع «تصدير نسخة المستخدمين» التالي فيربطون أجهزتهم بضغطة.' : '') + '</p></div>');
 }
+// ---------- 2.88 أسئلة الدعوة: يرى الأخصائي الاستبيان الذي سيصل العميل أول ما يفتح «زنها»، فيحذف ويُرجع ويضيف لهذه الدعوة وحدها، ثم يعتمد ويولّد الرابط.
+// الصيغة نفسها التي يرسلها «استبيان زنها» (إخفاء hide وأسئلة مخصّصة في قسم custom) فتفهمها نسخ «زنها» الحالية والقديمة بلا تغيير في المحطة.
+var HXQ_KEEP = ['safe', 'cond', 'allg', 'meds'];      // أسئلة السلامة والصحة لا تُحذف من دعوة واحدة (تُدار من «استبيان زنها» فقط)
+var HXQ_PV = [['tailor', 'مسار التفصيل (حصص، خطة تلقائية)'], ['ex', 'نظام الحصص: استبيانك وخطتك بيدك'], ['g', 'نظام الجرامات (الرياضيون)']];
+function hxCanAuto() { var r = String(hxDef().relay || '').trim().replace(/\/+$/, ''); return HX.loaded === true && hxUrlOk(r); }
+function hxQStart(pv) { pv = pv === 'g' || pv === 'ex' ? pv : 'tailor'; HX.q = { pv: pv, ok: 0, spec: JSON.parse(JSON.stringify(pv === 'g' ? hxForm('g') : HForms.exSpec((eff().forms || {}).ex))) }; }
+function hxQFixed(q) { return !!q.lock || HXQ_KEEP.indexOf(q.id) >= 0; }
+function hxQCount(sp) { var n = 0; (sp.steps || []).forEach(function (s) { if (!s.hide) s.q.forEach(function (q) { if (!q.hide) n++; }); }); return n; }
+function hxQEditor() {
+  var q = HX.q, sp = q.spec, TY = {}; HForms.TYPES.forEach(function (t) { TY[t[0]] = t[1]; });
+  var secs = sp.steps.map(function (s, si) {
+    if (s.hide || !s.q.length) return '';
+    var on = s.q.filter(function (x) { return !x.hide; }).length;
+    return '<details class="hxqs" data-hxqs="' + si + '"' + ((q.open || {})[si] != null ? (q.open[si] ? ' open' : '') : si === 0 || s.custom ? ' open' : '') + '><summary><b>' + esc(s.t) + '</b> <small class="num">' + on + ' / ' + s.q.length + '</small></summary><ul>' + s.q.map(function (x, qi) {
+      var fx = hxQFixed(x), tag = x.lock ? 'أساسي' : HXQ_KEEP.indexOf(x.id) >= 0 ? 'سلامة' : x.b ? 'من ملف العميل' : x.ix ? 'الملف المتكامل' : (TY[x.type] || 'سؤال');
+      var btn = fx ? '<span class="hxqlock" title="لا يُحذف من الدعوة">🔒</span>' : '<button class="sec sm" data-a="hxQDel" data-v="' + si + ',' + qi + '" aria-label="' + (x.hide ? 'إرجاع السؤال' : 'حذف السؤال') + '">' + (x.hide ? '↺ إرجاع' : '✕ حذف') + '</button>';
+      return '<li class="hxqq' + (x.hide ? ' off' : '') + '"><span>' + esc(x.label) + ' <small class="hxqt">' + tag + '</small></span>' + btn + '</li>';
+    }).join('') + '</ul></details>';
+  }).join('');
+  return '<div class="ucard hxq"><h3>أسئلة الاستبيان الذي سيصل العميل</h3><p class="small">هذه الأسئلة يراها العميل أول ما يفتح «زنها». احذف ما لا تحتاجه أو أضف سؤالاً، ثم اعتمد وولّد الرابط. التعديل لهذه الدعوة فقط ولا يغيّر «استبيان زنها» في الإعدادات. أسئلة السلامة 🔒 ثابتة.</p>'
+    + '<div class="row"><div><label for="hxq_pv">نظام الخطة</label><select id="hxq_pv" data-hxq="pv">' + HXQ_PV.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === q.pv ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div></div>'
+    + secs
+    + '<div class="hxqadd"><b>أضف سؤالاً</b><div class="row"><div><label for="hxq_l">نص السؤال</label><input id="hxq_l" maxlength="160" placeholder="مثال: ما الوجبة التي يصعب عليك الالتزام بها؟"></div><div><label for="hxq_t">نوع الإجابة</label><select id="hxq_t">' + HForms.TYPES.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + '</option>'; }).join('') + '</select></div><div><label for="hxq_o">الخيارات (للاختيار فقط، افصل بفاصلة)</label><input id="hxq_o" maxlength="400" placeholder="نعم، لا، أحياناً"></div></div><button class="sec" data-a="hxQAdd">＋ أضف السؤال</button></div>'
+    + '<p class="two"><button data-a="hxQOk">اعتمد الأسئلة (<span class="num">' + hxQCount(sp) + '</span> سؤالاً)</button><button class="sec" data-a="hxQCancel">إلغاء</button></p></div>';
+}
+function hxQSum() { var q = HX.q; return '<div class="ok hxqok">✓ الأسئلة معتمدة: <b class="num">' + hxQCount(q.spec) + '</b> سؤالاً • ' + esc((HXQ_PV.filter(function (o) { return o[0] === q.pv; })[0] || [])[1] || '') + ' <button class="sec sm" data-a="hxQEdit">✎ تعديل الأسئلة</button></div>'; }
+// 2.88 مكان الدعوة في «＋ عميل جديد»: محرر الأسئلة أولاً، ثم بيانات الدعوة وزر «توليد الرابط»
+function hxQFlow() { if (!HX.form) return ''; if (HX.q && !HX.q.ok) return hxQEditor(); return (HX.q ? hxQSum() : '') + hxInvForm(); }
+document.addEventListener('toggle', function (e) { var t = e.target, k = t && t.getAttribute && t.getAttribute('data-hxqs'); if (k != null && HX.q) { HX.q.open = HX.q.open || {}; HX.q.open[k] = t.open ? 1 : 0; } }, true);      // القسم المفتوح يبقى مفتوحاً بعد الحذف أو الإضافة
+document.addEventListener('change', function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute('data-hxq') === 'pv' && HX.q) { var l = HX.q.spec.steps.filter(function (s) { return s.custom && s.id === 'inv_x'; })[0]; hxQStart(t.value); if (l) HX.q.spec.steps.push(l); main(); } });
 function hxInvForm(pre) {
   // 0.60: تُملأ مسبقاً من ملف العميل حين تُفتح من تبويب «زنها» أو «تصدير وإرسال»
-  pre = pre || HX.pre || {};
-  return '<div class="ucard hxform"><h3>دعوة عميل إلى «زنها»</h3><div class="row"><div><label>اسم العميل</label><input id="hxi_l" maxlength="80" placeholder="مثال: سارة أحمد" value="' + esc(pre.l || '') + '"></div><div><label>جوال العميل (للواتساب)</label><input id="hxi_p" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="' + esc(pre.p || '') + '"></div><div><label>نظام الخطة</label><select id="hxi_s" title="مسار العميل"><option value="tailor">مسار التفصيل: يعبّئ العميل بياناته فتتولد الخطة تلقائياً</option><option value="g">مسار الجرامات (الرياضيون)</option><option value="ex"' + (HX.cform ? ' selected' : '') + '>حدّد بنفسك: استبيانك وخطتك بيدك</option></select></div><div><label>صلاحية الرابط</label><select id="hxi_d">' + HX_DAYS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === 7 ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div></div>'
+  pre = pre || HX.pre || {}; var qv = HX.q && HX.q.ok ? HX.q.pv : '';
+  return '<div class="ucard hxform"><h3>دعوة عميل إلى «زنها»</h3><div class="row"><div><label>اسم العميل</label><input id="hxi_l" maxlength="80" placeholder="مثال: سارة أحمد" value="' + esc(pre.l || '') + '"></div><div><label>جوال العميل (للواتساب)</label><input id="hxi_p" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="' + esc(pre.p || '') + '"></div><div><label>نظام الخطة</label><select id="hxi_s" title="مسار العميل"' + (qv ? ' disabled' : '') + '><option value="tailor">مسار التفصيل: يعبّئ العميل بياناته فتتولد الخطة تلقائياً</option><option value="g"' + (qv === 'g' ? ' selected' : '') + '>مسار الجرامات (الرياضيون)</option><option value="ex"' + (qv === 'ex' || (!qv && HX.cform) ? ' selected' : '') + '>حدّد بنفسك: استبيانك وخطتك بيدك</option></select>' + (qv ? '<small class="small">يتغيّر من «✎ تعديل الأسئلة»</small>' : '') + '</div><div><label>صلاحية الرابط</label><select id="hxi_d">' + HX_DAYS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === 7 ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div></div>'
     + '<div class="row"><div><label>ربط بعميل موجود</label><select id="hxi_c"><option value="">عميل جديد (يُنشأ عند اعتماد طلبه)</option>' + S.clients.filter(function (q) { return !q.hx; }).map(function (q) { return '<option value="' + esc(q.code) + '"' + (pre.cl === q.code ? ' selected' : '') + '>' + esc(q.name || q.code) + ' (' + esc(q.code) + ')</option>'; }).join('') + '</select></div><div><label>طريقة دخول العميل</label><select id="hxi_m"><option value="link">رابط على واتساب</option><option value="cred"' + (pre.m === 'cred' ? ' selected' : '') + '>اسم مستخدم وكلمة سر (بدل الرابط)</option></select></div><div><label>اسم المستخدم (اختياري)</label><input id="hxi_u" dir="ltr" autocomplete="off" maxlength="30" placeholder="يُولَّد تلقائياً إن تُرك فارغاً" value="' + esc(pre.u || '') + '"></div><div><label>كلمة السر (اختياري)</label><input id="hxi_pw" dir="ltr" autocomplete="off" maxlength="40" placeholder="تُولَّد قوية تلقائياً (موصى به)"></div></div><p class="small">باسم مستخدم وكلمة سر يدخل العميل «زنها» مباشرة دون رابط. كلمة السر تُغلِّف الدعوة على جهازك ولا تراها المحطة، ويُنصح بتركها تُولَّد تلقائياً.</p>'
-    + '<p class="two"><button data-a="hxInvMake">إنشاء الرابط</button><button class="sec" data-a="hxInvForm">إلغاء</button></p></div>';
+    + '<p class="two"><button data-a="hxInvMake">' + (qv ? 'توليد الرابط' : 'إنشاء الرابط') + '</button><button class="sec" data-a="hxInvForm">إلغاء</button></p></div>';
 }
 function hxInvCard(h, v) {
   var exp = v.exp * 1000 < Date.now();
@@ -10712,6 +10754,18 @@ function hxRe() { var keep = [].map.call(document.querySelectorAll('#hxMsg,[data
 // ---------- الإجراءات
 function hxErr(e) { HX.err = e.message; toast('⚠ ' + e.message); main(); }
 Object.assign(A, {
+  hxQDel: function (v) { var p = String(v || '').split(','), s = HX.q && HX.q.spec.steps[+p[0]], x = s && s.q[+p[1]]; if (!x || hxQFixed(x)) return; if (s.custom && s.id === 'inv_x') s.q.splice(+p[1], 1); else if (x.hide) delete x.hide; else x.hide = 1; main(); },
+  hxQAdd: function () {
+    var l = (($('#hxq_l') || {}).value || '').trim(), t = ($('#hxq_t') || {}).value || 'text', o = (($('#hxq_o') || {}).value || '').split(/[،,\n]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 20);
+    if (!l) { toast('اكتب نص السؤال'); var i = $('#hxq_l'); if (i) i.focus(); return; }
+    if ((t === 'one' || t === 'many') && o.length < 2) { toast('اكتب خيارين على الأقل، وافصل بينهما بفاصلة'); return; }
+    var sp = HX.q.spec, s = sp.steps.filter(function (x) { return x.id === 'inv_x'; })[0]; if (!s) { s = { id: 'inv_x', t: 'أسئلة إضافية من أخصائيك', custom: 1, q: [] }; sp.steps.push(s); }
+    if (s.q.length >= 15) { toast('يكفي 15 سؤالاً إضافياً في الدعوة الواحدة'); return; }
+    var q = { id: HForms.uid('q_'), type: t, label: l.slice(0, 160), req: 0 }; if (t === 'one' || t === 'many') q.opts = o; s.q.push(q); main(); toast('✓ أُضيف السؤال');
+  },
+  hxQOk: function () { if (!HX.q) return; HX.q.ok = 1; main(); var i = $('#hxi_l'); if (i) i.focus(); },
+  hxQEdit: function () { if (HX.q) HX.q.ok = 0; main(); },
+  hxQCancel: function () { HX.q = null; HX.form = false; main(); },
   hxv: function () { S.view = 'hx'; S.cur = null; render(); if (hxOn()) hxPoll(); },
   hxOpen: function (v) { return A.pick(v).then(function () { S.tab = 'hx'; main(); }); },   // 0.94: يفتح «المتابعة اليومية» للمرتبط و«ربط زنها» لغيره (cfNorm)؛ الرسائل تُقرأ في «شات زنها»
   hxReg: function () {
@@ -10736,7 +10790,7 @@ Object.assign(A, {
     }).catch(function (e) { toast(e.message || 'تعذّر'); });
   },
   hxCopyTr: function (h) { var v = HX.st.inv[h]; if (!v) return; var u = hxPub() + '/?tr=1#t=' + v.tok + '.' + v.fp; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('نُسخ رابط التجربة السريعة'); }).catch(function () { prompt('انسخ رابط التجربة:', u); }); },      // 1.16 وضع التجربة
-  hxInvForm: function () { HX.form = !HX.form; if (!HX.form) HX.pre = null; HX.made = null; main(); var i = $('#hxi_l'); if (i) i.focus(); },
+  hxInvForm: function () { HX.form = !HX.form; HX.q = null; if (!HX.form) HX.pre = null; HX.made = null; main(); var i = $('#hxi_l'); if (i) i.focus(); },
   hxInvC: function () { var c = cur(); if (!c) return; HX.cform = HX.cform === c.code && !HX.made ? null : c.code; HX.made = null; HX.madeFor = null; S.tab = 'link'; main(); var i = $('#hxi_p'); if (i && !i.value) i.focus(); },
   hxSendOrInvite: function () { var c = cur(); if (!c) return; if (c.hx) { A.hxSendPlan(); return; } HX.cform = c.code; HX.made = null; HX.madeFor = null; S.tab = 'link'; main(); window.scrollTo(0, 0); toast('«' + (c.name || 'العميل') + '» لم يتصل بـ«زنها» بعد — أرسل له الدعوة أولاً'); },
   hxInvMake: function () {
@@ -10746,7 +10800,8 @@ Object.assign(A, {
     var link = ($('#hxi_c') || {}).value || '', lc = link && S.clients.filter(function (q) { return q.code === link; })[0]; if (lc && lc.kind === 'athlete') sy = 'g';
     var cred = ($('#hxi_m') || {}).value === 'cred', un = (($('#hxi_u') || {}).value || '').trim().toLowerCase(), pw = (($('#hxi_pw') || {}).value || '').trim();
     if (cred) { if (un && !/^[a-z0-9._-]{3,30}$/.test(un)) { toast('اسم المستخدم: 3 إلى 30 حرفاً إنجليزياً صغيراً أو أرقاماً أو . _ -'); return; } if (pw && (pw.length < 10 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw))) { toast('كلمة السر: 10 أحرف على الأقل وفيها حروف وأرقام'); return; } }
-    hxInvite(l, ph, d, sy, pth, hxPre(lc || (fc && cur()))).then(function (inv) {
+    var qf = HX.q && HX.q.ok ? HX.q.spec : null; if (qf && (qf.sys === 'g') !== (sy === 'g')) { toast('العميل المختار على نظام الجرامات — غيّر «نظام الخطة» من «✎ تعديل الأسئلة»'); return; }
+    hxInvite(l, ph, d, sy, pth, hxPre(lc || (fc && cur())), qf).then(function (inv) { HX.q = null;
       var h = Object.keys(HX.st.inv).filter(function (q) { return HX.st.inv[q] === inv; })[0]; if (lc) inv.cl = lc.code; if (!cred) { HX.form = false; HX.made = h; HX.madeFor = fc; if (fc) HX.cform = null; main(); toast('✓ جاهز — أرسل الرابط على واتساب أو انسخه'); return; }
       return hxCredMake(h, inv, un, pw).then(function () { HX.form = false; HX.pre = null; HX.made = h; HX.madeFor = fc; if (fc) HX.cform = null; main(); toast('✓ جاهز — أرسل اسم المستخدم وكلمة السر'); }).catch(function (e) { return hxFetch('POST', '/v1/invites/revoke', { h: h }, true).catch(function () { }).then(function () { delete HX.st.inv[h]; return hxSave(); }).then(function () { throw e; }); });
     }).catch(hxErr);
@@ -13647,7 +13702,7 @@ document.addEventListener('change', function (e) {
   }
   if (t.hasAttribute && t.hasAttribute('data-gup') && t.files && t.files[0] && (c = cur()) && c.work) {
     var q = t.getAttribute('data-gup').split('|').map(Number), ex2 = c.work.days[q[0]] && c.work.days[q[0]].ex[q[1]], f = t.files[0]; if (!ex2) return;
-    if (f.size > 60000000) { toast('الفيديو أكبر من 60 م.ب'); return; } if (typeof fdUpload !== 'function' || !window.HX || !HX.st || !HX.st.ident) { toast('اربط المحطة أولاً من «الإعدادات ← حصتي»'); return; }
+    if (f.size > 60000000) { toast('الفيديو أكبر من 60 م.ب'); return; } if (typeof fdUpload !== 'function' || typeof HX === 'undefined' || !HX.st || !HX.st.ident) { toast('اربط المحطة أولاً من «الإعدادات ← حصتي»'); return; }
     toast('جارٍ رفع الفيديو…'); fdUpload({ blob: f, type: f.type || 'video/mp4' }).then(function (r) { ex2.v = { m: r.key }; return persist(c); }).then(function () { toast('✓ رُفع الفيديو على المحطة'); main(); }).catch(function (er) { toast(er.message || 'تعذّر الرفع'); }); return;
   }
   if (t.hasAttribute && t.hasAttribute('data-gshop') && (c = cur())) { var sh = gyShopParse(t.value, c.shop); c.shop = sh.groups.length ? sh : null; persist(c).then(function () { toast(c.shop ? '✓ حُفظت قائمة التسوق' : 'ستُولَّد القائمة من الخطة'); }); }
@@ -26392,7 +26447,7 @@ function genTab(c) {
   return '<div class="gentab">' + sent + genStepper(c, g) + body + '</div>';
 }
 function genReqList() {                                       // 1.27: طلبات «زنها» الجديدة تُستورد من هنا مباشرة وتفتح التوليد
-  var r = (window.HX && HX.st && HX.st.reqs) ? Object.keys(HX.st.reqs).map(function (k) { return [k, HX.st.reqs[k]]; }).filter(function (x) { return x[1].intake && x[1].st === 'new'; }) : [];
+  var r = (typeof HX !== 'undefined' && HX.st && HX.st.reqs) ? Object.keys(HX.st.reqs).map(function (k) { return [k, HX.st.reqs[k]]; }).filter(function (x) { return x[1].intake && x[1].st === 'new'; }) : [];
   return r.length ? '<div class="ucard genreqs"><h3>📲 طلبات جديدة من «زنها» (' + r.length + ')</h3>' + r.map(function (x) { var it = x[1].intake; return '<div class="genreq"><b>' + esc(it.name || x[1].label || 'عميل') + '</b> <small>' + [it.sex, it.age && it.age + ' سنة', it.weight && it.weight + ' كجم'].filter(Boolean).map(esc).join(' • ') + '</small> <button class="sm" data-a="genReqImp" data-v="' + esc(x[0]) + '">استورد وابدأ التوليد</button></div>'; }).join('') + '</div>' : '';
 }
 function genPage() {
@@ -26485,11 +26540,12 @@ function genFlowHead(c) {
 }
 function genNewChoice() {
   if (!GENX.ask) return '';
-  var on = typeof hxOn === 'function' && hxOn(), made = window.HX && HX.made && HX.st && HX.st.inv && HX.st.inv[HX.made];
+  var on = typeof hxOn === 'function' && hxOn(), can = on || (typeof hxCanAuto === 'function' && hxCanAuto()), made = typeof HX !== 'undefined' && HX.made && HX.st && HX.st.inv && HX.st.inv[HX.made];
   return '<div class="ucard gennew"><h3>كيف تصل بيانات العميل الجديد؟</h3><div class="gkinds">'
     + '<button class="gkind" data-a="genNew" data-v="ex"><span class="gki" aria-hidden="true">✍️</span><b>أعبّئها بنفسي</b><small>تكتب البيانات الآن ثم تكمل الخطوات مباشرة.</small></button>'
-    + '<button class="gkind" data-a="genSurvey"' + (on ? '' : ' aria-disabled="true"') + '><span class="gki" aria-hidden="true">📲</span><b>يعبّئها العميل باستبيان «زنها»</b><small>' + (on ? 'رابط على واتساب؛ حين يرسل الاستبيان يظهر طلبه هنا فتكمل من خطوة «النظام».' : 'يحتاج ربط «زنها Pro» بالمحطة من «الإعدادات» أولاً.') + '</small></button></div>'
-    + (on && HX.form ? hxInvForm() : '') + (made ? hxInvCard(HX.made, HX.st.inv[HX.made]).replace('hxinv', 'hxinv made') + '<p class="small">✓ أُنشئ الرابط. حين يكمل العميل الاستبيان يظهر في «طلبات جديدة من زنها» أعلى هذه الصفحة.</p>' : '') + '</div>';
+    + '<button class="gkind" data-a="genSurvey"' + (can ? '' : ' aria-disabled="true"') + '><span class="gki" aria-hidden="true">📲</span><b>يعبّئها العميل باستبيان «زنها»</b><small>' + (on ? 'تراجع الأسئلة وتعدّلها، ثم تولّد رابطاً على واتساب؛ حين يرسل الاستبيان يظهر طلبه هنا.' : can ? 'تراجع الأسئلة ثم تولّد الرابط؛ يُربط جهازك بالمحطة تلقائياً عند الضغط.' : 'يحتاج ربط «زنها Pro» بالمحطة من «الإعدادات» أولاً.') + '</small></button></div>'
+    + (GENX.serr && !on ? '<div class="warn" role="alert">تعذّر ربط جهازك بمحطة «زنها»: ' + esc(GENX.serr) + '<p class="two"><button class="sec sm" data-a="genSurvey">أعد المحاولة</button><button class="sec sm" data-a="fdSetup">افتح إعدادات الربط</button></p></div>' : '')
+    + (on && HX.form ? hxQFlow() : '') + (made ? hxInvCard(HX.made, HX.st.inv[HX.made]).replace('hxinv', 'hxinv made') + '<p class="small">✓ أُنشئ الرابط. حين يكمل العميل الاستبيان يظهر في «طلبات جديدة من زنها» أعلى هذه الصفحة.</p>' : '') + '</div>';
 }
 function genAvg(p) { var n = 0, a = [0, 0, 0, 0]; (p.days || []).forEach(function (d) { var x = d.nominal; if (!x) return; n++; a[0] += x[0] * 4 + x[1] * 4 + x[2] * 9; a[1] += x[0]; a[2] += x[1]; a[3] += x[2]; }); return n ? a.map(function (v) { return v / n; }) : null; }
 function genStale(c) {      // الخطة أقدم من الجدول التركيبي أو التوزيع الحاليين
@@ -26555,8 +26611,14 @@ document.addEventListener('change', function (e) {
   save(); main(); toast(k === 'favPct' ? 'نسبة المفضلات ' + c.favPct + '% — أعد توليد الأسبوع لتطبيقها' : 'حد التكرار ' + c.favRep + ' مرات أسبوعياً — أعد توليد الأسبوع لتطبيقه');
 });
 Object.assign(A, {
-  genNewAsk: function () { GENX.ask = !GENX.ask; if (window.HX) { HX.made = null; HX.form = false; } main(); },
-  genSurvey: function () { if (!(typeof hxOn === 'function' && hxOn())) { toast('اربط «زنها Pro» بمحطة «زنها» من «الإعدادات» أولاً'); return; } HX.form = true; HX.pre = null; HX.made = null; main(); var i = $('#hxi_l'); if (i) i.focus(); },
+  genNewAsk: function () { GENX.ask = !GENX.ask; if (typeof HX !== 'undefined') { HX.made = null; HX.form = false; } main(); },
+  genSurvey: function () {      // 2.88: يربط الجهاز تلقائياً إن لم يكن مربوطاً، ثم يعرض أسئلة الاستبيان للتعديل قبل توليد الرابط
+    if (typeof hxOn !== 'function') return;
+    var go = function () { GENX.serr = ''; HX.form = true; HX.pre = null; HX.made = null; hxQStart('tailor'); main(); var q = $('.gennew .hxq'); if (q && q.scrollIntoView) q.scrollIntoView({ block: 'nearest' }); };
+    if (hxOn()) { go(); return; }
+    if (hxCanAuto()) { toast('جارٍ ربط جهازك بمحطة «زنها»…'); HX.autoTried = 0; HX.err = ''; GENX.serr = ''; Promise.resolve(hxAuto()).then(function () { if (hxOn()) go(); else { GENX.serr = HX.err || 'تعذّر الربط'; main(); } }); return; }
+    toast('اربط «زنها Pro» بمحطة «زنها» من «الإعدادات» أولاً');
+  },
   genEditData: function () { var c = cur(); if (!c) return; GENX.edit = GENX.edit === c.code ? null : c.code; main(); },
   genExit: function () { var c = cur(); if (!c) return; GENX.edit = null; A.tab(planOf(c).has ? 'plan' : 'client'); },
   genOpen: function (v) { var c = cur(); if (!c) return; var g = genOf(c), n = +v || 1; if (n > 1 && !genBodyOk(c)) n = 1; g.step = n; S.tab = 'gen'; save(); render(); window.scrollTo(0, 0); }

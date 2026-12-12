@@ -333,7 +333,7 @@ function genTab(c) {
   return '<div class="gentab">' + sent + genStepper(c, g) + body + '</div>';
 }
 function genReqList() {                                       // 1.27: طلبات «زنها» الجديدة تُستورد من هنا مباشرة وتفتح التوليد
-  var r = (window.HX && HX.st && HX.st.reqs) ? Object.keys(HX.st.reqs).map(function (k) { return [k, HX.st.reqs[k]]; }).filter(function (x) { return x[1].intake && x[1].st === 'new'; }) : [];
+  var r = (typeof HX !== 'undefined' && HX.st && HX.st.reqs) ? Object.keys(HX.st.reqs).map(function (k) { return [k, HX.st.reqs[k]]; }).filter(function (x) { return x[1].intake && x[1].st === 'new'; }) : [];
   return r.length ? '<div class="ucard genreqs"><h3>📲 طلبات جديدة من «زنها» (' + r.length + ')</h3>' + r.map(function (x) { var it = x[1].intake; return '<div class="genreq"><b>' + esc(it.name || x[1].label || 'عميل') + '</b> <small>' + [it.sex, it.age && it.age + ' سنة', it.weight && it.weight + ' كجم'].filter(Boolean).map(esc).join(' • ') + '</small> <button class="sm" data-a="genReqImp" data-v="' + esc(x[0]) + '">استورد وابدأ التوليد</button></div>'; }).join('') + '</div>' : '';
 }
 function genPage() {
@@ -426,11 +426,12 @@ function genFlowHead(c) {
 }
 function genNewChoice() {
   if (!GENX.ask) return '';
-  var on = typeof hxOn === 'function' && hxOn(), made = window.HX && HX.made && HX.st && HX.st.inv && HX.st.inv[HX.made];
+  var on = typeof hxOn === 'function' && hxOn(), can = on || (typeof hxCanAuto === 'function' && hxCanAuto()), made = typeof HX !== 'undefined' && HX.made && HX.st && HX.st.inv && HX.st.inv[HX.made];
   return '<div class="ucard gennew"><h3>كيف تصل بيانات العميل الجديد؟</h3><div class="gkinds">'
     + '<button class="gkind" data-a="genNew" data-v="ex"><span class="gki" aria-hidden="true">✍️</span><b>أعبّئها بنفسي</b><small>تكتب البيانات الآن ثم تكمل الخطوات مباشرة.</small></button>'
-    + '<button class="gkind" data-a="genSurvey"' + (on ? '' : ' aria-disabled="true"') + '><span class="gki" aria-hidden="true">📲</span><b>يعبّئها العميل باستبيان «زنها»</b><small>' + (on ? 'رابط على واتساب؛ حين يرسل الاستبيان يظهر طلبه هنا فتكمل من خطوة «النظام».' : 'يحتاج ربط «زنها Pro» بالمحطة من «الإعدادات» أولاً.') + '</small></button></div>'
-    + (on && HX.form ? hxInvForm() : '') + (made ? hxInvCard(HX.made, HX.st.inv[HX.made]).replace('hxinv', 'hxinv made') + '<p class="small">✓ أُنشئ الرابط. حين يكمل العميل الاستبيان يظهر في «طلبات جديدة من زنها» أعلى هذه الصفحة.</p>' : '') + '</div>';
+    + '<button class="gkind" data-a="genSurvey"' + (can ? '' : ' aria-disabled="true"') + '><span class="gki" aria-hidden="true">📲</span><b>يعبّئها العميل باستبيان «زنها»</b><small>' + (on ? 'تراجع الأسئلة وتعدّلها، ثم تولّد رابطاً على واتساب؛ حين يرسل الاستبيان يظهر طلبه هنا.' : can ? 'تراجع الأسئلة ثم تولّد الرابط؛ يُربط جهازك بالمحطة تلقائياً عند الضغط.' : 'يحتاج ربط «زنها Pro» بالمحطة من «الإعدادات» أولاً.') + '</small></button></div>'
+    + (GENX.serr && !on ? '<div class="warn" role="alert">تعذّر ربط جهازك بمحطة «زنها»: ' + esc(GENX.serr) + '<p class="two"><button class="sec sm" data-a="genSurvey">أعد المحاولة</button><button class="sec sm" data-a="fdSetup">افتح إعدادات الربط</button></p></div>' : '')
+    + (on && HX.form ? hxQFlow() : '') + (made ? hxInvCard(HX.made, HX.st.inv[HX.made]).replace('hxinv', 'hxinv made') + '<p class="small">✓ أُنشئ الرابط. حين يكمل العميل الاستبيان يظهر في «طلبات جديدة من زنها» أعلى هذه الصفحة.</p>' : '') + '</div>';
 }
 function genAvg(p) { var n = 0, a = [0, 0, 0, 0]; (p.days || []).forEach(function (d) { var x = d.nominal; if (!x) return; n++; a[0] += x[0] * 4 + x[1] * 4 + x[2] * 9; a[1] += x[0]; a[2] += x[1]; a[3] += x[2]; }); return n ? a.map(function (v) { return v / n; }) : null; }
 function genStale(c) {      // الخطة أقدم من الجدول التركيبي أو التوزيع الحاليين
@@ -496,8 +497,14 @@ document.addEventListener('change', function (e) {
   save(); main(); toast(k === 'favPct' ? 'نسبة المفضلات ' + c.favPct + '% — أعد توليد الأسبوع لتطبيقها' : 'حد التكرار ' + c.favRep + ' مرات أسبوعياً — أعد توليد الأسبوع لتطبيقه');
 });
 Object.assign(A, {
-  genNewAsk: function () { GENX.ask = !GENX.ask; if (window.HX) { HX.made = null; HX.form = false; } main(); },
-  genSurvey: function () { if (!(typeof hxOn === 'function' && hxOn())) { toast('اربط «زنها Pro» بمحطة «زنها» من «الإعدادات» أولاً'); return; } HX.form = true; HX.pre = null; HX.made = null; main(); var i = $('#hxi_l'); if (i) i.focus(); },
+  genNewAsk: function () { GENX.ask = !GENX.ask; if (typeof HX !== 'undefined') { HX.made = null; HX.form = false; } main(); },
+  genSurvey: function () {      // 2.88: يربط الجهاز تلقائياً إن لم يكن مربوطاً، ثم يعرض أسئلة الاستبيان للتعديل قبل توليد الرابط
+    if (typeof hxOn !== 'function') return;
+    var go = function () { GENX.serr = ''; HX.form = true; HX.pre = null; HX.made = null; hxQStart('tailor'); main(); var q = $('.gennew .hxq'); if (q && q.scrollIntoView) q.scrollIntoView({ block: 'nearest' }); };
+    if (hxOn()) { go(); return; }
+    if (hxCanAuto()) { toast('جارٍ ربط جهازك بمحطة «زنها»…'); HX.autoTried = 0; HX.err = ''; GENX.serr = ''; Promise.resolve(hxAuto()).then(function () { if (hxOn()) go(); else { GENX.serr = HX.err || 'تعذّر الربط'; main(); } }); return; }
+    toast('اربط «زنها Pro» بمحطة «زنها» من «الإعدادات» أولاً');
+  },
   genEditData: function () { var c = cur(); if (!c) return; GENX.edit = GENX.edit === c.code ? null : c.code; main(); },
   genExit: function () { var c = cur(); if (!c) return; GENX.edit = null; A.tab(planOf(c).has ? 'plan' : 'client'); },
   genOpen: function (v) { var c = cur(); if (!c) return; var g = genOf(c), n = +v || 1; if (n > 1 && !genBodyOk(c)) n = 1; g.step = n; S.tab = 'gen'; save(); render(); window.scrollTo(0, 0); }

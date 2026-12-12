@@ -104,7 +104,7 @@ document.addEventListener('change', function (e) {
   }
   if (t.hasAttribute && t.hasAttribute('data-gup') && t.files && t.files[0] && (c = cur()) && c.work) {
     var q = t.getAttribute('data-gup').split('|').map(Number), ex2 = c.work.days[q[0]] && c.work.days[q[0]].ex[q[1]], f = t.files[0]; if (!ex2) return;
-    if (f.size > 60000000) { toast('الفيديو أكبر من 60 م.ب'); return; } if (typeof fdUpload !== 'function' || !window.HX || !HX.st || !HX.st.ident) { toast('اربط المحطة أولاً من «الإعدادات ← حصتي»'); return; }
+    if (f.size > 60000000) { toast('الفيديو أكبر من 60 م.ب'); return; } if (typeof fdUpload !== 'function' || typeof HX === 'undefined' || !HX.st || !HX.st.ident) { toast('اربط المحطة أولاً من «الإعدادات ← حصتي»'); return; }
     toast('جارٍ رفع الفيديو…'); fdUpload({ blob: f, type: f.type || 'video/mp4' }).then(function (r) { ex2.v = { m: r.key }; return persist(c); }).then(function () { toast('✓ رُفع الفيديو على المحطة'); main(); }).catch(function (er) { toast(er.message || 'تعذّر الرفع'); }); return;
   }
   if (t.hasAttribute && t.hasAttribute('data-gshop') && (c = cur())) { var sh = gyShopParse(t.value, c.shop); c.shop = sh.groups.length ? sh : null; persist(c).then(function () { toast(c.shop ? '✓ حُفظت قائمة التسوق' : 'ستُولَّد القائمة من الخطة'); }); }
