@@ -1,3 +1,4 @@
+process.env.ZP_GS_LEGACY = '1';      // 2.87: يختبر مكوّنات الجرامات من التخطيط القديم الداخلي؛ مسار الاستوديو الافتراضي في e2e_gstudio.js
 // واجهة الماكروز اليدوية للرياضي — منذ 2.12 في المحطة ② (البيانات ملخص): الافتراضي «حسب المرحلة»، التحويل عند تغيير الوحدة، أساس الكتلة الخالية، السعرات الثابتة والتعديل، ظهور الطريقة في ملخص الخطة، والرجوع لقيم المرحلة.
 const { fileUrl } = require('./_tmp.js');
 const { chromium } = require('playwright'); const assert = require('assert'), path = require('path'), login = require('./auth_helper');

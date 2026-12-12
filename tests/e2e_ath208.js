@@ -1,3 +1,4 @@
+process.env.ZP_GS_LEGACY = '1';      // 2.87: يختبر مكوّنات الجرامات من التخطيط القديم الداخلي؛ مسار الاستوديو الافتراضي في e2e_gstudio.js
 // 2.08 (ج1 من خطة الجرامات): الجرام المكتوب يدوياً يُثبَّت 🔒 ولا يمسحه «ضبط الجرامات تلقائياً»، وفك التثبيت يعيده للضبط؛
 // النشاط والهدف (من نظام الحصص) لا يظهران لعميل الجرامات؛ و«توزيع الوجبات» يعرض جرامات كل نسبة ومجموع كل عمود.
 const { fileUrl } = require('./_tmp.js'); const { chromium } = require('playwright'); const assert = require('assert'), path = require('path'), login = require('./auth_helper');

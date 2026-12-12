@@ -1,3 +1,4 @@
+process.env.ZP_GS_LEGACY = '1';      // 2.87: يختبر مكوّنات الجرامات من التخطيط القديم الداخلي؛ مسار الاستوديو الافتراضي في e2e_gstudio.js
 // 2.10 (ج3): أدوات جدول توزيع الوجبات في المحطة ② — وضع الجرام، قالب «متساوٍ»، «اجعل كل مجموع 100%»، النقل بين وجبتين
 const { fileUrl } = require('./_tmp.js'); const { chromium } = require('playwright'); const assert = require('assert'), path = require('path'), login = require('./auth_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];

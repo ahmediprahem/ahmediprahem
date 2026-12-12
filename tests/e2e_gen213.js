@@ -1,3 +1,4 @@
+process.env.ZP_GS_LEGACY = '1';      // 2.87: يختبر مكوّنات الجرامات من التخطيط القديم الداخلي؛ مسار الاستوديو الافتراضي في e2e_gstudio.js
 // 2.13: تعديل الخطة داخل آخر خطوة في مسار الإنشاء (طلب المالك) — نظام الجرامات ونظام الحصص، بلا خروج إلى تبويب «الخطة»
 const { fileUrl } = require('./_tmp.js'); const { chromium } = require('playwright'); const assert = require('assert'), path = require('path'), login = require('./auth_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];

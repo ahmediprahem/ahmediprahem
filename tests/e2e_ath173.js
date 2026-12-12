@@ -1,3 +1,4 @@
+process.env.ZP_GS_LEGACY = '1';      // 2.87: يختبر مكوّنات الجرامات من التخطيط القديم الداخلي؛ مسار الاستوديو الافتراضي في e2e_gstudio.js
 // 1.73 (م5) نظام الجرامات على المحطات نفسها: الخطوات الأربع، والعدّاد، و«كيف تبدأ؟»، وشريط المحطات، والأرشيف، وتنبيهات الأدوية
 const { fileUrl } = require('./_tmp.js'); const { chromium } = require('playwright'); const assert = require('assert'), path = require('path'), login = require('./auth_helper');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
