@@ -47,6 +47,12 @@ def check():
         assert blocks and all(json.loads(s) for s in blocks), url
         tracked = [a for a in page.elements('script') if a.get('src') == '/marketing-analytics.js']
         assert len(tracked) == int(urlsplit(url).path in ('/', '/about/', '/dietitian-software/')), url
+        for _, attr in page.tags:
+            for key in ('src', 'poster', 'data-img', 'data-src'):
+                if key in attr:
+                    asset = urlsplit(urljoin(url, attr[key]))
+                    if asset.netloc == urlsplit(SITE).netloc:
+                        assert (ROOT / asset.path.lstrip('/')).is_file(), (url, asset.path)
         for a in page.elements('a'):
             target = urlsplit(urljoin(url, a.get('href', '')))
             if target.netloc != urlsplit(SITE).netloc:

@@ -212,6 +212,7 @@ main,footer{overflow-x:clip}
 .acc .item.on .body{grid-template-rows:1fr}
 .acc .body p{overflow:hidden;padding-inline:74px 22px;color:var(--ink2);font-size:16px}
 .acc .item.on .body p{padding-bottom:16px}
+#accImg img{aspect-ratio:1;object-fit:cover}
 .journey .media .frame{max-width:460px;margin-inline:auto;border-radius:32px}
 @media (max-width:900px){.journey{grid-template-columns:1fr}.acc .body p{padding-inline:22px}}
 
@@ -519,9 +520,9 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
     <div class="center"><h2 class="rv">رحلة عميلك… <span class="hl">ثلاث خطوات</span></h2></div>
     <div class="journey">
       <div class="acc rv" id="acc">
-        <div class="item on" data-img="img/hand_today.webp"><button aria-expanded="true"><span class="n">١</span>دعوة برابط واحد<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="body"><p>ترسل لعميلك رابط الدعوة، فيثبّت «زنها» على جواله ويرتبط بك مباشرة، بلا حسابات ولا كلمات مرور.</p></div></div>
-        <div class="item" data-img="img/hand_plate.webp"><button aria-expanded="false"><span class="n">٢</span>استبيان يعرّفك به<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="body"><p>يجيب عن أسئلة يومه وحالته وتفضيلاته، فتصلك مشفّرة جاهزة لبناء خطته.</p></div></div>
-        <div class="item" data-img="img/hand_ai_meal.webp"><button aria-expanded="false"><span class="n">٣</span>خطة ومتابعة كل يوم<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="body"><p>تصله خطته، ويسجّل يومه ويصوّر وجباته، وتتابعه أنت من «زنها Pro» وتعدّل متى احتاج.</p></div></div>
+        <div class="item on" data-img="img/hand_today.webp" data-alt="شاشة تطبيق زنها في يد العميل"><button aria-expanded="true"><span class="n">١</span>دعوة برابط واحد<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="body"><p>ترسل لعميلك رابط الدعوة، فيثبّت «زنها» على جواله ويرتبط بك مباشرة، بلا حسابات ولا كلمات مرور.</p></div></div>
+        <div class="item" data-img="img/session.webp" data-alt="أخصائية تغذية تراجع معلومات العميلة معها"><button aria-expanded="false"><span class="n">٢</span>استبيان يعرّفك به<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="body"><p>يجيب عن أسئلة يومه وحالته وتفضيلاته، فتصلك مشفّرة جاهزة لبناء خطته.</p></div></div>
+        <div class="item" data-img="img/ai_meal.webp" data-alt="تصوير وجبة بالهاتف للمتابعة اليومية"><button aria-expanded="false"><span class="n">٣</span>خطة ومتابعة كل يوم<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="body"><p>تصله خطته، ويسجّل يومه ويصوّر وجباته، وتتابعه أنت من «زنها Pro» وتعدّل متى احتاج.</p></div></div>
       </div>
       <div class="media rv"><div class="ring"></div><div class="frame" id="accImg"><img class="show" src="img/hand_today.webp" width="1254" height="1254" alt="شاشة تطبيق «زنها» في يد العميل" loading="lazy"></div></div>
     </div>
@@ -604,7 +605,7 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
   dots.forEach(function (b, j) { b.onclick = function () { show(j); }; }); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(function () { show((k + 1) % dots.length); }, 4500);
   // رحلة العميل: خطوة تفتح وشاشتها تظهر
   var acc = document.getElementById('acc'), box = document.getElementById('accImg');
-  acc.querySelectorAll('.item').forEach(function (it) { it.querySelector('button').onclick = function () { acc.querySelectorAll('.item').forEach(function (o) { o.classList.toggle('on', o === it); o.querySelector('button').setAttribute('aria-expanded', o === it); }); var im = box.querySelector('img'); im.style.opacity = 0; setTimeout(function () { im.src = it.dataset.img; im.style.opacity = 1; }, 250); }; });
+  acc.querySelectorAll('.item').forEach(function (it) { it.querySelector('button').onclick = function () { acc.querySelectorAll('.item').forEach(function (o) { o.classList.toggle('on', o === it); o.querySelector('button').setAttribute('aria-expanded', o === it); }); var im = box.querySelector('img'); im.style.opacity = 0; setTimeout(function () { im.alt = it.dataset.alt; im.src = it.dataset.img; im.style.opacity = 1; }, 250); }; });
   // استوديو التصميم: الفيديو يتحمّل لما يقرب من الشاشة، والخطوة الحالية تتلوّن مع الفيديو
   (function () {
     var v = document.getElementById('stVid'), items = [].slice.call(document.querySelectorAll('#stList .st')), still = matchMedia('(prefers-reduced-motion: reduce)').matches, raf = 0, cur = -1;

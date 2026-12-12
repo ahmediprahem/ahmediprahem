@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; frame-src 'self' about:; form-action 'none'; base-uri 'none'">
+<title>زنها Pro | اختبار العرض</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173449;background:#eff5f4;font:16px/1.6 Tahoma,Arial,sans-serif}
+header{color:white;background:#15384a;padding:14px 4%;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+h1{font-size:21px;margin:0}header span{color:#9fe2cd;font-size:14px}
+main{width:min(96%,1510px);margin:18px auto}nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button,select{color:inherit;background:white;border:1px solid #bfd6d2;padding:10px 14px;border-radius:10px;font:inherit;cursor:pointer;max-width:100%}
+select{width:410px}button[aria-pressed=true],#run{background:#096952;color:white}button:disabled{opacity:.6;cursor:wait}
+.line{justify-content:space-between;padding:12px 2px;font-size:14px}#status{font-weight:bold;color:#085b47}
+#stage{direction:ltr;position:relative;overflow:hidden;margin:auto;border-radius:16px;box-shadow:0 3px 20px #16324a20;background:white}
+iframe{border:none;display:block;transform-origin:top left;background:white}
+details{background:white;border-radius:12px;padding:12px 18px;margin-top:18px}summary{cursor:pointer;font-weight:bold}
+#issues{max-height:340px;overflow:auto}#issues button{margin:4px;font-size:14px}p{margin:6px 0}small{color:#456375}
+</style>
+<header><h1>زنها Pro · اختبار العرض</h1><span>نسخة محلية معزولة · لا تتبع ولا إرسال بيانات</span></header>
+<main>
+<nav><select id="page" aria-label="الصفحة"></select><div id="sizes" class="line"></div>
+<button id="run">فحص كل الصفحات</button><button id="save" disabled>تنزيل النتائج</button></nav>
+<div class="line"><span id="status" role="status">اختر الصفحة والمقاس</span><span id="scale"></span></div>
+<div id="stage"></div>
+<details open><summary id="summary">نتائج الفحص</summary><div id="issues"></div>
+<p>جرّب التنقل بين الصفحات والضغط على خطوات رحلة العميل وأسئلة الدليل. تم تعطيل الروابط الخارجية وفتح ملفات PDF. استخدم بيانات تجريبية فقط.</p>
+<small>يفحص المتصفح عرض الصفحة والصور والخطوط واتجاه الكتابة وحدود الأزرار. راجع يدويًا وضوح النص وتداخل العناصر وحركة القائمة. المقاسات تحاكي مساحة العرض ولا تحاكي نظام تشغيل الهاتف.</small></details>
+</main>
+<script>
+'use strict';
+const [pages,assets]=/*PAYLOAD*/null;
+const el=id=>document.getElementById(id), sizes=[[360,800],[390,844],[768,1024],[1366,768]];
+let index=1, busy=false, results=[], serial=0;
+const ordered=[...new Set(['/', '/dietitian-software/', '/about/', '/calories/', '/bmi/', ...Object.keys(pages)])];
+for(const key of ordered)el('page').add(new Option(pages[key][0],key));
+sizes.forEach(([w,h],i)=>{
+  const b=document.createElement('button');b.textContent=w;b.title=w+' × '+h;
+  b.onclick=()=>{index=i;show()};el('sizes').append(b);
+});
+function fit(){
+  const [w,h]=sizes[index], scale=Math.min(1,document.querySelector('main').clientWidth/w);
+  const stage=el('stage');stage.style.width=w*scale+'px';stage.style.height=h*scale+'px';
+  stage.firstChild.style.transform='scale('+scale+')';
+  el('scale').textContent=w+' × '+h+' بكسل · عرض '+Math.round(scale*100)+'٪';
+}
+function markup(path){
+  return pages[path][1].replace(/((?:\b(?:src|poster|data-img)="|url\())\/?((?:img|fonts)\/[\w./-]+)/g,
+    (_,prefix,name)=>prefix+assets[name]);
+}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function show(path=el('page').value,hash=''){
+  const token=++serial, frame=document.createElement('iframe');
+  const [w,h]=sizes[index];frame.width=w;frame.height=h;frame.title=pages[path][0];
+  el('page').value=path;
+  [...el('sizes').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  const loaded=new Promise(resolve=>frame.onload=()=>resolve(true));
+  frame.srcdoc=markup(path);el('stage').replaceChildren(frame);fit();
+  if(!await Promise.race([loaded,delay(10000).then(()=>false)]))throw Error('انتهت مهلة التحميل');
+  if(token!==serial)return;
+  const d=frame.contentDocument;
+  if(!d || !d.querySelector('h1'))throw Error('تعذر عرض الصفحة. افتح الملف في Chrome أو Edge');
+  for(const a of d.querySelectorAll('a[href]')){
+    const href=a.getAttribute('href');a.removeAttribute('target');a.setAttribute('href','#');
+    a.addEventListener('click',e=>{
+      e.preventDefault();if(busy)return;
+      const [dest,anchor]=href.split('#');
+      if(!dest){d.getElementById(anchor)?.scrollIntoView();return}
+      if(Object.hasOwn(pages,dest))show(dest,anchor);
+      else el('status').textContent='تم منع الانتقال خارج المعاينة المحلية';
+    });
+  }
+  d.addEventListener('submit',e=>e.preventDefault());
+  if(busy)for(const video of d.querySelectorAll('video'))video.pause();
+  const ready=await Promise.race([Promise.all([d.fonts.ready,...[...d.images].map(im=>{
+    im.loading='eager';return im.decode().catch(()=>null);
+  })]).then(()=>true),delay(7000).then(()=>false)]);
+  if(token!==serial)return;
+  if(hash)d.getElementById(hash)?.scrollIntoView();
+  const issues=[];
+  if(!ready)issues.push('مهلة الصور أو الخطوط');
+  if(d.documentElement.dir!=='rtl')issues.push('اتجاه غير عربي');
+  if(frame.contentWindow.innerWidth!==w)issues.push('اختلاف عرض الإطار');
+  if(d.documentElement.scrollWidth>d.documentElement.clientWidth+1)issues.push('تمرير أفقي');
+  if([...d.images].some(im=>!im.naturalWidth))issues.push('صورة لم تُحمّل');
+  if([...d.fonts].some(f=>f.status==='error'))issues.push('خط لم يُحمّل');
+  for(const item of d.querySelectorAll('a.btn,main h1,header button')){
+    const r=item.getBoundingClientRect();
+    if(r.width && (r.left < -2 || r.right>d.documentElement.clientWidth+2)){issues.push('عنوان أو زر خارج العرض');break}
+  }
+  if(busy && path==='/'){
+    for(const item of d.querySelectorAll('#acc .item')){
+      item.querySelector('button').click();await delay(320);
+      const im=d.querySelector('#accImg img');await im.decode().catch(()=>null);
+      if(!im.naturalWidth || im.getAttribute('src')!==item.dataset.img || !item.classList.contains('on'))issues.push('خطوة رحلة العميل');
+    }
+  }
+  if(busy && path==='/dietitian-software/'){
+    const faq=d.querySelector('details');faq?.querySelector('summary')?.click();
+    if(!faq?.open || !d.querySelector('#pricing [data-intent="subscription"]'))issues.push('أسئلة الدليل أو الاشتراك');
+  }
+  if(!busy)el('status').textContent=issues.join(' · ') || 'لم يظهر خلل في الفحص الأولي لهذا المقاس';
+  return issues;
+}
+el('page').onchange=()=>show();
+window.addEventListener('resize',fit);
+window.addEventListener('unhandledrejection',e=>el('status').textContent=e.reason.message);
+el('run').onclick=async()=>{
+  if(busy)return;
+  const original=[el('page').value,index];busy=true;results=[];el('issues').replaceChildren();
+  const controls=[...document.querySelectorAll('nav button,nav select')];controls.forEach(b=>b.disabled=true);
+  try{
+    for(const path of ordered)for(let i=0;i<sizes.length;i++){
+      index=i;el('status').textContent='جارٍ الفحص '+(results.length+1)+' من '+ordered.length*sizes.length;
+      let issues;
+      try{issues=await show(path)}catch(e){issues=[e.message]}
+      results.push({path,width:sizes[i][0],height:sizes[i][1],issues});
+    }
+  }finally{
+    busy=false;controls.forEach(b=>b.disabled=false);
+    const failed=results.filter(r=>r.issues.length);
+    el('summary').textContent='اكتمل فحص '+results.length+' حالة · تحتاج مراجعة '+failed.length;
+    for(const r of failed){
+      const b=document.createElement('button');b.textContent=r.path+' · '+r.width+' · '+r.issues.join('، ');
+      b.onclick=()=>{index=sizes.findIndex(s=>s[0]===r.width);show(r.path)};el('issues').append(b);
+    }
+    index=original[1];await show(original[0]);
+  }
+};
+el('save').onclick=()=>{
+  const a=document.createElement('a');a.download='Zenha-results.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(results,null,2)],{type:'application/json'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+show();
+</script>
+</html>
