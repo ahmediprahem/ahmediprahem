@@ -104,7 +104,15 @@ async function show(path=el('page').value,hash=''){
     }
   }
   if(busy && path==='/dietitian-software/'){
-    const faq=d.querySelector('details');faq?.querySelector('summary')?.click();
+    for(const rate of d.querySelectorAll('.rates')){
+      rate.open=true;
+      if(rate.querySelectorAll('tbody tr').length!==4 || rate.scrollWidth>rate.clientWidth+1)
+        issues.push('عرض جدول الأسعار');
+      if([...rate.querySelectorAll('td,th')].some(cell=>cell.scrollWidth>cell.clientWidth+1))
+        issues.push('قيمة خارج الجدول');
+    }
+    if(!d.querySelector('#pricing [data-intent="registration"]'))issues.push('زر التسجيل');
+    const faq=d.querySelector('details:not(.rates)');faq?.querySelector('summary')?.click();
     if(!faq?.open || !d.querySelector('#pricing [data-intent="subscription"]'))issues.push('أسئلة الدليل أو الاشتراك');
   }
   if(!busy)el('status').textContent=issues.join(' · ') || 'لم يظهر خلل في الفحص الأولي لهذا المقاس';

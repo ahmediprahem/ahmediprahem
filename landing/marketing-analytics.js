@@ -63,12 +63,14 @@
     const href = link.getAttribute('href');
     let event;
     if (href === 'https://login.zenhapro.com/') {
-      event = intent === 'trial' ? 'marketing_trial_click' : 'marketing_app_click';
+      if (intent === 'trial') event = 'marketing_trial_click';
+      else if (intent === 'registration') event = 'marketing_registration_click';
+      else event = 'marketing_app_click';
     } else if (href === '/dietitian-software/') event = 'marketing_software_click';
-    else if (href === '#pricing') event = 'marketing_pricing_click';
+    else if (href === '#pricing' || href === '/dietitian-software/#pricing') event = 'marketing_pricing_click';
     else if (href === 'https://www.instagram.com/zenha.pro/') {
       event = intent === 'subscription' ? 'marketing_subscription_click' : 'marketing_contact_click';
-    } else if (intent === 'registration' && href === '/register/') event = 'marketing_registration_click';
+    }
     if (event) window.dataLayer.push({event});
   });
   sync();

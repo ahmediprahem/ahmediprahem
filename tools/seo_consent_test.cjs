@@ -39,13 +39,16 @@ p.handlers.pageshow();
 assert.deepEqual(p.stats(),[1,0,'yes']);
 const app='https://login.zenhapro.com/', ig='https://www.instagram.com/zenha.pro/';
 p.click(app);p.click('/dietitian-software/');p.click('#pricing');p.click(ig,'subscription');
-p.click(ig,'contact');p.click(app,'trial');p.click('/register/','registration');
+p.click(ig,'contact');p.click(app,'trial');p.click(app,'registration');p.click('/register/','registration');
 p.click(app+'?value=private');p.click(app,null,true);p.click('/bmi/');
 p.handlers.button();
 p.click(app);
 assert.deepEqual(p.stats(),[1,1,'no']);
 assert.equal(JSON.stringify(p.window.dataLayer.slice(1)),JSON.stringify(
   ['app','software','pricing','subscription','contact','trial','registration'].map(x=>({event:'marketing_'+x+'_click'}))));
+const pricing=page({saved:true});
+pricing.click('/dietitian-software/#pricing','pricing');
+assert.equal(pricing.window.dataLayer[1].event,'marketing_pricing_click');
 const rejected=page({accept:false});
 rejected.handlers.button();
 assert.deepEqual(rejected.stats(),[0,0,'no']);

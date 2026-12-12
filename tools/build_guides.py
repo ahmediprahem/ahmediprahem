@@ -29,12 +29,31 @@ def render(a, style, header, ld, crumb_html, related_html):
     refs = ''.join('<li>%s</li>' % r for r in a['refs'])
     template = TEMPLATE
     if a['slug'] == 'dietitian-software':
-        template = template.replace(B.CTA, """<section class="cta" id="pricing">
-<h2>الأسعار والاشتراك في زنها Pro</h2>
-<p>اسأل عن سعر الباقة ومدتها وإمكانية التجربة في بلدك عبر حساب زنها الرسمي. يكفي ذكر بلدك وطريقة عمل عيادتك، من دون أي بيانات لعملائك.</p>
-<div class="row"><a class="btn" data-intent="subscription" href="https://www.instagram.com/zenha.pro/" rel="noreferrer">استفسر عن الاشتراك</a>
-<a class="btn ghost" href="https://login.zenhapro.com/">دخول المشتركين</a></div></section>""")
-        template = template.replace('{toc}', '<p><a href="#pricing" data-intent="pricing">الأسعار وطريقة الاشتراك</a></p>\n{toc}')
+        style += """
+.plan-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:18px 0}
+.plan-list>div{background:white;border:1px solid var(--line);border-radius:18px;padding:18px}
+.plan-list h3{margin:0;color:var(--deep)}.plan-list p{margin:6px 0}
+.signup-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+#pricing{scroll-margin-top:90px}#pricing .btn{white-space:normal;text-align:center;padding-block:9px}
+"""
+        template = template.replace(B.CTA, """<section id="pricing">
+<h2>باقات زنها Pro وطريقة الاشتراك</h2>
+<p>ابدأ بعدد العملاء الذين تتابعهم حاليًا، ثم قارن رصيد الطلبات الذكية الشهري. لا يدخل العميل المؤرشف في عدد العملاء النشطين.</p>
+<div class="plan-list">
+<div><h3>بداية</h3><p>حتى 3 عملاء نشطين · 20 طلبًا ذكيًا شهريًا.</p><p>باقة مجانية في الكتالوج. تحقّق من إتاحتها لحسابك مع الإدارة.</p></div>
+<div><h3>أساسي</h3><p>حتى 25 عميلًا نشطًا · 150 طلبًا ذكيًا شهريًا.</p><p>لأخصائي ينظّم مواعيده ويتابع اشتراكات عملائه.</p></div>
+<div><h3>احترافي</h3><p>حتى 80 عميلًا نشطًا · 600 طلب ذكي شهريًا.</p><p>لأخصائي يتابع عددًا أكبر من العملاء ويستخدم أدوات التحليل والتصميم.</p></div>
+<div><h3>عيادة</h3><p>حتى 250 عميلًا نشطًا · 2,000 طلب ذكي شهريًا.</p><p>للفِرق حتى 3 أخصائيين. استفسر مباشرة عن الإتاحة ومزايا الفريق قبل الاشتراك.</p></div>
+</div>
+<div class="signup-actions"><a class="btn" data-intent="registration" href="https://login.zenhapro.com/" rel="noreferrer">التسجيل لبدء تجربة 14 يومًا</a>
+<a class="btn ghost" href="https://login.zenhapro.com/" rel="noreferrer">دخول المشتركين</a></div>
+<h3>من التسجيل إلى تفعيل الاشتراك</h3>
+<ol><li>في أول دخول ببريد جديد، اختر المتابعة بحساب Google لبدء التجربة المجانية. اختر كلمة سر من 8 أحرف على الأقل وأكمل ملف الأخصائي ورقم الجوال داخل التطبيق.</li>
+<li>عند إتاحة الأسعار، افتح «الإعدادات» ثم «اشتراكي». اختر الباقة ومدة الاشتراك من شهر أو 3 أشهر أو 6 أشهر أو سنة. راجع العملة والإجمالي قبل الدفع.</li>
+<li>إذا ظهرت وسيلة تحويل متاحة في بلدك، اتبع تعليمات الطلب وارفع الإيصال داخله كصورة أو PDF حتى 5 ميجابايت. يتفعّل الاشتراك بعد مراجعة الإدارة للتحويل وموافقتها.</li></ol>
+<p>لو لم يظهر «اشتراكي» أو لم تجد وسيلة دفع، اسأل عن السعر والإتاحة في بلدك. تجنّب إرسال إيصالات أو بيانات عملاء على إنستجرام.</p>
+<p><a class="btn ghost" data-intent="subscription" href="https://www.instagram.com/zenha.pro/" rel="noreferrer">استفسر عن السعر والاشتراك</a></p></section>""")
+        template = template.replace('{toc}', '<p><a href="#pricing" data-intent="pricing">قارن الباقات واعرف طريقة الاشتراك</a></p>\n{toc}')
         template = template.replace('</body>', '<script src="/marketing-analytics.js" defer></script>\n</body>')
     return template.format(
         title=B.esc(a['title']), desc=B.esc(a['description']), url=a['url'], og='og.jpg', ogt=B.esc(a['h1']),
