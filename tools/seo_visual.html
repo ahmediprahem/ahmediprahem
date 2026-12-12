@@ -61,6 +61,15 @@ async function show(path=el('page').value,hash=''){
   if(token!==serial)return;
   const d=frame.contentDocument;
   if(!d || !d.querySelector('h1'))throw Error('تعذر عرض الصفحة. افتح الملف في Chrome أو Edge');
+  const issues=[];
+  if(busy && path!=='/dietitian-software/' && !d.querySelector('a[href="/dietitian-software/"]'))
+    issues.push('رابط دليل البرنامج');
+  if(busy && path==='/dietitian-software/'){
+    if(!d.querySelector('.trial-actions a[data-intent="trial"][href="https://login.zenhapro.com/"][rel~="noreferrer"]'))
+      issues.push('وجهة التجربة');
+    if(!d.querySelector('.trial-actions a[href="#pricing"]') || !d.getElementById('pricing'))
+      issues.push('رابط الباقات');
+  }
   for(const a of d.querySelectorAll('a[href]')){
     const href=a.getAttribute('href');a.removeAttribute('target');a.setAttribute('href','#');
     a.addEventListener('click',e=>{
@@ -78,7 +87,6 @@ async function show(path=el('page').value,hash=''){
   })]).then(()=>true),delay(7000).then(()=>false)]);
   if(token!==serial)return;
   if(hash)d.getElementById(hash)?.scrollIntoView();
-  const issues=[];
   if(!ready)issues.push('مهلة الصور أو الخطوط');
   if(d.documentElement.dir!=='rtl')issues.push('اتجاه غير عربي');
   if(frame.contentWindow.innerWidth!==w)issues.push('اختلاف عرض الإطار');
@@ -104,6 +112,14 @@ async function show(path=el('page').value,hash=''){
     }
   }
   if(busy && path==='/dietitian-software/'){
+    if([...d.querySelectorAll('.toc ol a')].some(a=>/^\d+\.\s/.test(a.textContent)))
+      issues.push('ترقيم مكرر في الفهرس');
+    const trial=d.querySelector('.trial-actions a[data-intent="trial"]');
+    if(!trial || trial.getBoundingClientRect().bottom>h)issues.push('زر التجربة خارج الشاشة الأولى');
+    for(const btn of d.querySelectorAll('.trial-actions a,.signup-actions a')){
+      const box=btn.getBoundingClientRect();
+      if(box.height<44 || box.width<44 || box.left<0 || box.right>w+1)issues.push('أبعاد زر التسجيل أو المقارنة');
+    }
     for(const rate of d.querySelectorAll('.rates')){
       rate.open=true;
       if(rate.querySelectorAll('tbody tr').length!==4 || rate.scrollWidth>rate.clientWidth+1)

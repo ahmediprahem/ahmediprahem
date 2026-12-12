@@ -95,7 +95,9 @@ figure{margin:0 0 24px}figure img{display:block;width:100%;height:auto;border-ra
 .plan-list>div{background:white;border:1px solid var(--line);border-radius:18px;padding:18px}
 .plan-list h3{margin:0;color:var(--deep)}.plan-list p{margin:6px 0}
 .signup-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-#pricing{scroll-margin-top:90px}#pricing .btn{white-space:normal;text-align:center;padding-block:9px}
+#pricing{scroll-margin-top:90px}.trial-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 22px}
+@media(max-width:560px){.trial-actions .btn,.signup-actions .btn{width:100%}}
+.trial-actions .btn,#pricing .btn{white-space:normal;text-align:center;padding-block:9px}
 </style>
 </head>
 <body>
@@ -112,8 +114,12 @@ figure{margin:0 0 24px}figure img{display:block;width:100%;height:auto;border-ra
 <h1><span class="hl">برنامج أخصائي تغذية</span>: كيف تختار برنامج عيادتك؟</h1>
 <p class="meta">تحديث تحريري: 12 ديسمبر 2026 · فريق زنها Pro</p>
 <p class="lead">زنها Pro (Zenha Pro) برنامج عربي لإدارة عيادة التغذية وتصميم الأنظمة الغذائية. يضع الأخصائي الخطة بالجرامات أو الحصص، ويفتح العميل تطبيق زنها ليرى الوجبات والبدائل ويسجّل ما تناوله بين الجلسات.</p>
-<p><a href="#pricing" data-intent="pricing">قارن الباقات واعرف طريقة الاشتراك</a></p>
-<nav class="toc" aria-label="محتويات المقال"><b>في هذا المقال</b><ol><li><a href="#file">1. ملف العميل</a></li><li><a href="#plan">2. بناء الخطة الغذائية</a></li><li><a href="#app">3. تطبيق للعميل</a></li><li><a href="#clinic">4. إدارة العيادة</a></li><li><a href="#privacy">5. الخصوصية والأمان</a></li><li><a href="#arabic">6. عربي من الأساس</a></li><li><a href="#compare">هل تحتاج إلى ملف جداول أم برنامج متابعة عملاء التغذية؟</a></li><li><a href="#local">كيف تختبر البرنامج لعيادتك في مصر أو السعودية؟</a></li><li><a href="#zenha">زنها Pro</a></li></ol></nav>
+<p id="trial-note">لبدء تجربة مجانية لمدة 14 يومًا، اختر المتابعة بحساب Google ببريد جديد.</p>
+<div class="trial-actions">
+<a class="btn" data-intent="trial" href="https://login.zenhapro.com/" rel="noreferrer" aria-describedby="trial-note">ابدأ التجربة المجانية</a>
+<a class="btn ghost" href="#pricing" data-intent="pricing">قارن الباقات وطريقة الاشتراك</a>
+</div>
+<nav class="toc" aria-label="محتويات المقال"><b>في هذا المقال</b><ol><li><a href="#file">ملف العميل</a></li><li><a href="#plan">بناء الخطة الغذائية</a></li><li><a href="#app">تطبيق للعميل</a></li><li><a href="#clinic">إدارة العيادة</a></li><li><a href="#privacy">الخصوصية والأمان</a></li><li><a href="#arabic">عربي من الأساس</a></li><li><a href="#compare">هل تحتاج إلى ملف جداول أم برنامج متابعة عملاء التغذية؟</a></li><li><a href="#local">كيف تختبر البرنامج لعيادتك في مصر أو السعودية؟</a></li><li><a href="#zenha">زنها Pro</a></li></ol></nav>
 <div class="sum"><b>باختصار، ابحث عن برنامج فيه:</b>
 <ul>
 <li>ملف كامل لكل عميل: القياسات والتحاليل والحالة الصحية والتفضيلات.</li>
@@ -122,10 +128,10 @@ figure{margin:0 0 24px}figure img{display:block;width:100%;height:auto;border-ra
 <li>مواعيد واشتراكات وتثقيف في مكان واحد، وحماية حقيقية لبيانات العملاء.</li>
 </ul></div>
 
-<h2 id="file">1. ملف العميل</h2>
+<h2 id="file">ملف العميل</h2>
 <p>خطة التغذية العلاجية تبدأ من التقييم. البرنامج يجب أن يجمع في مكان واحد: القياسات وتاريخها، والتحاليل، والأمراض والأدوية، والحساسية، وما يحبه العميل وما لا يحبه، حتى تبني الخطة دون أن تبحث في ورق ورسائل واتساب.</p>
 
-<h2 id="plan">2. بناء الخطة الغذائية</h2>
+<h2 id="plan">بناء الخطة الغذائية</h2>
 <ul>
 <li><b>بالحصص ونظام البدائل:</b> الطريقة الأشهر في العيادات العربية. توزع الحصص على الوجبات، فيبدّل العميل بين الأصناف بحرية.</li>
 <li><b>بالجرامات:</b> للرياضيين والحالات التي تحتاج دقة في البروتين والسعرات.</li>
@@ -134,16 +140,16 @@ figure{margin:0 0 24px}figure img{display:block;width:100%;height:auto;border-ra
 <li><b>أطعمة بلدك:</b> قاعدة أطعمة فيها الفول والكشري والعيش البلدي، لا أطعمة لا يجدها العميل.</li>
 </ul>
 
-<h2 id="app">3. تطبيق للعميل</h2>
+<h2 id="app">تطبيق للعميل</h2>
 <p>أغلب الالتزام يضيع بين الجلسات. تطبيق العميل الجيد يجعله يرى وجباته وبدائلها، ويسجل ما أكله ووزنه وماءه بلمسة، ويراسلك، ويصلك كل ذلك في برنامجك. وفي «زنها» يقدّر مساعد بالذكاء الاصطناعي سعرات الوجبة من صورتها، ويعمل التطبيق حتى بدون إنترنت.</p>
 
-<h2 id="clinic">4. إدارة العيادة</h2>
+<h2 id="clinic">إدارة العيادة</h2>
 <p>المواعيد والاشتراكات والتثقيف (مقالات ووصفات) في نفس المكان يوفر عليك أدوات متفرقة، ويجعل صورة عيادتك أكثر احترافية.</p>
 
-<h2 id="privacy">5. الخصوصية والأمان</h2>
+<h2 id="privacy">الخصوصية والأمان</h2>
 <p>بيانات العملاء الصحية أمانة. اسأل: أين تُحفظ البيانات؟ ومن يستطيع رؤيتها؟ وهل الرسائل مشفرة؟ في «زنها» المحادثة بين الأخصائي والعميل مشفرة من طرف إلى طرف.</p>
 
-<h2 id="arabic">6. عربي من الأساس</h2>
+<h2 id="arabic">عربي من الأساس</h2>
 <p>برنامج مترجم ليس مثل برنامج صُمم للعيادة العربية: الواجهة والخطة والتطبيق بالعربية بالكامل، ومن اليمين لليسار، وبمصطلحات يفهمها العميل.</p>
 
 <h2 id="compare">هل تحتاج إلى ملف جداول أم برنامج متابعة عملاء التغذية؟</h2>

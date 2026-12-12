@@ -34,7 +34,9 @@ def render(a, style, header, ld, crumb_html, related_html):
 .plan-list>div{background:white;border:1px solid var(--line);border-radius:18px;padding:18px}
 .plan-list h3{margin:0;color:var(--deep)}.plan-list p{margin:6px 0}
 .signup-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-#pricing{scroll-margin-top:90px}#pricing .btn{white-space:normal;text-align:center;padding-block:9px}
+#pricing{scroll-margin-top:90px}.trial-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 22px}
+@media(max-width:560px){.trial-actions .btn,.signup-actions .btn{width:100%}}
+.trial-actions .btn,#pricing .btn{white-space:normal;text-align:center;padding-block:9px}
 """
         template = template.replace(B.CTA, """<section id="pricing">
 <h2>باقات زنها Pro وطريقة الاشتراك</h2>
@@ -53,7 +55,12 @@ def render(a, style, header, ld, crumb_html, related_html):
 <li>إذا ظهرت وسيلة تحويل متاحة في بلدك، اتبع تعليمات الطلب وارفع الإيصال داخله كصورة أو PDF حتى 5 ميجابايت. يتفعّل الاشتراك بعد مراجعة الإدارة للتحويل وموافقتها.</li></ol>
 <p>لو لم يظهر «اشتراكي» أو لم تجد وسيلة دفع، اسأل عن السعر والإتاحة في بلدك. تجنّب إرسال إيصالات أو بيانات عملاء على إنستجرام.</p>
 <p><a class="btn ghost" data-intent="subscription" href="https://www.instagram.com/zenha.pro/" rel="noreferrer">استفسر عن السعر والاشتراك</a></p></section>""")
-        template = template.replace('{toc}', '<p><a href="#pricing" data-intent="pricing">قارن الباقات واعرف طريقة الاشتراك</a></p>\n{toc}')
+        template = template.replace('{toc}', """<p id="trial-note">لبدء تجربة مجانية لمدة 14 يومًا، اختر المتابعة بحساب Google ببريد جديد.</p>
+<div class="trial-actions">
+<a class="btn" data-intent="trial" href="https://login.zenhapro.com/" rel="noreferrer" aria-describedby="trial-note">ابدأ التجربة المجانية</a>
+<a class="btn ghost" href="#pricing" data-intent="pricing">قارن الباقات وطريقة الاشتراك</a>
+</div>
+{toc}""")
         template = template.replace('</body>', '<script src="/marketing-analytics.js" defer></script>\n</body>')
     return template.format(
         title=B.esc(a['title']), desc=B.esc(a['description']), url=a['url'], og='og.jpg', ogt=B.esc(a['h1']),
