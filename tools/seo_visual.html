@@ -120,6 +120,10 @@ async function show(path=el('page').value,hash=''){
       const box=btn.getBoundingClientRect();
       if(box.height<44 || box.width<44 || box.left<0 || box.right>w+1)issues.push('أبعاد زر التسجيل أو المقارنة');
     }
+    const plans=[...d.querySelectorAll('#pricing .plan-list h3')].map(h=>h.textContent);
+    if(plans.join('|')!=='بداية|أساسي|احترافي|عيادة')issues.push('بطاقات الباقات');
+    if(!d.querySelector('#pricing > p:first-of-type a[data-intent="subscription"][rel~="noreferrer"]'))
+      issues.push('استفسار السعر قبل الباقات');
     for(const rate of d.querySelectorAll('.rates')){
       rate.open=true;
       if(rate.querySelectorAll('tbody tr').length!==4 || rate.scrollWidth>rate.clientWidth+1)
