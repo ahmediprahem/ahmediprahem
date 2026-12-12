@@ -244,11 +244,16 @@ E.ctx = function (client, D) {
   E.dayStats = function (day, T, D) {
     var nom = [0, 0, 0], act = [0, 0, 0], got = new Array(13).fill(0), by = {}; D.foods.forEach(function (f) { by[f.n] = f; });
     day.slots.forEach(function (s) { s.lines.forEach(function (ln) { if (ln.missing) return; got[ln.g] += ln.e; for (var k = 0; k < 3; k++) nom[k] += ln.e * D.EX[ln.g][k]; var f = by[ln.name]; if (f) E.lineMacros(f, ln.e).forEach(function (v, k) { act[k] += v; }); }); });
+    if(day.eqv) day.slots.forEach(function(slot){
+      if(slot.targetKcal==null) slot.targetKcal=Math.round(T.kcal*(slot.pct||0));
+      slot.actualKcal=slot.kcal=Math.round(E.countsVals(E.slotReq(slot),D).k);
+      slot.deltaKcal=slot.actualKcal-slot.targetKcal;
+    });
     day.nominal = nom; day.actual = act; day.got = got; day.okNominal = Math.abs(nom[0] - T.cho) <= D.settings.tol[0] && Math.abs(nom[1] - T.pro) <= D.settings.tol[1] && Math.abs(nom[2] - T.fat) <= D.settings.tol[2]; return day;
   };
   E.state = function (client, D, opt) {
     opt = opt || {}; var T = E.targets(client, D), cx = E.ctx(client, D), meals = +client.meals || 5;
-    var bank = D.bank.filter(function (b) { return b.on && cx.isExcluded(b.n) === false && !(client.excludedMeals || []).includes(b.n); }).map(function (b) {
+    var bank = D.bank.filter(function (b) { return b.on && !E.reviewMeal(b) && cx.isExcluded(b.n) === false && !(client.excludedMeals || []).includes(b.n); }).map(function (b) {
       var prof = new Array(13).fill(0), okk = true, ings = [];
       b.ing.forEach(function (ig) { var f = cx.byName[ig.n]; if (!f || !cx.ok(f) || cx.avoid[f.n]) okk = false; else { prof[f.g] += ig.e; ings.push({ f: f, e: ig.e }); } });
       return okk && ings.length ? { b: b, prof: prof, ings: ings } : null;
@@ -717,6 +722,8 @@ E.ctx = function (client, D) {
     var bad = ['min', 'max', 'scal'].filter(function (f) { return b[f] !== undefined && (!isFinite(+b[f]) || +b[f] < 0); }); if (bad.length) return 'قيمة ' + bad[0] + ' غير صالحة';
     return null;
   };
+  E.reviewMeal = function(b){return !b.custom && (/الكتيّب/.test(b.note||'') || E.reviewIds.indexOf(b.id)>=0);};
+  E.reviewIds=['M001', 'M002', 'M003', 'M004', 'M005', 'M006', 'M007', 'M008', 'M009', 'M014', 'M015', 'M016', 'M017', 'M018', 'M022', 'M023', 'M027', 'M028', 'M030', 'M031', 'M032', 'M033', 'M034', 'M035', 'M036', 'M037', 'M039', 'M040', 'M046', 'M047', 'M051', 'M052', 'M053', 'M054', 'M055', 'M057', 'M058', 'M059', 'M067', 'M071', 'M072'];
   E.buildMealBank = function (D, baseBank, S) {            // نقية: تُرجع {bank, issues} دون المساس بـD (يستعملها المحرر لمعرفة «الأصل» الذي يقارن به تعديلك)
     var M = (S && S.meals) || {}, over = M.over || {}, del = M.deleted || [], issues = [], ids = {}, cl = function (b) { var c = Object.assign({}, b); c.m = (b.m || []).map(function (x) { return x ? 1 : 0; }); c.ing = (b.ing || []).map(function (i) { return Object.assign({}, i); }); return c; };
     var bank = baseBank.map(cl); bank.forEach(function (b) { ids[b.id] = 1; });
@@ -732,6 +739,7 @@ E.ctx = function (client, D) {
       ['min', 'max', 'scal'].forEach(function (k) { if (o[k] !== undefined) t[k] = +o[k]; }); if (Array.isArray(o.ing)) t.ing = o.ing.map(function (i) { return Object.assign({}, i); });
       var er = E.validateMeal(D, t); if (er) { issues.push({ id: b.id, msg: 'تعديل مرفوض: ' + er }); return b; } t.edited = 1; return t;
     }).filter(function (b) { return del.indexOf(b.id) < 0; });
+    bank.forEach(function(b){ if(E.reviewMeal(b)) b.on=0; });
     return { bank: bank, issues: issues };
   };
   E.applyMealSettings = function (D, baseBank, S) { var r = E.buildMealBank(D, baseBank, S); D.bank = r.bank; D._mealIssues = r.issues; return r.bank; };
@@ -1215,6 +1223,41 @@ E.ctx = function (client, D) {
       var g0 = -1; ps[q.i].forEach(function (v, g) { if (v > 0 && !(g >= 2 && g <= 5) && (g0 < 0 || v < ps[q.i][g0])) g0 = g; }); if (g0 < 0) break;
       var dst = -1; sl.forEach(function (o) { if (dst < 0 && o.active && o.i !== q.i && o.type !== 'S' && (ps[o.i][g0] > 0 || nG(ps[o.i]) < capOf(o))) dst = o.i; }); if (dst < 0) break;
       ps[dst][g0] += ps[q.i][g0]; ps[q.i][g0] = 0; } });
+    // Move an existing exchange, never create one or empty another meal.
+    sl.filter(function(q){return q.active&&!ps[q.i].some(Boolean);}).forEach(function(q){
+      var order=q.type==='S'?[10,7,6,8,0,9,1,2,3,4,5]:[0,1,2,3,4,5,7,6,8,10,9];
+      order.some(function(g){
+        var donor=ps.filter(function(r){return r[g]>=1&&r.reduce(function(a,b){return a+b;},0)>=2;})[0];
+        if(!donor)return false;
+        donor[g]--; ps[q.i][g]++; return true;
+      });
+    });
+    // Refine generated suggestions only. Never normalize a specialist's own grid.
+    var active=sl.filter(function(q){return q.active;}), total=E.countsVals(cn,D).k;
+    var gap=sl.map(function(q){return E.countsVals(ps[q.i],D).k-total*q.pct;});
+    var unit=D.EX.map(function(x){return 4*(x[0]+x[1])+9*x[2];});
+    for(var pass=0;pass<48;pass++){
+      var bestMove=null, gain=0;
+      active.forEach(function(from){
+        var a=ps[from.i];
+        if(gap[from.i]<=0||a.reduce(function(s,x){return s+x;},0)<=1)return;
+        active.forEach(function(to){
+          var b=ps[to.i];
+          if(gap[to.i]>=0)return;
+          [0,6,7,8,10,11,1,9].forEach(function(g){
+            if(a[g]<1||(!b[g]&&nG(b)>=capOf(to)))return;
+            if(to.type==='S'&&(g===1||g===9))return;
+            var limit=g===0?(to.type==='S'?1:5):g===11?(to.type==='S'?2:4):g===9?3:2;
+            if(b[g]>=limit||(!b[g]&&g>=6&&g<=8&&b.slice(6,9).some(Boolean)))return;
+            var k=unit[g], improvement=2*k*(gap[from.i]-gap[to.i]-k);
+            if(improvement>gain){gain=improvement;bestMove=[from.i,to.i,g];}
+          });
+        });
+      });
+      if(!bestMove)break;
+      var src=bestMove[0], dst=bestMove[1], group=bestMove[2];
+      ps[src][group]--;ps[dst][group]++;gap[src]-=unit[group];gap[dst]+=unit[group];
+    }
     return ps;
   };      // اقتراح التوزيع (الأخصائي يعدّله)
   // ---- بناء الخطة من الجدول التركيبي وجدول التوزيع مباشرة (طريقة البدائل): كل خانة (وجبة × مجموعة) = صنف من أطعمة «زنها» بحصصها بالضبط

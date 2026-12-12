@@ -282,8 +282,8 @@ function hxSnap(c) {
     dayNames: p.days.map(function (d, i) { return dayName(p, i); }),
     days: p.days.map(function (d) {
       return { slots: d.slots.map(function (s) {
-        return { name: mealNm(p, s), type: s.type, time: s.time || '', kcal: Math.round(s.kcal || 0), meal: s.mealLabel || s.meal || '', lines: s.lines.map(function (l) {
-          var alts = []; try { alts = E.alternatives(l, s.type, p, D, 10).filter(function (a) { return av.indexOf(a.name) < 0; }).slice(0, 6).map(function (a) { return [a.name, a.text]; }); } catch (e) { }
+        return { name: mealNm(p, s), type: s.type, time: s.time || '', kcal: Math.round(p.method==="eqv"?E.countsVals(E.slotReq(s),D).k:s.kcal || 0), meal: s.mealLabel || s.meal || '', lines: s.lines.map(function (l) {
+          var alts = []; if (!(d.exchangeStudio && d.exchangeStudio.free)) try { alts = E.alternatives(l, s.type, p, D, 10).filter(function (a) { return av.indexOf(a.name) < 0; }).slice(0, 6).map(function (a) { return [a.name, a.text]; }); } catch (e) { }
           return [l.g, l.name, l.label || l.text, alts];
         }) };
       }) };
