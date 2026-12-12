@@ -7,7 +7,8 @@ const wav = (sec) => { const N = sec * 16000, b = Buffer.alloc(44 + N * 2); b.wr
   const W = await import(path.resolve(__dirname, '../worker/relay/index.mjs'));
   let cfLang = 'english', calls = [], llm = {};
   const AI = { run: async (m, inp) => { calls.push({ p: 'cf', inp }); return { text: 'insulin resistance', transcription_info: { language: cfLang }, segments: [{ start: 0.2, end: 3, text: 'insulin resistance' }] }; } };
-  globalThis.fetch = async (u, o) => { u = String(u); calls.push({ p: /groq/.test(u) ? 'groq' : 'llm', u, o }); const t = JSON.stringify(llm);
+  let gst = 200, gtxt = '';
+  globalThis.fetch = async (u, o) => { u = String(u); calls.push({ p: /groq/.test(u) ? 'groq' : 'llm', u, o }); const t = JSON.stringify(llm); if (gst !== 200 && /generativelanguage/.test(u)) return new Response(gtxt || '{}', { status: gst });
     return new Response(JSON.stringify(/generativelanguage/.test(u) ? { candidates: [{ content: { parts: [{ text: t }] } }] } : { choices: [{ message: { content: t } }] }), { status: 200 }); };
   const env = { DB: d1(), REG_KEY: 'k', GROQ_API_KEY: 'q', GEMINI_API_KEY: 'g', AI_ROUTE: '1', AI }, base = 'https://relay.example';
   const call = async (ident, p, obj) => { const body = JSON.stringify(obj), h = { 'content-type': 'application/json' }; if (ident) h.authorization = await HXC.signReq(ident, 'POST', p, body);
@@ -44,5 +45,23 @@ const wav = (sec) => { const N = sec * 16000, b = Buffer.alloc(44 + N * 2); b.wr
   assert.deepStrictEqual(r.j.out, [{ i: 0, ar: 'الهدف للسكر التراكمي أقل من ٧ بالمئة (HbA1c)' }]);
   assert.deepStrictEqual(W.AI_ORD.ncsum, W.AI_ORD.social); assert.deepStrictEqual(W.AI_ORD.nctrx, W.AI_ORD.social);
   ok('nctrx: الاختصار الإنجليزي بيرجع بين قوسين، والترجمة اللي زوّدت رقم أو سطر مش موجود بتتشال');
+  // 5) ncyt: رابط يوتيوب العام لـ Gemini بأوقات الجزء، والأوقات بتتظبط وتتحصر، والعدّادات، والفيديو مش العام
+  const yt = (ident, b) => call(ident, '/v1/ai/ncyt', b), kv = async (k) => { const x = await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind(k).first(); return x ? +x.v : 0; }, day = new Date().toISOString().slice(0, 10);
+  const cl = await HXC.genIdentity(); await env.DB.prepare('INSERT INTO clients (id, did, sig, enc, label, created) VALUES (?, ?, ?, ?, ?, ?)').bind(cl.id, dr.id, JSON.stringify(cl.sigPub), JSON.stringify(cl.encPub), 'ع', 1).run();
+  assert.strictEqual((await yt(null, { ref: 'M7lc1UVf-VE', t0: 0, t1: 600 })).s, 401); assert.strictEqual((await yt(cl, { ref: 'M7lc1UVf-VE', t0: 0, t1: 600 })).s, 403);
+  assert.strictEqual((await yt(dr, { ref: 'bad', t0: 0, t1: 600 })).s, 400); assert.strictEqual((await yt(dr, { ref: 'M7lc1UVf-VE', t0: 0, t1: 2000 })).s, 400);
+  llm = { lang: 'mix', segs: [{ s: 5, e: 12, x: 'المحاضر بيقول insulin resistance' }, { s: '01:10', e: '01:20', x: 'الـ HbA1c' }, { s: 595, e: 640, x: 'بيعدّي آخر الجزء' }, { s: 8, e: 9, x: '' }] };
+  calls = []; let y = await yt(dr, { ref: 'M7lc1UVf-VE', t0: 600, t1: 1200, lang: 'mix', hint: 'HbA1c, LDL', title: 'السكري' }); assert.strictEqual(y.s, 200, JSON.stringify(y.j));
+  const gb = JSON.parse(calls.find((c) => /generativelanguage/.test(c.u)).o.body), part = gb.contents[0].parts[0];
+  assert.strictEqual(part.file_data.file_uri, 'https://www.youtube.com/watch?v=M7lc1UVf-VE'); assert.deepStrictEqual([part.video_metadata.start_offset, part.video_metadata.end_offset], ['600s', '1200s']);
+  assert(/HbA1c, LDL/.test(gb.contents[0].parts[1].text) && /السكري/.test(gb.contents[0].parts[1].text) && /verbatim/i.test(gb.contents[0].parts[1].text)); assert.strictEqual(gb.generationConfig.mediaResolution, 'MEDIA_RESOLUTION_LOW');
+  assert.deepStrictEqual(y.j.segs.map((z) => [z.s, z.x]), [[605, 'المحاضر بيقول insulin resistance'], [670, 'الـ HbA1c'], [1195, 'بيعدّي آخر الجزء']]);
+  assert.strictEqual(y.j.lang, 'mix'); assert.strictEqual(await kv('yt.d.' + dr.id + '.' + day), 600); assert.strictEqual(await kv('yt.g.' + day), 600);
+  llm = { segs: [{ s: 610, e: 620, x: 'أوقات من بداية الفيديو' }] }; y = await yt(dr, { ref: 'M7lc1UVf-VE', t0: 600, t1: 1200 }); assert.deepStrictEqual(y.j.segs, [{ s: 610, e: 620, x: 'أوقات من بداية الفيديو' }]);
+  gst = 400; gtxt = JSON.stringify({ error: { message: 'Cannot fetch content from the provided URL: video is private' } }); y = await yt(dr, { ref: 'M7lc1UVf-VE', t0: 0, t1: 300 }); assert.strictEqual(y.s, 422); assert.strictEqual(y.j.code, 'ytbad'); assert.strictEqual(await kv('yt.d.' + dr.id + '.' + day), 1200);
+  gst = 503; y = await yt(dr, { ref: 'M7lc1UVf-VE', t0: 0, t1: 300 }); assert.strictEqual(y.s, 429); assert.strictEqual(await kv('yt.g.' + day), 1200); gst = 200;
+  env.NC_YT_PER = '25'; y = await yt(dr, { ref: 'M7lc1UVf-VE', t0: 0, t1: 600 }); assert.strictEqual(y.s, 429); assert.strictEqual(y.j.code, 'trlimit'); delete env.NC_YT_PER;
+  env.NC_YT_MIN = '25'; y = await yt(dr, { ref: 'M7lc1UVf-VE', t0: 0, t1: 600 }); assert.strictEqual(y.j.code, 'trbusy'); assert.strictEqual(await kv('yt.d.' + dr.id + '.' + day), 1200); delete env.NC_YT_MIN;
+  ok('ncyt: الرابط وأوقات الجزء لـ Gemini، الأوقات النسبية بتتظبط والبره بيتشال، الفيديو الخاص ⇐ رسالة واضحة من غير خصم، والفشل مايتحسبش، وحد الأخصائي والحد العام');
   console.log('\nنجح', n, 'اختبارات التفريغ الذكي في المحطة');
 })().catch((e) => { console.error(e); process.exit(1); });

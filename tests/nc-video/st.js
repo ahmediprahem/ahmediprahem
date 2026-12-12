@@ -23,6 +23,7 @@ const MOCK=()=>{window.__calls=[];const F=((p,b)=>{window.__calls.push({p,mode:b
   if(p==='/v1/ai/nctr'){const s=atob(b.wav),hd=s.slice(0,4)+s.slice(8,12),sr=s.charCodeAt(24)|(s.charCodeAt(25)<<8)|(s.charCodeAt(26)<<16),sec=(s.length-44)/32000,k=window.__calls.filter(c=>c.p===p).length;
     if(hd!=='RIFFWAVE'||sr!==16000)return Promise.reject(Object.assign(new Error('wav'),{code:'wav'}));
     return Promise.resolve({ok:true,by:'cf',sec,lang:'en',want:b.lang,segs:[{s:0.3,e:sec/2,x:'part '+k+' the lecturer explains glycemic index and LDL cholesterol'},{s:sec/2,e:sec-0.2,x:'part '+k+' second half about dietary fiber intake per day'}]});}
+  if(p==='/v1/ai/ncyt'){if(window.__ytbad)return Promise.reject(Object.assign(new Error('Gemini ماقدرش يفتح الفيديو ده. لازم يكون «عام» على يوتيوب'),{code:'ytbad'}));const S=[];for(let t=b.t0;t<b.t1;t+=10)S.push({s:t,e:Math.min(b.t1,t+10),x:'يوتيوب '+t+': المحاضر بيشرح insulin resistance والـ HbA1c'});return Promise.resolve({ok:true,by:'gemini',t0:b.t0,t1:b.t1,lang:'mix',segs:S});}
   if(b.mode==='nctrx')return Promise.resolve({ok:true,out:b.segs.map((z,i)=>({i,ar:'ترجمة علمية للسطر '+(i+1)+' عن مؤشر السكر (Glycemic index)'}))});
   if(b.mode==='ncsumc')return Promise.resolve({ok:true,lang:'mix',lecturer:'',pts:[{t:b.t0||1,x:'المحاضر شرح أهمية متابعة السكر التراكمي (HbA1c).'}],terms:[{t:2,ar:'السكر التراكمي',en:'HbA1c'}],nums:[{t:41,n:'1.6 جم/كجم',what:'بروتين يومي للرياضيين'}],recs:[],warns:[],refs:[]});
   if(b.mode==='ncsum')return Promise.resolve({ok:true,level:b.level,exec:'المحاضرة عن متابعة السكر التراكمي واحتياج البروتين، من كلام المحاضر.',goals:['فهم معنى السكر التراكمي (HbA1c)'],axes:[{t:1,h:'السكر التراكمي',body:'المحاضر قال إن الهدف أقل من ٧٪ لمعظم البالغين.'},{t:40,h:'البروتين',body:'اتقال ١.٦ جرام لكل كيلو في اليوم للرياضيين.'}],keys:['المتابعة الدورية مهمة'],terms:[{ar:'السكر التراكمي',en:'HbA1c'}],nums:[{t:41,n:'1.6 جم/كجم',what:'بروتين يومي'}],recs:[{t:41,x:'توزيع البروتين على اليوم'}],apps:['اشرح للعميل معنى HbA1c'],warns:[],tables:b.level==='q'?[]:[{title:'مقارنة',cols:['البند','القيمة'],rows:[['HbA1c','أقل من ٧٪'],['البروتين','١.٦ جم/كجم']]}],refs:[],qs:[{q:'كام هدف HbA1c اللي اتقال؟',a:'أقل من ٧٪'}],times:[{t:1,x:'السكر التراكمي'},{t:40,x:'البروتين'}]});
@@ -132,6 +133,22 @@ const WAV=(sec)=>{const n=16000*sec,b=new ArrayBuffer(44+n*2),v=new DataView(b),
   await h.p.evaluate(()=>NCA.ntOpen());await sleep(300);ok('حالة «التبويب مقفول» ظاهرة',await h.p.evaluate(()=>/مقفول أو مش بيرد/.test(document.querySelector('.k-st').textContent)));
   await h.p.screenshot({path:'st_d_lost.png'});
   await h.p.evaluate(()=>NCA.ntOff());await sleep(500);ok('الإيقاف بيقفل القناة',await h.p.evaluate(()=>!NT||NT.off));
+  // (٩ب) يوتيوب العام من الرابط مباشرة (Gemini عن طريق المحطة)
+  await h.p.evaluate(()=>ncSend({t:'vid',op:'load',kind:'yt',ref:'M7lc1UVf-VE',title:'محاضرة يوتيوب عامة'}));await sleep(1500);
+  await h.p.evaluate(()=>{const a=NV.a;let D=1500;a.p={playVideo(){},pauseVideo(){},seekTo(){},getCurrentTime(){return 0},getPlaybackRate(){return 1},setPlaybackRate(){},setVolume(){},getDuration(){return D},mute(){},unMute(){}};a.ready=1;a.playing=()=>false;window.__setD=d=>{D=d};NCA.ntOpen();});await sleep(400);
+  ok('زرار «فرّغ من رابط يوتيوب مباشرة» أول المصادر',await h.p.evaluate(()=>{const x=document.querySelector('.k-stsrc [data-nc=stYt]');return !!x&&!x.disabled&&/رابط يوتيوب/.test(x.textContent)&&/«عام»/.test(document.querySelector('.k-stsrc').textContent);}));
+  await h.p.screenshot({path:'st_d_ytlink.png'});
+  await h.p.evaluate(()=>document.querySelector('[data-nc=stYt]').click());await sleep(300);
+  ok('حالة «بيفرّغ من رابط يوتيوب» ظاهرة مع «وقّف»',await h.p.evaluate(()=>/بيفرّغ من رابط يوتيوب/.test(document.querySelector('.k-st').textContent)&&!!document.querySelector('[data-nc=stYtStop]')));
+  t0=Date.now();while(Date.now()-t0<15000){await sleep(400);if(await h.p.evaluate(()=>!ncStT.st.yt))break;}
+  const yc=await h.p.evaluate(()=>__calls.filter(c=>c.p==='/v1/ai/ncyt').map(c=>c.b.ref+':'+c.b.t0+'-'+c.b.t1+':'+c.b.lang+':'+(c.b.hint||'').length));
+  ok('٣ أجزاء ١٠ دقايق بالرابط واللغة والتلميح',yc.length===3&&/^M7lc1UVf-VE:0-600:en:\d\d+/.test(yc[0])&&/1200-1500/.test(yc[2]),JSON.stringify(yc));
+  ok('نص يوتيوب وصل للعضو بأوقاته',await m.p.evaluate(()=>NR.vtr.segs.filter(s=>/^يوتيوب/.test(s.x)).length>=140&&NR.vtr.segs.some(s=>s.t===1490)),await m.p.evaluate(()=>NR.vtr.segs.length));
+  await h.p.evaluate(()=>ncStT.yt());await sleep(800);
+  ok('تاني مرة: المتفرّغ بيتخطّى ومفيش طلب جديد',await h.p.evaluate(()=>__calls.filter(c=>c.p==='/v1/ai/ncyt').length)===3);
+  await h.p.evaluate(()=>{__setD(2100);window.__ytbad=1;ncStT.yt();});await sleep(1200);
+  ok('الفيديو مش عام: بيقف برسالة واضحة',await h.p.evaluate(()=>!ncStT.st.yt&&__calls.filter(c=>c.p==='/v1/ai/ncyt').length===4&&/«عام»/.test(document.body.textContent)));
+  await h.p.evaluate(()=>{window.__ytbad=0;});
   // (١٠) الموبايل: الأزرار ٤٤
   const mob=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'});
   await mob.addCookies(ck('host@x.com').split('; ').map(kv=>{const i=kv.indexOf('=');return {name:kv.slice(0,i),value:kv.slice(i+1),url:B}}));await mob.route('**/api/nc/room/*/av?*',rt=>rt.fulfill({contentType:'application/json',body:JSON.stringify({ok:true,via:'mesh',ice:[]})}));await mob.route(/youtube|ytimg|googlevideo/,rt=>rt.fulfill({status:200,contentType:'text/javascript',body:''}));
@@ -139,6 +156,7 @@ const WAV=(sec)=>{const n=16000*sec,b=new ArrayBuffer(44+n*2),v=new DataView(b),
   await mp.evaluate(()=>ncVidT.act.ntOpen());await sleep(500);
   const small=await mp.evaluate(()=>[...document.querySelectorAll('.k-st button,.k-st label.k-file')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<44).map(e=>e.textContent.trim().slice(0,20)));
   ok('أزرار التفريغ الذكي على الموبايل ٤٤ بكسل على الأقل',small.length===0,JSON.stringify(small));
+  ok('الموبايل بيعرض «فرّغ من رابط يوتيوب» شغّال',await mp.evaluate(()=>{const x=document.querySelector('.k-stsrc [data-nc=stYt]');return !!x&&!x.disabled;}));
   ok('الموبايل مابيعرضش تبويب المحاضرة (مايقدرش يشارك صوت تبويب)',await mp.evaluate(()=>{const x=document.querySelector('.k-stsrc [data-nc=stPlayer]');return !x||x.disabled;}));
   await mp.screenshot({path:'st_m_panel.png'});
   ok('مفيش أخطاء في الصفحات',errs.length===0,JSON.stringify(errs));

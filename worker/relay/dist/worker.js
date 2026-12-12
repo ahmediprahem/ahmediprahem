@@ -4,7 +4,8 @@
    - تقدّم تطبيق «زنها» نفسه على الصفحة الرئيسية (/)، فرابط الدعوة = عنوان هذه المحطة.
    - الجداول تُنشأ تلقائياً أول مرة؛ يكفي ربط قاعدة D1 باسم DB. متغير اختياري REG_KEY: مفتاح تسجيل الأخصائيين (بدونه يقبل أي «حصة»).
    - لا تسجّل أي محتوى (لا console.log). يُبنى منه worker/relay/dist/worker.js بـ py build_web.py (يُضمَّن تطبيق «زنها» وأيقونته). */
-const VER = '1.71';      // 2.83 Smart Transcript: تفريغ بكشف اللغة (عربي/إنجليزي/مخلوط) + ملخص علمي عربي على درجات + ترجمة علمية؛      // 2.79 «زنها»: حالة اشتراكي من الأخصائي (تواريخ بس)؛ 2.76 «زنها»: المكملات في «خطتي»، وصور InBody والتحاليل في أقسامها بملفي الصحي؛ 2.75 «زنها»: الالتزام آخر ٧ أيام في النص، ومؤشر الميزان بالتاريخ؛ 2.73 ملخص المحاضرة الشامل (مصحّح من السياق) ومخطط ذهني في nclec؛ 2.72 تفريغ صوت الفيديو في «نيوترشن كوفي» (/v1/ai/nctr: Workers AI ثم Groq بسقف مجاني) ووضع nclec لأدوات المذاكرة؛ 2.70 «ذوقك في الأكل» شاشة واحدة في «زنها»؛ 2.61 مساعد Nutrition Coffee (ncask/ncexp/ncq/ncdeb/ncboard/ncnotes)؛ 2.59 مصفوفة «اكتب موضوعك» ووضع social (2.54)؛ 2.44 استرجاع نسخة العميل برابط من أخصائيه (arm 48 ساعة، مرة واحدة)؛ 2.43 نسخة العميل الاحتياطية المشفّرة (/v1/cbk/put)؛ 2.41 سقف يومي إجمالي للذكاء الاصطناعي يضبطه المالك من الإدارة (aicfg)؛ 2.38 «احفظ عندي»: نسخة الأخصائي الدائمة من الفحص (doc/keep)؛ 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
+const VER = '1.72';      // 2.85 تفريغ يوتيوب العام من الرابط مباشرة بـ Gemini (/v1/ai/ncyt)
+// 1.71:      // 2.83 Smart Transcript: تفريغ بكشف اللغة (عربي/إنجليزي/مخلوط) + ملخص علمي عربي على درجات + ترجمة علمية؛      // 2.79 «زنها»: حالة اشتراكي من الأخصائي (تواريخ بس)؛ 2.76 «زنها»: المكملات في «خطتي»، وصور InBody والتحاليل في أقسامها بملفي الصحي؛ 2.75 «زنها»: الالتزام آخر ٧ أيام في النص، ومؤشر الميزان بالتاريخ؛ 2.73 ملخص المحاضرة الشامل (مصحّح من السياق) ومخطط ذهني في nclec؛ 2.72 تفريغ صوت الفيديو في «نيوترشن كوفي» (/v1/ai/nctr: Workers AI ثم Groq بسقف مجاني) ووضع nclec لأدوات المذاكرة؛ 2.70 «ذوقك في الأكل» شاشة واحدة في «زنها»؛ 2.61 مساعد Nutrition Coffee (ncask/ncexp/ncq/ncdeb/ncboard/ncnotes)؛ 2.59 مصفوفة «اكتب موضوعك» ووضع social (2.54)؛ 2.44 استرجاع نسخة العميل برابط من أخصائيه (arm 48 ساعة، مرة واحدة)؛ 2.43 نسخة العميل الاحتياطية المشفّرة (/v1/cbk/put)؛ 2.41 سقف يومي إجمالي للذكاء الاصطناعي يضبطه المالك من الإدارة (aicfg)؛ 2.38 «احفظ عندي»: نسخة الأخصائي الدائمة من الفحص (doc/keep)؛ 2.37 الفحوص والرسائل الصوتية في R2، والفحص 14 يوماً (doc/enc)؛ 2.36 خزنة النسخ الاحتياطي في R2 (D1 تحفظ علامة فقط)، ونقل تدريجي بالـCron مع تحقق
 //      // 2.29 اسأل عن وجبتك (mealqa) وصوّر التلاجة (fridge)
 // ---- 1.7: رخصة الأخصائي: كود تفعيل موقَّع بمفتاح المدير (ADMIN_PUB، مفتاح عام) يغني عن مفتاح التسجيل، فيُربط الأخصائي تلقائياً دون سر في الموقع
 const b64uBytes = (x) => { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const b = atob(x), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -608,6 +609,49 @@ async function aiTr(req, env, db, path, body, J) {
   await trAdd(db, 'tr.d.' + a.id + '.' + day, -sec, 1e9);
   return err(429, 'trbusy', 'التفريغ المجاني خلص النهارده. جرّب بكرة.');
 }
+// 1.72 (2.85) تفريغ محاضرة يوتيوب العامة من الرابط مباشرة بـ Gemini (طريق رسمي من Google): من غير مشاركة صوت، وبيشتغل من الموبايل.
+// الجزء لحد ١٥ دقيقة؛ عدّاد دقايق للأخصائي وسقف عام يومي تحت حد Gemini المجاني (٨ ساعات فيديو في اليوم).
+export const YT = { maxSec: 900, perMin: 240, allMin: 420, models: ['gemini-3.5-flash', 'gemini-3.5-flash-lite'],
+  prompt: 'You transcribe a lecture for clinical dietitians from the given YouTube video segment. Write EXACTLY what is spoken, verbatim, in the language spoken: Egyptian/Gulf/any Arabic dialect in Arabic script as pronounced (do not convert to Modern Standard Arabic), English words and medical terms in Latin letters as said. Do NOT translate, summarize, correct, explain or add anything. Ignore background music. If a word is unclear write [غير واضح]. Do not invent speech in silent parts. Split into segments of roughly 4–15 seconds following sentence boundaries. s and e are seconds from the START OF THE WHOLE VIDEO (not of the segment). lang is the main spoken language: ar, en or mix. Return JSON only.' };
+const ytSec = (v) => { if (typeof v === 'number') return v; const t = String(v == null ? '' : v).trim(), m = /^(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)$/.exec(t); return m ? (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]) : parseFloat(t); };
+export function ytSegs(L, t0, t1) {                                // الأوقات من بداية الفيديو؛ لو رجعت من بداية الجزء بنزوّد t0، وبعدين بنحصرها جوه الجزء
+  let S = (Array.isArray(L) ? L : []).map((z) => ({ s: ytSec(z && z.s), e: ytSec(z && z.e), x: aiStr(z && z.x, 400) })).filter((z) => z.x && isFinite(z.s));
+  if (!S.length) return [];
+  const len = t1 - t0, mx = Math.max.apply(null, S.map((z) => z.s)), mn = Math.min.apply(null, S.map((z) => z.s));
+  if (t0 > 30 && mn < t0 - 10 && mx <= len + 10) S = S.map((z) => ({ s: z.s + t0, e: isFinite(z.e) ? z.e + t0 : z.s + t0, x: z.x }));
+  return S.filter((z) => z.s >= t0 - 2 && z.s <= t1 + 2).map((z) => { const s = Math.max(t0, Math.min(t1, z.s)), e = isFinite(z.e) && z.e > s ? Math.min(t1, z.e) : Math.min(t1, s + 4); return { s: Math.round(s * 10) / 10, e: Math.round(e * 10) / 10, x: z.x }; }).sort((a, b) => a.s - b.s).slice(0, 220);
+}
+async function aiYt(req, env, db, path, body, J) {
+  const a = await authed(req, db, path, body); if (a.e) return a.e; if (!a.who || a.who.role !== 'd') return err(403, 'role', 'التفريغ متاح للأخصائيين بس');
+  const ref = String(J.ref || ''); if (!/^[A-Za-z0-9_-]{11}$/.test(ref)) return err(400, 'ref', 'رابط يوتيوب مش سليم');
+  const t0 = Math.max(0, Math.floor(aiF(J.t0) || 0)), t1 = Math.floor(aiF(J.t1) || 0), sec = t1 - t0; if (!(sec >= 5 && sec <= YT.maxSec)) return err(400, 'span', 'الجزء لازم يكون بين ٥ ثواني و١٥ دقيقة');
+  if (!env.GEMINI_API_KEY) return err(503, 'off', 'التفريغ من يوتيوب مش متاح دلوقتي');
+  const day = aiDay(), kd = 'yt.d.' + a.id + '.' + day, kg = 'yt.g.' + day;
+  if (!await trAdd(db, kd, sec, trNum(env.NC_YT_PER, YT.perMin) * 60)) return err(429, 'trlimit', 'وصلت لحد التفريغ من يوتيوب النهارده (' + trNum(env.NC_YT_PER, YT.perMin) + ' دقيقة). كمّل بكرة أو استعمل تبويب المحاضرة.');
+  if (!await trAdd(db, kg, sec, trNum(env.NC_YT_MIN, YT.allMin) * 60)) { await trAdd(db, kd, -sec, 1e9); return err(429, 'trbusy', 'التفريغ من يوتيوب خلص النهارده للكل. استعمل تبويب المحاضرة أو جرّب بكرة.'); }
+  const refund = async () => { await trAdd(db, kd, -sec, 1e9); await trAdd(db, kg, -sec, 1e9); };
+  const want = ['ar', 'en', 'mix'].includes(J.lang) ? J.lang : '', hint = aiStr(J.hint, 400), title = aiStr(J.title, 120);
+  const note = (title ? 'Lecture title: ' + title + '\n' : '') + (want ? 'Expected language: ' + { ar: 'Arabic', en: 'English', mix: 'Arabic mixed with English terms' }[want] + '\n' : '') + (hint ? 'Terms that may appear (spell them like this if spoken): ' + hint + '\n' : '') + 'Segment: from ' + t0 + 's to ' + t1 + 's of the video.';
+  const sch = { type: 'OBJECT', properties: { lang: { type: 'STRING', enum: ['ar', 'en', 'mix'] }, segs: { type: 'ARRAY', items: { type: 'OBJECT', properties: { s: { type: 'NUMBER' }, e: { type: 'NUMBER' }, x: { type: 'STRING' } }, required: ['s', 'e', 'x'] } } }, required: ['segs'] };
+  const mk = (th) => JSON.stringify({ contents: [{ role: 'user', parts: [{ file_data: { file_uri: 'https://www.youtube.com/watch?v=' + ref }, video_metadata: { start_offset: t0 + 's', end_offset: t1 + 's', fps: 0.2 } }, { text: YT.prompt + '\n' + note }] }],
+    generationConfig: Object.assign({ temperature: 0, responseMimeType: 'application/json', responseSchema: sch, maxOutputTokens: 16384, mediaResolution: 'MEDIA_RESOLUTION_LOW' }, th ? { thinkingConfig: { thinkingLevel: 'low' } } : {}) });
+  const models = (env.NC_YT_MODEL ? [env.NC_YT_MODEL] : []).concat(YT.models); let st = 0;
+  for (const m of models) {
+    let r; try {
+      const go = (th) => fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: mk(th), signal: AbortSignal.timeout(110000) });
+      r = await go(1); if (r.status === 400) { const t = await r.clone().text().catch(() => ''); if (/thinking/i.test(t)) r = await go(0); }
+    } catch (e) { st = 0; continue; }
+    st = r.status;
+    if (r.ok) {
+      const g = await r.json().catch(() => null), c0 = g && g.candidates && g.candidates[0], o = aiJson(c0 && c0.content ? (c0.content.parts || []).filter((x) => !x.thought).map((x) => x.text || '').join('') : '') || {};
+      const segs = ytSegs(o.segs, t0, t1); return json({ ok: true, by: 'gemini', t0, t1, sec, lang: ['ar', 'en', 'mix'].includes(o.lang) ? o.lang : '', segs });
+    }
+    if (r.status === 400 || r.status === 403) { const t = await r.text().catch(() => ''); if (!/model/i.test(t) || /video|youtube|file|uri|permission|private/i.test(t)) { await refund(); return err(422, 'ytbad', 'Gemini ماقدرش يفتح الفيديو ده. لازم يكون «عام» على يوتيوب (مش غير مدرج ولا خاص). جرّب تبويب المحاضرة أو ارفع ملف الصوت.'); } }
+    if (r.status !== 404 && r.status !== 429 && r.status < 500) break;
+  }
+  await refund();
+  return err(429, 'trbusy', st === 429 ? 'Gemini زحمة دلوقتي. جرّب بعد دقيقة.' : 'ماقدرناش نفرّغ الجزء ده من يوتيوب دلوقتي. جرّب تاني بعد شوية.');
+}
 async function aiFood(req, env, db, path, body, J) {
   const mode = String(J.mode || ''); if (!AI_P[mode]) return err(400, 'mode', 'نوع تحليل غير معروف');
   if (mode === 'supp' && env.AI_SUPP !== '1') return err(503, 'nosupp', 'تقييم المكملات قريباً');
@@ -1204,7 +1248,8 @@ async function api(req, env, url, ctx) {
   }
   if (p === '/v1/push/key' && method === 'GET') return json({ ok: true, key: (await vapid(db)).pub });
   if (p === '/v1/ai/food' && method === 'POST') return aiFood(req, env, db, path, body, J);
-  if (p === '/v1/ai/nctr' && method === 'POST') return aiTr(req, env, db, path, body, J);      // 2.72 تفريغ صوت الفيديو المؤقت
+  if (p === '/v1/ai/nctr' && method === 'POST') return aiTr(req, env, db, path, body, J);
+  if (p === '/v1/ai/ncyt' && method === 'POST') return aiYt(req, env, db, path, body, J);      // 2.85 تفريغ يوتيوب العام من الرابط (Gemini)      // 2.72 تفريغ صوت الفيديو المؤقت
   if (p === '/v1/ai/recipe-img' && method === 'POST') return aiImg(req, env, db, path, body, J);      // 1.80 (ر5)
   if (p === '/v1/food/lookup' && method === 'POST') return foodLookup(req, env, db, path, body, J);
   if (p === '/v1/labs/ref' && method === 'POST') return labRef(req, env, db, path, body, J);      // 1.98 مدى مرجعي لقياس جديد

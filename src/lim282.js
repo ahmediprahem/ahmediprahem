@@ -24,7 +24,7 @@ A.new = (function (f) { return function (v) { var full = limFull('clients'); if 
 if (A.sbUnarch) A.sbUnarch = (function (f) { return function () { var full = limFull('clients'); if (full) { limStop('clients', full); return; } return f.apply(this, arguments); }; })(A.sbUnarch);
 hxFetch = (function (f) {
   return function (method, path) {
-    var b3 = arguments[2] || {}, ai = method === 'POST' && /^\/v1\/ai\//.test(String(path || '')) && !/^\/v1\/ai\/nctr/.test(String(path || '')) && ['ncsumc', 'nctrx'].indexOf(b3.mode) < 0, full = ai ? limFull('ai') : null;
+    var b3 = arguments[2] || {}, ai = method === 'POST' && /^\/v1\/ai\//.test(String(path || '')) && !/^\/v1\/ai\/nc(tr|yt)/.test(String(path || '')) && ['ncsumc', 'nctrx'].indexOf(b3.mode) < 0, full = ai ? limFull('ai') : null;
     if (full) return Promise.reject(new Error(limStop('ai', full)));
     var r = f.apply(this, arguments);
     if (ai && limGet() && r && r.then) r.then(function () { var u = limUse(); u.ai = (u.ai || 0) + 1; S.settings.use = u; saveSettings(); }, function () { });
