@@ -2361,3 +2361,4 @@
   • السبب: الموقع كله بيبعت Referrer-Policy: no-referrer، ويوتيوب بقى بيرفض التضمين لو مفيش مصدر للصفحة.
   • التصليح: إطار يوتيوب بس (في الغرفة وفي تبويب المحاضرة /nc/player) بيبعت الدومين من غير المسار (strict-origin-when-cross-origin). سياسة باقي الموقع زي ما هي.
   • الملفات: src/nc_video.js (nvYtFrame)، worker/site/static/nc/player.html. الاختبار: tests/nc-video/ytref.js (يوتيوب الحقيقي: الإطار بيبعت الدومين بس والفيديو جاهز)، وفضلوا ناجحين tr.js (36) وst.js (43) وsync.js (23).
+  • النشر (2026-12-12): hessanu النسخة 7cadccf5 على login.zenhapro.com (nc/app.js فيه nvYtFrame، و/nc/player فيه meta referrer).
