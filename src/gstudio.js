@@ -6,25 +6,29 @@
 // - تقسيم الماكروز على الوجبات اختياري: مطوي ويعمل بالقيم الافتراضية الحالية، ويظهر «مخصص» عند تعديله مع «رجّع للتلقائي».
 // - طريقة البناء (توليد سريع / أصنافي المفضلة / من الصفر) والتنويع (اقتصادي / عملي / متنوع / مخصص) بنسخ وجبات اليوم الأول وضبط جراماتها على أهداف كل يوم (Ath.refit).
 // - محرر اليوم بشريط أهداف ثابت، وتراجع لآخر 30 تعديلاً على الخطة، ومراجعة أسبوع بحدود الفحص الحالية (genAthCheck)، ومعاينة «كما يراها العميل».
-var GS = { K: 'zp_gs', U: {}, open: {}, MAX: 30 };
+var GS = { K: 'zp_gs', U: {}, R: {}, open: {}, MAX: 30, metric: 'k' };
 function gsFlag() { try { return localStorage.getItem(GS.K) !== '0'; } catch (e) { return true; } }
 function gsOn(c) { return !!c && c.kind === 'athlete' && gsFlag(); }
 function gsT(c) { try { return Ath.targets(ec(c), AD); } catch (e) { return null; } }
 function gsHas(c) { return !!(c.plan && c.plan.kind === 'athlete' && c.plan.days && c.plan.days.length); }
-function gsReady(c) { var g = genOf(c); return genBodyOk(c) && !!g.rev; }
+function gsRevSig(c) { var b = {}; ['sex', 'age', 'weight', 'height', 'bf', 'bmrF', 'activity', 'phase'].forEach(function (k) { b[k] = c[k]; }); return Ath.targetSignature(b) + '|' + Ath.safetySignature(c); }      // 2.89: «راجعت البيانات» مرتبطة ببيانات الجسم والهدف والسلامة وقت المراجعة (تقسيم الوجبات وجدول التمرين في «تصميم الأسبوع» لا يلغيها؛ تغيّرها يظهر «تحتاج تحديث» في المراجعة)
+function gsRevOk(c) { var g = genOf(c); return !!g.rev && (!g.revSig || g.revSig === gsRevSig(c)); }
+function gsReady(c) { return genBodyOk(c) && gsRevOk(c); }
 function gsDay(T) { var n = T ? T.days.length : 1; return Math.min(n - 1, Math.max(0, +S.athDay || 0)); }
 function gsDet(id, sum, body) { return '<details class="gsdet" data-gsd="' + id + '"' + (GS.open[id] ? ' open' : '') + '><summary>' + sum + '</summary><div class="gsdb">' + body + '</div></details>'; }
 
 // ---------- التراجع: نسخة من الخطة قبل كل تعديل يغيّرها
 function gsStack(c) { return GS.U[c.code] || (GS.U[c.code] = []); }
-function gsPush(c, snap) { var s = gsStack(c); s.push(snap); if (s.length > GS.MAX) s.shift(); }
+function gsRStack(c) { return GS.R[c.code] || (GS.R[c.code] = []); }      // 2.89: إعادة (Redo) — تُمسح عند أي تعديل جديد
+function gsPush(c, snap) { var s = gsStack(c); if (s.length && s[s.length - 1] === snap) return; s.push(snap); if (s.length > GS.MAX) s.shift(); GS.R[c.code] = []; }
+function gsTx(c, fn) { if (!c) return; var b = c.plan ? JSON.stringify(c.plan) : null, r = fn(); if (b && c.plan && JSON.stringify(c.plan) !== b) gsPush(c, b); return r; }      // عملية واحدة قابلة للتراجع مهما غيّرت (موازنة أسبوع، نسخ لعدة أيام…)
 function gsWrap(fn) { return function () { var c = cur(); if (!gsOn(c) || !c.plan) return fn.apply(this, arguments); var b = JSON.stringify(c.plan), r = fn.apply(this, arguments); var c2 = cur(); if (c2 === c && c.plan && JSON.stringify(c.plan) !== b) gsPush(c, b); return r; }; }
 Object.keys(A).forEach(function (k) { if (/^ath(?!Day$|Unit$|Carb$|Kcal$|MacReset$)/.test(k) && typeof A[k] === 'function') A[k] = gsWrap(A[k]); });
 document.addEventListener('change', function (e) {      // تعديل الجرامات أو اختيار بديل من القائمة يتم بمستمع «change» عام: نسخة قبله، وتُحفظ إن تغيّرت الخطة
   var t = e.target, c = cur(); if (!t.dataset || !(t.dataset.ag || t.dataset.asw) || !gsOn(c) || !c.plan) return;
-  var b = JSON.stringify(c.plan); setTimeout(function () { if (cur() === c && c.plan && JSON.stringify(c.plan) !== b) { gsPush(c, b); var u = document.querySelector('[data-a="gsUndo"]'); if (u) { u.disabled = false; u.querySelector('em').textContent = gsStack(c).length; } } }, 0);
+  var b = JSON.stringify(c.plan); setTimeout(function () { if (cur() === c && c.plan && JSON.stringify(c.plan) !== b) { gsPush(c, b); var u = document.querySelector('[data-a="gsUndo"]'); if (u) { u.disabled = false; u.querySelector('em').textContent = gsStack(c).length; } var rd = document.querySelector('[data-a="gsRedo"]'); if (rd) rd.disabled = true; } }, 0);
 }, true);
-document.addEventListener('change', function (e) { var t = e.target; if (!t.dataset) return; if (t.dataset.gsrev) A.gsRev(null, t); else if (t.dataset.gsfix) A.gsFix(t.dataset.gsfix, t); });      // مربعات الاختيار: مستمع «change» لأن مستمع النقر العام يمنع تغيّر العلامة
+document.addEventListener('change', function (e) { var t = e.target; if (!t.dataset) return; if (t.dataset.gsrev) A.gsRev(null, t); else if (t.dataset.gsfix) A.gsFix(t.dataset.gsfix, t); else if (t.dataset.gslib && t.value) A.gsLibUse(t.dataset.gslib, t); });      // مربعات الاختيار: مستمع «change» لأن مستمع النقر العام يمنع تغيّر العلامة
 document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.dataset && d.dataset.gsd) GS.open[d.dataset.gsd] = d.open; }, true);
 
 // ---------- الإطار
@@ -39,7 +43,16 @@ function gsHero(c, T) {
   var d = T.days[gsDay(T)], ks = T.days.map(function (x) { return Math.round(x.kcal); }), lo = Math.min.apply(null, ks), hi = Math.max.apply(null, ks), adj = Math.round(d.kcal - d.tdee);
   var cell = function (l, v) { return '<span><small>' + l + '</small><b class="num">' + v + '</b></span>'; };
   return '<div class="gshero"><div class="gsh1"><small>الاحتياج بعد الهدف' + (lo !== hi ? ' (حسب اليوم)' : '') + '</small><b class="num">' + (lo !== hi ? lo + '–' + hi : Math.round(d.kcal)) + '</b><small>سعرة</small></div>'
-    + '<div class="gsh2">' + cell('الحرق الأساسي', Math.round(T.bmr)) + cell('سعرات الثبات', Math.round(d.tdee)) + cell('التعديل', (adj > 0 ? '+' : '') + adj) + cell('المعادلة', esc(String(T.method || '').replace(/-St Jeor|-McArdle/, ''))) + '</div></div>';
+    + '<div class="gsh2">' + cell('الحرق الأساسي', Math.round(T.bmr)) + cell('سعرات الثبات', Math.round(d.tdee)) + cell('التعديل', (adj > 0 ? '+' : '') + adj) + cell('المعادلة', esc(String(T.method || '').replace(/-St Jeor|-McArdle/, ''))) + '</div>' + gsFall(T, d) + '</div>';
+}
+function gsFall(T, d) {      // 2.89 (م2): شلال الطاقة لليوم المختار — كل رقم من Ath.targets نفسه، بلا حساب جديد
+  var b = Math.round(T.bmr), tr = Math.round(d.trainKcal || 0), td = Math.round(d.tdee), act = td - b - tr, fin = Math.round(d.kcal), adj = fin - td, mx = Math.max(td, fin, b) || 1, w = function (x) { return (Math.abs(x) / mx * 100).toFixed(1) + '%'; };
+  var seg = [['الحرق الأساسي', b, 'b'], ['النشاط اليومي', act, 'a']].concat(tr ? [['التمرين', tr, 't']] : []);
+  var row = function (lb, v, cls, off, wd) { return '<div class="gsfr"><span>' + lb + '</span><i><em class="' + cls + '" style="inset-inline-start:' + off + ';width:' + wd + '"></em></i><b class="num">' + v + '</b></div>'; }, acc = 0, rows = '';
+  seg.forEach(function (x) { rows += row(x[0], (acc ? '+' : '') + x[1], 'gf' + x[2], w(acc), w(x[1])); acc += x[1]; });
+  rows += row('سعرات الثبات', td, 'gft', '0%', w(td)) + row(adj < 0 ? 'عجز الهدف' : 'زيادة الهدف', (adj > 0 ? '+' : '') + adj, adj < 0 ? 'gfm' : 'gfp', w(Math.min(td, fin)), w(adj)) + row('الهدف النهائي', fin, 'gff', '0%', w(fin));
+  return '<details class="gsfall" data-gsd="fall"' + (GS.open.fall ? ' open' : '') + '><summary>من أين جاء الرقم؟ <small>' + esc(d.name) + '</small></summary><div class="gsfw" role="img" aria-label="الحرق الأساسي ' + b + ' + النشاط ' + act + (tr ? ' + التمرين ' + tr : '') + ' = الثبات ' + td + '، ثم ' + (adj > 0 ? '+' : '') + adj + ' للهدف = ' + fin + ' سعرة">' + rows + '</div>'
+    + (Math.abs(Math.round(d.diff || 0)) >= 1 ? '<small class="gsfn">سعرات الماكروز بعد التقريب ' + Math.round(d.macroKcal) + ' (فرق ' + Math.round(d.diff) + ')</small>' : '') + '</details>';
 }
 function gsRing(d) {
   var a = [d.p * 4, d.c * 4, d.f * 9], tot = a[0] + a[1] + a[2] || 1, acc = 0, col = ['#4F86E8', '#E9A23B', '#E0705A'];
@@ -66,7 +79,8 @@ function gsNeed(c, g) {
     + '</section></div><div><section class="gscard"><div class="gsrow"><h3>توزيع الماكروز</h3>' + (T && T.days.length > 1 && on ? '<small>' + esc(d ? d.name : '') + '</small>' : '') + '</div>' + (d ? gsRing(d) : '<p class="small">أكمل الوزن لعرض الماكروز.</p>') + '</section></div></div>'
     + '<section class="gscard gsmac"><h3>تعديل الماكروز <small>بالجرام لكل كجم أو بالنسبة أو بالجرام</small></h3>' + athMacro2(c) + '</section>'
     + '<section class="gscard"><h3>الفحص والاستبعادات</h3>' + gsExcl(c)
-    + '<label class="gschk"><input type="checkbox" data-gsrev="1"' + (g.rev ? ' checked' : '') + '> راجعت البيانات والهدف والاستبعادات</label></section>'
+    + (g.rev && !gsRevOk(c) ? '<div class="warn gsrevx" role="alert">↻ اتغيّرت بيانات الحساب أو الاستبعادات بعد آخر مراجعة — راجعها وعلّم من جديد.</div>' : '')
+    + '<label class="gschk"><input type="checkbox" data-gsrev="1"' + (gsRevOk(c) ? ' checked' : '') + '> راجعت البيانات والهدف والاستبعادات</label></section>'
     + '<div class="gsfoot"><small>' + (gsReady(c) ? '✓ جاهز لتصميم الأسبوع' : !genBodyOk(c) ? 'أكمل الاسم والجنس والعمر والوزن والطول' : 'علّم «راجعت البيانات» للمتابعة') + '</small><button data-a="gsGo" data-v="2"' + (gsReady(c) ? '' : ' disabled') + '>تصميم الأسبوع ‹</button></div>';
 }
 
@@ -92,46 +106,101 @@ function gsDesign(c, g) {
 }
 function gsFixed(c, g) {
   var v = g.gsv || 'var', act = c.athMeals.filter(function (x) { return x.on; }).map(function (x) { return x.n; });
-  if (v === 'eco') return act; if (v === 'work') return act.filter(function (n) { return !/غداء|غذاء/.test(n); }); if (v === 'cust') return (g.gsFix || []).filter(function (n) { return act.indexOf(n) >= 0; }); return [];
+  if (v === 'eco') return act; if (v === 'work') { var lt = c.athMeals.filter(function (x) { return x.on && (x.type || Ath.mealType(x.n)) === 'L'; }).map(function (x) { return x.n; }); return act.filter(function (n) { return lt.length ? lt.indexOf(n) < 0 : !/غداء|غذاء/.test(n); }); }
+  if (v === 'cust') return (g.gsFix || []).filter(function (n) { return act.indexOf(n) >= 0; }); return [];
 }
 function gsVary(c, fixed) {      // ينسخ الوجبات الثابتة من اليوم الأول لباقي الأيام، ويضبط جراماتها على هدف وجبة اليوم الهدف (مثل Ath.copyDay لكن لوجبات محددة)
   var P = c.plan, S0 = P && P.days[0]; if (!S0 || !fixed.length) return 0; var n = 0;
   P.days.forEach(function (D0, di) { if (!di) return; var MT = Ath.mealTargets(c, AD, D0.t);
     D0.meals.forEach(function (m, mi) { if (fixed.indexOf(m.name) < 0) return; var src = S0.meals.filter(function (q) { return q.si === m.si; })[0]; if (!src) return;
       var x = JSON.parse(JSON.stringify(src)), mt = MT.filter(function (q) { return q.i === m.si; })[0]; x.target = mt ? mt.target : m.target; x.time = m.time || x.time;
-      x.items = Ath.refit(AD, x.items.map(function (it) { return it.role === 'x' ? Object.assign({}, it, { fixed: true }) : it; }), x.target); D0.meals[mi] = x; n++; });
+      x.items = x.items.length ? Ath.rebalanceItems(AD, x.items, x.target, { type: x.type, real: Ath.realOn(c) }).items : x.items; D0.meals[mi] = x; n++; });      // 2.89: الأصناف اليدوية تُضبط والمثبّت يبقى
     Ath.dayStats(D0); });
   return n;
 }
 
-// ---------- ③ المراجعة والإرسال
-function gsWeek(c) {
-  var ck = genAthPlanCk(c), sel = Math.min(c.plan.days.length - 1, Math.max(0, +S.page || 0));
-  return '<div class="gsweek" role="list" aria-label="مراجعة الأسبوع">' + c.plan.days.map(function (d, i) { var r = ck.days[i]; return '<button role="listitem" class="sec gswd st-' + r.st + (i === sel ? ' on' : '') + '" data-a="gsDay" data-v="' + i + '" title="' + esc(r.reasons[0] || E.ST_AR[r.st]) + '"><b>' + esc(d.name) + '</b><small class="num">' + Math.round(d.got.k) + '/' + Math.round(d.t.macroKcal || d.t.kcal) + '</small><i>' + { ok: '✓', warn: '⚠', block: '⛔' }[r.st] + '</i></button>'; }).join('') + '</div>';
+// ---------- 2.89 (م4) مكتبة وجباتي: وجبة محفوظة = مكونات بمعرّف الصنف وكميته ودوره وتثبيته (لا أرقام ماكروز محفوظة؛ تُحسب من قاعدة الأغذية وقت الاستعمال)
+function gsLib() { S.settings = S.settings || {}; if (!Array.isArray(S.settings.athLib)) S.settings.athLib = []; return S.settings.athLib; }
+function gsMealTools(c, di, mi) {      // أزرار الوجبة في المحرر (الاستوديو فقط): تثبيت، حفظ في المكتبة، استعمال وجبة محفوظة
+  var m = c.plan.days[di].meals[mi], L = gsLib(), v = di + ',' + mi;
+  return ' <button class="sec sm' + (m.lock ? ' on' : '') + '" data-a="gsLockMeal" data-v="' + v + '" aria-pressed="' + !!m.lock + '" title="الوجبة المثبّتة لا تتغير في «وازن اليوم» وإعادة الموازنة">' + (m.lock ? '🔒 مثبّتة' : 'ثبّت الوجبة') + '</button>'
+    + (m.items.length ? ' <button class="sec sm" data-a="gsLibSave" data-v="' + v + '">☆ احفظ في وجباتي</button>' : '')
+    + (L.length ? ' <select class="gslibsel" data-gslib="' + v + '" aria-label="استعمل وجبة من «وجباتي»"><option value="">من وجباتي…</option>' + L.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.name) + ' (' + x.ingredients.length + ' صنف)</option>'; }).join('') + '</select>' : '');
 }
-function gsClient(c) {
-  var p = c.plan, di = Math.min(p.days.length - 1, Math.max(0, +S.page || 0)), d = p.days[di];
-  var hm = function (it) { return window.AthImport && AthImport.hmDef ? AthImport.hmDef(it.hm, it.n) : ''; };
-  return '<div class="gsphone"><div class="gsph"><small>كده هيشوفها ' + esc(c.name || 'العميل') + ' في «زنها»</small><b>' + esc(d.name) + '</b><span class="num">' + Math.round(d.got.k) + ' سعرة • ب ' + Math.round(d.got.p) + ' • ك ' + Math.round(d.got.c) + ' • د ' + Math.round(d.got.f) + '</span></div>'
-    + d.meals.filter(function (m) { return m.items && m.items.length; }).map(function (m) { var k = m.items.reduce(function (a, it) { return a + (+it.k || 0); }, 0);
-      return '<div class="gspm"><div class="gsrow"><b>' + esc(m.name) + (m.time ? ' <small class="ltr">' + esc(m.time) + '</small>' : '') + '</b><small class="num">' + Math.round(k || (m.got && m.got.k) || 0) + ' سعرة</small></div>' + m.items.map(function (it) { var h = hm(it); return '<div class="gspi"><span>' + esc(it.label || it.n) + (h ? ' <small>' + esc(h) + '</small>' : '') + '</span><b class="num">' + Math.round(it.g) + ' جم</b></div>'; }).join('') + '</div>'; }).join('')
-    + '<p class="small">المعاينة تقريبية لشكل الخطة. علامات «أكلت/بدّلت» والمتابعة بتظهر في تطبيق العميل نفسه.</p></div>';
+
+// ---------- ③ المراجعة والإرسال — 2.89: فحص موحّد (Ath.validatePlan) بالأهداف الحالية، شارت أسبوعي تفاعلي، تعارضات بأزرار إصلاح، وإرسال ممنوع حتى يجتاز الفحص
+var GS_MET = [['k', 'سعرات', ''], ['p', 'بروتين', ' جم'], ['c', 'كارب', ' جم'], ['f', 'دهون', ' جم']];
+function gsTv(t, k) { return k === 'k' ? (t.macroKcal || t.kcal) : t[k]; }
+function gsWeek(c, V) {      // شريط الأيام = الشارت الأسبوعي: عمود المحقق مقابل خط المستهدف لكل يوم (الهدف يختلف بين الأيام)، والضغط يغيّر اليوم في المحرر والمعاينة والشريط معاً
+  V = V || athVal(c); var sel = Math.min(c.plan.days.length - 1, Math.max(0, +S.page || 0)), mk = GS.metric || 'k', ML = GS_MET.filter(function (x) { return x[0] === mk; })[0];
+  var mx = 1; V.days.forEach(function (r) { mx = Math.max(mx, r.got[mk] || 0, gsTv(r.t, mk) || 0); }); mx *= 1.04;      // المحور يبدأ من 60% من الأعلى ليظهر الفرق بين الأيام وخط الهدف
+  return '<div class="gschart"><div class="gsmet" role="radiogroup" aria-label="مقياس الشارت">' + GS_MET.map(function (x) { var on = x[0] === mk; return '<button type="button" role="radio" aria-checked="' + on + '" class="sec' + (on ? ' on' : '') + '" data-a="gsMet" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'
+    + '<div class="gsweek" role="list" aria-label="الأسبوع: ' + ML[1] + ' المحقق مقابل المستهدف لكل يوم">' + c.plan.days.map(function (d, i) {
+      var r = V.days[i], got = r.got[mk] || 0, tg = gsTv(r.t, mk) || 0, sc = function (v) { return Math.max(3, Math.min(100, Math.round((v - mx * 0.6) / (mx * 0.4) * 100))); }, h = sc(got), th = Math.min(96, sc(tg)), dv = Math.round(got - tg), st = r.st, ic = { ok: '✓', warn: '⚠', block: '⛔' }[st];
+      var lab = d.name + ': ' + ML[1] + ' ' + Math.round(got) + ' من ' + Math.round(tg) + ML[2] + ' (' + (dv > 0 ? '+' : '') + dv + ') — ' + (st === 'ok' ? 'ضمن الحدود' : (r.reasons[0] || E.ST_AR[st]));
+      return '<button role="listitem" class="sec gswd st-' + st + (i === sel ? ' on' : '') + '" data-a="gsDay" data-v="' + i + '" aria-pressed="' + (i === sel) + '" aria-label="' + esc(lab) + '" title="' + esc(lab) + '"><span class="gsbv" aria-hidden="true"><i style="height:' + h + '%"></i><em style="bottom:' + th + '%"></em></span><b>' + esc(d.name) + '</b><small class="num">' + Math.round(got) + '/' + Math.round(tg) + '</small><i class="gsic">' + ic + '</i>' + (r.t.train ? '<small class="gstr">تدريب</small>' : '') + '</button>';
+    }).join('') + '</div></div>';
+}
+function gsIssues(c, V) {      // ملخص الفحص: ما يمنع الاعتماد مع إجراء مباشر لكل نوع
+  if (!V.blocking.length && !V.warnings.length) return '<div class="gsval ok" role="status"><b>✓ الخطة جاهزة للاعتماد والإرسال</b><small>' + V.summary.items + ' صنف • كل الأيام ضمن حدود الفحص بالأهداف الحالية</small></div>';
+  var h = '', by = function (code) { return V.blocking.filter(function (b) { return b.code === code; }); };
+  var st = V.staleInfo && V.staleInfo.stale ? V.staleInfo.cmp : null;
+  if (st) h += '<div class="gsvi gsstale"><b>↻ الخطة تحتاج تحديث</b><p class="small">بيانات العميل أو أهدافه أو توزيع الوجبات اتغيّرت بعد التوليد. الأرقام القديمة والحالية:</p><div class="tw"><table class="st gsdiff"><tr><th>اليوم</th><th>السعرات</th><th>بروتين</th><th>كارب</th><th>دهون</th></tr>'
+    + st.days.filter(function (x) { return x.changed || x.meals; }).map(function (x) { var cell = function (k) { var a = x.old[k], b = x.cur[k]; return '<td class="num">' + (a === b ? b : '<s>' + a + '</s> ← <b>' + b + '</b>') + '</td>'; }; return '<tr><td>' + esc(x.name) + (x.meals && !x.changed ? ' <small>(توزيع الوجبات)</small>' : '') + '</td>' + cell('k') + cell('p') + cell('c') + cell('f') + '</tr>'; }).join('') + '</table></div>'
+    + '<p class="gsact"><button data-a="gsRebal">⚖ أعد موازنة الخطة الحالية</button><button class="sec" data-a="gsBuild">↻ أعد توليد الأسبوع</button><button class="sec" data-a="gsGo" data-v="1">› ارجع للتعديل</button></p><small>الخطة القديمة لا تُستبدل تلقائياً؛ وأي إجراء قابل للتراجع.</small></div>';
+  if (by('REVIEW').length) h += '<div class="gsvi"><b>⛔ ' + esc(by('REVIEW')[0].msg) + '</b> <button class="sec sm" data-a="gsGo" data-v="1">› الاحتياج والفحص</button></div>';
+  if (V.conflicts.length) h += '<div class="gsvi"><b>⛔ ' + V.conflicts.length + ' صنف غير مسموح لهذا العميل</b><ul class="gscf">' + V.conflicts.map(function (x) { return '<li><span><b>' + esc(x.item) + '</b> <small>' + esc(x.day) + ' • ' + esc(mealNm(c.plan, { si: c.plan.days[x.d].meals[x.m].si, name: x.meal })) + ' — ' + esc(x.reasons.join('، ')) + '</small></span><button class="sec sm" data-a="gsFixIt" data-v="' + x.d + ',' + x.m + ',' + x.i + '">استبدل</button></li>'; }).join('') + '</ul></div>';
+  var em = by('EMPTY_MEAL'); if (em.length) h += '<div class="gsvi"><b>⛔ ' + em.length + ' وجبة فارغة</b><ul class="gscf">' + em.slice(0, 8).map(function (x) { return '<li><span>' + esc(x.day) + ' • ' + esc(x.meal) + '</span><button class="sec sm" data-a="gsDay" data-v="' + x.d + '">افتح اليوم</button></li>'; }).join('') + (em.length > 8 ? '<li><small>و' + (em.length - 8) + ' أخرى</small></li>' : '') + '</ul></div>';
+  var bad = by('BAD_NUM').concat(by('BAD_ITEM')); if (bad.length) h += '<div class="gsvi"><b>⛔ ' + bad.length + ' صنف بقيمة غير صالحة</b><ul class="gscf">' + bad.slice(0, 6).map(function (x) { return '<li><span>' + esc(x.item || '') + ' <small>' + esc(x.day) + ' • ' + esc(x.meal) + ' — ' + esc(x.msg) + '</small></span><button class="sec sm" data-a="gsDay" data-v="' + x.d + '">افتح اليوم</button></li>'; }).join('') + '</ul></div>';
+  var off = by('OFF_TARGET'); if (off.length && !st) h += '<div class="gsvi"><b>⛔ ' + off.length + ' يوم بعيد عن الأهداف</b><ul class="gscf">' + off.map(function (x) { return '<li><span>' + esc(x.day) + ' <small>' + esc(x.msg) + '</small></span><button class="sec sm" data-a="gsDay" data-v="' + x.d + '">افتح اليوم</button></li>'; }).join('') + '</ul></div>';
+  var w = V.warnings.filter(function (x) { return x.code === 'CAUTION'; }); if (w.length) h += '<div class="gsvi warn"><b>⚠ ' + w.length + ' صنف «بحذر»</b><small> ' + esc(w.slice(0, 3).map(function (x) { return x.item + ' (' + x.msg + ')'; }).join('، ')) + '</small></div>';
+  var nw = V.warnings.filter(function (x) { return x.code === 'NEAR_TARGET'; }); if (nw.length && !V.blocking.length) h += '<div class="gsvi warn"><b>⚠ ' + nw.length + ' يوم قريب من حدود الفحص</b></div>';
+  return '<div class="gsval' + (V.blocking.length ? ' bad' : ' warn') + '" role="region" aria-label="نتيجة فحص الخطة">' + (V.blocking.length ? '<b class="gsvh">لا تُعتمد الخطة ولا تُرسل قبل إصلاح ما يلي</b>' : '') + h + '</div>';
+}
+function gsSim(c) { var k = c.code + ':' + (c.plan.generated || ''); if (!GS.sim || GS.sim.k !== k) GS.sim = { k: k, ate: {}, water: {}, sig: {} }; return GS.sim; }      // تجربة العميل: ذاكرة مؤقتة فقط — لا c.hx ولا حفظ ولا شبكة
+function gsShop(c) {      // قائمة مشتريات الأسبوع بمعرّف الصنف وحالته (النيء منفصل عن المطبوخ، بلا تحويل وزن)
+  var by = {}, L = []; c.plan.days.forEach(function (d) { d.meals.forEach(function (m) { m.items.forEach(function (it) { var st = (window.AthImport && AthImport.stClean ? AthImport.stClean(it.st) : it.st) || '', k = it.id + '|' + st; if (!by[k]) { by[k] = { n: it.label || it.n, st: st, g: 0, days: 0 }; L.push(by[k]); } by[k].g += +it.g || 0; }); }); });
+  return L.sort(function (a, b) { return b.g - a.g; });
+}
+function gsClient(c) {      // 2.89: معاينة تفاعلية تحاكي «زنها» من hxSnapG نفسه (الشكل اللي هيوصل العميل)، والتجربة معزولة تماماً
+  var p = c.plan, di = Math.min(p.days.length - 1, Math.max(0, +S.page || 0)), sn; try { sn = hxSnapG(c); } catch (e) { return '<div class="warn">تعذّر تجهيز المعاينة: ' + esc(e.message) + '</div>'; }
+  var sd = sn.days[di], sim = gsSim(c), tab = GS.ptab || 'day', eatK = 0, mac = { p: 0, c: 0, f: 0 };
+  sd.slots.forEach(function (s, si) { var key = di + ':' + si; if (sim.ate[key] && sim.sig[key] === JSON.stringify(s.lines.map(function (l) { return l[2]; }))) { eatK += s.kcal; var it = p.days[di].meals[si] ? Ath.sum(p.days[di].meals[si].items) : null; if (it) { mac.p += it.p; mac.c += it.c; mac.f += it.f; } } else if (sim.ate[key]) delete sim.ate[key]; });      // تعديل وجبة بعد تسجيلها تجريبياً يلغي التسجيل القديم
+  var pct = sd.kcal ? Math.min(100, eatK / sd.kcal * 100) : 0, wt = sim.water[di] || 0, cups = Math.ceil((sd.water || 0) * 4);
+  var bar = function (lb, v, t, col) { return '<div class="gspb"><span>' + lb + '<b class="num">' + Math.round(v) + '/' + Math.round(t) + ' جم</b></span><i><em style="width:' + (t ? Math.min(100, v / t * 100) : 0) + '%;background:' + col + '"></em></i></div>'; };
+  var head = '<div class="gsph"><small>معاينة «زنها» كما ستصل ' + esc(c.name || 'العميل') + ' — <em>تجربة فقط، لا تُرسل شيئاً</em></small><b>' + esc(sn.dayNames[di]) + '</b><span class="num">' + sd.kcal + ' سعرة • ب ' + sd.p + ' • ك ' + sd.c + ' • د ' + sd.f + ' جم</span><div class="gsdays" role="tablist">' + sn.dayNames.map(function (n, i) { return '<button role="tab" aria-selected="' + (i === di) + '" class="sec' + (i === di ? ' on' : '') + '" data-a="gsDay" data-v="' + i + '">' + esc(n) + '</button>'; }).join('') + '</div>'
+    + '<div class="gspt" role="tablist">' + [['day', 'اليوم'], ['week', 'الأسبوع'], ['shop', 'المشتريات']].map(function (x) { return '<button role="tab" aria-selected="' + (tab === x[0]) + '" class="sec' + (tab === x[0] ? ' on' : '') + '" data-a="gsPTab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
+  var body = '';
+  if (tab === 'day') body = '<div class="gspring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--gsTrack,#e6eef0)" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="#7C5CC4" stroke-width="10" pathLength="100" stroke-dasharray="' + pct.toFixed(1) + ' 100" transform="rotate(-90 60 60)" stroke-linecap="round"/></svg><span><b class="num">' + Math.round(eatK) + '</b><small>من ' + sd.kcal + ' سعرة (تجربة)</small></span></div>'
+    + '<div class="gsmb">' + bar('بروتين', mac.p, sd.p, '#4F86E8') + bar('كارب', mac.c, sd.c, '#E9A23B') + bar('دهون', mac.f, sd.f, '#E0705A') + '</div>'
+    + '<div class="gswat"><span>💧 الماء <b class="num">' + wt + '/' + cups + '</b> كوب <small>(' + sd.water + ' لتر)</small></span><button class="sec sm" data-a="gsSimW" data-v="-1" aria-label="أنقص كوباً">−</button><button class="sec sm" data-a="gsSimW" data-v="1" aria-label="زد كوباً">＋</button></div>'
+    + sd.slots.map(function (s, si) { var key = di + ':' + si, ate = !!sim.ate[key]; if (!s.lines.length) return ''; return '<div class="gspm' + (ate ? ' ate' : '') + '"><div class="gsrow"><b>' + esc(s.name) + (s.time ? ' <small class="ltr">' + esc(s.time) + '</small>' : '') + '</b><small class="num">' + s.kcal + ' سعرة</small></div><small class="gsmm">' + esc(s.meal) + '</small>'
+      + s.lines.map(function (l) { return '<div class="gspi"><span>' + esc(l[2]) + '</span>' + (l[3] && l[3].length ? '<details class="gsalt"><summary>بدائل (' + l[3].length + ')</summary>' + l[3].map(function (a) { return '<small>' + esc(a[1]) + '</small>'; }).join('') + '</details>' : '') + '</div>'; }).join('')
+      + '<button class="sec sm gsate" data-a="gsSimEat" data-v="' + si + '" aria-pressed="' + ate + '">' + (ate ? '✓ أكلتها (تجربة) — تراجع' : 'سجّل «أكلتها» (تجربة)') + '</button></div>'; }).join('');
+  else if (tab === 'week') body = '<div class="gspwk">' + sn.days.map(function (d, i) { var n = 0; d.slots.forEach(function (s, si) { if (sim.ate[i + ':' + si]) n += s.kcal; }); return '<button class="sec gspwd' + (i === di ? ' on' : '') + '" data-a="gsDay" data-v="' + i + '"><b>' + esc(sn.dayNames[i]) + '</b><small class="num">' + d.kcal + ' سعرة • ' + esc(d.type) + '</small><i><em style="width:' + (d.kcal ? Math.min(100, n / d.kcal * 100) : 0) + '%"></em></i></button>'; }).join('') + '</div><p class="small">الأعمدة = ما سُجّل تجريبياً من خطة كل يوم.</p>';
+  else body = '<ul class="gsshop">' + gsShop(c).map(function (x) { return '<li><span>' + esc(x.n) + (x.st ? ' <small>(' + esc(x.st) + ')</small>' : '') + '</span><b class="num">' + Math.round(x.g) + ' جم</b></li>'; }).join('') + '</ul><p class="small">مجموع الأسبوع بالوزن المكتوب في الخطة لكل صنف وحالته (نيء/مطبوخ كما هو مسجّل)، بلا تحويل لوزن الشراء.</p>';
+  return '<div class="gsphone">' + head + body + '<p class="gsfootp"><button class="sec sm" data-a="gsSimReset">↺ إعادة ضبط تجربة العميل</button><small>المعاينة مبنية من نفس بيانات الإرسال. التسجيل والماء هنا تجربة في الذاكرة فقط.</small></p></div>';
 }
 function gsReview(c, g) {
   if (!gsHas(c)) return '<section class="gscard"><p>لسه مفيش خطة. ولّدها من «تصميم الأسبوع».</p><button data-a="gsGo" data-v="2">› تصميم الأسبوع</button></section>';
-  var u = gsStack(c).length, ck = genAthPlanCk(c), cl = g.gsView === 'client', bad = ck.warn + ck.block;
+  var u = gsStack(c).length, rr = gsRStack(c).length, V = athVal(c), cl = g.gsView === 'client', sel = Math.min(c.plan.days.length - 1, Math.max(0, +S.page || 0)), dl = c.plan.days[sel] && c.plan.days[sel].lock;
+  var stt = V.canSend ? '<small class="gsck st-ok">✓ جاهزة للإرسال</small>' : '<small class="gsck st-block">⛔ ' + V.blocking.length + ' مانع</small>';
   return '<div class="gsseg" role="tablist"><button role="tab" aria-selected="' + !cl + '" class="sec' + (cl ? '' : ' on') + '" data-a="gsView" data-v="ed">محرر الأخصائي</button><button role="tab" aria-selected="' + cl + '" class="sec' + (cl ? ' on' : '') + '" data-a="gsView" data-v="cl">كما يراها العميل</button></div>'
-    + '<div class="gssticky">' + athGoalBar(c, true) + gsWeek(c) + '<div class="gstools"><button class="sec" data-a="gsUndo"' + (u ? '' : ' disabled') + '>↶ تراجع <em class="num">' + (u || '') + '</em></button><button class="sec" data-a="gsGo" data-v="2">› تعديل التصميم</button>'
-    + '<small class="gsck st-' + ck.st + '">' + (bad ? '⚠ ' + bad + ' من ' + c.plan.days.length + ' أيام تحتاج مراجعة' : '✓ كل الأيام ضمن حدود الفحص') + '</small></div></div>'
+    + '<div class="gssticky">' + athGoalBar(c, true) + gsWeek(c, V) + '<div class="gstools"><button class="sec" data-a="gsUndo"' + (u ? '' : ' disabled') + ' aria-label="تراجع">↶ تراجع <em class="num">' + (u || '') + '</em></button><button class="sec" data-a="gsRedo"' + (rr ? '' : ' disabled') + ' aria-label="إعادة">↷ إعادة</button>'
+    + (cl ? '' : '<button class="sec" data-a="gsBalDay" data-v="' + sel + '"' + (dl ? ' disabled' : '') + ' title="يوزّع ما تبقى من هدف اليوم على الوجبات غير المثبّتة">⚖ وازن اليوم</button><button class="sec' + (dl ? ' on' : '') + '" data-a="gsLockDay" data-v="' + sel + '" aria-pressed="' + !!dl + '">' + (dl ? '🔒 اليوم مثبّت' : 'ثبّت اليوم') + '</button>')
+    + '<button class="sec" data-a="gsGo" data-v="2">› تعديل التصميم</button>' + stt + '</div></div>'
+    + gsIssues(c, V)
     + (cl ? gsClient(c) : planEdit(c))
-    + '<section class="gscard gssend"><h3>الإرسال</h3>' + (c.hx ? '<p><button data-a="hxSendPlan">' + IC('send') + ' أرسل الخطة إلى «زنها»</button>' + (bad ? ' <small>راجع الأيام المعلّمة قبل الإرسال.</small>' : '') + '</p>' : '<p><button class="sec" data-a="hxSendOrInvite">ادعُ العميل إلى «زنها» لإرسال الخطة</button></p>') + genOut(c) + '</section>';
+    + '<section class="gscard gssend"><h3>الاعتماد والإرسال</h3>' + (c.hx ? '<p><button data-a="hxSendPlan"' + (V.canSend ? '' : ' disabled aria-disabled="true"') + '>' + IC('send') + ' أرسل الخطة إلى «زنها»</button>' + (V.canSend ? '' : ' <small>أصلح الموانع أعلاه أولاً — الحفظ والتعديل والمعاينة متاحة.</small>') + '</p>' : '<p><button class="sec" data-a="hxSendOrInvite">ادعُ العميل إلى «زنها» لإرسال الخطة</button></p>')
+    + (V.canExportFinal ? '' : '<p class="small gsdraft">التصدير والطباعة الآن «مسودة غير معتمدة» (تظهر العلامة على الصفحة الأولى).</p>') + genOut(c) + '</section>';
 }
 
 var GS_MAP = { 1: 2, 2: 4, 3: 5 };      // خطوة الاستوديو ← رقم الخطوة القديمة (g.step) اللي بتستعمله أجزاء تانية (الأرشيف، استيراد «زنها»، «عدّل في المسار»)
 function gsFromStep(c, st) { return st >= 5 ? 3 : st === 4 ? (gsHas(c) ? 3 : 2) : 1; }
 function gsTab(c) {
-  var g = genOf(c); if (g.gsLast !== g.step) { if (g.gs && g.gsLast !== undefined) g.gs = gsFromStep(c, g.step); g.gsLast = g.step; }
-  if (!g.gs) g.gs = gsHas(c) && gsReady(c) ? 3 : gsReady(c) ? 2 : 1; if (g.gs > 1 && !gsReady(c)) g.gs = 1; if (g.gs > 2 && !gsHas(c)) g.gs = 2;
+  var g = genOf(c); if (g.rev && !g.revSig) g.revSig = gsRevSig(c); if (c.plan && Ath.cleanPlan(c.plan)) save();      // 2.89: مراجعة قديمة بلا توقيع تُختم بالحالي، والخطط المتداخلة القديمة تُنظَّف مرة
+  if (g.gsLast !== g.step) { if (g.gs && g.gsLast !== undefined) g.gs = gsFromStep(c, g.step); g.gsLast = g.step; }
+  if (!g.gs) g.gs = gsHas(c) && gsReady(c) ? 3 : gsReady(c) ? 2 : 1; if (g.gs === 2 && !gsReady(c)) g.gs = 1; if (g.gs === 3 && !(genBodyOk(c) && g.rev)) g.gs = 1; if (g.gs > 2 && !gsHas(c)) g.gs = 2;      // 2.89: المراجعة القديمة لا تطرد من «المراجعة»؛ تظهر هناك «تحتاج تحديث» ويُمنع الإرسال
   var sent = c.hx && c.hx.planV ? '<div class="chkb st-ok gensent">📤 أُرسلت الخطة إلى «زنها» (v' + c.hx.planV + '). أي تعديل يتبعت إصداراً جديداً v' + (c.hx.planV + 1) + '.</div>' : '';
   return '<div class="gentab gs gs' + g.gs + '">' + sent + gsBar(c, g) + (g.gs === 1 ? gsNeed : g.gs === 2 ? gsDesign : gsReview)(c, g) + '</div>';
 }
@@ -140,21 +209,70 @@ genFlowHead = (function (f) { return function (c) { var h = f.apply(this, argume
 function gsSetStep(g, n) { g.gs = n; g.step = GS_MAP[n]; g.gsLast = g.step; }
 
 Object.assign(A, {
-  gsGo: function (v) { var c = cur(); if (!c) return; var g = genOf(c), n = +v; if (n > 1 && !gsReady(c)) { toast('أكمل البيانات وعلّم «راجعت البيانات» أولاً'); return; } if (n > 2 && !gsHas(c)) { toast('ولّد الخطة أولاً'); return; } gsSetStep(g, n); save(); genVT(main); scrollTo(0, 0); },
-  gsRev: function (v, el) { var c = cur(); if (!c) return; var g = genOf(c); if (el.checked) { if (!genBodyOk(c)) { el.checked = false; toast('أكمل الاسم والجنس والعمر والوزن والطول أولاً'); return; } g.rev = Date.now(); } else delete g.rev; save(); main(); },
+  gsGo: function (v) { var c = cur(); if (!c) return; var g = genOf(c), n = +v; if ((n === 2 && !gsReady(c)) || (n === 3 && !(genBodyOk(c) && g.rev))) { toast('أكمل البيانات وعلّم «راجعت البيانات» أولاً'); return; } if (n > 2 && !gsHas(c)) { toast('ولّد الخطة أولاً'); return; } gsSetStep(g, n); save(); genVT(main); scrollTo(0, 0); },
+  gsRev: function (v, el) { var c = cur(); if (!c) return; var g = genOf(c); if (el.checked) { if (!genBodyOk(c)) { el.checked = false; toast('أكمل الاسم والجنس والعمر والوزن والطول أولاً'); return; } g.rev = Date.now(); g.revSig = gsRevSig(c); } else { delete g.rev; delete g.revSig; } save(); main(); },
   gsSet: function (v) { var c = cur(); if (!c) return; var q = String(v).split('|'), g = genOf(c); g[q[0]] = q[1]; save(); main(); },
   gsFix: function (v, el) { var c = cur(); if (!c) return; var g = genOf(c), a = g.gsFix || (g.gsFix = []), i = a.indexOf(v); if (el.checked && i < 0) a.push(v); else if (!el.checked && i >= 0) a.splice(i, 1); save(); },
   gsMealAuto: function () { var c = cur(); if (!c) return; var by = {}; (AD.meals || []).forEach(function (m) { by[m.n] = m; }); c.athMeals.forEach(function (m) { var d = by[m.n]; if (d) { m.rest = d.rest.slice(); m.train = d.train.slice(); } }); save(); main(); toast('رجع التقسيم للقيم التلقائية'); },
   gsView: function (v) { var c = cur(); if (!c) return; genOf(c).gsView = v === 'cl' ? 'client' : 'ed'; save(); main(); },
   gsDay: function (v) { S.page = +v; S.athDay = +v; main(); },
-  gsUndo: function () { var c = cur(); if (!c) return; var s = gsStack(c); if (!s.length) return; c.plan = JSON.parse(s.pop()); save(); main(); toast('اتراجعت عن آخر تعديل'); },
+  gsMet: function (v) { GS.metric = v; main(); },
+  gsPTab: function (v) { GS.ptab = v; main(); },
+  gsSimEat: function (v) { var c = cur(); if (!c) return; var sim = gsSim(c), di = Math.min(c.plan.days.length - 1, Math.max(0, +S.page || 0)), key = di + ':' + v, sn = hxSnapG(c), s = sn.days[di].slots[+v]; if (sim.ate[key]) delete sim.ate[key]; else if (s) { sim.ate[key] = 1; sim.sig[key] = JSON.stringify(s.lines.map(function (l) { return l[2]; })); } main(); },      // ذاكرة فقط: لا save ولا hxSend
+  gsSimW: function (v) { var c = cur(); if (!c) return; var sim = gsSim(c), di = Math.min(c.plan.days.length - 1, Math.max(0, +S.page || 0)); sim.water[di] = Math.max(0, Math.min(20, (sim.water[di] || 0) + (+v))); main(); },
+  gsSimReset: function () { GS.sim = null; main(); toast('اتمسحت تجربة العميل'); },
+  gsBalDay: function (v) {      // «وازن اليوم»: الوجبات المثبّتة كما هي، والباقي من هدف اليوم يتوزّع على الباقي
+    var c = cur(); if (!c || !c.plan) return; var d = +v, rep = gsTx(c, function () { return Ath.rebalanceDay(c.plan, AD, d, { real: Ath.realOn(c) }); });
+    save(); main(); if (rep.dayLocked) { toast('اليوم مثبّت — فك التثبيت أولاً'); return; }
+    if (!rep.free.length) { toast('كل وجبات اليوم مثبّتة أو فارغة — مفيش حاجة تتوزّع'); return; }
+    toast(rep.over ? '⚠ الوجبات المثبّتة وحدها تتجاوز هدف اليوم — خفّفها أو فك تثبيت واحدة' : rep.feasible ? '✓ اتوزّع باقي اليوم على ' + rep.free.length + ' وجبة' + (rep.locked.length ? ' (' + rep.locked.length + ' مثبّتة)' : '') : '⚠ اتوزّع باقي اليوم، وفيه وجبات ما طابقتش تماماً — راجعها');
+  },
+  gsLockDay: function (v) { var c = cur(); if (!c || !c.plan) return; var d = c.plan.days[+v]; if (!d) return; gsTx(c, function () { if (d.lock) delete d.lock; else d.lock = true; }); save(); main(); toast(d.lock ? '🔒 اليوم مثبّت: إعادة الموازنة تتخطاه' : 'اتفك تثبيت اليوم'); },
+  gsLockMeal: function (v) { var c = cur(); if (!c || !c.plan) return; var q = String(v).split(','), m = c.plan.days[+q[0]] && c.plan.days[+q[0]].meals[+q[1]]; if (!m) return; gsTx(c, function () { if (m.lock) delete m.lock; else m.lock = true; }); save(); main(); toast(m.lock ? '🔒 الوجبة مثبّتة: «وازن اليوم» يحسب الباقي بعدها' : 'اتفك تثبيت الوجبة'); },
+  gsLibSave: function (v) {
+    var c = cur(); if (!c || !c.plan) return; var q = String(v).split(','), m = c.plan.days[+q[0]].meals[+q[1]]; if (!m || !m.items.length) return;
+    var nm = prompt('اسم الوجبة في «وجباتي»:', mealNm(c.plan, { si: m.si, name: m.name }) + ' — ' + (m.items[0].label || m.items[0].n)); if (nm == null) return; nm = String(nm).trim().slice(0, 80); if (!nm) { toast('اكتب اسم للوجبة'); return; }
+    var now = Date.now(), L = gsLib(), old = L.filter(function (x) { return x.name === nm; })[0];
+    var ing = m.items.map(function (it) { return { foodId: it.id, quantity: Math.round(it.g), role: it.role || '', locked: !!it.lock, label: it.label || '' }; });
+    if (old) { if (!confirm('فيه وجبة بنفس الاسم في «وجباتي». تستبدلها؟')) return; old.ingredients = ing; old.mealType = m.type || ''; old.updatedAt = now; old.version = (old.version || 1) + 1; }
+    else L.push({ id: 'ml' + now.toString(36) + Math.random().toString(36).slice(2, 6), version: 1, name: nm, mealType: m.type || '', tags: [], ingredients: ing, createdAt: now, updatedAt: now });
+    saveSettings(); main(); toast('☆ اتحفظت «' + nm + '» في وجباتي');
+  },
+  gsLibUse: function (v, el) {      // تُضاف المكونات المسموحة فقط، والممنوع/غير الموجود يُذكر بالاسم، ثم تُضبط الجرامات على هدف الوجبة الحالية
+    var c = cur(); if (!c || !c.plan) return; var q = String(v).split(','), di = +q[0], mi = +q[1], m = c.plan.days[di].meals[mi], x = gsLib().filter(function (y) { return y.id === el.value; })[0]; el.value = ''; if (!m || !x) return;
+    if (m.lock || c.plan.days[di].lock) { toast('الوجبة أو اليوم مثبّت — فك التثبيت أولاً'); return; }
+    if (m.items.length && !confirm('هتتبدّل أصناف الوجبة الحالية بـ«' + x.name + '». تقدر ترجع بزر «تراجع». متابعة؟')) return;
+    var by = Ath.index(AD), X = athCalc(c), ctx = athCtx(c), miss = [], rep = null;
+    gsTx(c, function () { m.items = []; x.ingredients.forEach(function (g) { var f = by[g.foodId]; if (!f) { miss.push((g.label || g.foodId) + ' (غير موجود في قاعدة الأغذية)'); return; }
+        var r = Ath.addItem(c.plan, AD, di, mi, f.id, g.quantity, X, ctx); if (!r.ok) { miss.push(f.n + ' (' + (r.reasons || []).join('، ') + ')'); return; } var it = m.items[m.items.length - 1]; if (g.role) it.role = g.role; if (g.label) it.label = g.label; if (g.locked) it.lock = true; else delete it.lock; });
+      m.edited = true; if (m.items.length) rep = Ath.rebalanceMeal(c.plan, AD, di, mi, { real: Ath.realOn(c) }); Ath.dayStats(c.plan.days[di]); });
+    save(); main(); toast((m.items.length ? '✓ «' + x.name + '» في الوجبة' + (rep && !rep.feasible ? ' — ⚠ ما طابقتش الهدف تماماً' : ' واتضبطت جراماتها') : '⚠ ولا صنف من «' + x.name + '» مسموح هنا') + (miss.length ? ' • اتشال: ' + miss.join('، ') : ''));
+  },
+  gsUndo: function () { var c = cur(); if (!c) return; var s = gsStack(c); if (!s.length) return; gsRStack(c).push(JSON.stringify(c.plan)); c.plan = JSON.parse(s.pop()); save(); main(); toast('اتراجعت عن آخر تعديل'); },
+  gsRedo: function () { var c = cur(); if (!c) return; var r = gsRStack(c); if (!r.length) return; gsStack(c).push(JSON.stringify(c.plan)); c.plan = JSON.parse(r.pop()); save(); main(); toast('أُعيد التعديل'); },
+  gsRebal: function () {      // 2.89: «إعادة موازنة الخطة الحالية» على الأهداف الحالية — نفس الأصناف، المثبّت يبقى، عملية واحدة قابلة للتراجع
+    var c = cur(); if (!c || !c.plan) return; var X = athCalc(c), T = Ath.targets(X, AD), P = c.plan, empty = 0, inf = 0;
+    if (P.days.length !== T.days.length) { toast('عدد الأيام اتغيّر — ولّد الأسبوع من جديد'); return; }
+    if (P.days.some(function (d, i) { return Ath.mealTargets(X, AD, T.days[i]).map(function (q) { return q.i; }).join(',') !== d.meals.map(function (m) { return m.si; }).join(','); })) { toast('الوجبات الفعّالة اتغيّرت — استعمل «إعادة توليد الأسبوع»'); return; }
+    gsTx(c, function () { P.days.forEach(function (d, i) { var t = T.days[i], MT = Ath.mealTargets(X, AD, t); d.t = t; d.name = t.name; d.type = t.type;
+      d.meals.forEach(function (m, mi) { var mt = MT.filter(function (q) { return q.i === m.si; })[0]; if (mt) { m.target = mt.target; if (mt.time) m.time = mt.time; } if (!m.items.length) { empty++; return; } if (m.lock || d.lock) return; var rep = Ath.rebalanceMeal(P, AD, i, mi, { real: Ath.realOn(c) }); if (!rep.feasible) inf++; });
+      Ath.dayStats(d); }); P.T = T; P.sig = Ath.targetSignature(X); });
+    save(); main(); toast(inf ? '⚠ وُزنت الخطة على الأهداف الحالية؛ ' + inf + ' وجبة لم تطابق تماماً — راجعها' : '✓ وُزنت الخطة على الأهداف الحالية' + (empty ? ' (' + empty + ' وجبة فارغة)' : ''));
+  },
+  gsFixIt: function (v) {      // 2.89: «استبدل» من قائمة التعارضات: يفتح اليوم في المحرر ويعرض البدائل المسموحة للصنف
+    var c = cur(); if (!c) return; var q = String(v).split(','), d = +q[0]; S.page = d; S.athDay = d; genOf(c).gsView = 'ed'; main();
+    setTimeout(function () { var b = document.querySelector('[data-a="athAlt"][data-d="' + q[0] + '"][data-m="' + q[1] + '"][data-i="' + q[2] + '"]'); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); var s0 = document.querySelector('#asw_' + q[0] + '_' + q[1] + '_' + q[2] + ' select'); if (s0) s0.focus(); } }, 30);
+  },
+
   gsBuild: function () {
     var c = cur(); if (!c) return; var g = genOf(c); if (!gsReady(c)) { toast('أكمل الاحتياج والفحص أولاً'); return; }
     if (gsHas(c) && !confirm('هيتبدّل الأسبوع الحالي بخطة جديدة. تقدر ترجع له بزر «تراجع». متابعة؟')) return;
     var b = c.plan ? JSON.stringify(c.plan) : null, m = g.gsm || 'auto';
-    if (m === 'blank') { var p = Ath.planWeek(ec(c), AD); p.days.forEach(function (d) { d.meals.forEach(function (x) { x.items = []; x.edited = true; }); Ath.dayStats(d); }); p.blank = true; c.plan = p; }
-    else { c.plan = Ath.planWeek(ec(c), AD); var n = gsVary(c, gsFixed(c, g)); if (n) c.plan.varied = g.gsv; }
+    var X = athCalc(c); X.xIds = Ath.blockedIds(AD, X, athCtx(c));      // 2.89: الحساسية والمنع الصحي تُستبعد من التوليد أيضاً
+    if (m === 'blank') { var p = Ath.planWeek(X, AD); p.days.forEach(function (d) { d.meals.forEach(function (x) { x.items = []; x.edited = true; }); Ath.dayStats(d); }); p.blank = true; c.plan = p; }
+    else { c.plan = Ath.planWeek(X, AD); var n = gsVary(c, gsFixed(c, g)); if (n) c.plan.varied = g.gsv; }
     c.planSrc = ''; if (b) gsPush(c, b); S.tab = 'gen'; S.page = 0; S.athDay = 0; gsSetStep(g, 3); g.gsView = 'ed'; save(); genVT(main); scrollTo(0, 0);
     toast(m === 'blank' ? 'وجبات فارغة: أضف أصناف كل وجبة ثم «ضبط الجرامات»' : 'اتولّد الأسبوع' + ((g.gsv || 'var') === 'var' ? '' : ' بتنويع «' + { eco: 'اقتصادي', work: 'عملي', cust: 'مخصص' }[g.gsv] + '»'));
   }
 });
+window.DPGS = { val: function (c) { return athVal(c); }, calc: function (c) { return athCalc(c); }, ctx: function (c) { return athCtx(c); }, T: function (c) { return gsT(c); }, st: GS };      // 2.89: منفذ قراءة للاختبارات (مثل DPApp.HXA)

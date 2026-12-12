@@ -98,3 +98,68 @@ html.dark .gssticky,[data-theme="dark"] .gssticky{background:var(--bg,#0f1a24)}
   .gentab.gs .gsst{flex-direction:column;gap:3px;font-size:12px;padding:7px 2px}
   .gsbar{gap:6px}
   }
+/* 2.89 — الشارت الأسبوعي، لوحة الفحص، شلال الطاقة، المعاينة التفاعلية */
+.gschart{display:flex;flex-direction:column;gap:6px}
+.gsmet{display:flex;gap:4px;justify-content:flex-end}
+.gentab.gs .gsmet button{padding:4px 10px;font-size:12px;border-radius:999px;min-height:30px;box-shadow:none}
+.gentab.gs .gsmet button.on{background:#0b7d59;color:#fff;border-color:#0b7d59}
+.gsbv{position:relative;display:block;width:70%;height:34px;margin:2px auto 3px;background:rgba(124,92,196,.08);border-radius:6px;overflow:hidden}
+.gsbv i{position:absolute;bottom:0;inset-inline:0;background:#7C5CC4;border-radius:6px 6px 0 0;opacity:.85}
+.gsbv em{position:absolute;inset-inline:0;height:2px;background:#0b1440;z-index:1;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.gswd.st-warn .gsbv i{background:#e9a23b}.gswd.st-block .gsbv i{background:#d9534f}
+.gswd .gsic{font-style:normal;font-size:12px}
+.gswd .gstr{font-size:10px;color:#0b7d59}
+.gsval{border-radius:16px;padding:12px 14px;margin:0 0 12px;border:1px solid var(--line,#e0e8e6);background:var(--card,#fff)}
+.gsval.ok{border-color:#9fd8c3;background:rgba(15,159,115,.06)}.gsval.ok b{color:#0b7d59}.gsval.ok small{display:block;color:var(--mut,#5b7270)}
+.gsval.bad{border-color:#f0b4b1;background:rgba(217,83,79,.04)}
+.gsval.warn{border-color:#f1d29a;background:rgba(233,162,59,.06)}
+.gsvh{display:block;color:#b42318;margin:0 0 8px}
+.gsvi{padding:8px 0;border-top:1px solid var(--line,#ece9e6)}.gsvi:first-of-type{border-top:0}
+.gsvi.warn b{color:#9a5b00}
+.gscf{list-style:none;margin:6px 0 0;padding:0}
+.gscf li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-top:1px dashed var(--line,#ece9e6)}
+.gscf small{color:var(--mut,#5b7270)}
+.gsdiff td,.gsdiff th{text-align:center;font-size:13px}.gsdiff s{color:var(--mut,#7b8c8a)}
+.gsact{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.gsdraft{color:#b42318}
+.gentab.gs .gstools button.on,.gentab.gs .madd button.on{background:rgba(15,159,115,.12);border-color:#0b7d59;color:#0b7d59}
+.gslibsel{max-width:200px;font-size:13px;padding:4px 8px;border-radius:10px}
+.gentab.gs .gssend button[disabled]{opacity:.5;cursor:not-allowed}
+.gsfall{margin:12px 0 0;border-top:1px solid rgba(255,255,255,.16);padding-top:8px}
+.gsfall summary{cursor:pointer;font-weight:700;font-size:14px}
+.gsfw{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.gsfr{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:8px;font-size:13px}
+.gsfr i{position:relative;height:12px;background:rgba(255,255,255,.10);border-radius:6px}
+.gsfr em{position:absolute;top:0;bottom:0;border-radius:6px}
+.gsfr b{text-align:end}
+.gfb{background:#9c87dc}.gfa{background:#7C5CC4}.gft{background:#5a3fa8}.gfm{background:#E0705A}.gfp{background:#0f9f73}.gff{background:#84f6c6}
+.gsfn{display:block;margin-top:6px}
+.gsdays,.gspt{display:flex;gap:4px;overflow-x:auto;margin-top:8px}
+.gentab.gs .gsdays button,.gentab.gs .gspt button{padding:5px 10px;font-size:12px;border-radius:999px;background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:none;white-space:nowrap;min-height:32px}
+.gentab.gs .gsdays button.on,.gentab.gs .gspt button.on{background:#fff;color:#0b1440}
+.gspring{position:relative;width:150px;margin:6px auto 8px}
+.gspring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gspring b{font-size:26px}.gspring small{font-size:11px;color:var(--mut,#5b7270)}
+.gsmb{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.gspb span{display:flex;justify-content:space-between;font-size:13px}
+.gspb i{display:block;height:8px;border-radius:6px;background:var(--gsTrack,#e6eef0);overflow:hidden}
+.gspb em{display:block;height:100%;border-radius:6px}
+.gswat{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:14px}.gswat span{flex:1}
+.gspm.ate{border-color:#9fd8c3;background:rgba(15,159,115,.05)}
+.gsmm{display:block;color:var(--mut,#5b7270);margin:2px 0 4px}
+.gspi{flex-wrap:wrap}.gsalt{font-size:12px;color:var(--mut,#5b7270)}.gsalt small{display:block}
+.gsate{margin-top:6px;width:100%}
+.gspwk{display:flex;flex-direction:column;gap:6px}
+.gentab.gs .gspwd{display:grid;grid-template-columns:90px 1fr;gap:4px 8px;text-align:start;padding:8px 10px;box-shadow:none}
+.gspwd i{grid-column:1/-1;display:block;height:6px;border-radius:4px;background:var(--gsTrack,#e6eef0);overflow:hidden}.gspwd em{display:block;height:100%;background:#7C5CC4}
+.gsshop{list-style:none;padding:0;margin:0}.gsshop li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line,#e6edea)}
+.gsfootp{display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin:10px 0 0}.gsfootp small{color:var(--mut,#5b7270)}
+html.dark .gentab.gs,[data-theme="dark"] .gentab.gs{--gsTrack:#24333f}
+html.dark .gsbv em,[data-theme="dark"] .gsbv em{background:#e6edf5}
+@media (max-width:760px){.gsfr{grid-template-columns:86px 1fr 52px;font-size:12px}.gscf li{flex-wrap:wrap}.gstools{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.gentab.gs *{transition:none!important;animation:none!important}}
+.gsphone{box-sizing:border-box;width:100%;min-width:0;overflow:hidden}.gsph{min-width:0}.gsdays,.gspt{max-width:100%}
+.gsph em{font-style:normal;font-weight:700;color:#fff}.gentab.gs .gsph span.num{display:block;font-size:13px;color:#dfeee8;margin-top:2px}
+.gentab.gs .gsfall{background:transparent;border:0;border-top:1px solid rgba(255,255,255,.16);border-radius:0;padding:8px 0 0;color:#fff}
+.gentab.gs .gsfall summary,.gentab.gs .gsfall span{color:#fff}.gentab.gs .gsfall b{color:#fff}.gentab.gs .gsfall small{color:#c1ded1}
+@media (max-width:760px){.gssticky{position:static}.gsbv{height:20px}.gswd small.num{display:none}.gentab.gs .gswd b{font-size:11px;white-space:nowrap}.gentab.gs .gsmet button{min-height:36px}}

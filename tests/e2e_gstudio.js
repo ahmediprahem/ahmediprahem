@@ -45,7 +45,7 @@ async function client(p, name) {
   assert(ids.every((d) => d.every((x, j) => j === li || x === ids[0][j])), 'عملي: وجبة غير الغداء اختلفت'); assert(new Set(ids.map((d) => d[li])).size > 1, 'عملي: الغداء ثابت');
   ok('«عملي»: كل الوجبات ثابتة إلا الغداء، والغداء بيتغيّر بين الأيام');
   const ck = { ok: await p.locator('.gswd.st-ok').count() }; assert.strictEqual(await p.locator('.gswd').count(), 7); assert.strictEqual(await p.locator('.gswd.st-ok, .gswd.st-warn, .gswd.st-block').count(), 7);
-  assert(/(كل الأيام ضمن حدود الفحص|أيام تحتاج مراجعة)/.test(await p.textContent('.gsck'))); assert.strictEqual(await p.locator('.gssticky .a212bar').count(), 1);
+  { const ck = await p.textContent('.gsck'), vt = await p.textContent('.gsval'); console.log('  الفحص:', ck.trim(), '|', vt.slice(0, 200).replace(/\s+/g, ' ')); assert(/(جاهزة للإرسال|مانع)/.test(ck), ck); } assert.strictEqual(await p.locator('.gssticky .a212bar').count(), 1);
   assert.strictEqual(await p.evaluate(() => getComputedStyle(document.querySelector('.gssticky')).position), 'sticky');
   ok('③ مراجعة الأسبوع: ٧ أيام بحالة الفحص الحالية (' + ck.ok + ' مطابق)، وشريط الأهداف ثابت أعلى المحرر');
   assert(await p.locator('[data-a="gsUndo"]').isEnabled(), 'التراجع لا يشمل إعادة التوليد');
