@@ -13,6 +13,17 @@
     document.head.appendChild(s);
   }
   try { if (localStorage.getItem('zenha_marketing_analytics') === 'yes') start(); } catch (_) {}
+  document.addEventListener('click', function (e) {
+    if (!window.__zenhaMarketingAnalytics) return;
+    var link = e.target.closest && e.target.closest('a[href]');
+    if (!link) return;
+    var url = new URL(link.href, location.origin);
+    if (url.origin === 'https://login.zenhapro.com' && url.pathname === '/' && !url.search && !url.hash) {
+      window.dataLayer.push({event:'marketing_app_click'});
+    } else if (url.origin === location.origin && url.pathname === '/dietitian-software/' && !url.search && !url.hash) {
+      window.dataLayer.push({event:'marketing_software_click'});
+    }
+  });
   var b = document.createElement('button');
   b.type = 'button'; b.textContent = 'إعدادات التحليلات';
   b.addEventListener('click', function () {
