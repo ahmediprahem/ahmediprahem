@@ -21,7 +21,7 @@
 <meta name="twitter:title" content="زنها Pro — برنامج أخصائي التغذية وتطبيق متابعة العملاء">
 <meta name="twitter:description" content="زنها Pro برنامج عربي لأخصائي التغذية: خطة غذائية علاجية بالحصص أو بالجرامات في دقائق، وتطبيق «زنها» لمتابعة العميل يومياً برسائل مشفّرة ومساعد طعام بالذكاء الاصطناعي.">
 <meta name="twitter:image" content="https://www.zenhapro.com/img/og.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.zenhapro.com/#org", "name": "زنها Pro", "alternateName": ["زنها", "Zenha", "Zenha Pro", "زنها برو", "zenhapro"], "url": "https://www.zenhapro.com/", "logo": {"@type": "ImageObject", "url": "https://www.zenhapro.com/img/icon-512.png", "width": 512, "height": 512}, "sameAs": ["https://www.instagram.com/zenha.pro/"], "image": "https://www.zenhapro.com/img/og.jpg", "description": "زنها (Zenha) نظام عربي للتغذية العلاجية: «زنها Pro» برنامج أخصائي التغذية، وتطبيق «زنها» لمتابعة العميل يومياً.", "areaServed": [{"@type": "Country", "name": "Egypt"}], "knowsLanguage": "ar"}, {"@type": "WebSite", "@id": "https://www.zenhapro.com/#website", "url": "https://www.zenhapro.com/", "name": "زنها Pro", "inLanguage": "ar", "publisher": {"@id": "https://www.zenhapro.com/#org"}, "alternateName": ["زنها", "Zenha", "Zenha Pro", "zenhapro.com"]}, {"@type": "SoftwareApplication", "name": "زنها Pro", "alternateName": "Zenha Pro", "applicationCategory": "HealthApplication", "applicationSubCategory": "برنامج أخصائي التغذية", "operatingSystem": "Web, Android, iOS", "inLanguage": "ar", "url": "https://www.zenhapro.com/", "image": "https://www.zenhapro.com/img/og.jpg", "description": "زنها Pro برنامج عربي لأخصائي التغذية: خطة غذائية علاجية بالحصص أو بالجرامات في دقائق، وتطبيق «زنها» لمتابعة العميل يومياً برسائل مشفّرة ومساعد طعام بالذكاء الاصطناعي.", "publisher": {"@id": "https://www.zenhapro.com/#org"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.zenhapro.com/#org", "name": "زنها Pro", "alternateName": ["زنها", "Zenha", "Zenha Pro", "زنها برو", "zenhapro"], "url": "https://www.zenhapro.com/", "logo": {"@type": "ImageObject", "url": "https://www.zenhapro.com/img/icon-512.png", "width": 512, "height": 512}, "sameAs": ["https://www.instagram.com/zenha.pro/"], "image": "https://www.zenhapro.com/img/og.jpg", "description": "زنها (Zenha) نظام عربي للتغذية العلاجية: «زنها Pro» برنامج أخصائي التغذية، وتطبيق «زنها» لمتابعة العميل يومياً.", "areaServed": [{"@type": "Country", "name": "Egypt"}], "knowsLanguage": "ar"}, {"@type": "WebSite", "@id": "https://www.zenhapro.com/#website", "url": "https://www.zenhapro.com/", "name": "زنها Pro", "inLanguage": "ar", "publisher": {"@id": "https://www.zenhapro.com/#org"}, "alternateName": ["زنها", "Zenha", "Zenha Pro", "zenhapro.com"]}, {"@type": "SoftwareApplication", "name": "زنها Pro", "alternateName": "Zenha Pro", "applicationCategory": "HealthApplication", "applicationSubCategory": "برنامج أخصائي التغذية", "@id": "https://www.zenhapro.com/#software", "operatingSystem": "Web", "featureList": ["تخطيط الوجبات بالجرامات والحصص", "متابعة العملاء", "إدارة المواعيد والاشتراكات"], "inLanguage": "ar", "url": "https://www.zenhapro.com/", "image": "https://www.zenhapro.com/img/og.jpg", "description": "زنها Pro برنامج عربي لأخصائي التغذية: خطة غذائية علاجية بالحصص أو بالجرامات في دقائق، وتطبيق «زنها» لمتابعة العميل يومياً برسائل مشفّرة ومساعد طعام بالذكاء الاصطناعي.", "publisher": {"@id": "https://www.zenhapro.com/#org"}}]}</script>
 <meta name="theme-color" content="#F5FAF9">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
@@ -94,6 +94,11 @@ h1,h2,h3{font-family:var(--fh);font-weight:800;line-height:1.3;letter-spacing:no
 .float .ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(79,227,164,.18);color:var(--deep)}
 .float .ic svg{width:20px;height:20px}
 .float.d2{animation-delay:-3s}
+.hero-message{top:7%;inset-inline-end:-3%;max-width:56%}
+@media (max-width:480px){
+  .hero-message{padding:8px 10px;gap:6px}
+  .hero-message .ic{width:30px;height:30px}
+}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 .wave{display:block;width:100%;height:70px;margin-top:-1px}
 @media (max-width:900px){.hero{padding-top:92px}.hero .grid{grid-template-columns:1fr;gap:22px}.hero .photo{order:-1}.login{max-width:none}.float{transform:scale(.88)}}
@@ -212,6 +217,7 @@ main,footer{overflow-x:clip}
 .acc .item.on .body{grid-template-rows:1fr}
 .acc .body p{overflow:hidden;padding-inline:74px 22px;color:var(--ink2);font-size:16px}
 .acc .item.on .body p{padding-bottom:16px}
+#accImg img{aspect-ratio:1;object-fit:cover}
 .journey .media .frame{max-width:460px;margin-inline:auto;border-radius:32px}
 @media (max-width:900px){.journey{grid-template-columns:1fr}.acc .body p{padding-inline:22px}}
 
@@ -231,7 +237,7 @@ footer .curve{position:absolute;top:-58px;inset-inline:0;height:60px;width:100%}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:30px}
 footer .logo svg{height:46px}
 footer p{color:#9FB2C4;font-size:14.5px;margin-top:12px;max-width:340px}
-footer h4{font-family:var(--fh);font-size:16px;color:#fff;margin-bottom:12px}
+footer h3{font-family:var(--fh);font-size:16px;color:#fff;margin-bottom:12px}
 footer ul{list-style:none;display:grid;gap:8px}
 footer a{color:#B8C7D5;font-size:14.5px}footer a:hover{color:var(--mint)}
 footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-top:20px;color:#7F93A6;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
@@ -315,18 +321,19 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
     <div class="rv">
       <h1><span class="kick"><i></i> زنها Pro: برنامج أخصائي التغذية</span> <span class="h1t">تغذية علاجية <span class="hl">أقرب</span> لعميلك… كل يوم</span></h1>
       <p class="lead">«زنها Pro» يبني الخطة الغذائية في دقائق، وتطبيق «زنها» يرافق عميلك في يومه حتى يصل إلى هدفه.</p>
+      <a class="btn" href="/dietitian-software/">استكشف البرنامج لعيادتك</a>
       <div class="login" id="login">
-        <p class="lt">أهلاً بعودتك</p>
-        <p>ادخل بالبريد المسجّل في اشتراكك، بلا كلمة مرور.</p>
-        <div class="steps" aria-label="خطوات الدخول"><span><b>١</b>بريدك</span><span><b>٢</b>رمز يصلك</span><span><b>٣</b>عملاؤك</span></div>
-        <a class="btn" href="https://login.zenhapro.com/">ادخل إلى زنها Pro <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+        <p class="lt">تجربة مجانية لمدة 14 يومًا</p>
+        <p>أول مرة؟ اختر المتابعة بحساب Google لبدء تجربتك. عندك حساب؟ ادخل بحساب Google أو بالبريد وكلمة السر.</p>
+        <div class="steps" aria-label="خطوات التسجيل"><span><b>١</b>حساب Google</span><span><b>٢</b>كلمة السر</span><span><b>٣</b>ملفك المهني</span></div>
+        <a class="btn" data-intent="trial" href="https://login.zenhapro.com/" rel="noreferrer">ابدأ تجربتك المجانية <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
         <small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> دخول آمن، وبيانات عملائك مشفّرة على جهازك</small>
       </div>
     </div>
     <div class="photo rv">
       <div class="blob" style="width:70%;aspect-ratio:1;top:-12%;inset-inline-end:-14%"></div>
-      <img src="img/hero.webp" width="1536" height="1024" alt="أخصائية تغذية في عيادتها تشير إلى شاشة «زنها Pro» على اللابتوب">
-      <div class="float" style="top:7%;inset-inline-start:-4%"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12l2.2 2.2 4.8-4.8"/></svg></span><span><b>رسالة من منى</b><small>التزمت بالخطة اليوم كلها ✓</small></span></div>
+      <img fetchpriority="high" src="img/hero.webp" width="1536" height="1024" alt="أخصائية تغذية في عيادتها تشير إلى شاشة «زنها Pro» على اللابتوب">
+      <div class="float hero-message"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12l2.2 2.2 4.8-4.8"/></svg></span><span><b>رسالة من منى</b><small>التزمت بالخطة اليوم كلها ✓</small></span></div>
       <div class="float d2" style="bottom:8%;inset-inline-end:-3%"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span><b>خطة جديدة جاهزة</b><small>بالحصص أو بالجرامات</small></span></div>
     </div>
   </div>
@@ -364,7 +371,7 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg>توليد الخطة بالحصص أو بالجرامات، وبنك وجبات وخطط جاهزة.</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg>المواعيد والاشتراكات والتثقيف، وكل ذلك بالعربية.</li>
       </ul>
-      <a class="btn" href="https://login.zenhapro.com/">ادخل إلى زنها Pro</a>
+      <a class="btn" data-intent="pricing" href="/dietitian-software/#pricing">قارن الباقات وطريقة الاشتراك</a>
     </div>
   </div>
 </section>
@@ -518,9 +525,9 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
     <div class="center"><h2 class="rv">رحلة عميلك… <span class="hl">ثلاث خطوات</span></h2></div>
     <div class="journey">
       <div class="acc rv" id="acc">
-        <div class="item on" data-img="img/hand_today.webp"><button aria-expanded="true"><span class="n">١</span>دعوة برابط واحد<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="body"><p>ترسل لعميلك رابط الدعوة، فيثبّت «زنها» على جواله ويرتبط بك مباشرة، بلا حسابات ولا كلمات مرور.</p></div></div>
-        <div class="item" data-img="img/hand_plate.webp"><button aria-expanded="false"><span class="n">٢</span>استبيان يعرّفك به<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="body"><p>يجيب عن أسئلة يومه وحالته وتفضيلاته، فتصلك مشفّرة جاهزة لبناء خطته.</p></div></div>
-        <div class="item" data-img="img/hand_ai_meal.webp"><button aria-expanded="false"><span class="n">٣</span>خطة ومتابعة كل يوم<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="body"><p>تصله خطته، ويسجّل يومه ويصوّر وجباته، وتتابعه أنت من «زنها Pro» وتعدّل متى احتاج.</p></div></div>
+        <div class="item on" data-img="img/hand_today.webp" data-alt="شاشة تطبيق زنها في يد العميل"><button aria-expanded="true"><span class="n">١</span>دعوة برابط واحد<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="body"><p>ترسل لعميلك رابط الدعوة، فيثبّت «زنها» على جواله ويرتبط بك مباشرة، بلا حسابات ولا كلمات مرور.</p></div></div>
+        <div class="item" data-img="img/session.webp" data-alt="أخصائية تغذية تراجع معلومات العميلة معها"><button aria-expanded="false"><span class="n">٢</span>استبيان يعرّفك به<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="body"><p>يجيب عن أسئلة يومه وحالته وتفضيلاته، فتصلك مشفّرة جاهزة لبناء خطته.</p></div></div>
+        <div class="item" data-img="img/ai_meal.webp" data-alt="تصوير وجبة بالهاتف للمتابعة اليومية"><button aria-expanded="false"><span class="n">٣</span>خطة ومتابعة كل يوم<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="body"><p>تصله خطته، ويسجّل يومه ويصوّر وجباته، وتتابعه أنت من «زنها Pro» وتعدّل متى احتاج.</p></div></div>
       </div>
       <div class="media rv"><div class="ring"></div><div class="frame" id="accImg"><img class="show" src="img/hand_today.webp" width="1254" height="1254" alt="شاشة تطبيق «زنها» في يد العميل" loading="lazy"></div></div>
     </div>
@@ -550,8 +557,8 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
   <path fill="url(#pzg2)" d="M27 18H72C80 18 83 26 77.5 31.5L47 61H76.5C81.5 61 83 65.5 80.5 70.5C76.5 78 69.5 82 60 82H25C17.5 82 15.5 74 21 68.5L51.5 39H27C20.5 39 17.5 34 18.5 28.5C19.5 22 22.5 18 27 18Z"/>
   <path fill="url(#pzs2)" d="M51.5 39L77.5 31.5L47 61L21 68.5Z" opacity=".9"/>
   <g stroke="#5FEAA7" stroke-width="4.2" stroke-linecap="round"><path d="M84.5 15.5L89 8"/><path d="M87.5 22L95 18.6"/></g></g></g><g class="hx-word" aria-hidden="true"><path fill="#5FEAA7" d="M205.5 74Q198.4 74 195 70.6Q191.6 67.3 191.6 59.7V22.2H200V58.3Q200 61.5 201.2 62.5Q202.5 63.5 205.6 63.5H207.7V71.9L205.6 74ZM219.5 92.9Q218 90.7 216.8 89Q215.7 87.2 214.9 85.8Q214.1 84.3 213.7 83Q213.3 81.7 213.3 80.3Q213.3 77.4 214.4 75.1Q215.5 72.9 216.5 71.7L216.1 71.3Q215.5 72 214.6 72.5Q213.8 73 212.6 73.3Q211.3 73.7 209.6 73.8Q208 74 205.6 74V65.6L207.7 63.5H209.1Q212.4 63.5 214.1 62.7Q215.8 61.9 216.8 59.9L219.5 54.2L226.4 57.5L223.6 63.3Q222.8 65 222.2 66.3Q221.7 67.5 221.4 68.5Q221.1 69.5 220.9 70.3Q220.8 71.2 220.8 72.2Q220.8 74.5 222 77.2Q223.3 79.8 225.3 83.2L231.4 68.9Q232 67.3 232.7 66.3Q233.3 65.2 234 64.6Q234.7 64 235.6 63.7Q236.5 63.5 237.7 63.5H243.5V71.9L241.4 74H236.7L229 92.9ZM241.4 65.6 243.5 63.5H245.6Q248.1 63.5 249.7 63.3Q251.4 63.1 252.4 62.6Q253.4 62 253.8 61.2Q254.2 60.4 254.2 59.2Q254.2 58.2 254 56.5Q253.8 54.9 253.3 52.2L252.1 45.7L259.8 44.5L260.8 51Q261.2 52.9 261.4 55.2Q261.6 57.5 261.6 59.2Q261.6 66.9 257.8 70.4Q254.1 74 245.6 74H241.4ZM254.2 38.9Q252.3 38.9 251.2 37.7Q250 36.6 250 34.2Q250 31.7 251.2 30.6Q252.3 29.5 254.2 29.5H255.6Q257.4 29.5 258.5 30.6Q259.7 31.7 259.7 34.2Q259.7 36.6 258.5 37.7Q257.4 38.9 255.6 38.9ZM259.5 80.3H262.3Q268.7 80.3 271.6 77.7Q274.6 75.1 274.5 69.1Q274.5 67.5 274.3 65.7Q274.1 63.9 273.8 61.9L272.3 52.6L279.9 51.4L281 57.9Q281.5 61.3 281.9 64.1Q282.2 66.9 282.2 68.8Q282.2 73.8 280.9 77.8Q279.6 81.9 277.1 84.8Q274.6 87.7 270.9 89.3Q267.2 90.8 262.4 90.8H259.5ZM274.5 45.8Q272.6 45.8 271.5 44.7Q270.3 43.5 270.3 41.1Q270.3 38.6 271.5 37.5Q272.6 36.4 274.5 36.4H275.9Q277.7 36.4 278.8 37.5Q280 38.6 280 41.1Q280 43.5 278.8 44.7Q277.7 45.8 275.9 45.8Z"/><path fill="currentColor" d="M205.5 74Q198.4 74 195 70.6Q191.6 67.3 191.6 59.7V22.2H200V58.3Q200 61.5 201.2 62.5Q202.5 63.5 205.6 63.5H207.7V71.9L205.6 74ZM219.5 92.9Q218 90.7 216.8 89Q215.7 87.2 214.9 85.8Q214.1 84.3 213.7 83Q213.3 81.7 213.3 80.3Q213.3 77.4 214.4 75.1Q215.5 72.9 216.5 71.7L216.1 71.3Q215.5 72 214.6 72.5Q213.8 73 212.6 73.3Q211.3 73.7 209.6 73.8Q208 74 205.6 74V65.6L207.7 63.5H209.1Q212.4 63.5 214.1 62.7Q215.8 61.9 216.8 59.9L219.5 54.2L226.4 57.5L223.6 63.3Q222.8 65 222.2 66.3Q221.7 67.5 221.4 68.5Q221.1 69.5 220.9 70.3Q220.8 71.2 220.8 72.2Q220.8 74.5 222 77.2Q223.3 79.8 225.3 83.2L231.4 68.9Q232 67.3 232.7 66.3Q233.3 65.2 234 64.6Q234.7 64 235.6 63.7Q236.5 63.5 237.7 63.5H243.5V71.9L241.4 74H236.7L229 92.9ZM241.4 65.6 243.5 63.5H245.6Q248.1 63.5 249.7 63.3Q251.4 63.1 252.4 62.6Q253.4 62 253.8 61.2Q254.2 60.4 254.2 59.2Q254.2 58.2 254 56.5Q253.8 54.9 253.3 52.2L252.1 45.7L259.8 44.5L260.8 51Q261.2 52.9 261.4 55.2Q261.6 57.5 261.6 59.2Q261.6 66.9 257.8 70.4Q254.1 74 245.6 74H241.4ZM259.5 80.3H262.3Q268.7 80.3 271.6 77.7Q274.6 75.1 274.5 69.1Q274.5 67.5 274.3 65.7Q274.1 63.9 273.8 61.9L272.3 52.6L279.9 51.4L281 57.9Q281.5 61.3 281.9 64.1Q282.2 66.9 282.2 68.8Q282.2 73.8 280.9 77.8Q279.6 81.9 277.1 84.8Q274.6 87.7 270.9 89.3Q267.2 90.8 262.4 90.8H259.5ZM274.5 45.8Q272.6 45.8 271.5 44.7Q270.3 43.5 270.3 41.1Q270.3 38.6 271.5 37.5Q272.6 36.4 274.5 36.4H275.9Q277.7 36.4 278.8 37.5Q280 38.6 280 41.1Q280 43.5 278.8 44.7Q277.7 45.8 275.9 45.8Z"/></g><g class="hx-tag" font-family="'Hissa Plex','IBM Plex Sans Arabic',sans-serif"><rect x="70" y="30" width="88" height="44" rx="22" fill="none" stroke="currentColor" stroke-width="3"/><text x="114" y="61" font-size="26" font-weight="700" text-anchor="middle" fill="currentColor" direction="ltr">Pro</text><text x="236" y="117" font-size="20" font-weight="400" text-anchor="middle" fill="currentColor" direction="rtl" opacity=".8">نظام أخصائي التغذية</text></g></svg></a><p>نظام أخصائي التغذية العربي: «زنها Pro» للأخصائي، وتطبيق «زنها» لعميله.</p></div>
-    <div><h4>زنها Pro</h4><ul><li><a href="https://login.zenhapro.com/">تسجيل الدخول</a></li><li><a href="#pro">للأخصائيين</a></li><li><a href="#ai">المساعد الذكي</a></li><li><a href="#nc">نيوترشن كوفي</a></li><li><a href="/dietitian-software/">كيف تختار برنامج أخصائي تغذية</a></li></ul></div>
-    <div><h4>لعملائك</h4><ul><li><a href="#client">تطبيق «زنها»</a></li><li><a href="#features">مميزات «زنها»</a></li><li><a href="#safe">الخصوصية والأمان</a></li><li><a href="/dietitian/">كيف تختار أخصائي تغذية</a></li></ul></div> <div><h4>أدوات مجانية</h4><ul><li><a href="/calories/">حاسبة السعرات الحرارية</a></li><li><a href="/bmi/">حاسبة BMI والوزن المثالي</a></li><li><a href="/calories/table/">جدول السعرات الحرارية</a></li><li><a href="/foods/">فوائد الأطعمة</a></li><li><a href="/supplements/">المكملات الغذائية</a></li><li><a href="/about/">عن زنها</a></li></ul></div>
+    <div><h3>زنها Pro</h3><ul><li><a href="https://login.zenhapro.com/">تسجيل الدخول</a></li><li><a href="#pro">للأخصائيين</a></li><li><a href="#ai">المساعد الذكي</a></li><li><a href="#nc">نيوترشن كوفي</a></li><li><a href="/dietitian-software/">كيف تختار برنامج أخصائي تغذية</a></li></ul></div>
+    <div><h3>لعملائك</h3><ul><li><a href="#client">تطبيق «زنها»</a></li><li><a href="#features">مميزات «زنها»</a></li><li><a href="#safe">الخصوصية والأمان</a></li><li><a href="/dietitian/">كيف تختار أخصائي تغذية</a></li></ul></div> <div><h3>أدوات مجانية</h3><ul><li><a href="/calories/">حاسبة السعرات الحرارية</a></li><li><a href="/bmi/">حاسبة BMI والوزن المثالي</a></li><li><a href="/calories/table/">جدول السعرات الحرارية</a></li><li><a href="/foods/">فوائد الأطعمة</a></li><li><a href="/supplements/">المكملات الغذائية</a></li><li><a href="/about/">عن زنها</a></li></ul></div>
     <div class="copy"><span>© <span id="yr">2026</span> زنها</span><span>صُنع للعيادات العربية</span></div>
   </div>
 </footer>
@@ -603,7 +610,7 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
   dots.forEach(function (b, j) { b.onclick = function () { show(j); }; }); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(function () { show((k + 1) % dots.length); }, 4500);
   // رحلة العميل: خطوة تفتح وشاشتها تظهر
   var acc = document.getElementById('acc'), box = document.getElementById('accImg');
-  acc.querySelectorAll('.item').forEach(function (it) { it.querySelector('button').onclick = function () { acc.querySelectorAll('.item').forEach(function (o) { o.classList.toggle('on', o === it); o.querySelector('button').setAttribute('aria-expanded', o === it); }); var im = box.querySelector('img'); im.style.opacity = 0; setTimeout(function () { im.src = it.dataset.img; im.style.opacity = 1; }, 250); }; });
+  acc.querySelectorAll('.item').forEach(function (it) { it.querySelector('button').onclick = function () { acc.querySelectorAll('.item').forEach(function (o) { o.classList.toggle('on', o === it); o.querySelector('button').setAttribute('aria-expanded', o === it); }); var im = box.querySelector('img'); im.style.opacity = 0; setTimeout(function () { im.alt = it.dataset.alt; im.src = it.dataset.img; im.style.opacity = 1; }, 250); }; });
   // استوديو التصميم: الفيديو يتحمّل لما يقرب من الشاشة، والخطوة الحالية تتلوّن مع الفيديو
   (function () {
     var v = document.getElementById('stVid'), items = [].slice.call(document.querySelectorAll('#stList .st')), still = matchMedia('(prefers-reduced-motion: reduce)').matches, raf = 0, cur = -1;
@@ -625,5 +632,6 @@ footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-
   })();
 })();
 </script>
+<script src="/marketing-analytics.js" defer></script>
 </body>
 </html>
