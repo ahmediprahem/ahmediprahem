@@ -1,0 +1,95 @@
+// محوّل محرر الحصص. لا يخزّن رقم فهرس الصنف في الخطة أو في المفضلات.
+var ZenExchange = (function () {
+  'use strict';
+  var copy = function (x) { return JSON.parse(JSON.stringify(x)); };
+  function requireValue(test, message) { if (!test) throw Error(message); }
+  function allowed(f, cx) { return f && f.on && f.upe > 0 && f.gpe > 0 && cx.ok(f) && !cx.avoid[f.n]; }
+  function sameTarget(E, D, client, plan) {
+    var t = E.targets(client, D);
+    return !t.lowBlock && ['kcal', 'pro', 'fat', 'cho'].every(function (k) {
+      return Math.abs(t[k] - plan.targets[k]) < 0.000001;
+    });
+  }
+  function read(E, D, client, plan) {
+    requireValue(client.kind !== 'athlete' && plan && plan.method === 'eqv' && plan.days.length === 7, 'ولّد أسبوع حصص أولًا');
+    requireValue(sameTarget(E, D, client, plan), 'تغيّر الاحتياج. حدّث الخطة من خطوة الوجبات أولًا.');
+    var cx = E.ctx(client, D), map = Object.create(null);
+    var foods = D.foods.map(function (f, i) {
+      if (!allowed(f, cx)) return null;
+      map[f.n] = i;
+      return { n:f.n, g:f.g, gpe:f.gpe, upe:f.upe, us:f.us, up:f.up, m:f.m, mx:f.mx, cooked:f.cooked };
+    });
+    var days = plan.days.map(function (day) {
+      var meta = day.exchangeStudio || {}, goal = meta.goal || day.counts || day.req;
+      requireValue(goal && goal.length === 13 && day.slots.length, 'راجع توزيع حصص اليوم قبل فتح الاستوديو');
+      return { goal:goal.slice(), locks:meta.locks || [], fixed:!!meta.fixed,
+        meals:day.slots.map(function (slot) {
+          return { fixed:!!slot.exchangeFixed, items:slot.lines.map(function (l, pos) {
+            var id = map[l.name];
+            requireValue(!l.missing && id != null && foods[id].g === l.g && l.e > 0,
+              'راجع '+day.name+' • '+slot.name+' — صنف ناقص أو مستبعد: '+(l.name || D.groups[l.g]));
+            return { id:id, e:+l.e, lock:!!l.exchangeLock, source:pos };
+          }) };
+        }) };
+    });
+    var prefs = client.exchangePrefs || {}, recipes = [];
+    (prefs.recipes || []).forEach(function (r) {
+      if (r.items.every(function (x) { return map[x.name] != null; }))
+        recipes.push({name:r.name,items:r.items.map(function (x) {return {id:map[x.name],e:x.e,lock:false};})});
+    });
+    return { foods:foods, ex:D.EX, groups:D.groups, week:plan.days.map(function (dy) {
+      return {name:dy.name, slots:dy.slots.map(function (s) {return {name:s.name,time:s.time||'',type:s.type};})};
+    }), state:{days:days, fav:(prefs.fav || client.love || []).map(function (name) {return map[name];}).filter(function (id) {return id!=null;}), recipes:recipes} };
+  }
+  function stage(E,D,client,plan,state,original) {
+    var live = read(E,D,client,plan), next = copy(plan), changed = 0;
+    var same = function (x,y) {return JSON.stringify(x)===JSON.stringify(y);};
+    requireValue(same(live,original), 'تغيّرت بيانات الخطة أو الأصناف. أعد فتح الاستوديو.');
+    requireValue(state && Array.isArray(state.days) && state.days.length === 7, 'الأسبوع غير مكتمل');
+    function food(x) {
+      var f = D.foods[x.id];
+      requireValue(Number.isInteger(x.id) && live.foods[x.id] && f && Number.isFinite(x.e) && x.e>0 && x.e<=100,'صنف غير متاح أو كمية غير صالحة');
+      return f;
+    }
+    state.days.forEach(function (d,di) {
+      var dy = next.days[di], base=live.state.days[di];
+      requireValue(d.meals.length===dy.slots.length && d.goal.length===13 && d.goal.every(function (v) {return Number.isFinite(v)&&v>=0&&v<=100;}) && d.goal.some(Boolean),'راجع محفظة '+dy.name);
+      requireValue(d.locks.every(function(g){return Number.isInteger(g)&&g>=0&&g<13;}),'تثبيت غير صالح');
+      dy.exchangeStudio={goal:d.goal.slice(),locks:d.locks.slice(),fixed:!!d.fixed};
+      dy.slots.forEach(function (slot,j) {
+        var a=d.meals[j];
+        requireValue(a.items.length>0,dy.name+' • '+slot.name+' فارغة');
+        slot.exchangeFixed=!!a.fixed;
+        if (same(a.items,base.meals[j].items)) return;
+        var originalLines=slot.lines, edited=false;
+        slot.lines=a.items.map(function(x,k){
+          var f=food(x), old=Number.isInteger(x.source)?originalLines[x.source]:null;
+          var keep=old && old.name===f.n && old.g===f.g && Math.abs(old.e-x.e)<1e-8;
+          if (!keep || k!==x.source) edited=true;
+          var l=keep?copy(old):{name:f.n,g:f.g,e:x.e,text:E.lineText(f,x.e,client.alias),manual:true,eqv:1,bank:false};
+          l.exchangeLock=!!x.lock;
+          return l;
+        });
+        if (edited || originalLines.length!==slot.lines.length) {
+          changed++;
+          slot.edited=true; slot.meal=''; delete slot.mealLabel; delete slot.fav;
+          slot.lines.forEach(function(l){l.bank=false;});
+          slot.target=E.slotReq(slot); slot.kcal=Math.round(E.countsVals(slot.target,D).k);
+          dy.edited=true;
+        }
+      });
+      E.syncCounts(dy); E.dayStats(dy,next.targets,D);
+      dy.counts=dy.got.slice();
+      if (dy.solver) dy.solver.counts=dy.counts.slice();
+    });
+    var check=E.checkPlan(next,D);
+    requireValue(check.st!=='block','يوجد مانع في مراجعة الخطة. راجع '+next.days.filter(function(d,i){return check.days[i].st==='block';}).map(function(d){return d.name;}).join('، '));
+    var prefs={fav:state.fav.map(function(id){return food({id:id,e:1}).n;}),recipes:state.recipes.map(function(r){
+      return {name:String(r.name).slice(0,55),items:r.items.map(function(x){return {name:food(x).n,e:x.e};})};
+    })};
+    next.exchangeEdited=true;
+    return {plan:next, prefs:prefs, changed:changed, check:check};
+  }
+  return {read:read, stage:stage, sameTarget:sameTarget};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports=ZenExchange;
