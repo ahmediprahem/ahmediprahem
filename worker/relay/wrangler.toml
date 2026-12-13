@@ -1,0 +1,36 @@
+# المحطة «hissati» (تطبيق العميل «زنها» + المحطة الوسيطة) — مكتوب 2026-12-13 من إعدادات النسخة الشغّالة 1c42accf (المحطة 1.72).
+# النشر من هذا المجلد فقط:  python3 build_web.py  ثم  cd worker/relay && npx wrangler@4 deploy
+# وجود هذا الملف يمنع wrangler من التقاط worker/wrangler.toml (الخاص بـ dt-hamed-proxy) عند التشغيل من هنا.
+# الأسرار (REG_KEY وGEMINI/GROQ/… وTRIAL_PUB وADMIN_STATS_KEY) على Cloudflare فقط ولا تُكتب هنا؛ النشر لا يمسّها.
+# ADMIN_PUB متغير موجود على Cloudflare ومحفوظ بـ keep_vars (لا يُنسخ هنا).
+name = "hissati"
+main = "dist/worker.js"
+no_bundle = true                 # يُرفع ملف البناء كما هو (نفس لصق الكود في اللوحة)
+compatibility_date = "2026-10-18"
+workers_dev = true               # يبقى https://hissati.ah6171317.workers.dev
+preview_urls = false
+keep_vars = true
+
+routes = [
+  { pattern = "app.zenhapro.com", custom_domain = true },
+]
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hissati"
+database_id = "4c13ab05-c7bc-4301-923e-fbce2a7ef477"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "hissati-media"
+
+[ai]
+binding = "AI"
+
+[vars]
+AI_HERB = "1"
+AI_ROUTE = "1"
+AI_SUPP = "1"
