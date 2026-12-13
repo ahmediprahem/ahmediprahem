@@ -408,7 +408,7 @@ function ziPreview(title,modify,week=false){
   const residual=diff(p).map((v,g)=>Math.abs(v)>=.001?G[g]+' '+(v>0?'+':'')+fmt(v):'').filter(Boolean)
   return '<h3>'+W[k]+'</h3>'+summary(nutrition(used(p)),nutrition(used(old)))+rows+'<p class=notice>'+(residual.length?'المتبقي (+) والتجاوز (−)　'+residual.join('، '):'الحصص مطابقة للمحفظة')+'</p>'
  }).join('')
- modal(title,detail?'<small>الكمية الحالية ثم المقترحة بالأخضر. الأرقام بتوضح إجمالي اليوم والفرق.</small>'+detail:'لا يوجد تعديل مناسب. راجع الرصيد والتثبيت وأسماء الأطباق.',btn('إلغاء','closeD()')+btn('تطبيق على '+changed.length+' يوم','ziCommit()','primary',!changed.length))
+ modal(title,detail?'<small>الكمية الحالية ثم المقترحة بالأخضر. الأرقام بتوضح إجمالي اليوم والفرق.</small>'+detail:'لا يوجد تعديل مناسب. راجع الرصيد والتثبيت وأسماء الأطباق.',btn('إلغاء','closeD()')+btn('تطبيق على '+zhDays(changed.length),'ziCommit()','primary',!changed.length))
  window.ziCommit=()=>{
   if(!changed.length||d!==idx||JSON.stringify(state)!==snapshot)return msg('تغيّر الجدول. أعد المعاينة.')
   transaction(()=>{state.days=q},'تم التعديل. يمكنك التراجع بخطوة واحدة.')
@@ -452,3 +452,4 @@ function ziHint(i){
 }
 
 function zhDishRank(b){return b.items.reduce((s,x)=>s+zhTaste(x.id)+(state.fav.includes(x.id)?6:0),0)/b.items.length}
+function zhDays(n){return n===1?'يوم واحد':n===2?'يومين':n>2&&n<11?n+' أيام':n+' يومًا'}
