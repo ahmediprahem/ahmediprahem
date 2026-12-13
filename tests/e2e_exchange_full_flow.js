@@ -113,6 +113,10 @@ const shot = async (p, name, full) => { if (SHOT) await p.screenshot({ path: SHO
   assert.strictEqual(await h1(f), 'استوديو الحصص'); assert.strictEqual(await f.evaluate(() => JSON.stringify(state.days)), snap, 'التقدم مرة أخرى فقد بيانات');
   await f.click('#meal0 .food >> nth=0 >> button[title="نقص نصف حصة"]'); await f.waitForTimeout(120); assert.strictEqual(await f.evaluate(() => day().meals[0].items[0].e), e0);
   ok('الاستوديو: زيادة نصف حصة واسم الوجبة والطبق، ثم الرجوع للأسبوع والتقدم للاستوديو بلا أي فقد بيانات');
+  const wl = () => f.evaluate(() => { const s = document.querySelector('.wallet').closest('.side'); return { st: s.scrollTop, ch: s.clientHeight, sh: s.scrollHeight, fit: s.getBoundingClientRect().height <= innerHeight }; });
+  const w0 = await wl(); assert(w0.fit, 'المحفظة أطول من الشاشة');
+  if (w0.sh > w0.ch + 20) { await f.click('.sidenav button[title="نزول في المحفظة"]'); await f.waitForTimeout(700); assert((await wl()).st > 0, 'زر النزول لم يحرّك المحفظة'); await f.click('.sidenav button[title="طلوع في المحفظة"]'); await f.waitForTimeout(700); assert.strictEqual((await wl()).st, 0, 'زر الطلوع لم يرجّع المحفظة'); }
+  ok('محفظة الحصص داخل الشاشة (تتحرك في إطارها) وزرّا الطلوع والنزول في رأسها يعملان');
 
   // ---- 7) اليوم الحر (الأحد): الأصناف تُختار في الاستوديو، والمراجعة تمنع الوجبة الفارغة
   await dayTab(f, 0); assert.strictEqual(await f.evaluate(() => d), 0);

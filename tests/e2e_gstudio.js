@@ -22,6 +22,11 @@ async function client(p, name) {
   const hero = await p.textContent('.gshero'), cj = await p.evaluate(() => JSON.parse(JSON.stringify(DPApp.S.clients.find((x) => x.code === DPApp.S.cur)))), t0 = Ath.targets(cj, AD), T = { bmr: Math.round(t0.bmr), k: Math.round(t0.days[0].kcal) };
   assert(hero.includes(String(T.bmr)) && hero.includes(String(T.k)), hero); assert.strictEqual(await p.inputValue('[data-f="weight"]'), '80');
   ok('① الاحتياج: البيانات متعبّأة من ملف العميل، والحرق ' + T.bmr + ' والاحتياج ' + T.k + ' من محرك الجرامات نفسه، و٣ خطوات والتالية مقفولة');
+  { const k0 = +((await p.textContent('.gshero .gsh1 b')) || '').replace(/[^\d]/g, ''), ph0 = await p.inputValue('select[data-f=phase]');
+    await p.selectOption('select[data-f=phase]', { index: 0 }); await p.waitForTimeout(400); const k1 = +((await p.textContent('.gshero .gsh1 b')) || '').replace(/[^\d]/g, '');
+    await p.selectOption('select[data-f=phase]', { index: 4 }); await p.waitForTimeout(400); const k2 = +((await p.textContent('.gshero .gsh1 b')) || '').replace(/[^\d]/g, '');
+    assert(k1 > k0 && k2 < k0, 'السعرات لم تتغير مع الهدف: ' + [k0, k1, k2]); await p.selectOption('select[data-f=phase]', ph0); await p.waitForTimeout(400);
+    assert.strictEqual(+((await p.textContent('.gshero .gsh1 b')) || '').replace(/[^\d]/g, ''), k0); ok('تغيير الهدف (المرحلة) يحدّث السعرات فورًا: ' + k0 + ' ← فائض ' + k1 + ' / تنشيف ' + k2); }
   assert.strictEqual(await p.locator('details[data-gsd="adv"]').getAttribute('open'), null); assert(await p.locator('.gsmac .a208mac').count() === 1);
   await p.locator('.gsfoot button[data-v="2"]').isDisabled().then((d) => assert(d)); await p.check('[data-gsrev]'); await p.waitForSelector('.gsfoot button[data-v="2"]:not([disabled])');
   ok('المتقدم مطوي بملخص، والماكروز بالمكوّن الحالي، و«تصميم الأسبوع» يتفتح بعد «راجعت البيانات»');
