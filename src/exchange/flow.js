@@ -354,7 +354,8 @@ function flowSend(){if(!isSaved()||flowBusy)return;if(!confirm('إرسال ال�
 function draftData(){return {v:1,client:boot.client.code||'',base:boot.base||'',config,state,stage,d}}
 function persist(){if(!FLOW||!config||draftHold||(flowSaved&&isSaved()))return;clearTimeout(draftClock);draftClock=setTimeout(()=>parent.postMessage({event:'zen-flow-draft',draft:draftData()},'*'),500)}
 function guide(){modal('مسار الحصص','<ol class=help><li>راجع الاحتياج من ملف العميل واعتمد فحص السلامة، ثم صمّم الأسبوع.</li><li>اختر يومًا واضبط نوعه وعدد وجباته ومواعيدها. طبّق القالب على الأيام التي تختارها.</li><li>في جدول الحصص اكتب مباشرة، أو اسحب مقدار الخطوة بين الوجبات (أو Alt مع الأسهم). التعديل يشمل اليوم المفتوح فقط.</li><li>في الاستوديو أكمل الوجبات وبدّل الأصناف. ارجع للجدول لترى التغيير.</li><li>راجع الفروق ثم احفظ الخطة. الإرسال للعميل خطوة منفصلة بعد الحفظ.</li></ol>',btn('إغلاق','closeD()','primary'))}
-function flowClose(){parent.postMessage({event:'zen-flow-close'},'*')}
+// الإغلاق يحفظ آخر تعديل في المسودة فورًا (لا ينتظر مهلة الحفظ التلقائي)
+function flowClose(){if(draftClock&&!draftHold&&!(flowSaved&&isSaved())){clearTimeout(draftClock);draftClock=0;parent.postMessage({event:'zen-flow-draft',draft:draftData()},'*')}parent.postMessage({event:'zen-flow-close'},'*')}
 function flowCancel(){if(confirm('إلغاء هذه الخطة الجديدة وحذف مسودتها؟ الخطة المعتمدة الحالية لا تتغير.'))parent.postMessage({event:'zen-flow-cancel'},'*')}
 function flowDraw(){flowBase()}
 let flowBase=draw

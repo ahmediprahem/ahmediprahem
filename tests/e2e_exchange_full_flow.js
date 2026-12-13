@@ -4,6 +4,7 @@
 // SHOT=<بادئة> يحفظ لقطات كل مرحلة. VIDEO=<مجلد> يسجّل فيديو الجلسة الأولى كاملة.
 const assert = require('assert'), path = require('path'), login = require('./auth_helper'), linked = require('./hx_link_helper');
 const { chromium } = require('playwright');
+process.env.ZP_F297 = '1';
 const SHOT = process.env.SHOT, VIDEO = process.env.VIDEO; let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
 const SEL = 'iframe[title="مسار الحصص"]', W = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const shot = async (p, name, full) => { if (SHOT) await p.screenshot({ path: SHOT + '_' + name + '.png', fullPage: !!full }); };
@@ -230,6 +231,29 @@ const shot = async (p, name, full) => { if (SHOT) await p.screenshot({ path: SHO
   assert.strictEqual(await C('return c.code;'), code2, 'بعد إغلاق المسار، الرجوع لم يذهب للصفحة السابقة (بقي مدخل زائد)');
   await d.evaluate((c) => DPApp.A.pick(c), code1); await d.waitForTimeout(250);
   ok('زر الرجوع: من الأسبوع يرجع للاحتياج والعنوان والعميل كما هما، ومن الاحتياج يغلق المسار على نفس العميل، وبعد «إغلاق» يرجع للصفحة السابقة بلا ضغطة ضائعة');
+
+  // ---- 13ج) «توليد الخطة»: نظام الحصص يبدأ بالمسار الكامل وبيانات العميل تنتقل إليه (لا تُكتب مرتين)
+  await d.evaluate(() => DPApp.A.genNew()); await d.waitForSelector('[data-f="name"]');
+  assert.strictEqual(await d.locator('main .gensteps').count(), 0, 'شريط الخطوات السابقة ظاهر فوق المسار الجديد');
+  assert(await d.locator('main .f297kind [data-a="genKind"][data-v="ex"]').count(), 'لا اختيار للنظام في بيانات العميل');
+  await d.fill('[data-f="name"]', 'كريم عادل'); await d.press('[data-f="name"]', 'Tab');
+  await d.locator('main [data-a="f297Go"]').click(); await d.waitForTimeout(250);
+  assert.strictEqual(await d.locator(SEL).count(), 0, 'المسار فُتح ببيانات ناقصة');
+  await d.selectOption('[data-f="sex"]', 'ذكر');
+  for (const [k, v] of [['age', '41'], ['weight', '96'], ['height', '178']]) { await d.fill('[data-f="' + k + '"]', v); await d.press('[data-f="' + k + '"]', 'Tab'); }
+  await d.waitForTimeout(150); await d.locator('main [data-a="f297Go"]').click(); f = await frame();
+  assert.strictEqual(await h1(f), 'الاحتياج اليومي');
+  let cf = (await S(f)).config; assert(cf.age === 41 && cf.w === 96 && cf.h === 178 && cf.sex === 0, 'بيانات العميل لم تنتقل للاحتياج: ' + JSON.stringify(cf));
+  const v3 = await f.evaluate(() => [...document.querySelectorAll('.fgrid input[type=number]')].slice(0, 3).map((x) => x.value)); assert.deepStrictEqual(v3, ['41', '96', '178'], 'خانات الاحتياج فارغة');
+  const sl9 = f.locator('.fgrid select'); await sl9.nth(1).selectOption('1'); await sl9.nth(2).selectOption('1'); await sl9.nth(3).selectOption({ index: 1 });
+  await f.locator('header button', { hasText: 'إغلاق' }).click(); await d.waitForSelector(SEL, { state: 'detached' }); await d.waitForTimeout(300);
+  assert(/أكمل المسودة/.test(await d.textContent('main .f297card')), 'بطاقة المسار لا تعرض المسودة');
+  await d.locator('main [data-a="f297Go"]').click(); f = await frame(); assert.strictEqual(await pop(f), 'مسودة محفوظة'); await f.locator('#pop button', { hasText: 'استئناف المسودة' }).click(); await f.waitForTimeout(200);
+  cf = (await S(f)).config; assert(cf.chosen.act && cf.chosen.goal && cf.chosen.bmrF && cf.age === 41, 'الاستئناف لم يحتفظ باختيارات الاحتياج');
+  await f.locator('footer button', { hasText: 'إلغاء الخطة' }).click(); await d.waitForSelector(SEL, { state: 'detached' });
+  await d.locator('main [data-a="f297Old"]').click(); await d.waitForTimeout(250);
+  assert(await d.locator('main .gensteps').count() && await d.locator('main .f246need').count(), '«الخطوات السابقة» لم تفتح الاحتياج القديم');
+  ok('«توليد الخطة»: اختيار «نظام الحصص» في بيانات العميل ← «التالي: مسار الحصص» يفتح الاحتياج بالعمر والوزن والطول والجنس من الملف (لا تُكتب مرتين)، والمسودة تُستأنف من نفس البطاقة، و«الخطوات السابقة» متاحة كرابط');
 
   // ---- 14) مسار الجرامات (الرياضي) لا يدخل مسار الحصص
   await d.evaluate(() => DPApp.A.new('ath')); await d.waitForSelector('#atg'); await d.fill('[data-f="name"]', 'كابتن رياضي'); await d.press('[data-f="name"]', 'Tab'); await d.waitForTimeout(150);

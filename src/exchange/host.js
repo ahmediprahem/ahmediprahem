@@ -334,4 +334,42 @@
     if(v==='auto'&&c&&c.kind!=='athlete'){A.st170x();return A.exFlowOpen('new');}
     return go.apply(this,arguments);
   };
+  // ---------- 2.97 (طلب المالك 2026-12-13): في «توليد الخطة» نظام الحصص يبدأ بالمسار الكامل، وبيانات العميل تُكتب مرة واحدة
+  // نموذج بيانات العميل (الاسم والجنس والعمر والوزن والطول والحالة والحساسية) يُحفظ في ملفه، والمسار يقرؤها منه فلا تُكتب مرتين؛
+  // المعادلة والنشاط والهدف تُختار مرة واحدة داخل «الاحتياج» وتُحفظ في الملف مع الخطة. الخطوات السابقة تبقى رابطًا ثانويًا،
+  // وعملاء الخطط القديمة (قبل المسار) يبقون على مسارهم.
+  var OLD297={};
+  function flowFirst(c){
+    if(!c||typeof f246On!=='function'||!f246On(c)||OLD297[c.code])return false;
+    try{if(localStorage.getItem('zp_f297')==='0')return false;}catch(e){}
+    if(c.plan&&c.plan.days)return !!c.plan.flow295;
+    return !c.need48;      // بدأ الخطوات السابقة واعتمد احتياجها قبل 2.97: يكمل عليها
+  }
+  A.f297Old=function(){var c=cur();if(!c)return;OLD297[c.code]=1;main();toast('الخطوات السابقة: ابدأ بـ«الاحتياج»');};
+  A.f297New=function(){var c=cur();if(!c)return;delete OLD297[c.code];main();};
+  A.f297Go=function(){
+    var c=cur();if(!c)return;
+    if(!c.name){toast('اكتب اسم العميل أولًا');return;}
+    if(!genBodyOk(c)){genOf(c).miss=1;main();toast('أكمل بيانات العميل المطلوبة أولًا');return;}
+    var g=genOf(c);g.miss=0;GENX.edit=null;save();main();
+    A.exFlowOpen(c.plan&&c.plan.flow295?'edit':'new');
+  };
+  if(typeof genClient==='function')genClient=(function(f){return function(c,g){
+    var h=f.apply(this,arguments);if(!flowFirst(c))return h;
+    if(h.indexOf('data-a="genEditData"')>=0&&h.indexOf('data-a="genStep" data-v="2"')<0)return h;      // الملخص: «الاحتياج» تحته يصبح بطاقة المسار
+    var kinds=c.plan?'':'<div class="f297kind" style="margin-top:18px">'+genKindCards(c).replace(/^<h3>[^<]*<\/h3>/,'<h3>النظام</h3>').replace(/(data-v="ex"[\s\S]*?<small>)[^<]*/,'$1مسار الحصص: الاحتياج ← الأسبوع ← الحصص ← الاستوديو ← المراجعة')+'</div>';
+    return h.replace(/<p class="genfoot"><button data-a="genStep" data-v="2">[^<]*<\/button><\/p>/,kinds+'<p class="genfoot"><button data-a="f297Go">التالي: مسار الحصص ‹</button></p>')
+      .replace(/<button data-a="genStep" data-v="2">التالي: النظام ‹<\/button>/,'<button data-a="f297Go">التالي: مسار الحصص ‹</button>');
+  };})(genClient);
+  if(typeof g171Need==='function')g171Need=(function(f){return function(c){
+    if(!flowFirst(c))return f.apply(this,arguments);
+    var edit=!!(c.plan&&c.plan.flow295), dr=!edit&&c.flowDraft&&c.flowDraft.state;
+    var known=[c.sex,+c.age?c.age+' سنة':'',+c.weight?c.weight+' كجم':'',+c.height?c.height+' سم':''].filter(Boolean).join(' • ');
+    return '<section class="ucard f297card"><h3>مسار الحصص</h3>'
+      +'<p>الاحتياج ← الأسبوع ← الحصص ← الاستوديو ← المراجعة، في شاشة واحدة.</p>'
+      +'<p class="small">بيانات العميل تنتقل للمسار تلقائيًا'+(known?' ('+esc(known)+')':'')+'، فلا تكتبها مرة ثانية. داخل «الاحتياج» تختار المعادلة والنشاط والهدف مرة واحدة، وتُحفظ في ملف العميل مع الخطة.</p>'
+      +'<p class="genfoot"><button data-a="f297Go">'+(edit?'فتح مسار الحصص ‹':dr?'أكمل المسودة في مسار الحصص ‹':'افتح مسار الحصص ‹')+'</button></p>'
+      +'<p class="small"><button class="link" data-a="f297Old">أو استخدم الخطوات السابقة</button></p></section>';
+  };})(g171Need);
+  if(typeof genStepper==='function')genStepper=(function(f){return function(c,g){return flowFirst(c)&&(g.step||1)<=1?'':f.apply(this,arguments);};})(genStepper);
 })();
