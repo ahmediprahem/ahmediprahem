@@ -30,3 +30,25 @@ assert.equal((await send('b')).items.length,0);
 const own=await send('review',{...add,url:'https://example.com'});
 await send('review',{...pub,id:own.id},409);
 console.log('Library database and moderation checks passed');
+const {coffee}=await import('../worker/site/nc_library.mjs');
+async function desk(email,b,status=200){
+ const r=await coffee(new Request('https://example.test/api/nc/coffee',b?{method:'POST',body:JSON.stringify(b),headers:{origin:'https://example.test','content-type':'application/json'}}:{}),env,{email});
+ assert.equal(r.status,status);return r.json();
+}
+await desk('',null,401);
+const payload=JSON.stringify({desk:{notes:['a'],cards:[],docs:{}}});
+await desk('a',{action:'backup',payload});
+await desk('b',{action:'restore'},404);
+assert.equal((await desk('a',{action:'restore'})).payload,payload);
+await desk('a',{action:'erase'});await desk('a',{action:'restore'},404);
+await desk('a',{action:'request',title:'Book',body:'Edition'});
+assert.equal((await desk('b')).posts.length,0);
+const post=(await desk('review')).posts[0];
+assert.equal(post.owner,undefined);
+await desk('a',{action:'accept',id:post.id},403);
+await desk('review',{action:'accept',id:post.id});
+assert.equal((await desk('b')).posts[0].title,'Book');
+await desk('b',{action:'deletePost',id:post.id},409);
+await desk('a',{action:'deletePost',id:post.id});
+assert.equal((await desk('b')).posts.length,0);
+console.log('Coffee account and community checks passed');

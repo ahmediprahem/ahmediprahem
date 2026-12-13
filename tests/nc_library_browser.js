@@ -6,9 +6,10 @@
  function click(a,id){q('[data-z="'+a+'"]'+(id?'[data-id="'+id+'"]':'')).click();}
  function change(s,v){var el=q(s);el.value=v;(el.oninput||el.onchange).call(el);}
  try{
+  if(!document.querySelector('.zl')&&NCX.preview)ncGo('#nc/library');
   check(document.querySelector('.zl').scrollWidth<=document.querySelector('.zl').clientWidth);
-  check(document.querySelectorAll('.zl-tile').length===19);
-  change('#zl-sub','s6');check(document.querySelectorAll('.zl-tile').length===1);
+  check(document.querySelectorAll('.zl-tile').length===(typeof NCSources==='undefined'?19:61));
+  change('#zl-sub','s6');check(document.querySelectorAll('.zl-tile').length===(typeof NCSources==='undefined'?1:4));
   change('#zl-kind','k0');check(q('.zl-empty'));click('clear');
   change('#zl-q','ورديات');check(q('.zl-meta').textContent.indexOf('ورديات')>=0);
   click('tab','0');click('view','1');check(q('.zl-grid'));click('view','2');check(q('.zl-list'));

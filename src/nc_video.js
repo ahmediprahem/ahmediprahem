@@ -198,6 +198,8 @@ function nvPollUi() {
 function nvOnPoll(p) {
   var r = NR; if (!r) return; r.polls = (r.polls || []).filter(function (x) { return x.id !== p.id; }).concat([p]);
   var fresh = p.open && !p.n && NV ? NV.pollHide !== p.id : 0; if (NV && NV.pollHide === p.id && p.open && !p.n) NV.pollHide = '';
+  if(NCX.root.querySelector('.k-sheet[data-k="pulse"]'))NCA.coffeePulse();
+  if(!p.n&&p.open&&r.mode!=='video'&&!nvCtl()){ncToast(p.q,'',['جاوب',NCA.coffeePulse]);return;}
   nvPollUi(); if (fresh && r.mode !== 'video' && !nvCtl()) ncToast('سؤال سريع: ' + p.q.slice(0, 50), '', ['جاوب', function () { NCA.nvTg(); }]);
 }
 
@@ -283,7 +285,7 @@ kNotesUi = function (b, f) { nvNotes0(b, f); f.innerHTML = '<button type="button
 var nvEnded0 = ncEnded;
 ncEnded = function () {
   var r = nvEnded0(); if (!r) return r; nvKill(); var el = NCX.root.querySelector('.k-end .k-empty'), any = r.chat.length || Object.keys(r.hls).length || r.notes.length || (r.polls || []).length;
-  NV_LAST = r; if (el && any) el.insertAdjacentHTML('beforeend', '<button type="button" class="k-btn wide" data-nc="nvStudy">' + ki('download', 18) + 'نزّل ملف المذاكرة</button><span class="k-vnote">الفيديو المرفوع بيتمسح مع قفل الغرفة. الملف ده بيتعمل على جهازك.</span>');
+  NV_LAST = r; if(el&&any&&!NCX.guest&&typeof NCStudio!=='undefined')el.insertAdjacentHTML('beforeend','<button type="button" class="k-btn wide" data-nc="myArchive">احفظ ملاحظاتي في الدفتر</button>'); if (el && any) el.insertAdjacentHTML('beforeend', '<button type="button" class="k-btn wide" data-nc="nvStudy">' + ki('download', 18) + 'نزّل ملف المذاكرة</button><span class="k-vnote">الفيديو المرفوع بيتمسح مع قفل الغرفة. الملف ده بيتعمل على جهازك.</span>');
   return r;
 };
 var NV_LAST = null;
@@ -524,3 +526,24 @@ Object.assign(NCA, {
   nvRecEnd: function () { nvRecStop(); }
 });
 window.ncVidT = { send: function (o) { return ncSend(o); }, act: NCA, nv: function () { return NV; }, at: function (v) { return nvAt(v); }, seekAll: function (t) { nvSeekAll(t); }, study: function (k, s, last) { return nvStudyHtml(last ? NV_LAST : NR, k, s); }, print: function (h) { nvPrint(h); }, kv: function (v) { kKv(v); }, close: function () { kSheetClose(); } };      // لاختبارات الجودة زي ncDebug
+
+// Reuse the room's authenticated poll channel for class feedback outside video.
+NCA.coffeePulse=function(){
+ if(!NR)return;
+ var L=NR.polls||[],p=L[L.length-1],h='<p>النتائج مجمّعة. التصويت مرتبط بعضو الغرفة لمنع التكرار.</p>',f='';
+ if(p){
+  var voted=(ncLS('pv')||{})[NR.id+':'+p.id]!==undefined;
+  h+='<h3>'+ncEsc(p.q)+'</h3>'+p.opts.map(function(o,i){
+   var pc=p.n?Math.round(p.c[i]*100/p.n):0;
+   return p.open&&!voted&&!nvCtl()?'<button class="k-btn wide" data-nc="nvVote" data-v="'+i+'">'+ncEsc(o)+'</button>':'<p>'+ncEsc(o)+' · '+ncAr(pc)+'٪</p><progress max="100" value="'+pc+'"></progress>';
+  }).join('')+'<p>'+ncAr(p.n)+' إجابة</p>';
+ }
+ if(nvCtl())f=p&&p.open?'<button class="k-pri" data-nc="nvPollClose">أنهِ التصويت</button>':'<button class="k-pri" data-nc="coffeeStartPulse">اسأل عن الفهم الآن</button>';
+ if(!p&&!nvCtl())h+='<p>لسه مفيش سؤال.</p>';
+ kSheet('pulse','مؤشر الفهم',h,f);
+};
+NCA.coffeeStartPulse=function(){
+ if(!nvCtl())return;
+ if(NR.vid&&NR.vid.playing&&!confirm('الفيديو هيتوقف مؤقتًا. نبدأ التصويت؟'))return;
+ ncSend({t:'poll',op:'new',q:'إيه مدى وضوح الجزء ده؟'+(NR.mode==='book'?' ص '+ncAr(NR.page):''),opts:['فهمته','محتاج مثال','مش واضح','عندي اعتراض']});
+};

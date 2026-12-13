@@ -107,10 +107,12 @@ function ncOpen(route) {
   if (!NCX.root) { var d = document.createElement('div'); d.id = 'nc'; d.setAttribute('role', 'application'); d.setAttribute('aria-label', 'Nutrition Coffee'); document.body.appendChild(d); NCX.root = d; ncBind(d); }
   document.documentElement.style.overflow = 'hidden'; NCX.root.hidden = false;
   route = route || (location.hash.indexOf('#nc') === 0 ? location.hash : '#nc');
+  if(NCX.view==='desk'&&typeof NCStudio!=='undefined')NCStudio.cleanup();
   var m = /^#nc\/r\/([a-z0-9]{10})(?:\?k=([a-z0-9]+))?/.exec(route);
   if (m) return ncRoomOpen(m[1], m[2] || '');
-  if (route === '#nc/library' && !NCX.guest && typeof ncLibrary === 'function') return ncLibrary();
-  if (route === '#nc/new') return ncCreate();
+  if (!NCX.guest && typeof NCStudio !== 'undefined' && /^#nc\/desk\//.test(route)) return NCStudio.open(route.split('/')[2]);
+  if (route === '#nc/library' && !NCX.guest && typeof ncLibrary === 'function') return ncLibrary(!!NCX.preview);
+  if (route === '#nc/new') { if(typeof ncRoomLeave==='function')ncRoomLeave(1);clearInterval(NCX.poll);return ncCreate(); }
   return ncHome();
 }
 function ncClose() { if (typeof ncRoomLeave === 'function') ncRoomLeave(1); clearInterval(NCX.poll); NCX.poll = 0; if (NCX.root) { NCX.root.hidden = true; NCX.root.className = ''; NCX.root.innerHTML = ''; } document.documentElement.style.overflow = ''; if (location.hash.indexOf('#nc') === 0) history.replaceState(null, '', location.pathname + location.search); }
@@ -150,9 +152,10 @@ function ncHomeBody(loading) {
     + '<p>' + NC_ABOUT + '</p><p class="nhero-sub">كتاب مفتوح على نفس الصفحة للكل، سبورة لا نهائية، مساعد علمي بيرجع للنص، وتقدر تدعو ضيوف من غير حساب برابط.</p>'
     + '<div class="acts"><button type="button" class="nb teal" data-nc="library">' + nci('book') + ' المكتبة العلمية</button><button type="button" class="nb pri" data-nc="create">' + nci('plus') + ' افتح غرفة</button>' + (live.length ? '<button type="button" class="nb ghost" data-nc="room" data-v="' + live[0].id + '">' + nci('door') + ' ادخل «' + ncEsc(live[0].title.slice(0, 22)) + '»</button>' : '<button type="button" class="nb ghost" data-nc="link">' + nci('link') + ' عندي رابط دعوة</button>') + '</div></div>'
     + '<figure class="nlogohero"><img src="' + ncAsset('nc-logo.webp') + '" alt="شعار نيوترشن كوفي — Nutrition Coffee" width="640" height="577" onerror="this.src=NC_CUP"></figure></section>';
+  if(typeof NCStudio!=='undefined'&&!NCX.guest) h=NCStudio.hero(talking,loading);
   if (NCX.err) h += '<div class="nempty" role="alert">' + ncArt('off') + '<div><h3>' + (NCX.errCode === 'access' || NCX.errCode === 401 ? 'سجّل دخولك بحساب «زنها Pro» الأول' : NCX.errCode === 'off' ? 'الصالون لسه مش متفعّل على الخادم' : 'مش قادرين نوصل للصالون') + '</h3><p>' + ncEsc(NCX.err) + '</p><button type="button" class="nb soft sm" data-nc="home">جرّب تاني</button></div></div>';
   var last = ncLS('last');
-  if (last && last.id) h += '<section class="nsec"><div class="nresume"><div class="ntop" style="width:64px;height:64px;flex:none">' + ncAv(last.host || 'زنها', '#57C9B3', '', 'style="position:absolute;inset:0;width:64px;height:64px;font-size:22px;background:#57C9B3;color:#14263A"') + '</div><div style="position:relative;min-width:0"><small>آخر جلسة • ' + ncEsc(last.at ? ncWhen(last.at) : '') + '</small><h3>' + ncEsc(last.title) + '</h3>'
+  if (last && last.id && !R.some(function(x){return x.id===last.id && x.ended;})) h += '<section class="nsec"><div class="nresume"><div class="ntop" style="width:64px;height:64px;flex:none">' + ncAv(last.host || 'زنها', '#57C9B3', '', 'style="position:absolute;inset:0;width:64px;height:64px;font-size:22px;background:#57C9B3;color:#14263A"') + '</div><div style="position:relative;min-width:0"><small>آخر جلسة • ' + ncEsc(last.at ? ncWhen(last.at) : '') + '</small><h3>' + ncEsc(last.title) + '</h3>'
     + (last.pages ? '<small>' + (last.mode === 'book' ? 'وقفت عند صفحة ' + ncAr(last.page) + ' من ' + ncAr(last.pages) : 'كنت على السبورة') + '</small><div class="bar"><i style="width:' + Math.round(100 * (last.page || 1) / (last.pages || 1)) + '%"></i></div>' : '') + '</div><button type="button" class="nb" data-nc="resume">' + nci('door') + ' كمّل</button></div></section>';
   h += '<section class="nsec"><div class="nsh"><div><h2>' + nci('cup') + ' مباشر الآن</h2><p>كل طاولة غرفة. الدوائر المضيئة = حد بيتكلم دلوقتي.</p></div>' + (live.length ? '<span class="nlive"><i></i>' + ncAr(live.length) + ' غرفة</span>' : '') + '</div>';
   if (loading) h += '<div class="nfloor">' + [0, 1, 2].map(function () { return '<div class="ntable"><div class="nsk" style="width:150px;height:150px;border-radius:50%"></div><div class="nsk" style="width:70%;height:16px"></div><div class="nsk" style="width:40%;height:12px"></div></div>'; }).join('') + '</div>';
@@ -229,7 +232,7 @@ function ncPrev() {
 }
 Object.assign(NCA, {
   cwTo: function (v) { var W = NCX.cw, i = +v; if (i > W.i && NC_STEPS[W.i] === 'topic' && W.d.title.trim().length < 3) { ncToast('اكتب عنوان للغرفة الأول (٣ حروف على الأقل)', 'err'); var t = NCX.root.querySelector('#ncT'); if (t) t.focus(); return; } W.i = Math.max(0, Math.min(NC_STEPS.length - 1, i)); ncStep(); },
-  cwSet: function (v) { var p = v.split(':'), d = NCX.cw.d; d[p[0]] = p[0] === 'dur' ? +p[1] : p[1]; ncStep(); },
+  cwSet: function (v) { var p = v.split(':'), d = NCX.cw.d; d[p[0]] = p[0] === 'dur' ? +p[1] : p[1]; if(p[0]==='type'&&d.type==='case'){d.priv='invite';d.perms.ai=false;} ncStep(); },
   cwNow: function (v) { var d = NCX.cw.d; d.starts = v === '1' ? 0 : (d.starts || (Math.ceil(Date.now() / 1800e3) * 1800e3 + 3600e3)); ncStep(); },
   cwPerm: function (v) { var p = v.split(':'), d = NCX.cw.d; d.perms[p[0]] = p[0] === 'ai' ? p[1] === '1' : p[1]; ncStep(); },
   cwGo: function (v, btn) {

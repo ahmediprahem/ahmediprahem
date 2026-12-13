@@ -15,7 +15,7 @@ function ncRoomLeave(silent) {
   if (typeof ncVoStop === 'function') ncVoStop(r); try { if (r.ws) r.ws.close(1000); } catch (e) { /* */ } Object.keys(r.pcs).forEach(function (k) { try { r.pcs[k].pc.close(); } catch (e) { /* */ } });
   if (r.mic) r.mic.getTracks().forEach(function (t) { t.stop(); }); if (r.micRaw) r.micRaw.getTracks().forEach(function (t) { t.stop(); }); if (r.dnStop) r.dnStop(); if (r.ac) try { r.ac.close(); } catch (e) { /* */ } if (r.sr) try { r.sr.abort(); } catch (e) { /* */ }
   if (typeof ncBookDestroy === 'function') ncBookDestroy(); if (typeof ncBoardDestroy === 'function') ncBoardDestroy();
-  if (r.room) ncLS('last', { id: r.id, key: r.key, title: r.room.title, host: r.room.host, at: Date.now(), mode: r.mode, page: r.page, pages: r.pages || 0 });
+  if (r._closed) ncLS('last',null); else if (r.room) ncLS('last', { id: r.id, key: r.key, title: r.room.title, host: r.room.host, at: Date.now(), mode: r.mode, page: r.page, pages: r.pages || 0 });
 }
 function ncWsUrl() { var b = ncBase() || location.origin; return b.replace(/^http/, 'ws') + '/api/nc/room/' + NR.id + '/ws' + (NR.key ? '?k=' + NR.key : ''); }
 function ncConnect() {

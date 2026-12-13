@@ -1,0 +1,69 @@
+#nc .cs{font:15px/1.8 'NC Alexandria','Hissa Plex',sans-serif;color:#172f40}
+#nc .cs h1,#nc .cs h2,#nc .cs h3{font-family:inherit;color:inherit;line-height:1.55;margin:8px 0;font-weight:750}
+#nc .cs h1{font-size:clamp(25px,3vw,40px)}
+#nc .cs h2{font-size:21px}
+#nc .cs p{font:inherit;margin:8px 0 15px;overflow-wrap:anywhere}
+#nc .cs small{color:#886132;font-size:12px;font-weight:700;letter-spacing:.5px}
+#nc .cs-hero{display:flex;align-items:center;justify-content:space-between;position:relative;isolation:isolate;overflow:hidden;padding:44px 6%;background:radial-gradient(ellipse at 15% 0,#427564,transparent 54%),linear-gradient(125deg,#082c32,#125041);color:#fff9eb;border-radius:26px}
+#nc .cs-hero:before{content:'';position:absolute;left:0;bottom:0;right:0;top:0;z-index:-1;background:repeating-radial-gradient(circle at 20% 55%,transparent 0 24px,#ffdc9624 25px,transparent 26px);-webkit-mask-image:linear-gradient(to right,#000,transparent 72%)}
+#nc .cs-hero small{color:#efcf96;letter-spacing:3px;font:700 12px Georgia}
+#nc .cs-hero p{color:#d0e8da}
+#nc .cs-hero aside{width:34%;height:213px;position:relative;pointer-events:none}
+#nc .cs-desk{background:repeating-linear-gradient(172deg,#fff1 0 1px,transparent 2px 6px),radial-gradient(ellipse at 30% 40%,#d7a870,#9f5d35 70%);border-radius:50%;position:absolute;left:50%;bottom:9px;width:285px;height:112px;transform:translateX(-50%);box-shadow:inset 0 0 0 4px #f6cf9a77,0 7px #7d4929,0 12px #623a25,0 28px 28px #041c22aa}
+#nc .cs-desk:before{content:'';position:absolute;left:34px;top:10px;width:148px;height:77px;transform:rotate(-9deg);border-radius:4px;background:linear-gradient(90deg,#eee1bf,#fff6dc 45%,#c8af87 50%,#fffbeb 56%,#edd8b4);box-shadow:0 4px #af895b,0 7px #16483e,0 13px 10px #41261266}
+#nc .cs-hero img{position:absolute;width:155px;left:50%;bottom:44px;transform:translateX(-30%);filter:drop-shadow(-6px 12px 9px #351d1388)}
+#nc .cs-btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;min-height:43px;white-space:normal;background:#13574c!important;color:white!important;border:1px solid transparent!important;border-radius:12px;padding:10px 16px;font:600 14px/1.65 'NC Alexandria','Hissa Plex',sans-serif;margin:4px 0 4px 6px;transition:transform .22s,box-shadow .22s;box-shadow:none!important}
+#nc .cs-btn:hover{transform:translateY(-3px)}
+#nc .cs-btn:focus-visible{outline:3px solid #df9858;outline-offset:2px}
+#nc .cs-btn.gold{background:#efcb8c!important;color:#233a37!important}
+#nc .cs-btn.glass{border-color:#ffffff55!important;background:#ffffff13!important}
+#nc .cs-btn svg{margin-left:7px}
+#nc .cs-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin:22px 0}
+#nc .cs-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:right;border:1px solid #e9e3d8!important;background:#fffefa!important;color:#173e41!important;border-radius:18px;padding:20px;margin:0;min-height:160px}
+#nc .cs-tile:hover{box-shadow:0 10px 21px #32402f14!important}
+#nc .cs-tile i{background:#daeee6;border-radius:15px;width:44px;height:44px;display:grid;place-items:center;margin-bottom:13px}
+#nc .cs-tile:nth-child(2n) i{background:#f7e4cc;color:#905521}
+#nc .cs-tile:nth-child(3n) i{background:#e6e6ff;color:#484881}
+#nc .cs-tile svg{margin:0}
+#nc .cs-tile b{font-size:16px}
+#nc .cs-tile span,#nc .cs-fine{font-size:12px;color:#58696b;font-weight:400;margin-top:4px}
+#nc .cs-daily,#nc .cs-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#nc .cs-daily{background:linear-gradient(120deg,#f2dfbf,#fff6e5);padding:16px 25px;border-radius:18px;margin:0 0 24px}
+#nc .cs-daily h2{margin:0;font-size:18px}
+#nc .cs-nav{display:flex;overflow:auto;margin-bottom:15px}
+#nc .cs-nav .cs-btn{flex:none;background:transparent!important;color:#284d47!important}
+#nc .cs-nav .sel{background:#deefe8!important}
+#nc .cs-panel{background:#fffefb;border-radius:24px;border:1px solid #e8e3d7;padding:clamp(15px,3vw,40px)}
+#nc .cs-split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#nc .cs-split section,#nc .cs-case,#nc .cs-entry{min-width:0;border:1px solid #eae3d7;padding:20px;border-radius:16px;margin:12px 0;background:#faf7f0;overflow-wrap:anywhere}
+#nc .cs-entry p{white-space:pre-wrap}
+#nc .cs label{display:block;font-size:14px;font-weight:600;margin:11px 0}
+#nc .cs input,#nc .cs textarea{display:block;background:white;color:#193539;border:1px solid #cedbd5;border-radius:10px;font:400 15px/1.7 'NC Alexandria','Hissa Plex',sans-serif;padding:10px;margin:6px 0;width:100%;min-width:0;max-width:100%;resize:vertical}
+#nc .cs progress{accent-color:#186552;width:100%;display:block}
+#nc .cs blockquote{background:#e0eee6;color:#25433e;border-right:4px solid #357959;margin:14px 0;padding:16px;border-radius:10px;overflow-wrap:anywhere}
+#nc .cs-meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px}
+#nc .cs-timer b{display:inline-block;min-width:85px}
+#nc .cs video{width:100%;max-height:285px}
+#nc #cs-lines{max-height:290px;overflow:auto}
+#nc #cs-lines button{background:white!important;color:#16483e!important;display:block;width:100%;text-align:right;overflow-wrap:anywhere}
+#nc .cs details summary{cursor:pointer}
+#nc #nc-plan-template{color:#163b38;background:white;border-radius:9px;padding:8px}
+@media(max-width:900px){#nc .cs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#nc .cs-hero aside{transform:scale(.72)}}
+@media(max-width:650px){
+#nc .cs-grid,#nc .cs-split{grid-template-columns:1fr 1fr;gap:9px}
+#nc .cs-split{display:block}
+#nc .cs-hero{padding:24px 16px}
+#nc .cs-hero aside{position:absolute;left:-7px;top:-27px;transform:scale(.36)}
+#nc .cs-hero h1{font-size:22px;max-width:70%}
+#nc .cs-hero p{font-size:12px}
+#nc .cs-hero small{font-size:9px;letter-spacing:1px}
+#nc .cs-btn{font-size:12px;padding:8px 10px}
+#nc .cs-tile{min-height:130px;padding:13px}
+#nc .cs-tile b{font-size:14px}
+#nc .cs-tile:last-child{grid-column:1/-1;min-height:80px;display:block}
+#nc .cs-tile:last-child i{float:right;margin:0 0 0 12px}
+#nc .cs-tile:last-child span{display:block}
+#nc .cs-daily{padding:16px}
+#nc .cs h2{font-size:16px}
+#nc .cs-split section,#nc .cs-case{padding:12px}
+}

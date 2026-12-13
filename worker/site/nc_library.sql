@@ -7,3 +7,6 @@ CREATE TABLE IF NOT EXISTS nc_library (
 CREATE INDEX IF NOT EXISTS ncl_state ON nc_library(state,created);
 CREATE INDEX IF NOT EXISTS ncl_owner ON nc_library(owner,created);
 CREATE UNIQUE INDEX IF NOT EXISTS ncl_shared ON nc_library(url) WHERE state IN ('pending','published');
+CREATE TABLE IF NOT EXISTS nc_coffee_posts(id TEXT PRIMARY KEY,owner TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,kind TEXT NOT NULL,status TEXT NOT NULL,created INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS coffee_post_owner ON nc_coffee_posts(owner,created);
+CREATE TABLE IF NOT EXISTS nc_coffee_backup(owner TEXT PRIMARY KEY,payload TEXT NOT NULL);

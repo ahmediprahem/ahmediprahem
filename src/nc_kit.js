@@ -141,6 +141,7 @@ function kPplSheet() {                                                  // شي�
     if (r.me.host && !me) acts += (p.canSpeak || p.mic ? '<button type="button" class="k-sbtn" data-nc="grant" data-v="' + p.id + ':0">اقفل مايكه</button>' : '<button type="button" class="k-sbtn" data-nc="grant" data-v="' + p.id + ':1">اسمح بالكلام</button>') + '<button type="button" class="k-sbtn' + (r.state.presenter === p.id ? ' on' : '') + '" data-nc="present" data-v="' + p.id + '">' + (r.state.presenter === p.id ? 'هو ماسك القراية' : 'خلّيه يمسك القراية') + '</button>';
     return '<div class="k-mrow' + (p.mic ? '' : ' off') + '" style="' + kSt(p.color) + '"><span class="k-avc">' + ncEsc(kIni(p.name)) + '</span><span class="t"><b>' + ncEsc(p.name) + (me ? ' <small>(انت)</small>' : '') + (p.host ? ' <small>• المضيف</small>' : '') + '</b><span class="s">' + kStatus(p) + (p.mode === 'book' && p.page ? ' • ص ' + ncAr(p.page) : '') + '</span>' + (acts ? '<span class="a">' + acts + '</span>' : '') + '</span></div>'; }).join('') + '</div>';
   var f = '<div class="k-row2"><button type="button" class="k-btn' + (r.hand ? ' on' : '') + '" data-nc="hand" aria-pressed="' + !!r.hand + '">' + ki('hand', 18) + (r.hand ? 'نزّل إيدك' : 'ارفع إيدك') + '</button><button type="button" class="k-btn" data-nc="invite">دعوة ضيف</button></div>' + (r.me.host ? '<button type="button" class="k-btn red wide" data-nc="endRoom">إنهاء القعدة للكل</button>' : '');
+  f+='<button class="k-sbtn" data-nc="coffeePulse">مؤشر الفهم</button>';
   kSheet('ppl', 'في الغرفة دلوقتي • ' + ncAr(P.length), h, f);
 }
 function kSheet(k, title, body, foot) {                                 // Bottom sheet (موبايل) / نافذة (ديسكتوب) بنفس مقاسات الكيت
@@ -239,8 +240,8 @@ function ncAiText(a) {                                                 // نص �
   return '';
 }
 // ---------- الملاحظات: فلتر بالأعضاء + كروت (تظليل، ملاحظة، رد AI، رسمة سبورة، سؤال) + تصدير ملخص القعدة
-function kNoteItems() {
-  var r = NR, out = [];
+function kNoteItems(room) {
+  var r = room || NR, out = [];
   Object.keys(r.hls).forEach(function (k) { var h = r.hls[k]; if (h.k === 'mark') return; out.push({ id: h.id, hl: 1, kind: h.k === 'note' || h.txt ? 'ملاحظة' : 'تظليل', name: h.name, color: h.color, p: h.p, txt: h.k === 'note' || h.txt ? h.txt : h.q, q: h.k === 'note' || h.txt ? h.q : '', ltr: !(h.k === 'note' || h.txt), ts: h.ts, by: h.by, rep: h.rep }); });
   r.notes.forEach(function (n) { if (n.k === 'tr') return; var ai = n.k === 'ai'; out.push({ id: n.id, kind: ai ? (n.ai ? 'ملخص القعدة' : 'اتحفظت من الشات') : { q: 'سؤال', todo: 'مهمة', board: 'رسمة من السبورة' }[n.k] || 'ملاحظة', name: ai ? 'Nutrition AI' : n.name, color: ai ? '#3DDC97' : n.color, ai: ai, p: n.p, txt: n.ai ? ncAiText(n.ai) : n.txt, ts: n.ts, by: n.by, who: n.name }); });
   return out.sort(function (a, b) { return (a.p || 9999) - (b.p || 9999) || a.ts - b.ts; });
@@ -257,7 +258,7 @@ function kNotesUi(b, f) {
     + '<details class="k-consent"' + (r._cons ? ' open' : '') + '><summary>الملاحظات الذكية بالموافقة' + (r.consent.length ? ' • ' + ncAr(r.consent.length) + ' موافقين' : '') + '</summary><p>كل واحد بيوافق على تفريغ صوته بنفسه، واللي ماوافقش مابيتفرّغش كلامه أبداً. التفريغ بيحصل في متصفحك' + (ncSrOk() ? ' (في Chrome بيمر بخدمة Google للتعرف على الكلام)' : ' — المتصفح ده مش بيدعمه؛ جرّب Chrome أو Edge') + '، والنص بيتحفظ في الغرفة بس.</p><div class="k-row2"><button type="button" class="k-sbtn' + (mine ? ' on' : '') + '" data-nc="consent">' + (mine ? 'اسحب موافقتي' : 'أوافق على تفريغ صوتي') + '</button>'
     + (r.room.perms.ai && !ncAiReady() ? '<button type="button" class="k-sbtn" data-nc="aiNotes">' + ki('sparkle', 14) + ' لخّص القعدة</button>' : '') + '</div></details></div>';
   var dt = b.querySelector('details'); if (dt) dt.addEventListener('toggle', function () { r._cons = dt.open; });
-  f.innerHTML = '<button type="button" class="k-pri" data-nc="kExport">' + ki('download', 20) + 'صدّر ملخص القعدة PDF</button>';
+  f.innerHTML = (typeof NCStudio!=='undefined'&&!NCX.guest?'<button class="k-sbtn" data-nc="myArchive">احفظ ملاحظاتي على الجهاز</button>':'')+'<button type="button" class="k-pri" data-nc="kExport">' + ki('download', 20) + 'صدّر ملخص القعدة PDF</button>';
 }
 function kNoteSheet(pre) {                                              // ملاحظة جديدة: على الجملة المحددة أو على الصفحة
   var r = NR, s = pre || (typeof NB !== 'undefined' && NB && NB.sel) || null;
@@ -322,7 +323,7 @@ Object.assign(NCA, {
   kHl: function () { var r = NR; if (typeof NB !== 'undefined' && NB && NB.sel && getSelection && !getSelection().isCollapsed) return NCA.bkHl(); r.hlMode = !r.hlMode; ncDockOn(); if (r.hlMode) { if (r.mode !== 'book') kKv('book'); ncToast('حدد أي جملة في الكتاب وهتتظلل بلونك', 'ok'); } },
   keys: function () { kSheet('keys', 'اختصارات الكيبورد', '<div class="k-keys">' + [['M', 'افتح/اقفل الميك'], ['Shift H', 'ارفع/نزّل إيدك'], ['1 / 2', 'الكتاب / السبورة'], ['/', 'اكتب في الشات'], ['← →', 'قلّب الصفحة'], ['Esc', 'اقفل أي نافذة']].map(function (k) { return '<span>' + k[0].split(' ').map(function (x) { return '<kbd>' + x + '</kbd>'; }).join(' ') + '</span><span>' + k[1] + '</span>'; }).join('') + '</div>'); }
 });
-function ncEnded() { if (!NR) return; ncToast('المضيف أنهى القعدة', ''); var r = NR; ncRoomLeave(1); var el = NCX.root.querySelector('.nroom'); if (el) el.outerHTML = '<div class="nroom k-room k-end"><div class="k-empty">' + ki('book', 32) + '<b>القعدة خلصت</b><span>التظليلات والملاحظات اتحفظت، وتقدر ترجعلها لو المضيف فتح الغرفة تاني.</span><button type="button" class="k-pri" data-nc="home">' + (NCX.guest ? 'تمام' : 'رجوع للغرف') + '</button></div></div>'; return r; }
+function ncEnded() { if (!NR) return; ncToast('المضيف أنهى القعدة', ''); var r = NR; r._closed=true; ncRoomLeave(1); var el = NCX.root.querySelector('.nroom'); if (el) el.outerHTML = '<div class="nroom k-room k-end"><div class="k-empty">' + ki('book', 32) + '<b>القعدة خلصت</b><span>القعدة انتهت. لو ظهر زر ملف المذاكرة، نزّله قبل ما تخرج.</span><button type="button" class="k-pri" data-nc="home">' + (NCX.guest ? 'تمام' : 'رجوع للغرف') + '</button></div></div>'; return r; }
 window.addEventListener('resize', function () { var r = NR; if (!r || NCX.view !== 'room' || !NCX.root.querySelector('#ncroom')) return; var mob = kMob(); if (mob !== r._mob) { r._mob = mob; if (mob) { r.kv = r.side === 'notes' ? 'notes' : r.mode; r.side = r.kv === 'notes' ? 'notes' : ''; } else r.side = r.side || 'chat'; kRoomAttr(); ncSideUi(); ncPeopleUi(); } });
 // ================= الكتاب كنص (Reflow): من عناصر نص PDF.js ⇐ فقرات وعناوين بخط ١٦px على الموبايل و١٧ على الديسكتوب
 // الإزاحة = مكان الحرف في NB.txt[p] (نفس نص طبقة PDF.js)، فالتظليلات القديمة والجديدة بتترسم في نفس المكان عند الكل.

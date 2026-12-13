@@ -41,3 +41,41 @@ export async function library(req,env,who){
   return r.meta.changes?reply({ok:true}):fail('تعذّر تعديل المرجع',409);
  }catch(e){if(/unique constraint/i.test(String(e)))return fail('الرابط مضاف بالفعل أو قيد المراجعة',409);throw e}
 }
+
+export async function coffee(req,env,who){
+ const email=String(who?.email||'').trim().toLowerCase();
+ if(!email)return fail('سجّل الدخول',401);
+ const admin=String(env.NC_LIBRARY_REVIEWERS||'').toLowerCase().split(',').map(x=>x.trim()).includes(email);
+ const query=(sql,...args)=>env.ADB.prepare(sql).bind(...args);
+ if(req.method==='GET'){
+  const posts=await query("SELECT id,title,body,kind,status,owner=? AS mine FROM nc_coffee_posts WHERE owner=? OR status='live' OR (?=1 AND status='pending') ORDER BY created DESC LIMIT 250",email,email,+admin).all();
+  return reply({ok:true,admin,posts:posts.results});
+ }
+ if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))return fail('طلب غير صالح',403);
+ const text=await req.text();if(text.length>440000)return fail('النسخة كبيرة جدًا',413);
+ let b;try{b=JSON.parse(text)}catch{return fail('طلب غير صالح')}
+ const a=b?.action;
+ if(a==='backup'){
+  if(typeof b.payload!=='string'||b.payload.length>350000)return fail('الدفتر كبير جدًا للنسخ',413);
+  try{const data=JSON.parse(b.payload);if(!Array.isArray(data.desk.notes)||!Array.isArray(data.desk.cards)||!data.desk.docs||data.books&&!JSON.parse(data.books).books)return fail('نسخة غير صالحة');}catch{return fail('نسخة غير صالحة')}
+  await query('INSERT INTO nc_coffee_backup(owner,payload) VALUES(?,?) ON CONFLICT(owner) DO UPDATE SET payload=excluded.payload',email,b.payload).run();
+  return reply({ok:true});
+ }
+ if(a==='restore'){
+  const r=await query('SELECT payload FROM nc_coffee_backup WHERE owner=?',email).all();
+  return r.results[0]?reply({ok:true,payload:r.results[0].payload}):fail('لم تحفظ نسخة بعد',404);
+ }
+ if(a==='erase'){await query('DELETE FROM nc_coffee_backup WHERE owner=?',email).run();return reply({ok:true});}
+ if(a==='request'||a==='shelf'){
+  if(typeof b.title!=='string'||!b.title.trim()||b.title.length>100||typeof b.body!=='string'||!b.body.trim()||b.body.length>1000)return fail('اكتب عنوانًا حتى ١٠٠ حرف ووصفًا حتى ١٠٠٠ حرف');
+  const r=await query("INSERT INTO nc_coffee_posts SELECT ?,?,?,?,?,'pending',? WHERE (SELECT count(*) FROM nc_coffee_posts WHERE owner=? AND created>?)<10",crypto.randomUUID(),email,b.title.trim(),b.body.trim(),a,Date.now(),email,Date.now()-86400000).run();
+  return r.meta.changes?reply({ok:true}):fail('وصلت للحد اليومي',429);
+ }
+ if(typeof b?.id!=='string')return fail('طلب غير صالح');
+ let r;
+ if(a==='deletePost')r=await query('DELETE FROM nc_coffee_posts WHERE id=? AND owner=?',b.id,email).run();
+ else if(admin&&a==='accept')r=await query("UPDATE nc_coffee_posts SET status='live' WHERE id=? AND owner<>? AND status='pending'",b.id,email).run();
+ else if(admin&&a==='hide')r=await query("UPDATE nc_coffee_posts SET status='hidden' WHERE id=? AND owner<>?",b.id,email).run();
+ else return fail('غير مسموح',403);
+ return r.meta.changes?reply({ok:true}):fail('راجع حالة المشاركة',409);
+}

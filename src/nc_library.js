@@ -26,8 +26,8 @@ var ncLibrary = (function () {
   ]);
   var esc=ncEsc, ar=ncAr, demo=false, box, db, state, all, seq=0, current, noticeTimer;
   var shelfNames='كتب قصيرة ومراجع|أبحاث|إرشادات|محاضرات|تسجيلات|ملخصات|خرائط ذهنية|حالات تدريبية|جداول|أدوات الأخصائي|بنوك أسئلة'.split('|');
-  var labels={private:'خاص',pending:'قيد المراجعة',rejected:'غير منشور',published:'من المجتمع',seed:'إعداد زنها'};
-  function starters(){return samples.map(function(x,i){return {id:'b'+i,title:x[0],kind:'k'+x[1],subject:'s'+x[2],author:'فريق زنها • تدريب',summary:x[4],pages:x.slice(3),state:'seed'};});}
+  var labels={ref:'رابط الناشر',private:'خاص',pending:'قيد المراجعة',rejected:'غير منشور',published:'من المجتمع',seed:'إعداد زنها'};
+  function starters(){return (typeof NCSources!=='undefined'?NCSources:[]).concat(samples.map(function(x,i){return {id:'b'+i,title:x[0],kind:'k'+x[1],subject:'s'+x[2],author:'فريق زنها • تدريب',summary:x[4],pages:x.slice(3),state:'seed'};}));}
   function get(id){return all.filter(function(x){return x.id===id;})[0];}
   function name(x){return kinds[+x.kind.slice(1)];}
   function field(x){return areas[+x.subject.slice(1)];}
@@ -72,15 +72,18 @@ var ncLibrary = (function () {
     return '<div class="zl-tile">'+btn('info',cover(x)+'<span class="zl-meta"><b>'+esc(x.title)+'</b><small>'+esc(field(x))+' · '+labels[x.state]+'</small></span>','zl-book',x.id)+btn('save',icon('M6 3h12v18l-6-4-6 4z')+'<span>'+(s.saved?'إزالة من رفّي':'حفظ في رفّي')+'</span>','zl-pin'+(s.saved?' zl-saved':''),x.id)+'</div>';
   }
   function draw(){
+    var terms=find(q).split(/\s+/).filter(function(w){return w.length>1&&['عايز','كتاب','مرجع','عن','ممكن','مراجع','ابدا','فين','انا','محتاج','في'].indexOf(w)<0;});
     var tabs=['المكتبة','رفّي','دفتر المعرفة','مساهماتي'];if(db.admin)tabs.push('المراجعة');
     one('.zl-tabs').innerHTML=tabs.map(function(t,i){return btn('tab',t,tab===i?'zl-active':'',String(i));}).join('');
     one('.zl-switch').innerHTML=['أرفف','معرض','قائمة'].map(function(t,i){return btn('view',t,view===i?'zl-active':'',String(i));}).join('');
     var f=all.filter(function(x){
       var s=stat(x);
-      return [x.state==='published'||x.state==='seed',s.saved,s.notes.length,x.mine,x.state==='pending'][tab]&&(!kind||x.kind===kind)&&(!subject||x.subject===subject)&&find([x.title,x.author,x.summary,field(x),name(x),tab===2?s.notes.map(function(n){return n.text;}).join(' '):''].join(' ')).indexOf(find(q))>=0;
+      var hay=find([x.title,x.summary,field(x),name(x),x.author,(x.pages||[]).join(' ')].join(' '));return [x.state==='published'||x.state==='seed'||x.state==='ref',s.saved,s.notes.length,x.mine,x.state==='pending'][tab]&&(!kind||x.kind===kind)&&(!subject||x.subject===subject)&&(find([x.title,x.author,x.summary,(x.pages||[]).join(' '),field(x),name(x),tab===2?s.notes.map(function(n){return n.text;}).join(' '):''].join(' ')).indexOf(find(q))>=0||(terms.length&&terms.every(function(w){return hay.indexOf(w.replace(/^ال/,''))>=0;})));
     });
     var last=get(state.last),h='';
     if(!tab&&!q&&!kind&&!subject&&last&&last.pages)h+='<div class="zl-resume"><b>كمّل القراءة</b> '+esc(last.title)+' · '+ar(stat(last).page+1)+' من '+ar(last.pages.length/2)+'<progress value="'+(stat(last).page+1)+'" max="'+last.pages.length/2+'"></progress>'+btn('read','متابعة ←','zl-link',last.id)+'</div>';
+    if(!tab&&!kind&&!subject&&!q&&typeof NCSources!=='undefined')h+='<p class="zl-scope">٤٢ رابط ناشر · ١٩ مادة تدريبية · روابط الفهرس ليست اعتمادًا سريريًا</p>';
+    if(q&&f.length&&tab===0)h+='<p class="zl-scope">أمين المكتبة · '+ar(f.length)+' نتيجة من الفهرس والنصوص المتاحة. ابدأ بـ '+btn('info',esc(f[0].title),'zl-link',f[0].id)+'</p>';
     if(!f.length)h+='<div class="zl-empty">'+(kind||subject||q?'مفيش نتائج مطابقة. '+btn('clear','مسح الفلاتر'):[ 'مفيش مراجع متاحة','اضغط علامة الحفظ على أي غلاف عشان تضيفه هنا.','افتح مادة وسجّل ملاحظة عشان تلاقيها هنا.',btn('add','أضف أول مساهمة','zl-main'),'انتهيت من المراجعة.'][tab])+'</div>';
     if(tab===2)h+=f.map(function(x){return '<h2>'+esc(x.title)+'</h2>'+notes(x);}).join('');
     else if(view===0){
@@ -108,7 +111,7 @@ var ncLibrary = (function () {
   }
   function reader(x){
     current=x;var s=stat(x),i=s.page,n=x.pages.length/2;
-    popup('<small>'+esc(x.title)+' · '+ar(i+1)+' / '+ar(n)+'</small><article><h2>'+esc(x.pages[i*2])+'</h2><p>'+esc(x.pages[i*2+1])+'</p></article><div>'+(i?btn('prev','السابق'):'')+btn('quote','حفظ النص المحدد')+(i<n-1?btn('next','التالي ←','zl-main'):btn('info','رجوع للغلاف','',x.id))+'</div>'+notebook(x));
+    popup('<small>'+esc(x.title)+' · '+ar(i+1)+' / '+ar(n)+'</small><article><h2>'+esc(x.pages[i*2])+'</h2><p>'+esc(x.pages[i*2+1])+'</p></article><div>'+(i?btn('prev','السابق'):'')+btn('quote','حفظ النص المحدد')+(typeof NCStudio!=='undefined'?btn('card','بطاقة مراجعة'):'')+(i<n-1?btn('next','التالي ←','zl-main'):btn('info','رجوع للغلاف','',x.id))+'</div>'+notebook(x));
     one('[data-z="quote"]').onmousedown=function(e){e.preventDefault();};
     state.last=x.id;persist();draw();
   }
@@ -141,13 +144,14 @@ var ncLibrary = (function () {
   function click(e){
     var b=e.target.closest('[data-z]');if(!b)return;
     var a=b.dataset.z,v=b.dataset.id||'',x=get(v.split(':')[0]),s=x&&stat(x),i=+v.split(':')[1],d=one('dialog'),r;
-    if(a==='home'){if(demo){popup('<h2>طاولات كوفي</h2><p>في النسخة المتصلة هترجع هنا لصالون زنها. المعاينة بتشتغل على جهازك فقط.</p>');}else ncGo('#nc');return;}
+    if(a==='home'){if(typeof NCStudio!=='undefined')return ncGo('#nc');if(demo){popup('<h2>طاولات كوفي</h2><p>في النسخة المتصلة هترجع هنا لصالون زنها. المعاينة بتشتغل على جهازك فقط.</p>');}else ncGo('#nc');return;}
     if(a==='tab'){tab=+v;q=kind=subject='';shell();}
     if(a==='view'){view=state.view=+v;persist();draw();}
     if(a==='clear'){q=kind=subject='';shell();}
     if(a==='night'){state.night=!state.night;persist();shell();}
     if(a==='scroll'){r=one('#'+v);r.scrollBy({left:Math.abs(r.scrollLeft)+r.clientWidth>=r.scrollWidth-3?r.scrollWidth:-r.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
     if(a==='info')info(x);
+    if(a==='card'){NCStudio.fromBook(db.account,current.title,stat(current).page+1,one('article p').textContent);}
     if(a==='close')close();
     if(a==='save'){s.saved=!s.saved;persist();draw();if(d.open)info(x);else tell(s.saved?'اتحفظ في رفّي':'اتشال من رفّي');}
     if(a==='read')reader(x);
@@ -181,7 +185,7 @@ var ncLibrary = (function () {
     box=NCX.root.firstChild;box.onclick=click;
     function ready(j){
       if(ticket!==seq||!box.isConnected)return;
-      db=j;state=read(db.account,{books:{}});tab=0;q=kind=subject='';view=state.view||0;all=db.items.concat(starters());shell();
+      db=j;state=read(db.account,{books:{}});tab=NCX.libraryNotes?2:0;NCX.libraryNotes=false;q=kind=subject='';view=state.view||0;all=db.items.concat(starters());shell();
 
     }
     if(demo)ready({account:'demo',items:read('offline',[]),admin:false});
