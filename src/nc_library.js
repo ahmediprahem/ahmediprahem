@@ -72,13 +72,14 @@ var ncLibrary = (function () {
     return '<div class="zl-tile">'+btn('info',cover(x)+'<span class="zl-meta"><b>'+esc(x.title)+'</b><small>'+esc(field(x))+' · '+labels[x.state]+'</small></span>','zl-book',x.id)+btn('save',icon('M6 3h12v18l-6-4-6 4z')+'<span>'+(s.saved?'إزالة من رفّي':'حفظ في رفّي')+'</span>','zl-pin'+(s.saved?' zl-saved':''),x.id)+'</div>';
   }
   function draw(){
+    var aliases=['','sport performance exercise نشاط رياضي','obesity bmi weight سمنة تخسيس','children pediatric growth طفل نمو','pregnancy lactation breastfeeding حامل رضاعه','ibs gut celiac gastrointestinal هضم قولون','kidney renal ckd dialysis كلي كلى غسيل','diabetes glucose insulin سكر انسولين','icu critical enteral عناية مركزة','eating behavior عادات نهم','metabolism biochemistry ايض تمثيل','supplements minerals فيتامينات معادن','labs tests تحاليل مختبر','clinic management تواصل ادارة'];
     var terms=find(q).split(/\s+/).filter(function(w){return w.length>1&&['عايز','كتاب','مرجع','عن','ممكن','مراجع','ابدا','فين','انا','محتاج','في'].indexOf(w)<0;});
     var tabs=['المكتبة','رفّي','دفتر المعرفة','مساهماتي'];if(db.admin)tabs.push('المراجعة');
     one('.zl-tabs').innerHTML=tabs.map(function(t,i){return btn('tab',t,tab===i?'zl-active':'',String(i));}).join('');
     one('.zl-switch').innerHTML=['أرفف','معرض','قائمة'].map(function(t,i){return btn('view',t,view===i?'zl-active':'',String(i));}).join('');
     var f=all.filter(function(x){
       var s=stat(x);
-      var hay=find([x.title,x.summary,field(x),name(x),x.author,(x.pages||[]).join(' ')].join(' '));return [x.state==='published'||x.state==='seed'||x.state==='ref',s.saved,s.notes.length,x.mine,x.state==='pending'][tab]&&(!kind||x.kind===kind)&&(!subject||x.subject===subject)&&(find([x.title,x.author,x.summary,(x.pages||[]).join(' '),field(x),name(x),tab===2?s.notes.map(function(n){return n.text;}).join(' '):''].join(' ')).indexOf(find(q))>=0||(terms.length&&terms.every(function(w){return hay.indexOf(w.replace(/^ال/,''))>=0;})));
+      var hay=find([aliases[+x.subject.slice(1)],x.title,x.summary,field(x),name(x),x.author,(x.pages||[]).join(' ')].join(' '));return [x.state==='published'||x.state==='seed'||x.state==='ref',s.saved,s.notes.length,x.mine,x.state==='pending'][tab]&&(!kind||x.kind===kind)&&(!subject||x.subject===subject)&&(find([x.title,x.author,x.summary,(x.pages||[]).join(' '),field(x),name(x),tab===2?s.notes.map(function(n){return n.text;}).join(' '):''].join(' ')).indexOf(find(q))>=0||(terms.length&&terms.every(function(w){return hay.indexOf(w.replace(/^ال/,''))>=0;})));
     });
     var last=get(state.last),h='';
     if(!tab&&!q&&!kind&&!subject&&last&&last.pages)h+='<div class="zl-resume"><b>كمّل القراءة</b> '+esc(last.title)+' · '+ar(stat(last).page+1)+' من '+ar(last.pages.length/2)+'<progress value="'+(stat(last).page+1)+'" max="'+last.pages.length/2+'"></progress>'+btn('read','متابعة ←','zl-link',last.id)+'</div>';

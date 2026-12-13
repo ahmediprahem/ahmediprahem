@@ -58,7 +58,7 @@ def nc_fonts():                                   # 2.69 خطوط كيت Nutriti
         out += "@font-face{font-family:'%s';font-style:normal;font-display:swap;font-weight:%s;src:url(data:font/woff2;base64,%s) format('woff2');unicode-range:%s}\n" % (fam, w, base64.b64encode(open(os.path.join(H, 'assets', 'fonts', f), 'rb').read()).decode(), rng)
     return out
 def kx_js():
-    return R('kit_home.js') + '\n' + R('soc_xel_data.js') + '\n' + R('soc_zmedia_data.js') + '\n' + R('soc_qrlib.js') + '\n' + R('soc_engine.js') + '\n' + R('soc_ui.js') + '\n' + R('soc_ed.js') + '\n' + R('soc_xel.js') + '\n' + R('soc_zmedia.js') + '\n' + R('soc_qr.js') + '\n' + R('nc_core.js') + '\n' + R('nc_room.js') + '\n' + R('nc_voice.js') + '\n' + R('nc_book.js') + '\n' + R('nc_board.js') + '\n' + R('nc_ai.js') + '\n' + R('nc_kit.js') + '\n' + R('nc_video.js') + '\n' + R('nc_tr.js') + '\n' + R('nc_gloss.js') + '\n' + R('nc_st.js') + '\n' + R('nc_library.js') + '\n' + R('nc_sources.js') + '\n' + R('nc_studio.js')
+    return R('kit_home.js') + '\n' + R('soc_xel_data.js') + '\n' + R('soc_zmedia_data.js') + '\n' + R('soc_qrlib.js') + '\n' + R('soc_engine.js') + '\n' + R('soc_ui.js') + '\n' + R('soc_ed.js') + '\n' + R('soc_xel.js') + '\n' + R('soc_zmedia.js') + '\n' + R('soc_qr.js') + '\n' + R('nc_core.js') + '\n' + R('nc_room.js') + '\n' + R('nc_voice.js') + '\n' + R('nc_book.js') + '\n' + R('nc_board.js') + '\n' + R('nc_ai.js') + '\n' + R('nc_kit.js') + '\n' + R('nc_video.js') + '\n' + R('nc_tr.js') + '\n' + R('nc_gloss.js') + '\n' + R('nc_st.js') + '\n' + R('nc_library.js') + '\n' + R('nc_sources.js') + '\n' + R('nc_training.js') + '\n' + R('nc_studio.js')
 
 def wala_fonts():
     out = ''

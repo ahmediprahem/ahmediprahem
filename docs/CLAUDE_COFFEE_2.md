@@ -1,3 +1,5 @@
+> للنسخة الحالية اتبع docs/COFFEE_RUN.md. ما يلي سجل الدفعة السابقة.
+
 # تسليم Zenha Coffee 2 للمراجعة والنشر
 
 هذه الدفعة تكمل فرع feature/zenha-coffee-library في ahmediprahem/ahmediprahem. اعتمد هذا الملف عند اختلاف تعليمات الدفعة الأولى. أساس العمل 7ded3f0f5d3268cd68f4b12a90663d49241cf4da من release/zenha-2.95 المسجل عليه نشر 2.99. لا تستخدم اسم الفرع لتحديد النسخة.

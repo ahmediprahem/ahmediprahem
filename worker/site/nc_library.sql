@@ -10,3 +10,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS ncl_shared ON nc_library(url) WHERE state IN (
 CREATE TABLE IF NOT EXISTS nc_coffee_posts(id TEXT PRIMARY KEY,owner TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,kind TEXT NOT NULL,status TEXT NOT NULL,created INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS coffee_post_owner ON nc_coffee_posts(owner,created);
 CREATE TABLE IF NOT EXISTS nc_coffee_backup(owner TEXT PRIMARY KEY,payload TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS nc_coffee_circle(
+ id TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS nc_circle_exp ON nc_coffee_circle(expires);
+CREATE TABLE IF NOT EXISTS nc_coffee_entry(
+ circle TEXT NOT NULL REFERENCES nc_coffee_circle(id) ON DELETE CASCADE,
+ scenario INTEGER NOT NULL, member TEXT NOT NULL, meals TEXT NOT NULL, pct TEXT NOT NULL,
+ PRIMARY KEY(circle,scenario,member)
+);

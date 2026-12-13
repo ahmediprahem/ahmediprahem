@@ -2,7 +2,7 @@
 const assert = require('assert'), path = require('path'), fs = require('fs'), d1 = require('./d1_shim.js'), { fileUrl, TMP } = require('./_tmp.js');
 let n = 0; const ok = (m) => { n++; console.log('✔', m); };
 (async () => {
-  const wf = path.join(TMP, 'site_worker_test.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/site/index.mjs'), wf); for (const f of ['nc_do.mjs', 'bill_site.mjs']) fs.copyFileSync(path.resolve(__dirname, '../worker/site', f), path.join(TMP, f)); fs.copyFileSync(path.resolve(__dirname, '../worker/site/nc_do.mjs'), path.join(TMP, 'nc_do.mjs')); const W = await import(fileUrl(wf));
+  const wf = path.join(TMP, 'site_worker_test.mjs'); fs.copyFileSync(path.resolve(__dirname, '../worker/site/index.mjs'), wf); for (const f of ['nc_do.mjs', 'bill_site.mjs', 'nc_library.mjs']) fs.copyFileSync(path.resolve(__dirname, '../worker/site', f), path.join(TMP, f)); fs.copyFileSync(path.resolve(__dirname, '../worker/site/nc_do.mjs'), path.join(TMP, 'nc_do.mjs')); const W = await import(fileUrl(wf));
   const db = d1(); await db.prepare('CREATE TABLE specialists (email TEXT PRIMARY KEY, name TEXT, exp INTEGER, status TEXT, lic TEXT, created INTEGER, updated INTEGER, updated_by TEXT, last_seen INTEGER, note TEXT, devmax INTEGER DEFAULT 2)').run(); await db.prepare('CREATE TABLE spdevices (email TEXT NOT NULL, dev TEXT NOT NULL, label TEXT, first INTEGER, last INTEGER, PRIMARY KEY (email, dev))').run();
   const t = Math.floor(Date.now() / 1000); for (const r of [['ok@x.com', 'د. نعم', t + 999, 'active', 'aa.bb'], ['old@x.com', 'منتهٍ', t - 10, 'active', 'cc.dd'], ['off@x.com', 'موقوف', 0, 'off', 'ee.ff'], ['nolic@x.com', 'بلا رخصة', 0, 'active', null]]) await db.prepare('INSERT INTO specialists (email, name, exp, status, lic) VALUES (?, ?, ?, ?, ?)').bind(...r).run();
   const env = { ADB: db, ASSETS: { fetch: async () => new Response('<html>site</html>') } };
@@ -11,6 +11,13 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   const g = await call('ok@x.com'); assert.strictEqual(g.s, 200); assert.strictEqual(g.j.lic, 'aa.bb'); assert.strictEqual(g.j.name, 'د. نعم'); assert((await db.prepare("SELECT last_seen FROM specialists WHERE email = 'ok@x.com'").first()).last_seen >= t); ok('البريد المسجّل الفعّال يأخذ رخصته واسمه، ويُسجَّل «آخر دخول»');
   for (const [e, c] of [['who@x.com', 'none'], ['old@x.com', 'expired'], ['off@x.com', 'off'], ['nolic@x.com', 'none']]) { const r = await call(e); assert.strictEqual(r.s, 403, e); assert.strictEqual(r.j.code, c, e); assert.strictEqual(r.j.email, e); assert(!r.j.lic); }
   ok('غير المسجّل والمنتهي والموقوف وبلا رخصة: 403 برسالة ورمز واضح، ولا رخصة');
+  db._raw.exec(fs.readFileSync(path.resolve(__dirname,'../worker/site/nc_library.sql'),'utf8'));
+  for (const endpoint of ['/api/nc/library','/api/nc/coffee']) {
+    assert.equal((await call(null,endpoint)).s,401);
+    for(const email of ['who@x.com','old@x.com','off@x.com','nolic@x.com']) assert.equal((await call(email,endpoint)).s,403);
+    assert.equal((await call('ok@x.com',endpoint)).s,200);
+  }
+  ok('المكتبة والمجتمع متاحان للحساب الفعّال فقط');
   // حد الأجهزة يحدده المدير
   await db.prepare("UPDATE specialists SET devmax = 1 WHERE email = 'ok@x.com'").run();
   assert.strictEqual((await call('ok@x.com', '/api/lic?d=device-aa')).s, 200, 'الجهاز المعروف يدخل');

@@ -67,3 +67,9 @@
 #nc .cs h2{font-size:16px}
 #nc .cs-split section,#nc .cs-case{padding:12px}
 }
+#nc .cs details{margin:12px 0;border-radius:12px;padding:10px 14px;background:#fffdf8;border:1px solid #e3dbca}
+#nc .cs details summary{font-weight:600;color:#12554b}
+#nc #cs-training section{background:white}
+#nc #cs-training ul{padding:0 20px 0 0}
+#nc #cs-training li{margin:7px 0}
+#nc .cs-badges span{display:inline-block;padding:5px 12px;background:#f7e6bf;color:#704618;border:1px solid #e1c58d;border-radius:24px;font-size:12px;margin:4px}

@@ -223,6 +223,10 @@ export default {
     if (url.pathname.startsWith('/api/nc/')) {                       // 2.61 Nutrition Coffee: غرف لحظية للأخصائيين المسجّلين فقط
       try {
         const who = (await verifyAccess(req, env)) || (await session(req, env));
+        if (who && (url.pathname === '/api/nc/library' || url.pathname === '/api/nc/coffee')) {
+          const sp = await env.ADB.prepare('SELECT lic,status,exp FROM specialists WHERE email=?').bind(who.email).first();
+          if (!sp?.lic || sp.status === 'off' || (sp.exp && sp.exp < now())) return json({ok:false,error:'مطلوب حساب أخصائي فعّال'},403);
+        }
         if (url.pathname === '/api/nc/library') return await library(req, env, who);
         if (url.pathname === '/api/nc/coffee') return await coffee(req, env, who);
         if (!who) { const g = await guestSession(req, env); if (g) return await ncApi(req, env, url, g, g.name); return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401); }

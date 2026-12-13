@@ -55,6 +55,7 @@ export async function coffee(req,env,who){
  const text=await req.text();if(text.length>440000)return fail('النسخة كبيرة جدًا',413);
  let b;try{b=JSON.parse(text)}catch{return fail('طلب غير صالح')}
  const a=b?.action;
+ if(['newCircle','submitCase','listCase','closeCircle'].includes(a))return trainingCircle(query,email,b);
  if(a==='backup'){
   if(typeof b.payload!=='string'||b.payload.length>350000)return fail('الدفتر كبير جدًا للنسخ',413);
   try{const data=JSON.parse(b.payload);if(!Array.isArray(data.desk.notes)||!Array.isArray(data.desk.cards)||!data.desk.docs||data.books&&!JSON.parse(data.books).books)return fail('نسخة غير صالحة');}catch{return fail('نسخة غير صالحة')}
@@ -78,4 +79,32 @@ export async function coffee(req,env,who){
  else if(admin&&a==='hide')r=await query("UPDATE nc_coffee_posts SET status='hidden' WHERE id=? AND owner<>?",b.id,email).run();
  else return fail('غير مسموح',403);
  return r.meta.changes?reply({ok:true}):fail('راجع حالة المشاركة',409);
+}
+
+// Invitation codes are bearer tokens. Persist the digest only. No patient records.
+async function trainingCircle(query,email,b){
+ const hash=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),v=>v.toString(16).padStart(2,'0')).join('');
+ const now=Date.now();
+ await query('DELETE FROM nc_coffee_circle WHERE expires<=?',now).run();
+ if(b.action==='newCircle'){
+  const code=crypto.randomUUID(),id=await hash(code);
+  const r=await query('INSERT INTO nc_coffee_circle SELECT ?,?,? WHERE (SELECT count(*) FROM nc_coffee_circle WHERE owner=?)<10',id,email,now+604800000,email).run();
+  return r.meta.changes?reply({ok:true,code}):fail('اقفل مجموعة قديمة أولًا',429);
+ }
+ if(typeof b.code!=='string'||!/^[a-f0-9-]{36}$/.test(b.code))return fail('راجع كود المجموعة');
+ const id=await hash(b.code),member=await hash(id+':'+email);
+ if(b.action==='closeCircle'){
+  const r=await query('DELETE FROM nc_coffee_circle WHERE owner=? AND id=?',email,id).run();
+  return r.meta.changes?reply({ok:true}):fail('منشئ المجموعة فقط يقدر يقفلها',403);
+ }
+ const c=b.caseId;
+ if(!Number.isInteger(c)||c<0||c>2)return fail('راجع الحالة');
+ if(!(await query('SELECT 1 FROM nc_coffee_circle WHERE id=? AND expires>?',id,now).all()).results.length)return fail('الكود غير صحيح أو انتهت صلاحيته',404);
+ if(b.action==='submitCase'){
+  const valid=(a,len,total)=>Array.isArray(a)&&a.length===len&&a.every(x=>Number.isFinite(x)&&x>0)&&Math.abs(a.reduce((n,x)=>n+x,0)-total)<.001;
+  if(!valid(b.meals,[4,5,3][c],[1900,2400,2000][c])||!b.meals.every(Number.isInteger)||!valid(b.pct,3,100))return fail('راجع السعرات والماكروز');
+  await query('INSERT INTO nc_coffee_entry VALUES(?,?,?,?,?) ON CONFLICT(circle,scenario,member) DO UPDATE SET meals=excluded.meals,pct=excluded.pct',id,c,member,JSON.stringify(b.meals),JSON.stringify(b.pct)).run();
+ }
+ const r=await query('SELECT meals,pct,member=? AS mine FROM nc_coffee_entry WHERE circle=? AND scenario=? ORDER BY member LIMIT 100',member,id,c).all();
+ return reply({ok:true,entries:r.results.map(row=>({mine:row.mine,meals:JSON.parse(row.meals),pct:JSON.parse(row.pct)}))});
 }

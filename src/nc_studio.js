@@ -34,7 +34,7 @@ var NCStudio=(function(){
   NCX.root.innerHTML='<div class="ncscroll"><div class="ncwrap cs" id="cs-work">بنجهّز مكتبك…</div></div><div class="ntoasts" aria-live="polite"></div>';
   var el=NCX.root.querySelector('#cs-work');account().then(function(k){
    if(!el.isConnected)return;root=el;key=k;S=read(k);tab=t;step=idx=0;
-   root.onclick=act;root.onchange=files;root.oninput=function(e){var f=e.target.dataset.field;if(f){S.docs[f]=e.target.value;save();if(tab==='clinic')calc();}if(e.target.id==='cs-search')filter();if(e.target.id==='cs-find')Array.prototype.forEach.call(root.querySelectorAll('.cs-entry'),function(x){x.hidden=x.textContent.toLowerCase().indexOf(e.target.value.toLowerCase())<0;});};
+   root.onclick=act;root.onchange=files;root.oninput=function(e){var f=e.target.dataset.field;if(f){S.docs[f]=e.target.value;save();if(tab==='clinic'&&/^c[0-2](m[0-4]|p[cpf])$/.test(f))calc();}if(e.target.id==='cs-search')filter();if(e.target.id==='cs-find')Array.prototype.forEach.call(root.querySelectorAll('.cs-entry'),function(x){x.hidden=x.textContent.toLowerCase().indexOf(e.target.value.toLowerCase())<0;});};
    render();clock=setInterval(function(){if(!el.isConnected){if(root===el)cleanup();return;}tick();},1000);
   },function(e){el.innerHTML=E(e.message)+' <button class="cs-btn" data-nc="home">رجوع</button>';});
  }
@@ -93,17 +93,47 @@ var NCStudio=(function(){
    };
   };
  }
+ function trainingInput(){
+  var prefix='c'+idx;
+  function val(k){return Number(String(S.docs[prefix+k]||0).replace(/[٠-٩]/g,function(t){return '٠١٢٣٤٥٦٧٨٩'.indexOf(t);}));}
+  return {caseId:idx,pct:['pc','pp','pf'].map(val),meals:Array.from({length:cases[idx][5]},function(_,i){return val('m'+i);})};
+ }
+ function compareTraining(){
+  var out=q('#cs-training'),d=trainingInput();
+  try{
+   var result=window.ncTraining(idx,d.pct,d.meals,window.DPEngine,window.Ath,window.DATA,window.ATHLETE);
+   out.innerHTML='<p>اقتراحان للحالة الخيالية فقط. قارن الكميات بالمستهدف وراجع ملاءمة الأطعمة بنفسك.</p><div class="cs-split">'+['grams','exchanges'].map(function(group){
+    var list=result[group],total=Math.round(list.reduce(function(n,m){return n+m.k;},0));
+    return '<section><h2>'+(group==='grams'?'الجرامات':'الحصص')+' · '+A(total)+'</h2><small>الفرق عن الهدف '+A(total-result.target)+'</small>'+list.map(function(m,j){return '<details><summary>'+E(m.name)+' · '+A(Math.round(m.k))+' / '+A(d.meals[j])+'</summary><ul>'+m.items.map(function(x){return '<li>'+E(x)+'</li>';}).join('')+'</ul></details>';}).join('')+'</section>';
+   }).join('')+'</div>';
+  }catch(err){out.textContent=err.message;}
+ }
+ function circle(a){
+  var code=q('#cs-code'),target=q('#cs-peers'),d=trainingInput(),k=key,scenario=idx;
+  var b={action:a,code:code.value.trim(),caseId:idx};
+  if(a==='submitCase'){
+   if(!confirm('مشاركة أرقام توزيع الوجبات والماكروز فقط مع أعضاء المجموعة؟'))return;
+   b.meals=d.meals;b.pct=d.pct;
+  }
+  ncApi('POST','/coffee',b).then(function(j){
+   if(!target.isConnected||key!==k||scenario!==idx)return;
+   if(j.code){code.value=j.code;target.textContent='شارك الكود مع زملائك فقط. ينتهي بعد ٧ أيام.';return;}
+   if(a==='closeCircle'){code.value='';target.textContent='اتقفلت المجموعة واتحذفت الأرقام.';return;}
+   var h=(j.entries||[]).map(function(x,i){return '<p><b>'+(x.mine?'توزيعك':'مشارك '+A(i+1))+'</b> · الوجبات '+E(x.meals.join(' / '))+' · كربوهيدرات، بروتين، دهون ٪ '+E(x.pct.join(' / '))+'</p>';}).join('');
+   target.innerHTML=h||'لسه مفيش توزيعات للحالة دي.';
+  },function(e){target.textContent=e.message;});
+ }
  function clinic(){
   var c=cases[idx],k='c'+idx,body=[
    field(k+'ask','هتسأل إيه في أول مقابلة؟',true),
    '<blockquote>'+c[2]+'</blockquote>'+field(k+'bar','العائق اللي اكتشفته والبيانات اللي لسه ناقصة',true),
-   '<p>ميزانية تدريبية مفترضة '+A(c[4])+' سعرة. وزّعها على الوجبات، واكتب تصورك بالجرامات أو بالحصص.</p><div class="cs-meals">'+Array.from({length:c[5]},function(_,i){return field(k+'m'+i,'وجبة '+A(i+1));}).join('')+'</div><strong id="cs-total"></strong><details><summary>جرّب توزيع الماكروز</summary><p>أدخل نسب اختيارك من الطاقة التدريبية. الحساب بالجرامات على أساس ٤ و٤ و٩.</p><div class="cs-meals">'+field(k+'pc','كربوهيدرات ٪')+field(k+'pp','بروتين ٪')+field(k+'pf','دهون ٪')+'</div><b id="cs-grams"></b></details>'+field(k+'plan','الخطة وأسباب الاختيار',true),
+   '<p>ميزانية تدريبية مفترضة '+A(c[4])+' سعرة. وزّعها على الوجبات، واكتب تصورك بالجرامات أو بالحصص.</p><div class="cs-meals">'+Array.from({length:c[5]},function(_,i){return field(k+'m'+i,(c[5]===3?['الإفطار','الغداء','العشاء']:c[5]===4?['الإفطار','الغداء','سناك','العشاء']:['الإفطار','سناك ١','الغداء','سناك ٢','العشاء'])[i]);}).join('')+'</div><strong id="cs-total"></strong><details><summary>جرّب توزيع الماكروز</summary><p>أدخل نسب اختيارك من الطاقة التدريبية. الحساب بالجرامات على أساس ٤ و٤ و٩.</p><div class="cs-meals">'+field(k+'pc','كربوهيدرات ٪')+field(k+'pp','بروتين ٪')+field(k+'pf','دهون ٪')+'</div><b id="cs-grams"></b></details>'+btn('demoBudget','ملء مثال تدريبي')+btn('generate','قارن الجرامات والحصص')+'<div id="cs-training" aria-live="polite"></div>'+(NCX.preview?'':'<details><summary>مقارنة مع زملائك</summary><label>كود المجموعة<input id="cs-code" dir="ltr"></label>'+btn('newCircle','مجموعة خاصة جديدة')+btn('submitCase','شارك توزيعي')+btn('listCase','عرض المشاركات')+btn('closeCircle','إنهاء المجموعة')+'<div id="cs-peers"></div></details>')+field(k+'plan','الخطة وأسباب الاختيار',true),
    '<blockquote>'+c[3]+'</blockquote>'+field(k+'follow','عدّل قرارك بعد المتابعة',true),
    '<h2>القرار قبل وبعد</h2><p>'+E(S.docs[k+'plan']||'—')+'</p><blockquote>'+E(S.docs[k+'follow']||'—')+'</blockquote>'+btn('finish','احفظ الحالة في الدفتر')+btn('discuss','ناقش الحالة على طاولة خاصة')
   ];
   return '<small>حالات خيالية · تدريب على اتخاذ القرار</small><h1>العيادة التدريبية</h1>'+cases.map(function(x,i){return btn('case',(idx===i?'✓ ':'')+x[0],i);}).join('')+'<div class="cs-case"><small>المرحلة '+A(step+1)+' من ٥</small><progress max="5" value="'+(step+1)+'"></progress><h2>'+c[1]+'</h2>'+body[step]+'</div>'+(step?btn('step','السابق',step-1):'')+(step<4?btn('step','التالي ←',step+1):'');
  }
- function calc(){var el=q('#cs-total');if(!el)return;var c=cases[idx],n=0;
+ function calc(){if(q('#cs-training'))q('#cs-training').innerHTML='';var el=q('#cs-total');if(!el)return;var c=cases[idx],n=0;
   var grams=q('#cs-grams'),m=['pc','pp','pf'].map(function(p){return Number(String(S.docs['c'+idx+p]||0).replace(/[٠-٩]/g,function(t){return '٠١٢٣٤٥٦٧٨٩'.indexOf(t);}));});
   grams.textContent=m.some(function(x){return !(x>=0&&x<=100);})||Math.abs(m[0]+m[1]+m[2]-100)>.001?'لازم المجموع يساوي ١٠٠٪':m.map(function(x,i){return ['كربوهيدرات','بروتين','دهون'][i]+' '+A(Math.round(x*c[4]/(i===2?900:400)))+' جرام';}).join(' · ');
   for(var i=0;i<c[5];i++){
@@ -113,14 +143,23 @@ var NCStudio=(function(){
  var labs=['المرجع أو DOI','تصميم الدراسة','P · المشاركون وحجم العينة','I · التدخل أو التعرض','C · المقارنة','O · النتيجة ومقياسها','القيود واحتمالات التحيز','قابلية التطبيق والدليل من النص'];
  function lab(){return '<small>JOURNAL CLUB</small><h1>نادي الأبحاث</h1><p>حلّل المصدرين جنبًا إلى جنب. اكتب «لا ينطبق» لأي عنصر غير مناسب للتصميم.</p><div class="cs-split">'+[0,1].map(function(j){return '<section><h2>الورقة '+A(j+1)+'</h2>'+labs.map(function(l,i){return field('r'+j+'v'+i,l,i>4);}).join('')+'</section>';}).join('')+'</div>'+field('verdict','نقاط الاتفاق والاختلاف وحكمك المبدئي',true)+btn('compare','حفظ المقارنة')+btn('discuss','طاولة مناظرة خاصة');}
  function due(){return S.cards.filter(function(c){return c.due<=Date.now();});}
- function cards(){var c=due()[0];return '<small>MY NOTEBOOK</small><h1>دفتر المعرفة</h1><p>'+A(S.days.length)+' أيام مشاركة في فنجان اليوم · '+A(S.cards.length)+' بطاقات · '+A(due().length)+' للمراجعة الآن</p>'+
+ function badges(){
+  var tags=[];
+  if(S.days.length>=3)tags.push('٣ أيام معرفة');
+  if(S.notes.length)tags.push('أول ملاحظة');
+  if(S.cards.some(function(x){return x.level>=2;}))tags.push('مراجعة منتظمة');
+  if(S.goals.some(function(g){return g.read>=g.pages;}))tags.push('أنهيت مرجعًا');
+  if(S.notes.some(function(n){return n.src==='مقارنة بحثين';}))tags.push('قارئ ناقد');
+  return tags.length?'<div class="cs-badges">'+tags.map(function(t){return '<span>✦ '+t+'</span>';}).join('')+'</div>':'';
+ }
+ function cards(){var c=due()[0];return badges()+ '<small>MY NOTEBOOK</small><h1>دفتر المعرفة</h1><p>'+A(S.days.length)+' أيام مشاركة في فنجان اليوم · '+A(S.cards.length)+' بطاقات · '+A(due().length)+' للمراجعة الآن</p>'+
  (c?'<div class="cs-case"><small>'+E(c.src)+'</small><h2>'+E(c.q)+'</h2><details><summary>اكشف الإجابة</summary><blockquote>'+E(c.a)+'</blockquote>'+btn('rate','راجع بعد ١٠ دقائق',0)+btn('rate','عرفتها',1)+'</details></div>':'<p>مفيش مراجعات مستحقة. اختار جملة من الاستوديو أو أضف بطاقة بنفسك.</p>')+
  btn('new','＋ بطاقة')+btn('export','تنزيل الدفتر')+btn('libraryNotes','ملاحظات الكتب')+(NCX.preview?'':btn('backup','نسخة خاصة على الحساب')+btn('restore','استرجاع من الحساب')+btn('erase','حذف النسخة السحابية'))+
  '<input placeholder="ابحث في ملاحظاتك" id="cs-find" aria-label="ابحث في ملاحظاتك">'+S.notes.map(function(n,i){return '<section class="cs-entry"><small>'+E(n.src)+' · '+E(n.date)+'</small><p>'+E(n.text)+'</p>'+btn('remove','حذف',i)+'</section>';}).join('');}
  function club(){return '<small>COFFEE CLUB</small><h1>مجتمعي</h1><div class="cs-split"><section><h2>تحدّي القراءة</h2><p>قسّم مرجعًا على أيام وراجع تقدمك.</p>'+btn('goal','＋ خطة قراءة')+S.goals.map(function(g,i){return '<div class="cs-entry"><b>'+E(g.title)+'</b><progress max="'+Number(g.pages)+'" value="'+Number(g.read)+'"></progress><p>'+A(Number(g.read))+' / '+A(Number(g.pages))+' · '+(g.read>=g.pages?'أنجزت التحدي ✓':A(Math.ceil(g.pages/g.days))+' صفحة يوميًا')+'</p>'+btn('advance','تسجيل صفحات',i)+btn('drop','حذف',i)+'</div>';}).join('')+'</section><section><h2>رفوف وطلبات المجتمع</h2><p>اطلب مرجعًا أو شارك قائمة مصادر بعد مراجعتها. لا تضف معلومات شخصية.</p>'+btn('request','اطلب مرجع')+btn('shelf','رف جديد')+'<div id="cs-community"></div></section></div>'+btn('discuss','ابدأ مجموعة قراءة خاصة')+'<button data-nc="create" class="cs-btn">جدولة لقاء</button>';}
  function community(){var el=q('#cs-community');if(!el)return;
-  (NCX.preview?Promise.resolve({posts:S.demoPosts||[]}):ncApi('GET','/coffee')).then(function(j){if(!el.isConnected)return;el.innerHTML=j.posts.map(function(p){
-   return '<div class="cs-entry"><small>'+(p.kind==='request'?'طلب مرجع':'رف مقترح')+' · '+(p.status==='live'?'متاح':p.status==='pending'?'في انتظار المراجعة':'مسحوب')+'</small><h3>'+E(p.title)+'</h3><p>'+E(p.body)+'</p>'+(p.mine?btn('deletePost','حذف',p.id):j.admin&&p.status!=='hidden'?((p.status==='pending'?btn('accept','اعتماد',p.id):'')+btn('hide','سحب',p.id)):'')+'</div>';
+  (NCX.preview?Promise.resolve({posts:S.demoPosts||[]}):ncApi('GET','/coffee')).then(function(j){if(!el.isConnected)return;var follow=S.follow||[];el.innerHTML=j.posts.sort(function(x,y){return Number(follow.indexOf(y.id)>=0)-Number(follow.indexOf(x.id)>=0);}).map(function(p){
+   return '<div class="cs-entry"><small>'+(p.kind==='request'?'طلب مرجع':'رف مقترح')+' · '+(p.status==='live'?'متاح':p.status==='pending'?'في انتظار المراجعة':'مسحوب')+'</small><h3>'+E(p.title)+'</h3><p>'+E(p.body)+'</p>'+(p.kind==='shelf'&&p.status==='live'?btn('follow',follow.indexOf(p.id)>=0?'✓ مثبّت · إلغاء':'تابع الرف',p.id):'')+(p.mine?btn('deletePost','حذف',p.id):j.admin&&p.status!=='hidden'?((p.status==='pending'?btn('accept','اعتماد',p.id):'')+btn('hide','سحب',p.id)):'')+'</div>';
   }).join('')||'<p>لسه مفيش طلبات.</p>';},function(e){el.textContent=e.message;});}
  function post(a,v){
   var b={action:a,id:v};if(a==='request'||a==='shelf'){b.title=prompt(a==='request'?'اسم المرجع المطلوب':'اسم الرف');if(!b.title||!b.title.trim())return;b.body=prompt(a==='request'?'المؤلف أو الطبعة':'عناوين المراجع المختارة، كل عنوان مفصول بفاصلة');if(!b.body)return;}
@@ -145,6 +184,14 @@ var NCStudio=(function(){
   if(a==='flash'||a==='new'){t=prompt('السؤال');if(!t)return;r=a==='flash'?rows[i].x:prompt('الإجابة');if(r){flash(card(key,t,r,a==='flash'?origin(i):'بطاقة شخصية')?'اتحفظت البطاقة':'تعذّر الحفظ');if(tab==='cards')render();}}
   if(a==='scratch')note(S.docs.scratch||'',file||'الاستوديو');
   if(a==='daily'){t=S.docs['day'+today()];if(!t||!t.trim())return flash('اكتب إجابتك الأول');if(S.days.indexOf(today())<0)S.days.push(today());note(t,tip()[0]);}
+  if(a==='demoBudget'){
+   var prefix='c'+idx,example=[[500,700,300,400],[500,300,700,300,600],[600,800,600]][idx];
+   if(trainingInput().meals.concat(trainingInput().pct).some(Boolean)&&!confirm('استبدال أرقام التدريب الحالية بمثال؟'))return;
+   example.forEach(function(x,j){S.docs[prefix+'m'+j]=String(x);});
+   ['pc','pp','pf'].forEach(function(x,j){S.docs[prefix+x]=String([50,20,30][j]);});save();render();q('#cs-grams').parentNode.open=true;
+  }
+  if(a==='generate')compareTraining();
+  if(['newCircle','submitCase','listCase','closeCircle'].indexOf(a)>=0){if(a!=='closeCircle'||confirm('إنهاء المجموعة وحذف توزيعات الجميع؟'))circle(a);}
   if(a==='case'){idx=i;step=0;render();}
   if(a==='step'){step=i;render();root.parentNode.scrollTop=0;}
   if(a==='finish'){k='c'+idx;note(['ask','bar','plan','follow'].concat(Array.from({length:cases[idx][5]},function(_,j){return 'm'+j;})).map(function(x){return x[0]==='m'?'وجبة '+A(+x[1]+1)+' · '+(S.docs[k+x]||'—'):(S.docs[k+x]||'');}).join('\n'),cases[idx][0]);}
@@ -154,6 +201,7 @@ var NCStudio=(function(){
   if(a==='remove'&&confirm('حذف الملاحظة؟')){S.notes.splice(i,1);save();render();}
   if(a==='libraryNotes'){NCX.libraryNotes=true;ncGo('#nc/library');}
   if(a==='export'){var el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify({notes:S.notes,cards:S.cards},null,2)],{type:'application/json'}));el.download='Zenha-Notes.json';el.click();setTimeout(function(){URL.revokeObjectURL(el.href);},2000);}
+  if(a==='follow'){S.follow=S.follow||[];var pos=S.follow.indexOf(v);if(pos<0)S.follow.push(v);else S.follow.splice(pos,1);save();community();}
   if(a==='goal'){t=prompt('اسم المرجع');if(!t)return;var p=+prompt('عدد الصفحات'),d=+prompt('عدد الأيام');if(!(p>0&&p<100000&&d>0&&d<4000&&p%1===0&&d%1===0))return flash('راجع عدد الصفحات والأيام');S.goals.push({title:t,pages:p,days:d,read:0});save();render();}
   if(a==='advance'){r=S.goals[i];t=+prompt('عدد الصفحات الإضافية');if(t>0&&t%1===0)r.read=Math.min(r.pages,r.read+t);save();render();}
   if(a==='drop'&&confirm('تحذف الخطة؟')){S.goals.splice(i,1);save();render();}

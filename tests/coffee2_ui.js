@@ -23,6 +23,9 @@ setTimeout(async function(){
   await go('cards');ok(document.querySelectorAll('.cs-entry').length>=4);
   ncGo('#nc/new');NCA.cwSet('type:case');ok(NCX.cw.d.priv==='invite'&&!NCX.cw.d.perms.ai);
   await go('clinic');hit('step',1);hit('step',2);ok(q('[data-field=c0plan]').value==='وجبات تناسب الدوام');
+  window.confirm=function(){return true;};hit('demoBudget');hit('generate');ok(document.querySelectorAll('#cs-training section').length===2);ok(document.querySelectorAll('#cs-training details').length===8);ok(document.querySelectorAll('#cs-training li').length>8);
+  put('[data-field=c0plan]','تغيّر النص');ok(q('#cs-training li'));put('[data-field=c0m0]','350');ok(!q('#cs-training li'));
+  ncGo('#nc/library');put('#zl-q','renal');q('#zl-q').oninput();ok(q('.zl-meta').textContent.indexOf('الكلى')>=0);
   document.title='PASS '+n;
  }catch(e){document.title='FAIL '+n+' '+e.message;}
 },1500);
