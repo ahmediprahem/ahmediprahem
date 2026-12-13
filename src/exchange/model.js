@@ -17,7 +17,7 @@ var ZenExchange = (function () {
     var foods = D.foods.map(function (f, i) {
       if (!allowed(f, cx)) return null;
       map[f.n] = i;
-      return { n:f.n, g:f.g, gpe:f.gpe, upe:f.upe, us:f.us, up:f.up, m:f.m, mx:f.mx, cooked:f.cooked };
+      return { n:f.n, g:f.g, gpe:f.gpe, upe:f.upe, us:f.us, up:f.up, m:f.m, mx:f.mx, cooked:f.cooked, region:f.cz, cost:f.cost, prep:f.prep, role:f.r };
     });
     var days = plan.days.map(function (day) {
       var meta = day.exchangeStudio || {}, goal = meta.goal || day.counts || day.req;

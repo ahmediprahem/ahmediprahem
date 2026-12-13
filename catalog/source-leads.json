@@ -1,0 +1,875 @@
+{
+  "1": {
+    "term": "red rice cooked",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/rice-red/",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق.",
+    "basis": "100 جم",
+    "kcal": 129,
+    "protein": 3,
+    "fat": 1.2,
+    "carbs": 28.2
+  },
+  "2": {
+    "term": "black rice cooked",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/rice-black/",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق.",
+    "basis": "100 جم",
+    "kcal": 112,
+    "protein": 2.32,
+    "fat": 0.83,
+    "carbs": 23.5
+  },
+  "3": {
+    "term": "jasmine rice cooked",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/rice-jasmine/",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق.",
+    "basis": "100 جم",
+    "kcal": 130,
+    "protein": 2.69,
+    "fat": 0.28,
+    "carbs": 28.2
+  },
+  "5": {
+    "term": "brown basmati rice cooked",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/rice-basmati-brown/",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق.",
+    "basis": "100 جم",
+    "kcal": 131,
+    "protein": 3.3,
+    "fat": 1.1,
+    "carbs": 28.7
+  },
+  "8": {
+    "term": "oats steel cut dry",
+    "kind": "مقارنة وصفية",
+    "url": "https://getfoodfacts.com/food/oats-whole-grain-steel-cut-2346397",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق."
+  },
+  "11": {
+    "term": "wheat berries cooked",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/wheat-berries/",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق.",
+    "basis": "100 جم",
+    "kcal": 132,
+    "protein": 5.71,
+    "fat": 0.83,
+    "carbs": 27.6
+  },
+  "12": {
+    "term": "whole wheat couscous cooked",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.nutritional-density.com/foods/couscous",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق.",
+    "basis": "100 جم",
+    "kcal": 112,
+    "protein": 3.8,
+    "fat": 0.2,
+    "carbs": 23.2
+  },
+  "13": {
+    "term": "red lentil pasta cooked",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.sately.co/foods/red-lentil-pasta",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق."
+  },
+  "14": {
+    "term": "chickpea pasta cooked",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11596303/",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق."
+  },
+  "15": {
+    "term": "corn pasta cooked",
+    "kind": "مقارنة وصفية",
+    "url": "https://spicesimmersite.com/reference/food/168900",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق.",
+    "basis": "100 جم",
+    "kcal": 126,
+    "protein": 2.63,
+    "fat": 0.73,
+    "carbs": 27.91
+  },
+  "17": {
+    "term": "orzo pasta cooked",
+    "kind": "مقارنة وصفية",
+    "url": "https://getvitametry.com/foods/orzo-cooked/",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق.",
+    "basis": "100 جم",
+    "kcal": 158,
+    "protein": 5.8,
+    "fat": 0.9,
+    "carbs": 30.9
+  },
+  "18": {
+    "term": "brown rice noodles cooked",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://misura-app.com/en/datos-nutricionales/rice-noodles-cooked-168914",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق."
+  },
+  "20": {
+    "term": "udon noodles cooked",
+    "kind": "مقارنة وصفية",
+    "url": "https://nutricalculus.com/food/udon-noodles-cooked/",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق."
+  },
+  "29": {
+    "term": "almond flour",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.almonds.org/sites/default/files/2025-02/Almond_Flour_Technical_Takeaways.pdf#page=2",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق."
+  },
+  "30": {
+    "term": "coconut flour",
+    "kind": "مقارنة وصفية",
+    "url": "https://health.5l5l.net/en/food/flour-coconut/",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق."
+  },
+  "31": {
+    "term": "lentil flour",
+    "kind": "مقارنة وصفية",
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/sfp2.70027",
+    "action": "راجع نوع الحبوب ومكوّنات المنتج وميز الوزن الجاف عن الوزن بعد السلق."
+  },
+  "35": {
+    "term": "UAE regag bread",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/0E4AAFD46B0BBAF5BBC36893B0BA0BCE/S0007114517001027a.pdf/div-class-title-glycaemic-index-and-glycaemic-load-values-of-commonly-consumed-foods-in-the-united-arab-emirates-div.pdf#page=4",
+    "action": "وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز.",
+    "basis": "100 جم",
+    "kcal": 307.04,
+    "protein": 10.49,
+    "fat": 0.46,
+    "carbs": 65.25
+  },
+  "36": {
+    "term": "مرقوق سعودي خبز",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://eprints.whiterose.ac.uk/id/eprint/175374/6/Arabic%20FCDB%20myfood24_Manuscript_June2021.pdf#page=21",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز."
+  },
+  "37": {
+    "term": "خبز ملوح يمني",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://menutrition.app/ar/dishes/malawah/",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز."
+  },
+  "38": {
+    "term": "whole wheat saj bread",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://natureland.net/en-SA/product/whole-wheat-saj-bread-2041/",
+    "action": "وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز."
+  },
+  "39": {
+    "term": "تميس بر خبز",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://menutrition.app/ar/dishes/tamees-bread/",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز."
+  },
+  "40": {
+    "term": "Iraqi tannour bread",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.fao.org/fileadmin/templates/food_composition/documents/pdf/FOODCOMPOSITONTABLESFORBAHRAIN.pdf#page=19",
+    "action": "وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز."
+  },
+  "41": {
+    "term": "خبز سن مصري",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://journals.ekb.eg/article_311124_707fab2ccf6d126cc6a36c4e006f603c.pdf#page=19",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز."
+  },
+  "44": {
+    "term": "whole wheat sourdough bread",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://alhatab.com.sa/en/our-products/bakery/bread-rolls/sourdough-artisan/sourdough-whole-meal",
+    "action": "وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز.",
+    "basis": "100 جم",
+    "kcal": 221,
+    "protein": 8.2,
+    "fat": 1.1,
+    "carbs": 45.3
+  },
+  "45": {
+    "term": "white sourdough bread",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.nutrigate.app/foods/bread-white/nutrition-score",
+    "action": "وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز.",
+    "basis": "100 جم",
+    "kcal": 265,
+    "protein": 9,
+    "fat": 3,
+    "carbs": 49
+  },
+  "46": {
+    "term": "barley bread",
+    "kind": "مقارنة وصفية",
+    "url": "https://foodfactly.com/en/foods/bread-barley/",
+    "action": "وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز."
+  },
+  "47": {
+    "term": "whole wheat tortilla",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.spacemelon.com/food/tortilla-whole-wheat/",
+    "action": "وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز."
+  },
+  "49": {
+    "term": "no added sugar whole wheat toast",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://alhatab.com.sa/en/our-products/bakery/bread-rolls/toast-sliced-bread/whole-wheat-toast-no-added-sugar",
+    "action": "وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز.",
+    "basis": "35 جم",
+    "kcal": 136,
+    "protein": 4.4,
+    "fat": 2.5,
+    "carbs": 24
+  },
+  "50": {
+    "term": "sesame tea biscuits",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://matdata.se/en/foods/sesame-biscuits-3059/",
+    "action": "وثّق وصفة العجين، الدهن، ووزن الرغيف الفعلي بعد الخَبز."
+  },
+  "52": {
+    "term": "peeled fava beans cooked",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://www.fao.org/fao-who-codexalimentarius/sh-proxy/es/?lnk=1&url=https%253A%252F%252Fworkspace.fao.org%252Fsites%252Fcodex%252FStandards%252FCXS%2B258R-2007%252Fcxs_258Re.pdf#page=3",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. تحقق من التقشير والتصفية والملح ووزن ما بعد الطهي."
+  },
+  "53": {
+    "term": "black lentils boiled",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://matvaretabellen.mattilsynet.io/en/lentils-black-beluga-uncooked/",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. تحقق من التقشير والتصفية والملح ووزن ما بعد الطهي."
+  },
+  "54": {
+    "term": "green lentils boiled",
+    "kind": "مقارنة وصفية",
+    "url": "https://patient.info/nutrition/foods/lentils-green-and-brown-whole-dried-boiled-in-unsalted-water",
+    "action": "تحقق من التقشير والتصفية والملح ووزن ما بعد الطهي.",
+    "basis": "100 جم",
+    "kcal": 92,
+    "protein": 7.8,
+    "fat": 0.7,
+    "carbs": 15
+  },
+  "55": {
+    "term": "dry roasted chickpeas",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://nutritionanalysis.dds.uconn.edu/label.aspx?RecNumAndPort=200432%2A2&dtdate=8%2F27%2F2025&locationName=Northwest+Marketplace&locationNum=15",
+    "action": "تحقق من التقشير والتصفية والملح ووزن ما بعد الطهي."
+  },
+  "62": {
+    "term": "cannellini beans boiled",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/cannellini/",
+    "action": "تحقق من التقشير والتصفية والملح ووزن ما بعد الطهي.",
+    "basis": "100 جم",
+    "kcal": 139,
+    "protein": 9.73,
+    "fat": 0.35,
+    "carbs": 25.09
+  },
+  "63": {
+    "term": "canned black beans drained",
+    "kind": "مقارنة وصفية",
+    "url": "https://fooddata.the50.store/foods/2644285-beans-black-canned-sodium-added-drained-and-rinsed",
+    "action": "تحقق من التقشير والتصفية والملح ووزن ما بعد الطهي. المرجع لمنتج مملح ومصفى ومغسول باستخدام عوامل أتواتر الخاصة.",
+    "basis": "100 جم",
+    "kcal": 115,
+    "protein": 6.91,
+    "fat": 1.27,
+    "carbs": 19.8
+  },
+  "67": {
+    "term": "cassava boiled",
+    "kind": "مقارنة وصفية",
+    "url": "https://foodfactly.com/en/foods/cassava-cooked/",
+    "action": "تحقق من التقشير والتصفية والملح ووزن ما بعد الطهي."
+  },
+  "70": {
+    "term": "roasted Jerusalem artichokes",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://patient.info/nutrition/foods/artichoke-jerusalem-boiled-in-unsalted-water-flesh-only",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. تحقق من التقشير والتصفية والملح ووزن ما بعد الطهي."
+  },
+  "73": {
+    "term": "lactose free whole milk plain yogurt",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.matvaretabellen.no/en/yoghurt-whole-milk-plain-lactose-free/",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية.",
+    "basis": "100 جم",
+    "kcal": 68,
+    "protein": 4,
+    "fat": 3.4,
+    "carbs": 5.3
+  },
+  "74": {
+    "term": "lactose free low fat yogurt plain",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://uk.fage/yoghurts/fage-total-lactose-free",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "75": {
+    "term": "plain goat milk yogurt",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://patient.info/nutrition/foods/yogurt-goats-whole-milk",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية.",
+    "basis": "100 جم",
+    "kcal": 63,
+    "protein": 3.5,
+    "fat": 3.8,
+    "carbs": 3.9
+  },
+  "76": {
+    "term": "plain buffalo milk yogurt",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://healthylifeatlas.com/dairy/buffalo-yoghurt/",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "78": {
+    "term": "camel milk pasteurized",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.fao.org/fao-who-codexalimentarius/sh-proxy/es/?lnk=1&url=https%253A%252F%252Fworkspace.fao.org%252Fsites%252Fcodex%252FCircular%252520Letters%252FCL%2525202025-50%252Fcl25_50c.pdf#page=12",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "80": {
+    "term": "lactose free milk whole",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.marksandspencer.com/food/LACTOSE%20FREE%20WHOLE%201L/p/fdp60446003",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "81": {
+    "term": "lactose free milk low fat",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://nada.com.sa/en/product/lacto-free-milk-low-fat/",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية.",
+    "basis": "100 مل",
+    "kcal": 48,
+    "protein": 3.1,
+    "fat": 2,
+    "carbs": 4.5
+  },
+  "82": {
+    "term": "lactose free milk fat free",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.arborea1956.com/en/product/uht-skimmed-lactose-free-milk/",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية.",
+    "basis": "100 جم",
+    "kcal": 34,
+    "protein": 3.3,
+    "fat": 0.1,
+    "carbs": 4.9
+  },
+  "83": {
+    "term": "plain whole milk kefir",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://lifewaykefir.com/products/whole-milk-plain-kefir/",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية.",
+    "basis": "240 مل",
+    "kcal": 150,
+    "protein": 10,
+    "fat": 8,
+    "carbs": 11
+  },
+  "84": {
+    "term": "nonfat plain kefir",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://lifewaykefir.com/products/plain-nonfat-kefir/",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية.",
+    "basis": "240 مل",
+    "kcal": 90,
+    "protein": 10,
+    "fat": 0,
+    "carbs": 9
+  },
+  "86": {
+    "term": "unsweetened oat milk",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.oatly.com/en-us/products/chilled-oatmilk/chilled-oatmilk-unsweetened-64-oz?_kx=VFKEpkeeiD-Q0hNuyU1SJfBoBEBPf4PnWop6-IKA2kc.PtmSYA",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية.",
+    "basis": "240 مل",
+    "kcal": 40,
+    "protein": 0,
+    "fat": 1.5,
+    "carbs": 6
+  },
+  "87": {
+    "term": "unsweetened hazelnut milk",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://elmhurst1925.com/collections/everyday/products/unsweetened-milked-hazelnuts",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "88": {
+    "term": "unsweetened cashew milk",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://elmhurst1925.com/products/unsweetened-milked-cashews",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "89": {
+    "term": "unsweetened pea milk",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://ripplefoods.com/products/ripple-shelf-stable-unsweetened-original-milk-1-pack",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "91": {
+    "term": "plain coconut milk yogurt",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.calori.com/foods/coconut-yoghurt-from-coconut-milk",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "92": {
+    "term": "akkawi cheese",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.tastelab.food/ingredients/akkawi-cheese",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "93": {
+    "term": "nabulsi cheese",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://bionord-lb.com/product/nabulsi-cheese/",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية.",
+    "basis": "100 جم",
+    "kcal": 291,
+    "protein": 23,
+    "fat": 22,
+    "carbs": 0.3
+  },
+  "94": {
+    "term": "majdoole cheese string",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.larsafoods.se/products/oriental-white-majdoulle/",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية.",
+    "basis": "100 جم",
+    "kcal": 328.1,
+    "protein": 22,
+    "fat": 25.5,
+    "carbs": 2.6
+  },
+  "95": {
+    "term": "reduced fat feta",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.anchorfoodprofessionals.com/nz/en/our-products/cheese/mainland-reduced-fat-feta.html",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "98": {
+    "term": "fat free cottage cheese",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.asda.com/groceries/product/cottage-cheese-quark/asda-fat-free-cottage-cheese-300-g/4545247",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "100": {
+    "term": "manchego cheese",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.quesomanchego.es/en/nutritional-properties-and-values/",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "105": {
+    "term": "mascarpone cheese",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://patient.info/nutrition/foods/cheese-mascarpone",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية.",
+    "basis": "100 جم",
+    "kcal": 435,
+    "protein": 4.6,
+    "fat": 45,
+    "carbs": 4.3
+  },
+  "106": {
+    "term": "light halloumi",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.ardendairy.com/products/light-halloumi-225g.html",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية.",
+    "basis": "100 جم",
+    "kcal": 238.4,
+    "protein": 26,
+    "fat": 11,
+    "carbs": 2.1
+  },
+  "108": {
+    "term": "unsalted ayran yogurt drink",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://www.yayla.de/en/products/ayran-500ml-en",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "109": {
+    "term": "goat labneh",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.taanayel-lesfermes.com/OurPortfolio/3/Laban-%26-Labneh-Line",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية."
+  },
+  "110": {
+    "term": "low fat cheddar",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://patient.info/nutrition/foods/cheese-cheddar-type-30-less-fat",
+    "action": "يلزم ملصق الصنف المحلي ونسبة الدسم والتحلية والتدعيم ومسببات الحساسية.",
+    "basis": "100 جم",
+    "kcal": 314,
+    "protein": 28,
+    "fat": 22,
+    "carbs": 0.8
+  },
+  "113": {
+    "term": "duck breast roasted meat only",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://patient.info/nutrition/foods/duck-roasted-meat-only",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ."
+  },
+  "116": {
+    "term": "beef liver grilled",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.tbca.net.br/base-dados-en/int_food_composition.php?cod_produto=BRC0035F",
+    "action": "ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ.",
+    "basis": "100 جم",
+    "kcal": 217,
+    "protein": 29.9,
+    "fat": 9.01,
+    "carbs": 4.2
+  },
+  "123": {
+    "term": "boiled quail eggs",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://proteindex.app/protein/quail-eggs",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ."
+  },
+  "124": {
+    "term": "boiled duck egg",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://i.fnri.dost.gov.ph/fct/library/report/4232#page=1",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ."
+  },
+  "125": {
+    "term": "egg white boiled",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.matvaretabellen.no/en/egg-white-boiled/",
+    "action": "ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ.",
+    "basis": "100 جم",
+    "kcal": 42,
+    "protein": 10.1,
+    "fat": 0,
+    "carbs": 0.4
+  },
+  "126": {
+    "term": "egg yolk boiled",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.matvaretabellen.no/en/egg-yolk-boiled/",
+    "action": "ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ.",
+    "basis": "100 جم",
+    "kcal": 318,
+    "protein": 15.8,
+    "fat": 28.2,
+    "carbs": 0.2
+  },
+  "127": {
+    "term": "grilled sea bream",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/EDE0874C7BFA18CE5D467B75C3FC83FA/S0007114516003780a.pdf/div-class-title-towards-a-deeper-understanding-of-fatty-acid-bioaccessibility-and-its-dependence-on-culinary-treatment-and-lipid-class-a-case-study-of-gilthead-seabream-span-class-italic-sparus-aurata-span-div.pdf#page=3",
+    "action": "ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ."
+  },
+  "129": {
+    "term": "grilled spangled emperor fish",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://www.fao.org/fileadmin/templates/food_composition/documents/pdf/FOODCOMPOSITONTABLESFORBAHRAIN.pdf#page=117",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ."
+  },
+  "130": {
+    "term": "grilled rabbitfish",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.fao.org/fileadmin/templates/food_composition/documents/pdf/FOODCOMPOSITONTABLESFORBAHRAIN.pdf#page=121",
+    "action": "ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ."
+  },
+  "131": {
+    "term": "grilled coral trout",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://squ.elsevierpure.com/en/publications/chemical-composition-and-mineral-contents-of-six-commercial-fish-/",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ."
+  },
+  "132": {
+    "term": "grilled silver pomfret",
+    "kind": "مقارنة وصفية",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12346270/pdf/#page=9",
+    "action": "ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ."
+  },
+  "133": {
+    "term": "grilled red porgy",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://www.seacoreseafood.com/user_files/upload/files/2018/Red%20Bream%20Whole%20Seacore%20web.pdf#page=1",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ."
+  },
+  "134": {
+    "term": "grilled bayad fish",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.fao.org/4/i2698b/i2698b00.pdf#page=92",
+    "action": "ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ."
+  },
+  "135": {
+    "term": "grilled sardines",
+    "kind": "مقارنة وصفية",
+    "url": "https://newearthnutrition.org/foods/sardines-fc0776",
+    "action": "ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ."
+  },
+  "141": {
+    "term": "grilled squid",
+    "kind": "مقارنة وصفية",
+    "url": "https://arcturatech.com/linnea/foods/en/zh-tieban-youyu/",
+    "action": "ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ.",
+    "basis": "100 جم",
+    "kcal": 156,
+    "protein": 13.3,
+    "fat": 8.2,
+    "carbs": 6.9
+  },
+  "145": {
+    "term": "canned mussels drained",
+    "kind": "مقارنة وصفية",
+    "url": "https://patient.info/nutrition/foods/mussels-canned-and-bottled-drained",
+    "action": "ثبّت النوع والجزء المأكول ووزنه بعد التسوية، دون العظم والقشر أو سائل الحفظ.",
+    "basis": "100 جم",
+    "kcal": 98,
+    "protein": 17,
+    "fat": 2.1,
+    "carbs": 3.1
+  },
+  "146": {
+    "term": "cherry tomatoes raw",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/tomato-cherry/",
+    "action": "حدّد الجزء المأكول وحالة التحضير والدهن المضاف.",
+    "basis": "100 جم",
+    "kcal": 22,
+    "protein": 1.1,
+    "fat": 0.5,
+    "carbs": 3.6
+  },
+  "148": {
+    "term": "persian cucumber raw",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.myfooddiary.com/foods/7777395/persian-cucumbers",
+    "action": "حدّد الجزء المأكول وحالة التحضير والدهن المضاف."
+  },
+  "154": {
+    "term": "onion red raw",
+    "kind": "مقارنة وصفية",
+    "url": "https://fooddata.the50.store/foods/790577-onions-red-raw",
+    "action": "حدّد الجزء المأكول وحالة التحضير والدهن المضاف.",
+    "basis": "100 جم",
+    "kcal": 44,
+    "protein": 0.94,
+    "fat": 0.1,
+    "carbs": 9.93
+  },
+  "157": {
+    "term": "roasted garlic",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://nutritionarchive.com/nutrition-facts/roasted-garlic",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. حدّد الجزء المأكول وحالة التحضير والدهن المضاف."
+  },
+  "160": {
+    "term": "orange bell pepper",
+    "kind": "مقارنة وصفية",
+    "url": "https://kcalhub.com/foods/peppers-bell-orange-raw",
+    "action": "حدّد الجزء المأكول وحالة التحضير والدهن المضاف."
+  },
+  "162": {
+    "term": "cooked oyster mushrooms",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://sprigatlas.com/mushrooms/oyster-mushroom/",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. حدّد الجزء المأكول وحالة التحضير والدهن المضاف."
+  },
+  "165": {
+    "term": "zucchini grilled",
+    "kind": "مقارنة وصفية",
+    "url": "https://tolafood.com/food/zucchini-grilled",
+    "action": "حدّد الجزء المأكول وحالة التحضير والدهن المضاف."
+  },
+  "166": {
+    "term": "eggplant grilled",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.tbca.net.br/base-dados/int_composicao_alimentos.php?n0REd3kv7e86D%2BViXWYUnQ%3D%3D=lLv4pb8OlEN20%2BFGOE23Rg%3D%3D",
+    "action": "حدّد الجزء المأكول وحالة التحضير والدهن المضاف."
+  },
+  "169": {
+    "term": "steamed broccoli",
+    "kind": "مقارنة وصفية",
+    "url": "https://nutritionfactlabel.net/nutrition-database/steamed-broccoli/",
+    "action": "حدّد الجزء المأكول وحالة التحضير والدهن المضاف."
+  },
+  "170": {
+    "term": "roasted cauliflower",
+    "kind": "مقارنة وصفية",
+    "url": "https://tolafood.com/food/cauliflower-roasted",
+    "action": "حدّد الجزء المأكول وحالة التحضير والدهن المضاف."
+  },
+  "171": {
+    "term": "steamed carrots",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.eatbetter.app/en/food/steamed-carrot",
+    "action": "حدّد الجزء المأكول وحالة التحضير والدهن المضاف."
+  },
+  "172": {
+    "term": "steamed asparagus",
+    "kind": "مقارنة وصفية",
+    "url": "https://nutrientex.app/food/asparagus-steamed/",
+    "action": "حدّد الجزء المأكول وحالة التحضير والدهن المضاف.",
+    "basis": "100 جم",
+    "kcal": 21,
+    "protein": 2.9,
+    "fat": 0.4,
+    "carbs": 1.6
+  },
+  "180": {
+    "term": "cooked celeriac",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg11.pdf#page=490",
+    "action": "حدّد الجزء المأكول وحالة التحضير والدهن المضاف."
+  },
+  "188": {
+    "term": "blood orange",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/blood-orange/",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة.",
+    "basis": "100 جم",
+    "kcal": 47,
+    "protein": 0.94,
+    "fat": 0.12,
+    "carbs": 11.8
+  },
+  "192": {
+    "term": "dragon fruit raw",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/dragon-fruit-red/",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة.",
+    "basis": "100 جم",
+    "kcal": 68,
+    "protein": 0.68,
+    "fat": 0.21,
+    "carbs": 16.2
+  },
+  "201": {
+    "term": "fresh jujube",
+    "kind": "مقارنة وصفية",
+    "url": "https://jfds.journals.ekb.eg/article_173914_5f8c4a33735d9be6366b80b75b3cd914.pdf#page=1",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة."
+  },
+  "202": {
+    "term": "zaghloul dates",
+    "kind": "مقارنة وصفية",
+    "url": "https://journals.ekb.eg/article_59404_63587962f8c7a73bd73fb79876e87fec.pdf#page=4",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة."
+  },
+  "203": {
+    "term": "barhi dates fresh",
+    "kind": "مقارنة وصفية",
+    "url": "https://www.dateshub.org/wp-content/uploads/2023/12/General-Date-fruit-Phoenix-dactylifera-L.-An-underutilized-food-seeking-industrial-valorization.pdf#page=4",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة."
+  },
+  "204": {
+    "term": "khalas dates",
+    "kind": "مقارنة وصفية",
+    "url": "https://mdpi-res.com/bookfiles/book/5651/ByProducts_Characterisation_and_Use_as_Food.pdf?v=1742263519#page=37",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة."
+  },
+  "205": {
+    "term": "ajwa dates",
+    "kind": "مقارنة وصفية",
+    "url": "https://e-space.mmu.ac.uk/621940/1/Reham%20correction%20Final.pdf#page=63",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة."
+  },
+  "206": {
+    "term": "sukkari dates",
+    "kind": "مقارنة وصفية",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6400747/",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة."
+  },
+  "207": {
+    "term": "safawi dates",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://bararigroup.com/products/safawi",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة."
+  },
+  "208": {
+    "term": "sagai dates",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.almarai.com/en/brands/almira/dates/dates/sagai-dates",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة."
+  },
+  "213": {
+    "term": "white peach raw",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/white-peach/",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة.",
+    "basis": "100 جم",
+    "kcal": 33,
+    "protein": 1,
+    "fat": 0.1,
+    "carbs": 7.6
+  },
+  "214": {
+    "term": "red plums raw",
+    "kind": "مرجع سياقي فقط",
+    "url": "https://rawpawiq.com/ingredient/plums-raw-169949",
+    "action": "لا تنقل القيم من الرابط، توجد فروق في الوصف أو التحضير. تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة."
+  },
+  "215": {
+    "term": "black plum raw",
+    "kind": "مقارنة وصفية",
+    "url": "https://kcalhub.com/foods/plum-black-with-skin-raw",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة."
+  },
+  "217": {
+    "term": "dried pineapple no added sugar",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://www.hannaford.com/groceries/product/mariani-no-sugar-added-dried-fruit-pineapple-5-oz-bag/338413",
+    "action": "تحقق من الصنف ودرجة النضج والتجفيف والسكريات المضافة."
+  },
+  "220": {
+    "term": "unsweetened guava juice",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/guava-juice/",
+    "action": "تحقق من نسبة العصير والماء والسكر ووزن حجم الكوب."
+  },
+  "221": {
+    "term": "unsweetened mango juice",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/mango-juice/",
+    "action": "تحقق من نسبة العصير والماء والسكر ووزن حجم الكوب."
+  },
+  "224": {
+    "term": "fresh watermelon juice",
+    "kind": "مقارنة وصفية",
+    "url": "https://thrivenutrition.app/foods/watermelon-juice/",
+    "action": "تحقق من نسبة العصير والماء والسكر ووزن حجم الكوب.",
+    "basis": "100 جم",
+    "kcal": 30,
+    "protein": 0.61,
+    "fat": 0.15,
+    "carbs": 7.55
+  },
+  "238": {
+    "term": "black sesame seeds",
+    "kind": "مقارنة وصفية",
+    "url": "https://thelabatlas.org/atlas/foods/black-sesame-seeds",
+    "action": "راجع الملصق والإضافات والملح ووزن الملعقة أو الجزء المأكول."
+  },
+  "241": {
+    "term": "hazelnut butter no added sugar",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://ie.bulk.com/products/hazelnut-butter",
+    "action": "راجع الملصق والإضافات والملح ووزن الملعقة أو الجزء المأكول."
+  },
+  "242": {
+    "term": "pistachio butter no added sugar",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://belmorso.com/product/belmorso-sicilian-100-pistachio-butter/",
+    "action": "راجع الملصق والإضافات والملح ووزن الملعقة أو الجزء المأكول."
+  },
+  "245": {
+    "term": "kalamata olives",
+    "kind": "مثال منتج أو فئة",
+    "url": "https://alhatab.com.sa/en/our-products/grocery/olives-pickles/black-olives/kalamata-olives",
+    "action": "راجع الملصق والإضافات والملح ووزن الملعقة أو الجزء المأكول."
+  }
+}

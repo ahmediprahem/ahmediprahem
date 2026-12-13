@@ -33,12 +33,12 @@ function v4Mode(){
 hero=function(){
  let p=day()
  return v4Hero()+'<section class="card" style="margin:12px 0;padding:14px;background:linear-gradient(120deg,#e2f7ef,#fff)"><div class=spread><b>'+ (p.openPlan?'توزيع حر • المحفظة لليوم كله':'توزيع محدّد')+'</b><div class=buttons>'+
- (p.openPlan?btn('عدد الوجبات','v4Count()','',p.fixed)+btn('جدول التوزيع',v4Demo?'jump(2)':'v4Table()','primary'):'')+btn(p.openPlan?'التوزيع المحدّد':'توزيع حر','v4Mode()','',p.fixed)+btn('محفظة اليوم',v4Demo?'jump(2)':'goals()','',p.fixed)+btn('تفريغ غير المثبّت','clearPlan()','',p.fixed)+btn('مساعد الأسبوع','ziTools()','primary')+btn('عرض اليوم للعميل','v4Client()')+'</div></div>'+
- (p.openPlan?'<small>اختر الوجبة وأضف أصنافها مباشرة. كل اختيار يخصم من المتبقي لليوم. يستلم العميل الكميات المعتمدة فقط.</small>':'')+'</section>'
+ (p.openPlan?btn('عدد الوجبات','v4Count()','',p.fixed)+btn('جدول التوزيع',v4Demo?'jump(2)':'v4Table()','primary'):'')+btn(p.openPlan?'التوزيع المحدّد':'توزيع حر','v4Mode()','',p.fixed)+btn('محفظة اليوم',v4Demo?'jump(2)':'goals()','',p.fixed)+btn('تفريغ غير المثبّت','clearPlan()','',p.fixed)+btn('عرض اليوم للعميل','v4Client()')+'</div></div>'+
+ (p.openPlan?'<small>اختر الوجبة وأضف أصنافها مباشرة. كل اختيار يخصم من المتبقي لليوم. يستلم العميل الكميات المعتمدة فقط.</small>':'')+'</section>'+zhBar()
 }
 mealCard=function(j){
  let a=day().meals[j],off=kept(day(),j),dish=a.dish&&(!a.link||a.link===v4Sig(a))?esc(a.dish):''
- return v4Card(j).replace('</section>','<div style="padding:10px 14px;border-top:1px solid #edf2f1">'+(dish&&/^data:image\/(webp|jpeg|png);base64,/.test(a.image||'')?'<img style="width:74px;border-radius:12px" alt="صورة مقترحة" src="'+esc(a.image)+'">':'')+(dish?'<b>'+dish+'</b>':'')+'<div class=buttons>'+btn('أكمل وبدّل','ziMeal('+j+')','primary')+btn('تعديل الاسم','v4Rename('+j+')','',off)+btn('بنك الوجبات','v4Pick('+j+')','',off)+btn('✦ مساعد زنها','v4Ask('+j+')','',off)+'</div>'+(day().openPlan?v4Left():'')+'</div></section>')
+ return v4Card(j).replace('<div class=mealbottom>',zhState(j)+'<div class=zhcta>'+btn(ico('wand')+' أكمل وجبتي','zhComplete('+j+')','primary',ziProtected(day(),j))+btn(ico('dish')+' أطباق تناسب المتبقي','zhMeals('+j+')','',ziProtected(day(),j))+'</div><div class=mealbottom>').replace('</section>','<div style="padding:10px 14px;border-top:1px solid #edf2f1">'+(dish&&/^data:image\/(webp|jpeg|png);base64,/.test(a.image||'')?'<img style="width:74px;border-radius:12px" alt="صورة مقترحة" src="'+esc(a.image)+'">':'')+(dish?'<b>'+dish+'</b>':'')+'<div class=buttons>'+btn('أكمل وبدّل','ziMeal('+j+')')+btn('تعديل الاسم','v4Rename('+j+')','',off)+btn('بنك الوجبات','v4Pick('+j+')','',off)+btn('✦ مساعد زنها','v4Ask('+j+')','',off)+'</div>'+(day().openPlan?v4Left():'')+'</div></section>')
 }
 // 2.93: في التوزيع الحر المرجع الوحيد محفظة اليوم: لا هدف لكل وجبة، والمتبقي من إجمالي اليوم
 function v4Left(){let p=day(),t=nutrition(p.goal),u=nutrition(used(p)),r=t.map((v,i)=>v-u[i])
@@ -122,8 +122,125 @@ window.addEventListener('message',e=>{
  if(!v4Fits(x))return modal('الوصفة تتجاوز المتبقي','<p>جرّب طبقًا آخر أو راجع المتبقي قبل طلب صورة.</p>'+x.items.map(t=>esc(F[t.id].n)+' • '+esc(amount(t.id,t.e))).join('<br>'),btn('اقتراح آخر','v4Ask(m)'))
  v4List=[x];v4Preview(0)
 })
-if(boot.free&&!day().fixed)transaction(()=>{day().openPlan=true})
-else draw()
+// 2.94. Suggestion settings are scoped to this editor session.
+const zhPairs=new Map()
+for(const b of boot.bank||[])if(!b.review)for(const x of b.items){
+ if(!zhPairs.has(x.id))zhPairs.set(x.id,new Set())
+ b.items.forEach(y=>{if(y.id!==x.id)zhPairs.get(x.id).add(y.id)})
+}
+let zhPrefs={region:'both',budget:0,speed:false}
+const zhRegional={
+ eg:/بلدي|فينو|فول مدمس|قريش|دمياطي|رومي مصري|بلطي|طعمية|ملوخية|كشري|فريك/,
+ sa:/كبسة|بسمتي|حاشي|تميس|جريش|كنعد|صامولي|هامور|تمر|بُر/,
+ lev:/شراك|لبنة|حمص|برغل|فتوش|فلافل|تبولة|عكاوي|سماق|طحينة|حلوم|زعتر/
+}
+function zhTaste(id){
+ const f=F[id],r=zhPrefs.region
+ let score=r==='both'?0:zhRegional[r]?.test(f.n)?7:r!=='lev'&&f.region===r?4:0
+ if(zhPrefs.budget&&f.cost>0)score+=4*(2-f.cost)
+ if(zhPrefs.speed&&f.prep!=null)score+=2*(1-f.prep)
+ return score
+}
+function zhSettings(){
+ modal('ذوق العميل والميزانية','<p>ترتيب الاقتراحات في الجلسة الحالية. الأصناف المستبعدة تظل خارج الاختيارات.</p><label>المطبخ المفضّل<select id=zhRegion>'+Object.entries({both:'متنوّع',eg:'مصري',sa:'خليجي',lev:'شامي'}).map(([key,t])=>'<option value="'+key+'" '+(zhPrefs.region===key?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label><input type=checkbox id=zhBudget '+(zhPrefs.budget?'checked':'')+'> قدّم الأصناف الاقتصادية</label><label><input type=checkbox id=zhSpeed '+(zhPrefs.speed?'checked':'')+'> قدّم الأصناف الأسرع تحضيرًا</label><small>التكلفة والوقت تقديرات نسبية من البنك. المطبخ يعتمد على وسوم البنك وأسماء الأطعمة.</small>',goBtn('zhSavePrefs()','تحديث الاقتراحات'))
+}
+function zhSavePrefs(){
+ zhPrefs={region:$('zhRegion').value,budget:Number($('zhBudget').checked),speed:$('zhSpeed').checked}
+ closeD();draw();msg('تم ترتيب الاقتراحات. لم تتغير الخطة.')
+}
+function zhBar(){
+ return '<nav class=zhbar aria-label="أدوات التخطيط"><b>'+ico('wand')+' مساعد الأسبوع</b>'+
+ btn(ico('wallet')+' وازن يومي',"ziPreview('وازن يومي',ziBalance)",'',day().fixed)+
+ btn(ico('swap')+' نوّع الأسبوع',"ziPreview('تنويع الأسبوع',ziVariety,true)")+
+ btn(ico('write')+' بسّط المقادير',"ziPreview('تبسيط المقادير',ziSimplify)",'',day().fixed)+
+ btn(ico('star')+' '+({eg:'مصري',sa:'خليجي',lev:'شامي',both:'الذوق والميزانية'}[zhPrefs.region])+(zhPrefs.budget?' · اقتصادي':''),'zhSettings()','zhprefs')+'</nav>'
+}
+function zhState(j){
+ const a=day().meals[j],n=ziNotes(a.items)
+ const off=a.items.filter(x=>F[x.id].m&&!F[x.id].m[types[j]]).map(x=>F[x.id].n)
+ if(off.length)n.push('توقيت غير معتاد لـ '+off.join('، '))
+ const spike=a.items.filter(x=>F[x.id].mx&&F[x.id].upe*x.e>F[x.id].mx+.0001)
+ if(spike.length)n.push('راجع مقدار '+spike.map(x=>F[x.id].n).join('، ')+' مقارنة بحجم الوحدة المسجّل.')
+ if(a.items.length&&!a.items.some(x=>group(x.id)!==11&&group(x.id)!==12))n.push('الموجود إضافات فقط. راجع مكوّنات الوجبة.')
+ return '<div class="zhstate '+(n.length?'zhwarn':'')+'" aria-live=polite><b>'+(n.length?'راجع التجانس':a.items.length?'✓ التجانس':'وجبة فارغة')+'</b> '+(n.length?n.map(esc).join(' • '):a.items.length?'لا ملاحظات من الفحص المبدئي':'اختر طبقًا من المتبقي أو ابدأ بصنف.')+'</div>'
+}
+function zhComplete(j){
+ if(ziProtected(day(),j))return msg('الطبق مُسمّى أو مثبّت. استخدم التعديل اليدوي.')
+ ziPreview('أكمل '+M[j],p=>ziComplete(p,j))
+}
+function zhPicks(j){
+ const a=day().meals[j]
+ if(ziProtected(day(),j))return []
+ return (boot.bank||[]).filter(b=>!b.review&&b.types[types[j]]&&b.items.length>=2&&b.items.every(x=>v4Allowed(x.id)))
+ .map(b=>{
+  const items=b.items.filter(x=>!a.items.some(y=>x.id===y.id))
+  const shared=b.items.length-items.length
+  const score=shared*6+b.items.reduce((s,x)=>s+zhTaste(x.id)+(state.fav.includes(x.id)?6:0),0)/b.items.length
+  return {name:b.name,items,score,shared}
+ }).filter(b=>b.items.length&&(!a.items.length||b.shared)&&v4Fits(b)&&
+  b.items.every(x=>b.items.filter(t=>x.id===t.id).reduce((s,t)=>s+t.e,0)<=ziCapacity(x.id,a.items)+1e-6)&&
+  ziNotes(a.items.concat(b.items)).length<=ziNotes(a.items).length)
+ .sort((a,b)=>b.score-a.score).slice(0,6)
+}
+function zhMeals(j){
+ const options=zhPicks(j)
+ const rows=options.map((b,i)=>'<div class="lineitem"><b>'+esc(b.name)+'</b><p>'+b.items.map(x=>esc(F[x.id].n)+' · '+esc(amount(x.id,x.e))).join('، ')+'</p>'+btn('معاينة الإضافة · '+fmt(nutrition(counts(b.items))[0])+' سعرة','zhUse('+i+')','primary')+'</div>').join('')
+ modal('أطباق تناسب المتبقي • '+M[j],v4Left()+(day().meals[j].items.length?'<p>نحتفظ بالموجود ونقترح المكوّنات الناقصة فقط، من غير تعديل كمياته.</p>':'')+(rows||'<p>لا يوجد طبق كامل مناسب للرصيد والقيود. جرّب إضافة صنف منفرد.</p>'),btn('إضافة صنف','addTo('+j+')'))
+ const key=JSON.stringify(day()),di=d
+ window.zhUse=i=>{
+  const b=options[i]
+  if(!b||di!==d||JSON.stringify(day())!==key||!v4Fits(b))return msg('أعد فتح الاقتراحات بعد تعديل اليوم.')
+  ziPreview(esc(b.name),p=>{
+   const a=p.meals[j],empty=!a.items.length
+   b.items.forEach(x=>add(p,j,x.id,x.e))
+   if(empty){a.dish=b.name;a.link=v4Sig(a);a.named=true}
+  })
+ }
+}
+const zhBaseRow=rowFood
+rowFood=function(j,x,i){
+ const normal=zhBaseRow(j,x,i)
+ if(kept(day(),j,x)||ziProtected(day(),j))return normal
+ const a=day().meals[j],rest=a.items.filter(y=>y!==x)
+ const quick=ziChoices(day(),j,group(x.id),types[j],new Map(),x.id).filter(id=>!rest.some(y=>y.id===id)&&ziCapacity(id,rest)>=x.e&&ziNotes(rest.concat(line(id,x.e))).length<=ziNotes(a.items).length).slice(0,2)
+ const shortcuts=quick.map(id=>btn(esc(F[id].n),'ziSwap('+j+','+i+','+id+')','',false,'بدّل '+F[x.id].n+' بـ '+F[id].n)).join('')
+ return normal+'<div class=zhquick>'+(shortcuts?'<small>بديل سريع</small>'+shortcuts:'')+btn(ico('move')+' نقل','move('+j+','+i+')','zhhandle',false,'انقل '+F[x.id].n+' بالسحب أو الضغط').replace('<button ','<button data-zh-from="'+j+','+i+'" ')+'</div>'
+}
+function zhTouch(){
+ let gesture=null
+ const clear=()=>{if(!gesture)return;gesture.target?.classList.remove('zhdrop');gesture.el.classList.remove('zhmoving');gesture=null}
+ document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest?.('[data-zh-from]')
+  if(!el||!e.isPrimary||e.button!==0)return
+  clear();gesture={el,id:e.pointerId,x:e.clientX,y:e.clientY,from:el.dataset.zhFrom.split(',').map(Number),day:d,base:JSON.stringify(day())}
+  el.setPointerCapture?.(e.pointerId)
+ })
+ document.addEventListener('pointermove',e=>{
+  const g=gesture
+  if(!g||g.id!==e.pointerId||(!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<9))return
+  g.moved=true;g.el.classList.add('zhmoving')
+  if(e.clientY<94||e.clientY>innerHeight-72)window.scrollBy(0,e.clientY<94?-18:18)
+  const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.meal[id^=meal],[data-zh-to]')
+  g.target?.classList.remove('zhdrop');g.target=null
+  const k=hit?Number(hit.dataset.zhTo??hit.id.slice(4)):-1
+  if(k>=0&&k!==g.from[0]&&day().meals[k]&&!kept(day(),k)){g.target=hit;g.to=k;hit.classList.add('zhdrop')}
+ })
+ document.addEventListener('pointerup',e=>{
+  const g=gesture
+  if(!g||g.id!==e.pointerId)return
+  clear()
+  if(!g.moved)return
+  const prevent=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
+  g.el.addEventListener('click',prevent,{once:true,capture:true})
+  setTimeout(()=>g.el.removeEventListener('click',prevent,true),400)
+  if(g.target&&d===g.day&&JSON.stringify(day())===g.base)move(...g.from,g.to)
+  else msg('اسحب لموعد متاح أو اضغط «نقل» لاختيار الوجبة.')
+ })
+ document.addEventListener('pointercancel',clear)
+}
+zhTouch()
+
+
 function v4Table(){
  let p=day(),r=diff(p),a=p.meals.map(x=>counts(x.items))
  modal('جدول التوزيع الحر','<p>عدّل إجمالي المجموعة أو اضغط على تقاطعها مع الوجبة لإضافة صنف.</p><div style="overflow:auto"><table style="width:100%;white-space:nowrap"><thead><tr><th>المجموعة</th><th>المحفظة</th>'+M.map(n=>'<th>'+n+'</th>').join('')+'<th>الباقي</th></tr></thead><tbody>'+G.map((g,i)=>'<tr><th style="text-align:right">'+g+'</th><td>'+btn(fmt(p.goal[i]),'goals()','',p.fixed)+'</td>'+a.map((v,j)=>'<td>'+btn((fmt(v[i])||'')+' +','v4Cell('+j+','+i+')','',kept(p,j)||p.locks.includes(i),g+' • '+M[j])+'</td>').join('')+'<td dir=ltr style="text-align:center;color:'+(r[i]<0?'#ae3939':'#006456')+'">'+fmt(r[i])+'</td></tr>').join('')+'</tbody></table></div>',btn('رجوع للاستوديو','closeD()','primary'))
@@ -166,13 +283,15 @@ function ziNotes(items){
  if(families.filter(re=>names.some(n=>re.test(n))).length>1)notes.push('أكثر من نوع بروتين رئيسي. راجع توافقهم في الطبق.')
  if(names.some(n=>/مربى|شوكولات|بوظة|عسل أسود/.test(n))&&names.some(n=>/سمك|تونة|سردين/.test(n)))notes.push('حلو مع سمك. ممكن تفصل الحلو في سناك.')
  if(new Set(items.map(x=>x.id)).size<items.length)notes.push('صنف مكرر في نفس الوجبة.')
+ if(names.some(n=>/جبنة|لبنة|حلوم/.test(n))&&[...new Set(names.filter(n=>/جبنة|لبنة|حلوم/.test(n)))].length>=3)notes.push('٣ أنواع جبن أو لبنة. راجع إذا كان التنويع مقصودًا.')
+ if(new Set(items.filter(x=>group(x.id)===0).map(x=>x.id)).size>=3)notes.push('٣ مصادر نشويات. ممكن تبسّط الطبق.')
  if(items.length>6)notes.push('الوجبة فيها مكوّنات كتير. راجع إمكانية تبسيطها.')
  return notes
 }
 function ziRank(items,id,type,seen){
  const f=F[id],names=items.map(x=>x.id)
- const pair=(boot.bank||[]).some(b=>!b.review&&b.items.some(t=>t.id===id)&&b.items.some(t=>names.includes(t.id)))
- return (pair?12:0)+(state.fav.includes(id)?6:0)+(hot.includes(id)?2:0)+(f.m?.[type]?4:0)
+ const pair=names.some(n=>zhPairs.get(id)?.has(n))
+ return zhTaste(id)+(pair?12:0)+(state.fav.includes(id)?6:0)+(hot.includes(id)?2:0)+(f.m?.[type]?4:0)
    -8*(seen.get(id)||0)-12*ziNotes(items.concat(line(id,1))).length
 }
 function ziChoices(p,j,g,type,seen=new Map(),skip=-1){
@@ -196,7 +315,7 @@ function ziComplete(p,j,k=d){
   if(need.some((v,g)=>v&&(p.locks.includes(g)||v>r[g]+1e-6)))continue
   if(extra.some(x=>extra.filter(y=>x.id===y.id).reduce((v,y)=>v+y.e,0)>ziCapacity(x.id,a.items)+1e-6))continue
   if(ziNotes(a.items.concat(extra)).length>before)continue
-  options.push({extra,score:shared*10+extra.length+extra.filter(x=>state.fav.includes(x.id)).length*3})
+  options.push({extra,score:extra.reduce((v,x)=>v+zhTaste(x.id),0)/extra.length+shared*10+extra.length+extra.filter(x=>state.fav.includes(x.id)).length*3})
  }
  const best=options.sort((a,b)=>b.score-a.score)[0]
  if(best){best.extra.forEach(x=>add(p,j,x.id,x.e));return}
@@ -254,18 +373,21 @@ function ziSimplify(p){
  })
 }
 function ziVariety(days){
- const seen=new Map()
+ const seen=new Map(),methods=new Map()
  days.forEach((p,k)=>{
   const tt=ziTypes(p,k)
   p.meals.forEach((a,j)=>{
    for(const x of a.items){
     if(seen.has(x.id)&&!ziProtected(p,j)&&!kept(p,j,x)){
      const rest=a.items.filter(y=>y!==x)
-     const id=ziChoices(p,j,group(x.id),tt[j],seen,x.id).find(id=>
+     const method=id=>[tt[j],group(id),F[id].role||'',F[id].cooked||''].join('/')
+     const id=ziChoices(p,j,group(x.id),tt[j],seen,x.id).sort((a,b)=>(methods.get(method(a))||0)-(methods.get(method(b))||0)).find(id=>
        !rest.some(y=>y.id===id)&&(seen.get(id)||0)<seen.get(x.id)&&ziCapacity(id,rest)+1e-6>=x.e&&
        ziNotes(rest.concat(line(id,x.e))).length<=ziNotes(a.items).length)
      if(id!=null){x.id=id;delete x.source}
     }
+    const mk=[tt[j],group(x.id),F[x.id].role||'',F[x.id].cooked||''].join('/')
+    methods.set(mk,(methods.get(mk)||0)+1)
     seen.set(x.id,(seen.get(x.id)||0)+1)
    }
   })
@@ -315,15 +437,18 @@ function ziTools(){
  btn('وازن يومي','ziPreview(\'وازن يومي\',ziBalance)','',day().fixed)+btn('بسّط المقادير','ziPreview(\'تبسيط المقادير\',ziSimplify)','',day().fixed)+
  btn('نوّع الأسبوع','ziPreview(\'تنويع الأسبوع\',ziVariety,true)')+'</div><p>التنويع يستبدل الأصناف المتكررة داخل نفس المجموعة. التبسيط يغيّر الكمية الفعلية المقرّبة بعد موافقتك.</p>')
 }
-draw()
+if(boot.free&&!day().fixed)transaction(()=>{day().openPlan=true})
+else draw()
 
 // Keep the remote request optional. Only suggest titles of recipes that already fit.
 function ziRecipeHints(){
  return (boot.bank||[]).filter(b=>!b.review&&b.types[types[m]]&&b.items.every(x=>v4Allowed(x.id))&&v4Fits(b))
-  .sort((a,b)=>b.items.filter(x=>state.fav.includes(x.id)).length-a.items.filter(x=>state.fav.includes(x.id)).length)
+  .sort((a,b)=>zhDishRank(b)-zhDishRank(a))
   .slice(0,4)
 }
 function ziHint(i){
  const b=ziRecipeHints()[i]
  if(b)$('v4ask').value=b.name
 }
+
+function zhDishRank(b){return b.items.reduce((s,x)=>s+zhTaste(x.id)+(state.fav.includes(x.id)?6:0),0)/b.items.length}

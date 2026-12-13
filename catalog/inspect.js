@@ -61,5 +61,6 @@ assert(meals.filter(b=>b.status==='معزولة').every(b=>repairs[b.id]))
 assert.equal(recipes.length,500)
 assert([...recipes,...candidates].every(x=>!x.enabled))
 const report={foods,meals,candidates,recipes}
+require('./resolve294')(report,drafts)
 if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(report))
 console.log({references:sources.length,candidateRefs:candidates.filter(f=>f.ref).length,reviewRecipes:recipes.filter(r=>r.issues.length).length,near:near.size,aliases:new Set(foods.flatMap(f=>f.aliases)).size})
