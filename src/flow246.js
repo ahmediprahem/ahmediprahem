@@ -92,7 +92,8 @@ genEqv = (function (f) { return function (c, g, T) {
   if ((g.es || 1) < 3) g.es = 3; if (g.es === 6) g.es = 5;
   try {
     if (g.es === 5) return f246Menu(c, f.apply(this, arguments));
-    var keep = g.es; g.es = 3; var h3 = f.call(this, c, g, T); g.es = 4; var h4 = f.call(this, c, g, T); g.es = keep; return f246Counts(h3, h4);
+    var keep = g.es; g.es = 3; var h3 = f.call(this, c, g, T); g.es = 4; var h4 = f.call(this, c, g, T); g.es = keep; var t = f246Dom(f246Counts(h3, h4)), q = t.querySelector('.geneqv');      // 2.92: البطاقة داخل .geneqv (genPlanStep يحذف ما خارجها)
+    if (q) q.insertAdjacentHTML('afterbegin', '<div class="ucard f292free"><button data-a="exStudioOpen" data-v="new">توزيع حر من الصفر</button> اضبط محفظة اليوم واختر الأصناف داخل الوجبات مباشرةً.</div>'); return t.innerHTML;
   } catch (e) { return f.apply(this, arguments); }
 }; })(genEqv);
 // «＋ وجبة جاهزة» واحد لكل وجبة في جدول التوزيع: البنك أو الذكاء الاصطناعي

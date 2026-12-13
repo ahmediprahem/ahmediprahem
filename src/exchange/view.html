@@ -19,6 +19,27 @@ header{background:white;border-bottom:1px solid var(--line)}.nav{justify-content
 @media(max-width:385px){.hero{grid-template-columns:1fr 1fr;gap:8px;padding:10px}.dial{width:47px;height:47px}.hero .stat .num{font-size:16px}.days button{font-size:11px}.nav .brand em{display:none}.mealtabs button{font-size:13px}.statbox .spread{gap:1px}}
 @media print{body{background:white}header,#main,footer,#toast,.dlghead,.dlgfoot,dialog button{display:none!important}dialog[open]{display:block;position:static;max-height:none;max-width:none;width:100%;overflow:visible;box-shadow:none}dialog::backdrop{background:white}.read{break-inside:avoid}}
 .mealtabs{display:flex;overflow:auto}.mealtabs button{min-width:77px;flex:1}.nav{gap:6px}.nav .buttons{flex-wrap:wrap}.tile{flex-shrink:0}#warning{margin:6px auto;background:#fff2d6;color:#763e00;padding:10px;border-radius:12px}.days{overflow:auto}.days button{flex-shrink:0}.meal h3{flex-wrap:wrap}.wallet .grow{overflow-wrap:anywhere}.nav{position:relative}@media(max-width:760px){.nav .brand{display:none}.nav .buttons{justify-content:center;width:100%}.nav button{padding:7px 5px}}
+.zhbar{display:flex;align-items:center;gap:8px;padding:9px 12px;position:sticky;top:5px;z-index:6;border-radius:18px;background:linear-gradient(110deg,#0e193d,#12494a);color:white;box-shadow:0 5px 16px #142c4926}
+.zhbar b{display:flex;gap:6px;align-items:center;color:#9cf5d4;margin-inline-end:auto}
+.zhbar button{background:#ffffff12;color:#fff;border-color:#ffffff32;gap:7px;font-size:14px}
+.zhbar button:hover,.zhbar button:focus-visible{background:#287268}
+.zhbar button.zhprefs{background:#aeefda;color:#0b3e3d}
+.zhbar svg{width:18px;height:18px;flex-shrink:0}
+.zhstate{background:#eaf7f2;color:#135e53;padding:8px 12px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.zhstate b{margin-inline-end:7px}
+.zhwarn{background:#fff2dc;color:#804c09}
+.zhquick{display:flex;align-items:center;gap:5px;padding:1px 12px 9px;flex-wrap:wrap;border-bottom:1px solid #e6edf1}
+.food:has(+.zhquick){border:0;padding-bottom:6px}
+.zhquick small{color:#516476}
+.zhquick button{color:#0a6d5e;background:#edf9f6;padding:4px 9px;border:1px solid #d4eee7;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:normal;font-size:12px;line-height:1.45}
+.zhquick .zhhandle{margin-inline-start:auto;touch-action:none;cursor:grab;background:white;user-select:none}
+.zhhandle.zhmoving{background:#154746;color:white}
+.zhdrop{outline:3px dashed #0a946d;outline-offset:-4px;background:#e1fff0}
+.meal[id]{scroll-margin-top:140px}
+.zhcta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:11px 12px 0}
+.zhcta button{flex:1}
+@media(min-width:761px){.board .side{top:80px}}
+@media(max-width:760px){.zhbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 4px;gap:3px;border-radius:14px;top:0}.zhbar b{display:none}.zhbar button{font-size:12px;white-space:normal;flex-direction:column;gap:2px;line-height:1.25;padding:5px 1px;height:54px}.mealtabs{top:67px}.zhquick button{min-height:37px;max-width:42%}.zhquick .zhhandle{min-height:42px}.zhquick small{display:none}.zhquick{padding-inline:8px}.zhcta button{padding:10px 5px;font-size:13px;white-space:normal}.zhstate{font-size:12px}.meal .buttons{flex-wrap:wrap}}
 </style></head><body><header><div class="wrap nav"><div class=brand><img src="data:image/png;base64,__ICON__" alt="">زنها <em>PRO</em><span class=divider></span><small>خطط التغذية　 /　 نظام الحصص</small></div><div class=buttons><span class=chip>مسودة</span><button onclick="help()">دليل سريع</button><button class=primary onclick="preview()">معاينة اليوم</button><button class=primary id=applyStudio onclick="submitDraft()">حفظ في الخطة</button><button onclick="requestClose()">إغلاق</button></div></div></header>
 <div id=warning hidden class=wrap role=alert></div><main class=wrap id=main></main><footer>تعديل أسبوع الخطة الحالية فقط. لا تتغيّر قوالب التوليد الأصلية. إعادة التوليد تستبدل تعديلات الأيام.</footer>
 <dialog id=pop></dialog><div id=toast hidden role=status></div><script>

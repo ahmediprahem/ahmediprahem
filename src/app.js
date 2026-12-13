@@ -64,7 +64,7 @@ return'<datalist id="dl_f">'+foods+'</datalist><datalist id="dl_m">'+meals+'</da
 var GR=[['نشويات',null,[0]],['بقوليات',null,[1]],['لحوم',['شديدة الانخفاض بالدهون','قليلة الدهون','متوسطة الدهون','عالية الدهون'],[2,3,4,5]],['ألبان',['خالي الدسم','قليل الدسم','كامل الدسم'],[6,7,8]],['خضروات غير نشوية',null,[9]],['فواكه',null,[10]],['دهون',null,[11]],['أخرى',null,[12]]];
 var COLN=['نشويات','بقوليات','لحم ج.قليلة','لحم قليلة','لحم متوسطة','لحم عالية','ألبان','خضار','فاكهة','أخرى','دهون'];
 function dayName(p,i){return(p.names&&p.names.day&&p.names.day[i])||D.days[i]}
-function mealNm(p,s){return(p.names&&p.names.meal&&p.names.meal[s.si!=null?s.si:s.i])||s.name}
+function mealNm(p,s){return s.exchangeName||(p.names&&p.names.meal&&p.names.meal[s.si!=null?s.si:s.i])||s.name}
 function num(x){x=+x||0;return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):x.toFixed(1)}
 var BR=function(){try{return JSON.parse(localStorage.getItem('dpw_brand')||'{}')}catch(e){return{}}};
 function kcalLine(t,n){var a=Math.round(n[0]*4+n[1]*4+n[2]*9),dv=a-Math.round(t);return'الهدف '+Math.round(t)+' • المحقق '+a+' سعرة ('+(dv>0?'+':'')+dv+')'}

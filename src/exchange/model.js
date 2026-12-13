@@ -17,14 +17,14 @@ var ZenExchange = (function () {
     var foods = D.foods.map(function (f, i) {
       if (!allowed(f, cx)) return null;
       map[f.n] = i;
-      return { n:f.n, g:f.g, gpe:f.gpe, upe:f.upe, us:f.us, up:f.up, m:f.m, mx:f.mx, cooked:f.cooked };
+      return { n:f.n, g:f.g, gpe:f.gpe, upe:f.upe, us:f.us, up:f.up, m:f.m, mx:f.mx, cooked:f.cooked, region:f.cz, cost:f.cost, prep:f.prep, role:f.r };
     });
     var days = plan.days.map(function (day) {
       var meta = day.exchangeStudio || {}, goal = meta.goal || day.counts || day.req;
       requireValue(goal && goal.length === 13 && day.slots.length, 'راجع توزيع حصص اليوم قبل فتح الاستوديو');
-      return { goal:goal.slice(), locks:meta.locks || [], fixed:!!meta.fixed,
+      return { layout:day.slots.map(s=>s.si),openPlan:!!meta.free,goal:goal.slice(), locks:meta.locks || [], fixed:!!meta.fixed,
         meals:day.slots.map(function (slot) {
-          return { fixed:!!slot.exchangeFixed, items:slot.lines.map(function (l, pos) {
+          return { image:slot.exchangePhoto||"",title:slot.exchangeName||"",dish:slot.mealLabel||slot.meal||"",fixed:!!slot.exchangeFixed, items:slot.lines.map(function (l, pos) {
             var id = map[l.name];
             requireValue(!l.missing && id != null && foods[id].g === l.g && l.e > 0,
               'راجع '+day.name+' • '+slot.name+' — صنف ناقص أو مستبعد: '+(l.name || D.groups[l.g]));
@@ -37,7 +37,11 @@ var ZenExchange = (function () {
       if (r.items.every(function (x) { return map[x.name] != null; }))
         recipes.push({name:r.name,items:r.items.map(function (x) {return {id:map[x.name],e:x.e,lock:false};})});
     });
-    return { foods:foods, ex:D.EX, groups:D.groups, week:plan.days.map(function (dy) {
+    // Exclude pending recipes from proactive suggestions only. Keep manual access unchanged.
+    var pendingReview=["M003", "M005", "M007", "M008", "M009", "M014", "M015", "M018", "M022", "M028", "M030", "M032", "M033", "M035", "M039", "M040", "M046", "M047", "M051", "M052", "M054", "M055", "M059", "M071", "M072"];
+    var bank=(D.bank||[]).filter(b=>b.on&&!E.mealHeld(b)&&b.ing.length&&!cx.isExcluded(b.n)&&!(client.excludedMeals||[]).includes(b.n)&&b.ing.every(i=>map[i.n]!=null&&i.e>0)).map(b=>({review:pendingReview.includes(b.id),name:b.n,types:b.m,items:b.ing.map(i=>({id:map[i.n],e:i.e}))}));
+    var layouts=[3,4,5,6].map(n=>E.slots(n,D).filter(s=>s.active).map(s=>({si:s.i,type:s.type,name:s.name,time:D.times[s.i],pct:s.pct})));
+    return { layouts:layouts,bank:bank,foods:foods, ex:D.EX, groups:D.groups, week:plan.days.map(function (dy) {
       return {name:dy.name, slots:dy.slots.map(function (s) {return {name:s.name,time:s.time||'',type:s.type};})};
     }), state:{days:days, fav:(prefs.fav || client.love || []).map(function (name) {return map[name];}).filter(function (id) {return id!=null;}), recipes:recipes} };
   }
@@ -53,13 +57,31 @@ var ZenExchange = (function () {
     }
     state.days.forEach(function (d,di) {
       var dy = next.days[di], base=live.state.days[di];
+      if(d.layout&&!same(d.layout,base.layout)){
+        var layout=live.layouts.find(ls=>same(ls.map(s=>s.si),d.layout));
+        requireValue(layout&&d.openPlan,'توزيع غير صالح');
+        var originals=dy.slots;
+        dy.slots=layout.map(function(t){
+          var old=originals.find(s=>s.si===t.si);
+          return old?Object.assign(old,{pct:t.pct}):Object.assign({lines:[],target:Array(13).fill(0)},t); // 2.93: الحر بلا هدف سعرات لكل وجبة
+        });
+        var prev=base;
+        base={meals:d.layout.map(si=>prev.meals[prev.layout.indexOf(si)]||{title:'',dish:'',items:[]})};
+        dy.edited=true;
+      }
       requireValue(d.meals.length===dy.slots.length && d.goal.length===13 && d.goal.every(function (v) {return Number.isFinite(v)&&v>=0&&v<=100;}) && d.goal.some(Boolean),'راجع محفظة '+dy.name);
       requireValue(d.locks.every(function(g){return Number.isInteger(g)&&g>=0&&g<13;}),'تثبيت غير صالح');
-      dy.exchangeStudio={goal:d.goal.slice(),locks:d.locks.slice(),fixed:!!d.fixed};
+      dy.exchangeStudio={free:!!d.openPlan,goal:d.goal.slice(),locks:d.locks.slice(),fixed:!!d.fixed};
       dy.slots.forEach(function (slot,j) {
         var a=d.meals[j];
         requireValue(a.items.length>0,dy.name+' • '+slot.name+' فارغة');
         slot.exchangeFixed=!!a.fixed;
+        if(a.link&&a.link!==JSON.stringify(a.items.map(x=>[x.id,x.e])))a=Object.assign({},a,{dish:''});
+        var title=String(a.title||'').trim(), dish=String(a.dish||'').trim();
+        requireValue([title,dish].every(s=>s.length<=90&&!/[<>\x00-\x1f]/.test(s)),'راجع اسم الوجبة');
+        if(title!==base.meals[j].title || dish!==base.meals[j].dish) {
+          changed++; delete slot.exchangePhoto; slot.exchangeName=title; slot.mealLabel=dish; if(!dish)slot.meal='';
+        }
         if (same(a.items,base.meals[j].items)) return;
         var originalLines=slot.lines, edited=false;
         slot.lines=a.items.map(function(x,k){
@@ -72,7 +94,7 @@ var ZenExchange = (function () {
         });
         if (edited || originalLines.length!==slot.lines.length) {
           changed++;
-          slot.edited=true; slot.meal=''; delete slot.mealLabel; delete slot.fav;
+          delete slot.exchangePhoto; slot.edited=true; slot.meal=''; if(dish && (dish!==base.meals[j].dish || a.named)) slot.mealLabel=dish; else delete slot.mealLabel; delete slot.fav;
           slot.lines.forEach(function(l){l.bank=false;});
           slot.target=E.slotReq(slot); slot.kcal=Math.round(E.countsVals(slot.target,D).k);
           dy.edited=true;

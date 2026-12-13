@@ -9,7 +9,7 @@
   f246Pages = function (c) {
     var original = pages.apply(this, arguments);
     if (!eligible(c)) return original;
-    return '<section class="ucard"><div class="row"><button data-a="exStudioOpen">فتح استوديو الحصص</button></div><small>انقل الحصص أو قسّمها أو بدّل الأصناف. الحفظ يخص أيام هذا الأسبوع، وإعادة التوليد من القوالب تستبدل التعديلات.</small></section>' + original;
+    return '<section class="ucard"><div class="row"><button data-a="exStudioOpen">فتح استوديو الحصص</button><button class="sec" data-a="exStudioOpen" data-v="free">توزيع حر</button></div><small>انقل الحصص أو قسّمها أو بدّل الأصناف. الحفظ يخص أيام هذا الأسبوع، وإعادة التوليد من القوالب تستبدل التعديلات.</small></section>' + original;
   };
   function inputs(c) {
     var data = ec(c);
@@ -35,11 +35,25 @@
     }
     return send.apply(this,arguments);
   };
-  A.exStudioOpen = function () {
+  A.exStudioOpen = function (mode) {
     if (active) return;
     var c=cur(), initial, original, plan;
     try {
-      guard(c); plan=c.plan; original=JSON.stringify(plan);
+      var fresh=mode==='new', previous=c.plan;
+      original=JSON.stringify(previous);
+      if(fresh){
+        if(!c.name||!c.sex||c.kind==='athlete'||!genOf(c).rev)throw Error('أكمل البيانات وفحص السلامة');
+        var input=inputs(c);
+        input.baseCounts=genCounts(c).cn.slice();
+        delete input.eqvDays;delete input.dayCounts;delete input.mealDist;delete input.eqvPicks;delete input.eqvBank;
+        plan=E.eqvPlan(input,D);
+        plan.eqv.dist=genDist(c);
+        var signature=typeof f246Sig==='function'?f246Sig(c):null;
+        plan.days.forEach(function(day){
+          day.exchangeStudio={free:true,goal:input.baseCounts.slice()};
+          day.slots.forEach(function(s){s.lines=[];s.meal='';delete s.fav;delete s.mealLabel;});
+        });
+      }else{guard(c);plan=c.plan;}
       initial=ZenExchange.read(E,D,inputs(c),plan);
     } catch (e) {toast(e.message);return;}
     var shell=document.createElement('dialog'), frame=document.createElement('iframe'), busy=false;
@@ -51,7 +65,7 @@
     var fonts=Array.from(document.querySelectorAll('style')).map(function(s){
       return (s.textContent.match(/@font-face[^}]+}/g)||[]).filter(function(x){return /Hissa Plex|Zenha Head/.test(x);}).join('');
     }).join('');
-    var boot=Object.assign({day:typeof S.page==='number'&&S.page>=0&&S.page<7?S.page:0},initial);
+    var boot=Object.assign({free:mode==='free',ai:typeof rcpLinked==='function'&&!!rcpLinked(),day:typeof S.page==='number'&&S.page>=0&&S.page<7?S.page:0},initial);
     var html=new TextDecoder().decode(Uint8Array.from(atob('__VIEW64__'),function(x){return x.charCodeAt(0);}));
     frame.srcdoc=html.replace('/*HOST_FONTS*/',function(){return fonts;}).replace('__BOOT__',function(){
       return JSON.stringify(boot).replace(/</g,'\\u003c');
@@ -66,33 +80,83 @@
       frame.contentWindow.postMessage({event:'zen-ex-result',message:message},'*');
     }
     function current() {
-      guard(c);
-      if (plan!==c.plan || original!==JSON.stringify(c.plan)) throw Error('تغيّرت الخطة أثناء التعديل. أعد فتح الاستوديو.');
+      if(!fresh)guard(c);
+      else if(cur()!==c||!genOf(c).rev||(signature!==null&&signature!==f246Sig(c)))throw Error('راجع الملف وفحص السلامة');
+      if (previous!==c.plan || original!==JSON.stringify(c.plan)) throw Error('تغيّرت الخطة أثناء التعديل. أعد فتح الاستوديو.');
+    }
+    var pending=false, suggestions=new Map();
+    async function assist(data){
+      function reply(value){ if(frame.contentWindow)frame.contentWindow.postMessage(Object.assign({event:'zen-v4-response',token:data.token},value),'*'); }
+      if(pending)return reply({error:'انتظر انتهاء الطلب السابق'});
+      pending=true;
+      try{
+        current();
+        if(!boot.ai||!rcpLinked())throw Error('اربط المساعد من إعدادات زنها');
+        if(data.photo){
+          var recipe=suggestions.get(data.photo);
+          if(!recipe)throw Error('اطلب وصفة أولًا');
+          if(!confirm('توليد صورة بالاتصال بخدمة زنها؟'))throw Error('أُلغي الطلب');
+          var pic=await hxFetch('POST','/v1/ai/recipe-img',{prompt:recipe.prompt},true);
+          if(!pic||!pic.ok)throw Error('لم تتوفر صورة');
+          recipe.image=await rcpShrink(pic.img,pic.mime);
+          if(!/^data:image\/(webp|jpeg|png);base64,/.test(recipe.image))throw Error('صورة غير صالحة');
+          current();reply({image:recipe.image});return;
+        }
+        var dish=String(data.dish||'').trim().slice(0,80);
+        if(!dish)throw Error('أدخل اسم الطبق');
+        if(!confirm('إرسال اسم الطبق فقط مع قائمة الأصناف إلى مساعد زنها؟'))throw Error('أُلغي الطلب');
+        var j=await hxFetch('POST','/v1/ai/food',{mode:'recipe',dish:dish,meal:'وجبة',foods:rcpFoods(dish)},true);
+        if(!j||!j.ok||!Array.isArray(j.ingredients)||!j.ingredients.length)throw Error('تعذّر إعداد الوصفة');
+        var calc=rcpCalc({ingredients:j.ingredients});
+        if(calc.rows.length!==j.ingredients.length)throw Error('تعذّر مطابقة كل المكونات');
+        var items=calc.rows.map(function(x){
+          var id=initial.foods.findIndex(f=>f&&f.n===x.food);
+          if(id<0||!x.include||x.status!=='ok'||!(x.eR>0&&x.eR<=100))throw Error('مكوّن مستبعد أو يحتاج مراجعة يدوية');
+          return {id:id,e:x.eR};
+        });
+        current();
+        var name=String(j.title||dish).slice(0,80);
+        suggestions.set(data.token,{prompt:String(j.img||name).slice(0,500),items:items,name:name});
+        reply({name:name,items:items});
+      }catch(err){reply({error:err.message||'تعذّر الاتصال'});}finally{pending=false;}
+    }
+    function attachImages(result,state){
+      result.plan.days.forEach(function(day,i){day.slots.forEach(function(s,j){
+        var a=state.days[i].meals[j], r=suggestions.get(a.photo);
+        if(r&&r.image&&a.dish===r.name&&JSON.stringify(r.items.map(x=>[x.id,x.e]))===JSON.stringify(a.items.map(x=>[x.id,x.e])))s.exchangePhoto=r.image;
+      });});
     }
     function receive(e) {
       if (busy || e.source!==frame.contentWindow || !e.data) return;
       var data=e.data;
       if (data.event==='zen-ex-close') { if(data.dirty)cancel();else end();return; }
+      if(data.event==='zen-v4-ai'){assist(data);return;}
       if (data.event!=='zen-ex-save') return;
       busy=true;
       try {
         current();
         var staged=ZenExchange.stage(E,D,inputs(c),plan,data.state,initial);
         var message='تعديل '+staged.changed+' وجبة في الأسبوع الحالي. سيتم حفظ نسخة سابقة في الأرشيف. لا يتم إرسال الخطة.';
+        if(fresh)message=previous?'استبدال الأسبوع الحالي بعد أرشفته؟':'حفظ أسبوع جديد في الملف دون إرسال؟';
         if (data.residual) message+='\nاختلاف عن المحفظة في '+data.residual+' يوم.';
         if (staged.check.warn) message+='\nأيام تحتاج مراجعة: '+staged.check.warn;
         if (!confirm(message+'\nحفظ التعديلات؟')) {fail('');return;}
-        arSave(c,'manual').then(function(archive){
+        (previous?arSave(c,'manual'):Promise.resolve(true)).then(function(archive){
           if (!archive) throw Error('تعذّر حفظ النسخة السابقة. لم تتغير الخطة.');
           current();
           var result=ZenExchange.stage(E,D,inputs(c),plan,data.state,initial);
+          attachImages(result,data.state);
           var updated=Object.assign({},c,{plan:result.plan, exchangePrefs:result.prefs,updated:Date.now()});
+          if(fresh){
+            updated.planSrc=''; updated.gen=Object.assign({},c.gen,{step:5,es:5});
+            if(typeof f246Sig==='function')updated.plan.f246sig=f246Sig(updated);
+          }
           if (saveC===c) { clearTimeout(saveT); saveT=0; }
           saveQ=saveQ.then(function(){current();return dbPut('clients',updated);});
           var written=saveQ;
           saveQ=written.catch(function(){});
           return written.then(function(){
-            c.plan=result.plan; c.exchangePrefs=result.prefs; c.updated=updated.updated;
+            if(fresh){c.planSrc='';c.gen=updated.gen;} c.plan=result.plan; c.exchangePrefs=result.prefs; c.updated=updated.updated;
             end();
             if (cur()===c) {S.page=Number.isInteger(data.day)&&data.day>=0&&data.day<7?data.day:0;main();toast('حُفظت تعديلات الأسبوع. راجع الخطة قبل الإرسال.');}
           });

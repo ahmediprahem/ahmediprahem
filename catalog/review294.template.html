@@ -1,0 +1,65 @@
+<!doctype html><html dir=rtl lang=ar><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>زنها برو • مراجعة المكتبة</title>
+<style>FONTS
+*{box-sizing:border-box}body{margin:0;background:#f3f7f8;color:#162d48;font:16px/1.65 'Hissa Plex',sans-serif}main{max-width:1160px;margin:auto;padding:22px}header{background:linear-gradient(125deg,#125860,#0e1440 80%);padding:25px;border-radius:24px;color:white}header b{color:#7af6c9}h1,h2,p{margin:4px 0 12px}h1{font:700 clamp(26px,4vw,40px) 'Zenha Head','Hissa Plex'}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d7e4e6;border-radius:12px;padding:9px 14px;background:white;max-width:100%}button{cursor:pointer;font-weight:bold}button:hover,button.active{background:#087665;color:white}button:disabled{opacity:.45}nav,.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}nav button{flex:1;min-width:130px}#q{flex:1;min-width:190px}article{background:#fff;padding:18px;border-radius:18px;box-shadow:0 4px 18px #10264f08;border:1px solid #e1eaed;margin-bottom:12px}h2{font-size:19px}small{color:#647586}.tag{background:#e1f7ef;color:#056452;padding:3px 10px;border-radius:12px;font-size:14px}.warn{background:#fff2db;color:#894e0c}summary{cursor:pointer;font-weight:bold;color:#006851}a{color:#006555}.foot{font-size:14px}textarea{flex:1;min-width:200px}progress{accent-color:#0a846f}#count{margin-right:auto}#pager{justify-content:center}details{background:#f6fafa;border-radius:12px;padding:10px;margin-top:12px}label{cursor:pointer}#metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}#metrics button{text-align:right;padding:12px;line-height:1.6}#metrics b{font-size:24px;display:block}article a{overflow-wrap:anywhere}.evidence{padding:10px;border-inline-start:3px solid #0aa48e;background:white;margin:8px 0}article .lab{font-size:14px;color:#51647a}.reviewForm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.reviewForm input{width:100%;padding:9px}.reviewForm label{display:block;font-size:14px}article{overflow-wrap:anywhere}nav{position:sticky;top:0;background:#f3f7f8;padding:6px 0}#tabs button{padding:8px 4px}@media(max-width:700px){#metrics{grid-template-columns:1fr 1fr}main{padding:12px}#tabs button{font-size:13px;min-width:42%}.reviewForm{grid-template-columns:1fr}} </style>
+<main><header><b>زنها PRO　 /　 مراجعة ٢٫٩٤ • المكتبة الغذائية</b><h1>مراجعة الأصناف والوجبات</h1>ابدأ بالوجبات المعزولة. افتح التفاصيل وقارن المكوّنات، ثم سجّل قرارك وصدّر الملاحظات. لا يغيّر هذا الملف بيانات التطبيق.</header>
+<section id=metrics><button onclick="focusList('meals','معزولة')"><b>11</b>وصفة معزولة</button><button onclick="focusList('foods','تجاوز الوحدة')"><b>8</b>تعارضات في المقاييس</button><button onclick="focusList('candidates','اسم متشابه')"><b>88</b>اسمًا متشابهًا</button><button onclick="focusList('recipes','تعليق لحين مراجعة الوحدة')"><b>25</b>تركيبة معلّقة</button><button onclick="focusList('candidates','قيم للمقارنة')"><b>171</b>قيم للمقارنة</button><button onclick="focusList('candidates','رابط فقط')"><b>74</b>روابط بحث فقط</button></section><nav id=tabs></nav><div class=row><input type=search id=q placeholder="ابحث بالاسم أو المعرّف أو المكوّن"><select id=filter></select><span id=count></span></div>
+<div class=row><button id=download>تنزيل قرارات المراجعة ↓</button><button id=restore>استيراد قرارات سابقة</button><input type=file id=file accept=".json" hidden><progress value=0 max=1297 id=prog></progress><span id=done></span></div><div id=list></div><div id=pager class=row></div>
+<p class=foot>الأوزان بالجرام والطاقة بالسعرات. قيم USDA SR Legacy لكل ١٠٠ جم من الجزء المأكول عبر Batchbase. المراجع الأخرى تُعرض حسب وحدة المصدر. الروابط سياقية إذا لم تظهر قيم. يُحفظ التقييم في الملف الذي تُنزّله فقط. مطابقة الاسم أولية، والأوزان والتصنيفات والحساسية تحتاج مراجعة متخصصة. غياب التنبيه لا يضمن سلامة الصنف. نزّل قراراتك قبل إغلاق الملف.</p></main>
+<script>
+const data=DATA,el=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const tabs={meals:'الوجبات الحالية',foods:'الأصناف الحالية',candidates:'توسعة الأصناف',recipes:'تركيبات جديدة'}
+let tab='meals',page=0,notes={},all=Object.values(data).flat(),valid=new Set(all.map(x=>x.id))
+let opts=['انتظار','يلزم تعديل','يلزم مصدر','جاهز لمراجعة نهائية','رفض']
+const labels={meals:['معزولة','تحتاج مراجعة','غير معزولة'],foods:['تجاوز الوحدة','معطّل','وحدة تحتاج مراجعة','له مرجع'],candidates:['قيم للمقارنة','رابط فقط','اسم متشابه','احتمال تكرار','تحضير مختلف','منتج مختلف','تركيب مختلف','صنف فرعي','تشابه لفظي'],recipes:['تعليق لحين مراجعة الوحدة','توقيت مقترح','توثيق الطهي','مراجعة تحريرية','مطابقة أولية','توجد ملاحظات','بلا ملاحظة آلية','مصر','الخليج','الشام','عالمي','رياضة','نباتي','سناك','رمضان']}
+function match(x,t){
+ if(!t)return true
+ if(t==='قيم للمقارنة')return !!(x.ref||x.lead?.basis)
+ if(t==='رابط فقط')return !x.ref&&!x.lead?.basis
+ if(t==='تجاوز الوحدة')return x.check==='يتخطى حد الوحدة'
+ if(t===x.verdict||t===x.classification||x.checks?.includes(t))return true
+ if(t==='قرارات مسجلة')return !!notes[x.id]
+ if(t==='معطّل')return !x.enabled
+ if(t==='وحدة تحتاج مراجعة')return x.issues.some(a=>a.includes('وحدة'))
+ if(t==='له مرجع')return !!x.ref
+ if(t==='بلا مرجع')return !x.ref
+ if(t==='اسم متشابه')return !!x.similar
+ if(t==='توجد ملاحظات')return x.issues.length
+ if(t==='بلا ملاحظة آلية')return !x.issues.length
+ return x.status===t||x.category===t
+}
+function focusList(t,f){choose(t);el('filter').value=f;render();el('tabs').scrollIntoView({block:'start'})}
+const fields={reviewer:'اسم المراجع',source:'رقم السجل أو رابط المنتج',portion:'وزن الوحدة وحالة التحضير',decision:'التصحيح المقترح'}
+function extra(x,a){
+ const h=x.lead
+ const source=h?'<div class=evidence><a rel="noopener noreferrer" target=_blank href="'+esc(h.url)+'">فتح المرجع • '+esc(new URL(h.url).hostname)+'</a><div dir=ltr>'+esc(h.term)+'</div>'+(h.basis?'<b>القيم الواردة في المصدر لكل '+esc(h.basis)+'</b><p>'+h.kcal+' سعرة • '+h.protein+' جم بروتين • '+h.carbs+' جم كارب • '+h.fat+' جم دهون</p>':'<small>للبحث والمقارنة فقط. لا توجد قيمة غذائية منقولة لهذا السجل.</small>')+'</div>':''
+ const prep=x.prep?'<div class=evidence>'+x.prep.map(z=>'<p><b>'+esc(z.name)+'</b> • '+esc(z.household)+'<br>'+esc(z.state)+'　<small>'+({name:'من اسم الصنف',record:'مسجّل',proposal:'اقتراح',hold:'غير موثّق'})[z.origin]+'</small></p>').join('')+'</div>':''
+ return source+prep+'<div class=reviewForm>'+Object.entries(fields).map(([k,v])=>'<label>'+v+'<input data-key="'+k+'" value="'+esc(a[k]||'')+'" maxlength=300></label>').join('')+'</div>'
+}
+function choose(t){
+ tab=t;page=0;el('q').value=''
+ el('tabs').innerHTML=Object.keys(tabs).map(k=>'<button class="'+(k===t?'active':'')+'" data-tab="'+k+'">'+tabs[k]+'　'+data[k].length+'</button>').join('')
+ el('filter').innerHTML=['',...labels[t],'قرارات مسجلة'].map(v=>'<option value="'+v+'">'+(v||'كل الحالات')+'</option>').join('')
+ if(t==='meals')el('filter').value='معزولة'
+ render()
+}
+function drawProgress(){el('done').textContent=Object.keys(notes).length+' قرارات مسجلة';el('prog').value=Object.keys(notes).length}
+function render(){
+ const norm=s=>s.toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ً-ْ]/g,'')
+ const found=data[tab].filter(x=>match(x,el('filter').value)&&norm(JSON.stringify(x)).includes(norm(el('q').value.trim())))
+ el('count').textContent=found.length+' نتيجة'
+ el('list').innerHTML=found.slice(page*12,page*12+12).map(x=>{
+ const r=x.ref,a=notes[x.id]||{},flags=[a.status,x.status,x.category,x.group,x.slot,x.check,x.verdict,x.lead?.kind,x.classification,...x.checks||[],...(!x.verdict?x.issues||[]:[]),x.similar?'اسم قريب':'',r?'مرجع مبدئي':'',x.kcal?x.kcal+' سعرة اسمية':''].filter(Boolean)
+ const details=[x.gate,x.sourceNote,x.note,x.verdict&&x.issues.length?'قبل المراجعة • '+x.issues.join('، '):'',x.similar?'قريب من '+x.similar:'',x.label?'العنوان المقترح • '+x.label:'',x.proposed?.length?'مكوّنات للمطابقة دون اعتماد أوزان • '+x.proposed.join('، '):'',x.possibleAllergens?.length?'تنبيهات كلمات مفتاحية • '+x.possibleAllergens.join('، '):'',x.aliases?.join('، '),x.refEnergyAtCurrentWeight?'سعرات الوزن الحالي حسب المرجع '+x.refEnergyAtCurrentWeight+' مقابل '+x.storedEnergyAtCurrentUnits+' في القاعدة':''].filter(Boolean)
+ return '<article data-id="'+x.id+'"><small>'+x.id+'</small><h2>'+esc(x.name)+'</h2><div class=row>'+flags.map(f=>'<span class="tag '+(/معزولة|راجع|معطّل|تحتاج|قريب/.test(f)?'warn':'')+'">'+esc(f)+'</span>').join('')+'</div><p>'+esc(x.ingredients?.join('، ')||(x.grams?x.quantity+' '+x.unit+' • '+x.grams+' جم • '+(x.state||'التجهيز غير محدد'):''))+'</p><b>'+esc(x.action||x.next)+'</b><details><summary>التفاصيل وقرار المراجعة</summary>'+details.map(t=>'<p>'+esc(t)+'</p>').join('')+(r?'<p dir=ltr>'+esc(r.description)+'</p><a target=_blank rel=noopener href="'+r.fdc+'">USDA '+r.id+'</a>　<a target=_blank rel=noopener href="'+r.mirror+'">عرض سجل المقارنة</a><p>لكل ١٠٠ جم • '+r.per100g.kcal+' سعرة • بروتين '+r.per100g.protein+' • كارب '+r.per100g.carbs+' • دهون '+r.per100g.fat+' جم</p>':'')+extra(x,a)+'<div class=row><select aria-label="قرار">'+opts.map(o=>'<option '+(a.status===o?'selected':'')+'>'+o+'</option>').join('')+'</select><textarea maxlength=1000 placeholder="الملاحظات والمرجع ووزن الوحدة">'+esc(a.note)+'</textarea></div></details></article>'
+ }).join('')||'<article>لا توجد نتائج مطابقة.</article>'
+ el('pager').innerHTML='<button '+(!page?'disabled':'')+' onclick="page--;render()">السابق</button> '+(page+1)+' / '+Math.max(1,Math.ceil(found.length/12))+' <button '+((page+1)*12>=found.length?'disabled':'')+' onclick="page++;render()">التالي</button>'
+ drawProgress()
+}
+el('tabs').onclick=e=>{if(e.target.dataset.tab)choose(e.target.dataset.tab)}
+el('filter').onchange=el('q').oninput=()=>{page=0;render()}
+el('list').oninput=e=>{const a=e.target.closest('article');if(!a)return;notes[a.dataset.id]={...Object.fromEntries(Array.from(a.querySelectorAll('[data-key]'),el=>[el.dataset.key,el.value])),status:a.querySelector('select').value,note:a.querySelector('textarea').value};drawProgress()}
+el('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:'294-review-v1',notes},null,2)],{type:'application/json'}));a.download='zenha-review-294.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+el('restore').onclick=()=>el('file').click()
+el('file').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let j=JSON.parse(await f.text());if(!['2a1dac8','294-review-v1'].includes(j.version)||!Object.entries(j.notes).every(([id,n])=>valid.has(id)&&opts.includes(n.status)&&typeof n.note==='string'&&n.note.length<=1000&&Object.keys(fields).every(k=>!(k in n)||typeof n[k]==='string'&&n[k].length<=300)))throw Error();if(confirm('دمج الملاحظات وتحديث القرارات بنفس المعرّف؟')){Object.assign(notes,j.notes);render()}}catch{alert('ملف القرارات غير صالح لهذه النسخة')}e.target.value=''}
+choose(tab)
+</script></html>

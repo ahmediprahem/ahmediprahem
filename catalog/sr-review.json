@@ -1,0 +1,1531 @@
+[
+  {
+    "name": "زيت بذور الكتان",
+    "id": 167702,
+    "description": "Oil, flaxseed, cold pressed",
+    "per100g": {
+      "kcal": 884,
+      "protein": 0.11,
+      "fat": 100,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "ليمون أصفر",
+    "id": 167746,
+    "description": "Lemons, raw, without peel",
+    "per100g": {
+      "kcal": 29,
+      "protein": 1.1,
+      "fat": 0.3,
+      "carbs": 9.32
+    }
+  },
+  {
+    "name": "بوملي",
+    "id": 167754,
+    "description": "Pummelo, raw",
+    "per100g": {
+      "kcal": 38,
+      "protein": 0.76,
+      "fat": 0.04,
+      "carbs": 9.62
+    }
+  },
+  {
+    "name": "توت العليق الأحمر",
+    "id": 167755,
+    "description": "Raspberries, raw",
+    "per100g": {
+      "kcal": 52,
+      "protein": 1.2,
+      "fat": 0.65,
+      "carbs": 11.9
+    }
+  },
+  {
+    "name": "كمكوات",
+    "id": 168154,
+    "description": "Kumquats, raw",
+    "per100g": {
+      "kcal": 71,
+      "protein": 1.88,
+      "fat": 0.86,
+      "carbs": 15.9
+    }
+  },
+  {
+    "name": "ليمون أخضر",
+    "id": 168155,
+    "description": "Limes, raw",
+    "per100g": {
+      "kcal": 30,
+      "protein": 0.7,
+      "fat": 0.2,
+      "carbs": 10.5
+    }
+  },
+  {
+    "name": "كمثرى آسيوية",
+    "id": 168177,
+    "description": "Pears, asian, raw",
+    "per100g": {
+      "kcal": 42,
+      "protein": 0.5,
+      "fat": 0.23,
+      "carbs": 10.6
+    }
+  },
+  {
+    "name": "يوسفي كلمنتين",
+    "id": 168195,
+    "description": "Clementines, raw",
+    "per100g": {
+      "kcal": 47,
+      "protein": 0.85,
+      "fat": 0.15,
+      "carbs": 12
+    }
+  },
+  {
+    "name": "خيار بقشره",
+    "id": 168409,
+    "description": "Cucumber, with peel, raw",
+    "per100g": {
+      "kcal": 15,
+      "protein": 0.65,
+      "fat": 0.11,
+      "carbs": 3.63
+    }
+  },
+  {
+    "name": "إدامامي (فول صويا أخضر)",
+    "id": 168411,
+    "description": "Edamame, frozen, prepared",
+    "per100g": {
+      "kcal": 121,
+      "protein": 11.9,
+      "fat": 5.2,
+      "carbs": 8.91
+    }
+  },
+  {
+    "name": "جذور اللوتس مطبوخة",
+    "id": 168430,
+    "description": "Lotus root, cooked, boiled, drained, without salt",
+    "per100g": {
+      "kcal": 66,
+      "protein": 1.58,
+      "fat": 0.07,
+      "carbs": 16
+    }
+  },
+  {
+    "name": "فطر شيتاكي مطبوخ",
+    "id": 168437,
+    "description": "Mushrooms, shiitake, cooked, without salt",
+    "per100g": {
+      "kcal": 56,
+      "protein": 1.56,
+      "fat": 0.22,
+      "carbs": 14.4
+    }
+  },
+  {
+    "name": "فجل أبيض",
+    "id": 168451,
+    "description": "Radishes, oriental, raw",
+    "per100g": {
+      "kcal": 18,
+      "protein": 0.6,
+      "fat": 0.1,
+      "carbs": 4.1
+    }
+  },
+  {
+    "name": "سبانخ مسلوقة",
+    "id": 168463,
+    "description": "Spinach, cooked, boiled, drained, without salt",
+    "per100g": {
+      "kcal": 23,
+      "protein": 2.97,
+      "fat": 0.26,
+      "carbs": 3.75
+    }
+  },
+  {
+    "name": "بطاطا حلوة مشوية",
+    "id": 168483,
+    "description": "Sweet potato, cooked, baked in skin, flesh, without salt",
+    "per100g": {
+      "kcal": 90,
+      "protein": 2.01,
+      "fat": 0.15,
+      "carbs": 20.7
+    }
+  },
+  {
+    "name": "طماطم مجففة بدون زيت",
+    "id": 168567,
+    "description": "Tomatoes, sun-dried",
+    "per100g": {
+      "kcal": 258,
+      "protein": 14.1,
+      "fat": 2.97,
+      "carbs": 55.8
+    }
+  },
+  {
+    "name": "دقيق قمح كامل",
+    "id": 168893,
+    "description": "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",
+    "per100g": {
+      "kcal": 340,
+      "protein": 13.2,
+      "fat": 2.5,
+      "carbs": 72
+    }
+  },
+  {
+    "name": "دقيق أرز بني",
+    "id": 168898,
+    "description": "Rice flour, brown",
+    "per100g": {
+      "kcal": 363,
+      "protein": 7.23,
+      "fat": 2.78,
+      "carbs": 76.5
+    }
+  },
+  {
+    "name": "نودلز سوبا مطبوخة",
+    "id": 168907,
+    "description": "Noodles, japanese, soba, cooked",
+    "per100g": {
+      "kcal": 99,
+      "protein": 5.06,
+      "fat": 0.1,
+      "carbs": 21.4
+    }
+  },
+  {
+    "name": "تيف مطبوخ",
+    "id": 168918,
+    "description": "Teff, cooked",
+    "per100g": {
+      "kcal": 101,
+      "protein": 3.87,
+      "fat": 0.65,
+      "carbs": 19.9
+    }
+  },
+  {
+    "name": "ثوم طازج",
+    "id": 169230,
+    "description": "Garlic, raw",
+    "per100g": {
+      "kcal": 149,
+      "protein": 6.36,
+      "fat": 0.5,
+      "carbs": 33.1
+    }
+  },
+  {
+    "name": "زنجبيل طازج",
+    "id": 169231,
+    "description": "Ginger root, raw",
+    "per100g": {
+      "kcal": 80,
+      "protein": 1.82,
+      "fat": 0.75,
+      "carbs": 17.8
+    }
+  },
+  {
+    "name": "خس روماني",
+    "id": 169247,
+    "description": "Lettuce, cos or romaine, raw",
+    "per100g": {
+      "kcal": 17,
+      "protein": 1.23,
+      "fat": 0.3,
+      "carbs": 3.29
+    }
+  },
+  {
+    "name": "فطر أبيض مطهو",
+    "id": 169252,
+    "description": "Mushrooms, white, cooked, boiled, drained, without salt",
+    "per100g": {
+      "kcal": 28,
+      "protein": 2.17,
+      "fat": 0.47,
+      "carbs": 5.29
+    }
+  },
+  {
+    "name": "بامية مسلوقة",
+    "id": 169261,
+    "description": "Okra, cooked, boiled, drained, without salt",
+    "per100g": {
+      "kcal": 22,
+      "protein": 1.87,
+      "fat": 0.21,
+      "carbs": 4.51
+    }
+  },
+  {
+    "name": "خرشوف مطبوخ",
+    "id": 169311,
+    "description": "Artichokes, (globe or french), cooked, boiled, drained, with salt",
+    "per100g": {
+      "kcal": 51,
+      "protein": 2.89,
+      "fat": 0.34,
+      "carbs": 11.4
+    }
+  },
+  {
+    "name": "أرز مسلوق جزئيا مطبوخ",
+    "id": 169708,
+    "description": "Rice, white, long-grain, parboiled, enriched, cooked",
+    "per100g": {
+      "kcal": 123,
+      "protein": 2.91,
+      "fat": 0.37,
+      "carbs": 26
+    }
+  },
+  {
+    "name": "دقيق أرز أبيض",
+    "id": 169714,
+    "description": "Rice flour, white, unenriched",
+    "per100g": {
+      "kcal": 366,
+      "protein": 5.95,
+      "fat": 1.42,
+      "carbs": 80.1
+    }
+  },
+  {
+    "name": "دقيق شعير",
+    "id": 169739,
+    "description": "Barley flour or meal",
+    "per100g": {
+      "kcal": 345,
+      "protein": 10.5,
+      "fat": 1.6,
+      "carbs": 74.5
+    }
+  },
+  {
+    "name": "دقيق ذرة بيضاء",
+    "id": 169748,
+    "description": "Corn flour, whole-grain, white",
+    "per100g": {
+      "kcal": 361,
+      "protein": 6.93,
+      "fat": 3.86,
+      "carbs": 76.8
+    }
+  },
+  {
+    "name": "ملفوف أحمر",
+    "id": 169977,
+    "description": "Cabbage, red, raw",
+    "per100g": {
+      "kcal": 31,
+      "protein": 1.43,
+      "fat": 0.16,
+      "carbs": 7.37
+    }
+  },
+  {
+    "name": "كزبرة خضراء",
+    "id": 169997,
+    "description": "Coriander (cilantro) leaves, raw",
+    "per100g": {
+      "kcal": 23,
+      "protein": 2.13,
+      "fat": 0.52,
+      "carbs": 3.67
+    }
+  },
+  {
+    "name": "جرجير مائي",
+    "id": 170068,
+    "description": "Watercress, raw",
+    "per100g": {
+      "kcal": 11,
+      "protein": 2.3,
+      "fat": 0.1,
+      "carbs": 1.29
+    }
+  },
+  {
+    "name": "فلفل أحمر حلو",
+    "id": 170108,
+    "description": "Peppers, sweet, red, raw",
+    "per100g": {
+      "kcal": 26,
+      "protein": 0.99,
+      "fat": 0.3,
+      "carbs": 6.03
+    }
+  },
+  {
+    "name": "زبدة بذور دوار الشمس",
+    "id": 170155,
+    "description": "Seeds, sunflower seed butter, without salt",
+    "per100g": {
+      "kcal": 617,
+      "protein": 17.3,
+      "fat": 55.2,
+      "carbs": 23.3
+    }
+  },
+  {
+    "name": "زبدة كاجو",
+    "id": 170163,
+    "description": "Nuts, cashew butter, plain, without salt added",
+    "per100g": {
+      "kcal": 587,
+      "protein": 17.6,
+      "fat": 49.4,
+      "carbs": 27.6
+    }
+  },
+  {
+    "name": "جوز هند طازج",
+    "id": 170169,
+    "description": "Nuts, coconut meat, raw",
+    "per100g": {
+      "kcal": 354,
+      "protein": 3.33,
+      "fat": 33.5,
+      "carbs": 15.2
+    }
+  },
+  {
+    "name": "ماء جوز هند",
+    "id": 170174,
+    "description": "Nuts, coconut water (liquid from coconuts)",
+    "per100g": {
+      "kcal": 19,
+      "protein": 0.72,
+      "fat": 0.2,
+      "carbs": 3.71
+    }
+  },
+  {
+    "name": "لسان بقري مسلوق",
+    "id": 170598,
+    "description": "Beef, variety meats and by-products, tongue, cooked, simmered",
+    "per100g": {
+      "kcal": 284,
+      "protein": 19.3,
+      "fat": 22.3,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "قطيفة مطبوخة",
+    "id": 170683,
+    "description": "Amaranth grain, cooked",
+    "per100g": {
+      "kcal": 102,
+      "protein": 3.8,
+      "fat": 1.58,
+      "carbs": 18.7
+    }
+  },
+  {
+    "name": "دقيق حنطة سوداء",
+    "id": 170687,
+    "description": "Buckwheat flour, whole-groat",
+    "per100g": {
+      "kcal": 335,
+      "protein": 12.6,
+      "fat": 3.1,
+      "carbs": 70.6
+    }
+  },
+  {
+    "name": "جبن موتزاريلا جزئي الدسم",
+    "id": 170847,
+    "description": "Cheese, mozzarella, part skim milk",
+    "per100g": {
+      "kcal": 254,
+      "protein": 24.3,
+      "fat": 15.9,
+      "carbs": 2.77
+    }
+  },
+  {
+    "name": "حليب غنم مبستر",
+    "id": 170882,
+    "description": "Milk, sheep, fluid",
+    "per100g": {
+      "kcal": 108,
+      "protein": 5.98,
+      "fat": 7,
+      "carbs": 5.36
+    }
+  },
+  {
+    "name": "زيت نخالة الأرز",
+    "id": 171013,
+    "description": "Oil, rice bran",
+    "per100g": {
+      "kcal": 884,
+      "protein": 0,
+      "fat": 100,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "زيت بذور العنب",
+    "id": 171028,
+    "description": "Oil, grapeseed",
+    "per100g": {
+      "kcal": 884,
+      "protein": 0,
+      "fat": 100,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "زيت ذرة",
+    "id": 171029,
+    "description": "Oil, corn, industrial and retail, all purpose salad or cooking",
+    "per100g": {
+      "kcal": 900,
+      "protein": 0,
+      "fat": 100,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "كبد دجاج مطبوخ",
+    "id": 171061,
+    "description": "Chicken, liver, all classes, cooked, simmered",
+    "per100g": {
+      "kcal": 167,
+      "protein": 24.5,
+      "fat": 6.51,
+      "carbs": 0.87
+    }
+  },
+  {
+    "name": "جبن جودا",
+    "id": 171241,
+    "description": "Cheese, gouda",
+    "per100g": {
+      "kcal": 356,
+      "protein": 24.9,
+      "fat": 27.4,
+      "carbs": 2.22
+    }
+  },
+  {
+    "name": "بذور خشخاش",
+    "id": 171330,
+    "description": "Spices, poppy seed",
+    "per100g": {
+      "kcal": 525,
+      "protein": 18,
+      "fat": 41.6,
+      "carbs": 28.1
+    }
+  },
+  {
+    "name": "زيت فول سوداني",
+    "id": 171410,
+    "description": "Oil, peanut, salad or cooking",
+    "per100g": {
+      "kcal": 884,
+      "protein": 0,
+      "fat": 100,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "زيت صويا",
+    "id": 171411,
+    "description": "Oil, soybean, salad or cooking",
+    "per100g": {
+      "kcal": 884,
+      "protein": 0,
+      "fat": 100,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "قوانص دجاج مطبوخة",
+    "id": 171457,
+    "description": "Chicken, gizzard, all classes, cooked, simmered",
+    "per100g": {
+      "kcal": 154,
+      "protein": 30.4,
+      "fat": 2.68,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "فاكهة النجمة",
+    "id": 171715,
+    "description": "Carambola, (starfruit), raw",
+    "per100g": {
+      "kcal": 31,
+      "protein": 1.04,
+      "fat": 0.33,
+      "carbs": 6.73
+    }
+  },
+  {
+    "name": "توت بري طازج",
+    "id": 171722,
+    "description": "Cranberries, raw",
+    "per100g": {
+      "kcal": 46,
+      "protein": 0.46,
+      "fat": 0.13,
+      "carbs": 12
+    }
+  },
+  {
+    "name": "تمر دقلة نور",
+    "id": 171726,
+    "description": "Dates, deglet noor",
+    "per100g": {
+      "kcal": 282,
+      "protein": 2.45,
+      "fat": 0.39,
+      "carbs": 75
+    }
+  },
+  {
+    "name": "دقيق دخن",
+    "id": 172023,
+    "description": "Millet flour",
+    "per100g": {
+      "kcal": 382,
+      "protein": 10.8,
+      "fat": 4.25,
+      "carbs": 75.1
+    }
+  },
+  {
+    "name": "جبن أزرق",
+    "id": 172175,
+    "description": "Cheese, blue",
+    "per100g": {
+      "kcal": 353,
+      "protein": 21.4,
+      "fat": 28.7,
+      "carbs": 2.34
+    }
+  },
+  {
+    "name": "جبن بري",
+    "id": 172177,
+    "description": "Cheese, brie",
+    "per100g": {
+      "kcal": 334,
+      "protein": 20.8,
+      "fat": 27.7,
+      "carbs": 0.45
+    }
+  },
+  {
+    "name": "جبن كاممبير",
+    "id": 172178,
+    "description": "Cheese, camembert",
+    "per100g": {
+      "kcal": 300,
+      "protein": 19.8,
+      "fat": 24.3,
+      "carbs": 0.46
+    }
+  },
+  {
+    "name": "ريحان طازج",
+    "id": 172232,
+    "description": "Basil, fresh",
+    "per100g": {
+      "kcal": 23,
+      "protein": 3.15,
+      "fat": 0.64,
+      "carbs": 2.65
+    }
+  },
+  {
+    "name": "شبت طازج",
+    "id": 172233,
+    "description": "Dill weed, fresh",
+    "per100g": {
+      "kcal": 43,
+      "protein": 3.46,
+      "fat": 1.12,
+      "carbs": 7.02
+    }
+  },
+  {
+    "name": "زيت كانولا",
+    "id": 172336,
+    "description": "Oil, canola",
+    "per100g": {
+      "kcal": 884,
+      "protein": 0,
+      "fat": 100,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "ترمس مسلوق",
+    "id": 172424,
+    "description": "Lupins, mature seeds, cooked, boiled, without salt",
+    "per100g": {
+      "kcal": 119,
+      "protein": 15.6,
+      "fat": 2.92,
+      "carbs": 9.88
+    }
+  },
+  {
+    "name": "تمبيه",
+    "id": 172467,
+    "description": "Tempeh, cooked",
+    "per100g": {
+      "kcal": 195,
+      "protein": 19.9,
+      "fat": 11.4,
+      "carbs": 7.62
+    }
+  },
+  {
+    "name": "حليب بقري مجفف كامل الدسم",
+    "id": 173454,
+    "description": "Milk, dry, whole, without added vitamin D",
+    "per100g": {
+      "kcal": 496,
+      "protein": 26.3,
+      "fat": 26.7,
+      "carbs": 38.4
+    }
+  },
+  {
+    "name": "فاصوليا أزوكي مطبوخة",
+    "id": 173728,
+    "description": "Beans, adzuki, mature seeds, cooked, boiled, without salt",
+    "per100g": {
+      "kcal": 128,
+      "protein": 7.52,
+      "fat": 0.1,
+      "carbs": 24.8
+    }
+  },
+  {
+    "name": "شوفان مطبوخ بالماء",
+    "id": 173905,
+    "description": "Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt",
+    "per100g": {
+      "kcal": 71,
+      "protein": 2.54,
+      "fat": 1.52,
+      "carbs": 12
+    }
+  },
+  {
+    "name": "توت أسود طازج",
+    "id": 173946,
+    "description": "Blackberries, raw",
+    "per100g": {
+      "kcal": 43,
+      "protein": 1.39,
+      "fat": 0.49,
+      "carbs": 9.61
+    }
+  },
+  {
+    "name": "كشمش أسود",
+    "id": 173963,
+    "description": "Currants, european black, raw",
+    "per100g": {
+      "kcal": 63,
+      "protein": 1.4,
+      "fat": 0.41,
+      "carbs": 15.4
+    }
+  },
+  {
+    "name": "كشمش أحمر",
+    "id": 173964,
+    "description": "Currants, red and white, raw",
+    "per100g": {
+      "kcal": 56,
+      "protein": 1.4,
+      "fat": 0.2,
+      "carbs": 13.8
+    }
+  },
+  {
+    "name": "أنشوجة معلبة بالزيت",
+    "id": 174183,
+    "description": "Fish, anchovy, european, canned in oil, drained solids",
+    "per100g": {
+      "kcal": 210,
+      "protein": 28.9,
+      "fat": 9.71,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "بلح البحر مطبوخ",
+    "id": 174217,
+    "description": "Mollusks, mussel, blue, cooked, moist heat",
+    "per100g": {
+      "kcal": 172,
+      "protein": 23.8,
+      "fat": 4.48,
+      "carbs": 7.39
+    }
+  },
+  {
+    "name": "فول سوداني مسلوق",
+    "id": 174260,
+    "description": "Peanuts, all types, cooked, boiled, with salt",
+    "per100g": {
+      "kcal": 318,
+      "protein": 13.5,
+      "fat": 22,
+      "carbs": 21.3
+    }
+  },
+  {
+    "name": "فول الصويا مطبوخ",
+    "id": 174271,
+    "description": "Soybeans, mature cooked, boiled, without salt",
+    "per100g": {
+      "kcal": 172,
+      "protein": 18.2,
+      "fat": 8.97,
+      "carbs": 8.36
+    }
+  },
+  {
+    "name": "أرز مصري قصير الحبة مسلوق",
+    "id": 168932,
+    "description": "Rice, white, short-grain, cooked, unenriched",
+    "per100g": {
+      "kcal": 130,
+      "protein": 2.36,
+      "fat": 0.19,
+      "carbs": 28.7
+    }
+  },
+  {
+    "name": "شوفان سريع التحضير سادة",
+    "id": 171661,
+    "description": "Cereals, oats, instant, fortified, plain, dry",
+    "per100g": {
+      "kcal": 362,
+      "protein": 11.9,
+      "fat": 6.9,
+      "carbs": 69.5
+    }
+  },
+  {
+    "name": "برغل خشن مسلوق",
+    "id": 170287,
+    "description": "Bulgur, cooked",
+    "per100g": {
+      "kcal": 83,
+      "protein": 3.08,
+      "fat": 0.24,
+      "carbs": 18.6
+    }
+  },
+  {
+    "name": "شعيرية قمح مسلوقة",
+    "id": 168928,
+    "description": "Pasta, cooked, unenriched, without added salt",
+    "per100g": {
+      "kcal": 158,
+      "protein": 5.8,
+      "fat": 0.93,
+      "carbs": 30.9
+    }
+  },
+  {
+    "name": "دقيق شوفان",
+    "id": 169741,
+    "description": "Oat flour, partially debranned",
+    "per100g": {
+      "kcal": 404,
+      "protein": 14.7,
+      "fat": 9.12,
+      "carbs": 65.7
+    }
+  },
+  {
+    "name": "ذرة بيضاء مسلوقة",
+    "id": 168539,
+    "description": "Corn, sweet, white, cooked, boiled, drained, without salt",
+    "per100g": {
+      "kcal": 97,
+      "protein": 3.34,
+      "fat": 1.41,
+      "carbs": 21.7
+    }
+  },
+  {
+    "name": "خبز شامي أسمر صغير",
+    "id": 174916,
+    "description": "Bread, pita, whole-wheat",
+    "per100g": {
+      "kcal": 262,
+      "protein": 9.8,
+      "fat": 1.71,
+      "carbs": 55.9
+    }
+  },
+  {
+    "name": "خبز فرنسي أبيض",
+    "id": 172675,
+    "description": "Bread, french or vienna (includes sourdough)",
+    "per100g": {
+      "kcal": 272,
+      "protein": 10.8,
+      "fat": 2.42,
+      "carbs": 51.9
+    }
+  },
+  {
+    "name": "خبز خال من الجلوتين بالأرز",
+    "id": 174100,
+    "description": "Bread, gluten-free, white, made with rice flour, corn starch, and/or tapioca",
+    "per100g": {
+      "kcal": 248,
+      "protein": 4.31,
+      "fat": 5.24,
+      "carbs": 45.8
+    }
+  },
+  {
+    "name": "فول مصري مسلوق بدون ملح",
+    "id": 173753,
+    "description": "Broadbeans (fava beans), mature seeds, cooked, boiled, without salt",
+    "per100g": {
+      "kcal": 110,
+      "protein": 7.6,
+      "fat": 0.4,
+      "carbs": 19.6
+    }
+  },
+  {
+    "name": "حمص معلب مصفى",
+    "id": 173800,
+    "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids",
+    "per100g": {
+      "kcal": 139,
+      "protein": 7.05,
+      "fat": 2.77,
+      "carbs": 22.5
+    }
+  },
+  {
+    "name": "بازلاء صفراء مجروشة مسلوقة",
+    "id": 172429,
+    "description": "Peas, split, mature seeds, cooked, boiled, without salt",
+    "per100g": {
+      "kcal": 118,
+      "protein": 8.34,
+      "fat": 0.39,
+      "carbs": 21.1
+    }
+  },
+  {
+    "name": "لوبيا عين سوداء مسلوقة",
+    "id": 173759,
+    "description": "Cowpeas, common (blackeyes, crowder, southern), mature seeds, cooked, boiled, without salt",
+    "per100g": {
+      "kcal": 116,
+      "protein": 7.73,
+      "fat": 0.53,
+      "carbs": 20.8
+    }
+  },
+  {
+    "name": "فاصوليا بحرية مسلوقة",
+    "id": 173746,
+    "description": "Beans, navy, mature seeds, cooked, boiled, without salt",
+    "per100g": {
+      "kcal": 140,
+      "protein": 8.23,
+      "fat": 0.62,
+      "carbs": 26
+    }
+  },
+  {
+    "name": "فاصوليا حمراء معلبة مصفاة",
+    "id": 174285,
+    "description": "Beans, kidney, red, mature seeds, canned, drained solids",
+    "per100g": {
+      "kcal": 124,
+      "protein": 7.98,
+      "fat": 1.05,
+      "carbs": 21.5
+    }
+  },
+  {
+    "name": "قلقاس مسلوق بدون إضافات",
+    "id": 168486,
+    "description": "Taro, cooked, without salt",
+    "per100g": {
+      "kcal": 142,
+      "protein": 0.52,
+      "fat": 0.11,
+      "carbs": 34.6
+    }
+  },
+  {
+    "name": "زبادي يوناني قليل الدسم",
+    "id": 170903,
+    "description": "Yogurt, Greek, plain, lowfat",
+    "per100g": {
+      "kcal": 73,
+      "protein": 9.95,
+      "fat": 1.92,
+      "carbs": 3.94
+    }
+  },
+  {
+    "name": "زبادي خالي الدسم سادة",
+    "id": 170887,
+    "description": "Yogurt, plain, skim milk",
+    "per100g": {
+      "kcal": 56,
+      "protein": 5.73,
+      "fat": 0.18,
+      "carbs": 7.68
+    }
+  },
+  {
+    "name": "حليب جاموسي كامل الدسم",
+    "id": 171280,
+    "description": "Milk, indian buffalo, fluid",
+    "per100g": {
+      "kcal": 97,
+      "protein": 3.75,
+      "fat": 6.89,
+      "carbs": 5.18
+    }
+  },
+  {
+    "name": "شراب لوز غير محلى",
+    "id": 174832,
+    "description": "Beverages, almond milk, unsweetened, shelf stable",
+    "per100g": {
+      "kcal": 15,
+      "protein": 0.4,
+      "fat": 0.96,
+      "carbs": 1.31
+    }
+  },
+  {
+    "name": "زبادي صويا سادة",
+    "id": 175227,
+    "description": "SILK Plain soy yogurt",
+    "per100g": {
+      "kcal": 66,
+      "protein": 2.64,
+      "fat": 1.76,
+      "carbs": 9.69
+    }
+  },
+  {
+    "name": "جبن فيتا كامل الدسم",
+    "id": 173420,
+    "description": "Cheese, feta",
+    "per100g": {
+      "kcal": 265,
+      "protein": 14.2,
+      "fat": 21.5,
+      "carbs": 3.88
+    }
+  },
+  {
+    "name": "جبن كوتج قليل الدسم",
+    "id": 173417,
+    "description": "Cheese, cottage, lowfat, 1% milkfat",
+    "per100g": {
+      "kcal": 72,
+      "protein": 12.4,
+      "fat": 1.02,
+      "carbs": 2.72
+    }
+  },
+  {
+    "name": "صدر ديك رومي مشوي بدون جلد",
+    "id": 171496,
+    "description": "Turkey, whole, breast, meat only, cooked, roasted",
+    "per100g": {
+      "kcal": 147,
+      "protein": 30.1,
+      "fat": 2.08,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "فخذ ديك رومي مشوي بدون جلد",
+    "id": 172877,
+    "description": "Turkey, retail parts, thigh, meat only, cooked, roasted",
+    "per100g": {
+      "kcal": 159,
+      "protein": 25.1,
+      "fat": 6.25,
+      "carbs": 0.46
+    }
+  },
+  {
+    "name": "قلب بقري مطبوخ",
+    "id": 169448,
+    "description": "Beef, variety meats and by-products, heart, cooked, simmered",
+    "per100g": {
+      "kcal": 165,
+      "protein": 28.5,
+      "fat": 4.73,
+      "carbs": 0.15
+    }
+  },
+  {
+    "name": "فيليه بقري مشوي منزوع الدهن",
+    "id": 170643,
+    "description": "Beef, loin, tenderloin steak, boneless, separable lean only, trimmed to 0\" fat, select, cooked, grilled",
+    "per100g": {
+      "kcal": 198,
+      "protein": 31.1,
+      "fat": 7.25,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "ستيك سيرلوين مشوي",
+    "id": 168727,
+    "description": "Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8\" fat, all grades, cooked, broiled",
+    "per100g": {
+      "kcal": 243,
+      "protein": 27,
+      "fat": 14.2,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "كتف ضأن مشوي",
+    "id": 174329,
+    "description": "Lamb, shoulder, arm, separable lean and fat, trimmed to 1/4\" fat, choice, cooked, roasted",
+    "per100g": {
+      "kcal": 279,
+      "protein": 22.5,
+      "fat": 20.2,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "فخذ ضأن مشوي منزوع الدهن",
+    "id": 174314,
+    "description": "Lamb, leg, whole (shank and sirloin), separable lean only, trimmed to 1/4\" fat, choice, cooked, roasted",
+    "per100g": {
+      "kcal": 191,
+      "protein": 28.3,
+      "fat": 7.74,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "سمك قاروص مشوي",
+    "id": 173694,
+    "description": "Fish, sea bass, mixed species, cooked, dry heat",
+    "per100g": {
+      "kcal": 124,
+      "protein": 23.6,
+      "fat": 2.56,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "سمك حدوق مطهو",
+    "id": 174198,
+    "description": "Fish, haddock, cooked, dry heat",
+    "per100g": {
+      "kcal": 90,
+      "protein": 20,
+      "fat": 0.55,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "فيليه سلمون مشوي",
+    "id": 175168,
+    "description": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+    "per100g": {
+      "kcal": 206,
+      "protein": 22.1,
+      "fat": 12.4,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "تونة صفراء الزعانف مشوية",
+    "id": 172006,
+    "description": "Fish, tuna, yellowfin, fresh, cooked, dry heat",
+    "per100g": {
+      "kcal": 130,
+      "protein": 29.2,
+      "fat": 0.59,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "تونة بيضاء معلبة بالماء",
+    "id": 175158,
+    "description": "Fish, tuna, white, canned in water, drained solids",
+    "per100g": {
+      "kcal": 128,
+      "protein": 23.6,
+      "fat": 2.97,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "جمبري مسلوق مقشر",
+    "id": 171971,
+    "description": "Crustaceans, shrimp, mixed species, cooked, moist heat (may contain additives to retain moisture)",
+    "per100g": {
+      "kcal": 119,
+      "protein": 22.8,
+      "fat": 1.7,
+      "carbs": 1.52
+    }
+  },
+  {
+    "name": "استاكوزا مطبوخة",
+    "id": 174209,
+    "description": "Crustaceans, lobster, northern, cooked, moist heat",
+    "per100g": {
+      "kcal": 89,
+      "protein": 19,
+      "fat": 0.86,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "كابوريا مسلوقة",
+    "id": 174205,
+    "description": "Crustaceans, crab, blue, cooked, moist heat",
+    "per100g": {
+      "kcal": 83,
+      "protein": 17.9,
+      "fat": 0.74,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "اسكالوب بحري مطهو",
+    "id": 167742,
+    "description": "Mollusks, scallop, (bay and sea), cooked, steamed",
+    "per100g": {
+      "kcal": 111,
+      "protein": 20.5,
+      "fat": 0.84,
+      "carbs": 5.41
+    }
+  },
+  {
+    "name": "خس آيسبرج",
+    "id": 169248,
+    "description": "Lettuce, iceberg (includes crisphead types), raw",
+    "per100g": {
+      "kcal": 14,
+      "protein": 0.9,
+      "fat": 0.14,
+      "carbs": 2.97
+    }
+  },
+  {
+    "name": "ملفوف صيني",
+    "id": 169979,
+    "description": "Cabbage, chinese (pe-tsai), raw",
+    "per100g": {
+      "kcal": 16,
+      "protein": 1.2,
+      "fat": 0.2,
+      "carbs": 3.23
+    }
+  },
+  {
+    "name": "بصل أبيض مطبوخ",
+    "id": 170001,
+    "description": "Onions, cooked, boiled, drained, without salt",
+    "per100g": {
+      "kcal": 44,
+      "protein": 1.36,
+      "fat": 0.19,
+      "carbs": 10.2
+    }
+  },
+  {
+    "name": "فلفل حار أحمر",
+    "id": 170106,
+    "description": "Peppers, hot chili, red, raw",
+    "per100g": {
+      "kcal": 40,
+      "protein": 1.87,
+      "fat": 0.44,
+      "carbs": 8.81
+    }
+  },
+  {
+    "name": "كرنب بنفسجي مطهو",
+    "id": 169978,
+    "description": "Cabbage, red, cooked, boiled, drained, without salt",
+    "per100g": {
+      "kcal": 29,
+      "protein": 1.51,
+      "fat": 0.09,
+      "carbs": 6.94
+    }
+  },
+  {
+    "name": "نعناع طازج",
+    "id": 173475,
+    "description": "Spearmint, fresh",
+    "per100g": {
+      "kcal": 44,
+      "protein": 3.29,
+      "fat": 0.73,
+      "carbs": 8.41
+    }
+  },
+  {
+    "name": "براعم خيزران مطبوخة",
+    "id": 169211,
+    "description": "Bamboo shoots, cooked, boiled, drained, without salt",
+    "per100g": {
+      "kcal": 12,
+      "protein": 1.53,
+      "fat": 0.22,
+      "carbs": 1.92
+    }
+  },
+  {
+    "name": "كستناء ماء",
+    "id": 170066,
+    "description": "Waterchestnuts, chinese, (matai), raw",
+    "per100g": {
+      "kcal": 97,
+      "protein": 1.4,
+      "fat": 0.1,
+      "carbs": 23.9
+    }
+  },
+  {
+    "name": "فاصوليا صفراء مطبوخة",
+    "id": 169322,
+    "description": "Beans, snap, yellow, cooked, boiled, drained, without salt",
+    "per100g": {
+      "kcal": 35,
+      "protein": 1.89,
+      "fat": 0.28,
+      "carbs": 7.88
+    }
+  },
+  {
+    "name": "قرع عسلي مشوي",
+    "id": 170490,
+    "description": "Squash, winter, all varieties, cooked, baked, without salt",
+    "per100g": {
+      "kcal": 37,
+      "protein": 0.89,
+      "fat": 0.35,
+      "carbs": 8.85
+    }
+  },
+  {
+    "name": "برتقال أبو سرة",
+    "id": 169917,
+    "description": "Oranges, raw, navels (Includes foods for USDA's Food Distribution Program)",
+    "per100g": {
+      "kcal": 49,
+      "protein": 0.91,
+      "fat": 0.15,
+      "carbs": 12.5
+    }
+  },
+  {
+    "name": "قشطة فاكهة",
+    "id": 171725,
+    "description": "Custard-apple, (bullock's-heart), raw",
+    "per100g": {
+      "kcal": 101,
+      "protein": 1.7,
+      "fat": 0.6,
+      "carbs": 25.2
+    }
+  },
+  {
+    "name": "حرنكش",
+    "id": 173043,
+    "description": "Groundcherries, (cape-gooseberries or poha), raw",
+    "per100g": {
+      "kcal": 53,
+      "protein": 1.9,
+      "fat": 0.7,
+      "carbs": 11.2
+    }
+  },
+  {
+    "name": "تفاح أخضر",
+    "id": 168203,
+    "description": "Apples, raw, granny smith, with skin (Includes foods for USDA's Food Distribution Program)",
+    "per100g": {
+      "kcal": 58,
+      "protein": 0.44,
+      "fat": 0.19,
+      "carbs": 13.6
+    }
+  },
+  {
+    "name": "تفاح أحمر",
+    "id": 168201,
+    "description": "Apples, raw, red delicious, with skin (Includes foods for USDA's Food Distribution Program)",
+    "per100g": {
+      "kcal": 59,
+      "protein": 0.27,
+      "fat": 0.2,
+      "carbs": 14.1
+    }
+  },
+  {
+    "name": "موز مجفف بدون زيت",
+    "id": 173945,
+    "description": "Bananas, dehydrated, or banana powder",
+    "per100g": {
+      "kcal": 346,
+      "protein": 3.89,
+      "fat": 1.81,
+      "carbs": 88.3
+    }
+  },
+  {
+    "name": "تين مجفف بدون سكر",
+    "id": 174665,
+    "description": "Figs, dried, uncooked",
+    "per100g": {
+      "kcal": 249,
+      "protein": 3.3,
+      "fat": 0.93,
+      "carbs": 63.9
+    }
+  },
+  {
+    "name": "عصير طماطم بدون ملح",
+    "id": 170545,
+    "description": "Tomato juice, canned, without salt added",
+    "per100g": {
+      "kcal": 17,
+      "protein": 0.85,
+      "fat": 0.29,
+      "carbs": 3.53
+    }
+  },
+  {
+    "name": "عصير ليمون طازج",
+    "id": 167747,
+    "description": "Lemon juice, raw",
+    "per100g": {
+      "kcal": 22,
+      "protein": 0.35,
+      "fat": 0.24,
+      "carbs": 6.9
+    }
+  },
+  {
+    "name": "زيت دوار الشمس",
+    "id": 171017,
+    "description": "Oil, sunflower, linoleic (less than 60%)",
+    "per100g": {
+      "kcal": 884,
+      "protein": 0,
+      "fat": 100,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "بذور دوار الشمس مقشرة",
+    "id": 170562,
+    "description": "Seeds, sunflower seed kernels, dried",
+    "per100g": {
+      "kcal": 584,
+      "protein": 20.8,
+      "fat": 51.5,
+      "carbs": 20
+    }
+  },
+  {
+    "name": "بذور قرع مقشرة",
+    "id": 170556,
+    "description": "Seeds, pumpkin and squash seed kernels, dried",
+    "per100g": {
+      "kcal": 559,
+      "protein": 30.2,
+      "fat": 49,
+      "carbs": 10.7
+    }
+  },
+  {
+    "name": "بطاطس مشوية بدون قشر",
+    "id": 170033,
+    "description": "Potatoes, baked, flesh, without salt",
+    "per100g": {
+      "kcal": 93,
+      "protein": 1.96,
+      "fat": 0.1,
+      "carbs": 21.6
+    }
+  },
+  {
+    "name": "زعتر أخضر",
+    "id": 173470,
+    "description": "Thyme, fresh",
+    "per100g": {
+      "kcal": 101,
+      "protein": 5.56,
+      "fat": 1.68,
+      "carbs": 24.4
+    }
+  },
+  {
+    "name": "زيت جوز عين الجمل",
+    "id": 171030,
+    "description": "Oil, walnut",
+    "per100g": {
+      "kcal": 884,
+      "protein": 0,
+      "fat": 100,
+      "carbs": 0
+    }
+  },
+  {
+    "name": "زيت لوز",
+    "id": 171031,
+    "description": "Oil, almond",
+    "per100g": {
+      "kcal": 884,
+      "protein": 0,
+      "fat": 100,
+      "carbs": 0
+    }
+  }
+]

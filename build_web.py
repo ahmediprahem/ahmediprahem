@@ -80,7 +80,7 @@ def dw(t):
 def exchange_js():
     # The editor runs in a sandboxed srcdoc. Keep its markup out of template substitutions.
     icon = base64.b64encode(open(os.path.join(H, 'assets', 'zenhapro', 'icon-192.png'), 'rb').read()).decode()
-    view = R('exchange/view.html').replace('__ICON__', icon).replace('/*EDITOR*/', R('exchange/editor.js'))
+    view = R('exchange/view.html').replace('__ICON__', icon).replace('/*EDITOR*/', R('exchange/editor.js') + '\n' + R('exchange/search.js') + '\n' + R('exchange/v4.js'))
     encoded = base64.b64encode(view.encode('utf-8')).decode()
     return R('exchange/model.js') + '\n' + R('exchange/host.js').replace('__VIEW64__', encoded)
 
