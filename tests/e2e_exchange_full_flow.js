@@ -91,7 +91,7 @@ const shot = async (p, name, full) => { if (SHOT) await p.screenshot({ path: SHO
   assert.strictEqual(await cnt(g0, 0), v0 + 1); assert.strictEqual(await cnt(g0, 1), v1, 'التراجع لم يُرجع النقل');
   await btn(f, '↷ إعادة').click(); await f.waitForTimeout(120); assert.strictEqual(await cnt(g0, 1), v1 + 0.5, 'الإعادة');
   await btn(f, '↶ تراجع').click(); await btn(f, '↶ تراجع').click(); await f.waitForTimeout(120);
-  assert.strictEqual(await cnt(g0, 0), v0, 'التراجع مرتين'); 
+  assert.strictEqual(await cnt(g0, 0), v0, 'التراجع مرتين');
   // السحب بالفأرة: نصف حصة من الإفطار إلى السناك
   await f.dragTo ? await f.locator('#c' + g0 + '_0').dragTo(f.locator('#c' + g0 + '_1')) : 0; await f.waitForTimeout(150);
   const dragged = await cnt(g0, 1) === v1 + 0.5; if (dragged) { await btn(f, '↶ تراجع').click(); await f.waitForTimeout(100); }

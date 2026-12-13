@@ -14,7 +14,10 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   const entry = await p.$('main [data-a="genOpen"][data-v="1"]'); if (entry) { await entry.click(); await p.waitForSelector('.st170'); await p.click('[data-a="st170x"]'); }
   const pw = await p.$('[data-a="tab"][data-v="pw"]'); if (pw && await pw.isVisible()) { await pw.click(); await p.waitForSelector('.st170'); await p.click('[data-a="st170x"]'); }
   ok('«خطة جديدة» و«أنشئ الخطة» و«نافذة الأخصائي» تفتح شاشة واحدة «كيف تبدأ؟» بأربع طرق (و«انسخ السابقة» معطّل بلا خطة)');
-  await p.evaluate(() => DPApp.A.tab('plan')); await p.click('main [data-a="genOpen"][data-v="1"]'); await p.click('.st170 [data-v="auto"]'); assert.strictEqual(await p.evaluate(() => DPApp.S.tab), 'gen'); ok('«تلقائي» يكمل في معالج الخطة نفسه (الخطوة 1)');
+  await p.evaluate(() => DPApp.A.tab('plan')); await p.click('main [data-a="genOpen"][data-v="1"]'); await p.click('.st170 [data-v="auto"]');
+  // 2.95: «تلقائي بالمحرك» لعميل الحصص يفتح «مسار الحصص الكامل» (الاحتياج أولًا) بدل معالج الخطة القديم
+  const ff = await (await p.waitForSelector('iframe[title="مسار الحصص"]')).contentFrame(); await ff.waitForSelector('main h1'); assert.strictEqual(await ff.textContent('main h1'), 'الاحتياج اليومي');
+  await ff.locator('header button', { hasText: 'إغلاق' }).click(); await p.waitForSelector('iframe[title="مسار الحصص"]', { state: 'detached' }); await p.evaluate(() => DPApp.A.genOpen(1)); assert.strictEqual(await p.evaluate(() => DPApp.S.tab), 'gen'); ok('«تلقائي» يفتح مسار الحصص الكامل بشاشة الاحتياج، والإغلاق يرجع لملف العميل');
   await p.evaluate(() => DPApp.A.gen()); await p.waitForFunction(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return c.plan && c.plan.days && c.plan.days.length; });
   const k0 = await p.evaluate(() => JSON.stringify(DPApp.S.clients.find((x) => x.code === DPApp.S.cur).plan.target));
   // الأرشيف
