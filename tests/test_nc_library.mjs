@@ -1,0 +1,32 @@
+import {DatabaseSync} from 'node:sqlite';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {library} from '../worker/site/nc_library.mjs';
+const sql=new DatabaseSync(':memory:');
+const schema=readFileSync(new URL('../worker/site/nc_library.sql',import.meta.url),'utf8');
+sql.exec(schema);sql.exec(schema);
+const env={NC_LIBRARY_REVIEWERS:'review',ADB:{prepare(q){return {bind(...v){const st=sql.prepare(q);return {all(){return {results:st.all(...v)}},run(){return {meta:st.run(...v)}}}}}}}};
+async function send(email,b,status=200,origin='https://example.test'){
+ const r=await library(new Request('https://example.test/api/nc/library',b?{method:'POST',body:JSON.stringify(b),headers:{origin,'content-type':'application/json'}}:{}),env,{email});
+ assert.equal(r.status,status);return r.json();
+}
+const add={action:'add',title:'a',author:'b',kind:'k0',subject:'s12',url:'https://example.org',summary:'',state:'private'};
+await send('',null,401);await send('a',add,403,'https://other.test');
+await send('a',{...add,url:'javascript:alert(1)'},400);
+await send('a',{...add,state:'published'},400);
+const {id}=await send('a',add);
+assert.equal((await send('review')).items.length,0);
+await send('b',{action:'remove',id},409);
+await send('a',{action:'remove',id});
+add.state='pending';await send('a',add,400);add.rights=true;
+const p=await send('a',add);await send('b',add,409);
+assert.equal((await send('b')).items.length,0);
+assert.equal((await send('review')).items[0].owner,undefined);
+const pub={action:'publish',id:p.id};
+await send('a',pub,403);await send('review',pub);
+assert.equal((await send('b')).items.length,1);
+await send('review',{...pub,action:'hide'});
+assert.equal((await send('b')).items.length,0);
+const own=await send('review',{...add,url:'https://example.com'});
+await send('review',{...pub,id:own.id},409);
+console.log('Library database and moderation checks passed');

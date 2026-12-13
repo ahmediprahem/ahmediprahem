@@ -109,6 +109,7 @@ function ncOpen(route) {
   route = route || (location.hash.indexOf('#nc') === 0 ? location.hash : '#nc');
   var m = /^#nc\/r\/([a-z0-9]{10})(?:\?k=([a-z0-9]+))?/.exec(route);
   if (m) return ncRoomOpen(m[1], m[2] || '');
+  if (route === '#nc/library' && !NCX.guest && typeof ncLibrary === 'function') return ncLibrary();
   if (route === '#nc/new') return ncCreate();
   return ncHome();
 }
@@ -147,7 +148,7 @@ function ncHomeBody(loading) {
   h += '<section class="nhero"><div><span class="nlive"><i></i>' + (loading ? 'بنشوف مين موجود…' : talking ? ncAr(talking) + ' في الصالون دلوقتي' : 'الصالون فاضي — افتحه انت') + '</span>'
     + '<h1 style="margin-top:14px">اقرا، ارسم، واتناقش<br>على <em>فنجان قهوة</em></h1>'
     + '<p>' + NC_ABOUT + '</p><p class="nhero-sub">كتاب مفتوح على نفس الصفحة للكل، سبورة لا نهائية، مساعد علمي بيرجع للنص، وتقدر تدعو ضيوف من غير حساب برابط.</p>'
-    + '<div class="acts"><button type="button" class="nb pri" data-nc="create">' + nci('plus') + ' افتح غرفة</button>' + (live.length ? '<button type="button" class="nb ghost" data-nc="room" data-v="' + live[0].id + '">' + nci('door') + ' ادخل «' + ncEsc(live[0].title.slice(0, 22)) + '»</button>' : '<button type="button" class="nb ghost" data-nc="link">' + nci('link') + ' عندي رابط دعوة</button>') + '</div></div>'
+    + '<div class="acts"><button type="button" class="nb teal" data-nc="library">' + nci('book') + ' المكتبة العلمية</button><button type="button" class="nb pri" data-nc="create">' + nci('plus') + ' افتح غرفة</button>' + (live.length ? '<button type="button" class="nb ghost" data-nc="room" data-v="' + live[0].id + '">' + nci('door') + ' ادخل «' + ncEsc(live[0].title.slice(0, 22)) + '»</button>' : '<button type="button" class="nb ghost" data-nc="link">' + nci('link') + ' عندي رابط دعوة</button>') + '</div></div>'
     + '<figure class="nlogohero"><img src="' + ncAsset('nc-logo.webp') + '" alt="شعار نيوترشن كوفي — Nutrition Coffee" width="640" height="577" onerror="this.src=NC_CUP"></figure></section>';
   if (NCX.err) h += '<div class="nempty" role="alert">' + ncArt('off') + '<div><h3>' + (NCX.errCode === 'access' || NCX.errCode === 401 ? 'سجّل دخولك بحساب «زنها Pro» الأول' : NCX.errCode === 'off' ? 'الصالون لسه مش متفعّل على الخادم' : 'مش قادرين نوصل للصالون') + '</h3><p>' + ncEsc(NCX.err) + '</p><button type="button" class="nb soft sm" data-nc="home">جرّب تاني</button></div></div>';
   var last = ncLS('last');

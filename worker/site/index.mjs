@@ -4,6 +4,7 @@
 // ونعيد رخصته الموقّعة بمفتاح المدير. الخادم لا يوقّع شيئاً؛ «زنها Pro» يتحقق من الرخصة بالمفتاح العام.
 // بلا Access (أو قبل ضبطه) يرد /api/lic بـ401 فيعمل الدخول القديم (اسم المستخدم وكلمة السر والكود) كما هو.
 import { billSite } from './bill_site.mjs';      // 2.81 الاشتراك بالدفع اليدوي
+import { library } from './nc_library.mjs';
 import { ncApi, ncGuestInfo, ncHealth, ncClean, ncSweep } from './nc_do.mjs';
 export { NcRoom, NcLobby } from './nc_do.mjs';
 const json = (o, s = 200, h) => new Response(JSON.stringify(o), { status: s, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }, h || {}) });
@@ -222,6 +223,7 @@ export default {
     if (url.pathname.startsWith('/api/nc/')) {                       // 2.61 Nutrition Coffee: غرف لحظية للأخصائيين المسجّلين فقط
       try {
         const who = (await verifyAccess(req, env)) || (await session(req, env));
+        if (url.pathname === '/api/nc/library') return await library(req, env, who);
         if (!who) { const g = await guestSession(req, env); if (g) return await ncApi(req, env, url, g, g.name); return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401); }
         let nm = ''; try { const r = env.ADB ? await env.ADB.prepare('SELECT name, prof FROM specialists WHERE email = ?').bind(who.email).first() : null; const pf = r && r.prof ? JSON.parse(r.prof) : null; nm = (pf && pf.nm) || (r && r.name) || ''; } catch (e) { nm = ''; }
         return await ncApi(req, env, url, who, String(nm || who.email.split('@')[0]).slice(0, 40));
