@@ -9,7 +9,7 @@
   f246Pages = function (c) {
     var original = pages.apply(this, arguments);
     if (!eligible(c)) return original;
-    return '<section class="ucard"><div class="row"><button data-a="exStudioOpen">فتح استوديو الحصص</button><button class="sec" data-a="exStudioOpen" data-v="free">توزيع حر</button></div><small>انقل الحصص أو قسّمها أو بدّل الأصناف. الحفظ يخص أيام هذا الأسبوع، وإعادة التوليد من القوالب تستبدل التعديلات.</small></section>' + original;
+    return '<section class="ucard"><div class="row">'+(c.plan.flow295?'<button data-a="exFlowOpen" data-v="edit">فتح مسار الحصص</button>':'')+'<button data-a="exStudioOpen">فتح استوديو الحصص</button><button class="sec" data-a="exStudioOpen" data-v="free">توزيع حر</button></div><small>انقل الحصص أو قسّمها أو بدّل الأصناف. الحفظ يخص أيام هذا الأسبوع، وإعادة التوليد من القوالب تستبدل التعديلات.</small></section>' + original;
   };
   function inputs(c) {
     var data = ec(c);
@@ -166,5 +166,158 @@
     shell.addEventListener('cancel',function(e){e.preventDefault();cancel();});
     shell.appendChild(frame);document.body.appendChild(shell);
     window.addEventListener('message',receive);active=true;shell.showModal();
+  };
+  // ---------- 2.95 مسار الحصص الكامل: «خطة جديدة» من ملف العميل تبدأ بالاحتياج داخل نفس إطار الاستوديو
+  function frameShell(title){
+    var shell=document.createElement('dialog'), frame=document.createElement('iframe');
+    frame.title=title;
+    frame.setAttribute('sandbox','allow-scripts allow-modals allow-downloads');
+    shell.setAttribute('aria-label',title);
+    shell.className='exflow';
+    shell.style.cssText='width:100vw!important;max-width:none!important;height:100%!important;max-height:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;overflow:hidden!important';
+    frame.style.cssText='width:100%;height:100%;display:block;border:none;background:#f4f7fa';
+    var fonts=Array.from(document.querySelectorAll('style')).map(function(s){
+      return (s.textContent.match(/@font-face[^}]+}/g)||[]).filter(function(x){return /Hissa Plex|Zenha Head/.test(x);}).join('');
+    }).join('');
+    return {shell:shell,frame:frame,fonts:fonts};
+  }
+  var PROFILE=['bmrF','n48','age','weight','height','sex','activity','goal','kcalManual','macroMode','choPct','proPct','fatPct','allergens'];
+  function flowClient(c,cfg){
+    var x=inputs(c); delete x.flowDraft;
+    if(!cfg)return x;
+    var acts=D.settings.activity.map(function(a){return a[0];}), goals=D.settings.goals.map(function(g){return g[0];});
+    if(!(cfg.age>=18&&cfg.age<=100&&cfg.w>=35&&cfg.w<=250&&cfg.h>=120&&cfg.h<=225&&acts[cfg.act]&&goals[cfg.goal]))throw Error('راجع بيانات الاحتياج');
+    if(!Array.isArray(cfg.p)||cfg.p.length!==3||cfg.p.some(function(v){return !(v>=5&&v<=90);})||cfg.p[0]+cfg.p[1]+cfg.p[2]!==100)throw Error('مجموع الماكروز لا يساوي 100٪');
+    if(!Array.isArray(cfg.exclude)||cfg.exclude.some(function(i){return !D.allergens[i];}))throw Error('استثناء غير صالح');
+    if(!cfg.chosen||!cfg.chosen.bmrF||!cfg.chosen.act||!cfg.chosen.goal||!E.BMRF.some(function(q){return q[0]===cfg.bmrF;}))throw Error('اختر المعادلة والنشاط والهدف');
+    Object.assign(x,{bmrF:cfg.bmrF,n48:Object.assign({},x.n48,{bmrF:1,activity:1,goal:1}),age:+cfg.age,weight:+cfg.w,height:+cfg.h,sex:cfg.sex?'أنثى':'ذكر',activity:acts[cfg.act],goal:goals[cfg.goal],kcalManual:+cfg.k>0?+cfg.k:0,allergens:cfg.exclude.map(function(i){return D.allergens[i].label;})});
+    if(cfg.touched)Object.assign(x,{macroMode:'manual',choPct:cfg.p[0]/100,proPct:cfg.p[1]/100,fatPct:cfg.p[2]/100});
+    else x.macroMode=cfg.mode||x.macroMode;
+    return x;
+  }
+  A.exFlowOpen = function (mode) {
+    if (active) return;
+    var c=cur(), boot, edit=mode==='edit', original;
+    try{
+      if(!c||!c.name)throw Error('اكتب اسم العميل أولًا');
+      if(c.kind==='athlete')throw Error('خطة الرياضي من استوديو الجرامات');
+      if(edit&&!(eligible(c)&&c.plan.flow295))throw Error('افتح الخطة من مكانها المعتاد');
+      original=JSON.stringify(c.plan||null);
+      var x=flowClient(c), prefs=c.exchangePrefs||{}, foods=ZenExchange.flowFoods(D), map=Object.create(null);
+      foods.forEach(function(f,i){if(f)map[f.n]=i;});
+      boot={flow:true,D:D,client:x,foods:foods,groups:D.groups,ex:D.EX,week:D.days.map(function(n){return {name:n};}),layouts:[],bank:ZenExchange.flowBank(E,D,x),
+        state:{days:[],fav:(prefs.fav||c.love||[]).map(function(n){return map[n];}).filter(function(i){return i!=null;}),recipes:(prefs.recipes||[]).filter(function(r){return r.items.every(function(i){return map[i.name]!=null;});}).map(function(r){return {name:r.name,items:r.items.map(function(i){return {id:map[i.name],e:i.e,lock:false};})};})},
+        day:0,ai:typeof rcpLinked==='function'&&!!rcpLinked(),rev:!!genOf(c).rev,draft:edit?null:(c.flowDraft||null),base:original.length+':'+(c.updated||0),
+        plan:edit?ZenExchange.toFlow(E,D,x,c.plan):null};
+    }catch(e){toast(e.message);return;}
+    var o=frameShell('مسار الحصص'), shell=o.shell, frame=o.frame, busy=false, suggestions=new Map(), pending=false;
+    var html=new TextDecoder().decode(Uint8Array.from(atob('__VIEW64__'),function(x){return x.charCodeAt(0);}));
+    frame.srcdoc=html.replace('/*HOST_FONTS*/',function(){return o.fonts;}).replace('__BOOT__',function(){return JSON.stringify(boot).replace(/</g,'\\u003c');});
+    function post(v){if(frame.contentWindow)frame.contentWindow.postMessage(v,'*');}
+    function end(){active=false;window.removeEventListener('message',receive);shell.close();shell.remove();}
+    function same(){if(cur()!==c)throw Error('ارجع لملف العميل الصحيح');if(original!==JSON.stringify(c.plan||null))throw Error('تغيّرت خطة العميل أثناء العمل. أغلق المسار وافتحه من جديد.');}
+    function persist(){
+      if (saveC===c) { clearTimeout(saveT); saveT=0; }
+      var updated=Object.assign({},c);
+      saveQ=saveQ.then(function(){return dbPut('clients',updated);});
+      var written=saveQ; saveQ=written.catch(function(){}); return written;
+    }
+    function draft(d){
+      if(!d||d.client!==(c.code||'')||cur()!==c)return;
+      c.flowDraft=Object.assign({},d,{at:Date.now()});
+      persist().then(function(){post({event:'zen-flow-ack',message:'✓ محفوظ كمسودة'});}).catch(function(){post({event:'zen-flow-ack',message:'تعذّر حفظ المسودة'});});
+    }
+    async function assist(data){
+      function reply(value){post(Object.assign({event:'zen-v4-response',token:data.token},value));}
+      if(pending)return reply({error:'انتظر انتهاء الطلب السابق'});
+      pending=true;
+      try{
+        if(cur()!==c)throw Error('ارجع لملف العميل الصحيح');
+        if(!boot.ai||!rcpLinked())throw Error('اربط المساعد من إعدادات زنها');
+        if(data.photo){
+          var recipe=suggestions.get(data.photo);
+          if(!recipe)throw Error('اطلب وصفة أولًا');
+          if(!confirm('توليد صورة بالاتصال بخدمة زنها؟'))throw Error('أُلغي الطلب');
+          var pic=await hxFetch('POST','/v1/ai/recipe-img',{prompt:recipe.prompt},true);
+          if(!pic||!pic.ok)throw Error('لم تتوفر صورة');
+          recipe.image=await rcpShrink(pic.img,pic.mime);
+          if(!/^data:image\/(webp|jpeg|png);base64,/.test(recipe.image))throw Error('صورة غير صالحة');
+          if(cur()!==c)throw Error('ارجع لملف العميل الصحيح');
+          reply({image:recipe.image});return;
+        }
+        var dish=String(data.dish||'').trim().slice(0,80);
+        if(!dish)throw Error('أدخل اسم الطبق');
+        if(!confirm('إرسال اسم الطبق فقط مع قائمة الأصناف إلى مساعد زنها؟'))throw Error('أُلغي الطلب');
+        var j=await hxFetch('POST','/v1/ai/food',{mode:'recipe',dish:dish,meal:'وجبة',foods:rcpFoods(dish)},true);
+        if(!j||!j.ok||!Array.isArray(j.ingredients)||!j.ingredients.length)throw Error('تعذّر إعداد الوصفة');
+        var calc=rcpCalc({ingredients:j.ingredients});
+        if(calc.rows.length!==j.ingredients.length)throw Error('تعذّر مطابقة كل المكونات');
+        var items=calc.rows.map(function(x){
+          var id=boot.foods.findIndex(function(f){return f&&f.n===x.food;});
+          if(id<0||!x.include||x.status!=='ok'||!(x.eR>0&&x.eR<=100))throw Error('مكوّن مستبعد أو يحتاج مراجعة يدوية');
+          return {id:id,e:x.eR};
+        });
+        if(cur()!==c)throw Error('ارجع لملف العميل الصحيح');
+        var name=String(j.title||dish).slice(0,80);
+        suggestions.set(data.token,{prompt:String(j.img||name).slice(0,500),items:items,name:name});
+        reply({name:name,items:items});
+      }catch(err){reply({error:err.message||'تعذّر الاتصال'});}finally{pending=false;}
+    }
+    function saveFlow(d){
+      busy=true;
+      var cfg=d&&d.config, result, profile;
+      try{
+        same();
+        if(!d||d.client!==(c.code||''))throw Error('المسودة لا تخص هذا العميل');
+        profile=flowClient(c,cfg);
+        result=ZenExchange.compose(E,D,profile,d.state);
+        var msgx=(c.plan?'استبدال الخطة الحالية بعد أرشفتها؟':'حفظ الخطة الجديدة في ملف العميل دون إرسال؟')+(result.check.warn?'\nأيام تحتاج مراجعة: '+result.check.warn:'');
+        if(!confirm(msgx+'\nحفظ الخطة؟')){busy=false;post({event:'zen-flow-result'});return;}
+      }catch(err){busy=false;post({event:'zen-flow-result',message:err.message||'تعذّر الحفظ'});return;}
+      (c.plan?arSave(c,'manual'):Promise.resolve(true)).then(function(archived){
+        if(!archived)throw Error('تعذّر حفظ النسخة السابقة. لم تتغير الخطة.');
+        same();
+        PROFILE.forEach(function(k){if(profile[k]===undefined)delete c[k];else c[k]=profile[k];});
+        c.flowEconomy=!!cfg.economy;
+        // صور الوصفات المقترحة تُرفق فقط إذا بقيت مكوّنات الطبق كما اقتُرحت
+        result.plan.days.forEach(function(day,i){day.slots.forEach(function(s,j){
+          var a=d.state.days[i].meals[j], r=suggestions.get(a.photo);
+          if(r&&r.image&&a.dish===r.name&&JSON.stringify(r.items.map(function(x){return [x.id,x.e];}))===JSON.stringify(a.items.map(function(x){return [x.id,x.e];})))s.exchangePhoto=r.image;
+          else if(a.image&&/^data:image\/(webp|jpeg|png);base64,/.test(a.image)&&a.dish&&(!a.link||a.link===JSON.stringify(a.items.map(function(x){return [x.id,x.e];}))))s.exchangePhoto=a.image;
+        });});
+        c.plan=result.plan; c.exchangePrefs=result.prefs; c.planSrc=''; c.need48=1;
+        c.gen=Object.assign({},c.gen,{step:5,es:5,rev:genOf(c).rev||(cfg.rev?Date.now():null)});
+        if(typeof genCounts==='function'){try{c.plan.eqv.counts=genCounts(c).cn.slice();c.plan.eqv.dist=genDist(c);}catch(e){}}
+        if(typeof f246Sig==='function')c.plan.f246sig=f246Sig(c);
+        delete c.flowDraft; c.updated=Date.now();
+        original=JSON.stringify(c.plan);
+        return persist();
+      }).then(function(){busy=false;post({event:'zen-flow-result',saved:true,message:'✓ حُفظت الخطة في ملف العميل وأُرشفت السابقة. لم تُرسل بعد.'});})
+        .catch(function(err){busy=false;post({event:'zen-flow-result',message:err.message||'تعذّر الحفظ. حاول مرة أخرى.'});});
+    }
+    function receive(e){
+      if(e.source!==frame.contentWindow||!e.data)return;
+      var data=e.data;
+      if(data.event==='zen-flow-draft'){if(!busy)draft(data.draft);return;}
+      if(data.event==='zen-v4-ai'){assist(data);return;}
+      if(busy)return;
+      if(data.event==='zen-flow-close'){end();if(cur()===c)main();return;}
+      if(data.event==='zen-flow-discard'||data.event==='zen-flow-cancel'){delete c.flowDraft;persist();if(data.event==='zen-flow-cancel'){end();main();toast('أُلغيت الخطة الجديدة. الخطة المعتمدة لم تتغير.');}return;}
+      if(data.event==='zen-flow-save'){saveFlow(data.draft);return;}
+      if(data.event==='zen-flow-send'){
+        try{same();if(!eligible(c)||!c.plan.flow295)throw Error('احفظ الخطة أولًا');}catch(err){post({event:'zen-flow-result',message:err.message});return;}
+        end();main();if(A.hxSendPlan)A.hxSendPlan();return;
+      }
+    }
+    shell.addEventListener('cancel',function(e){e.preventDefault();end();main();});
+    shell.appendChild(frame);document.body.appendChild(shell);
+    window.addEventListener('message',receive);active=true;shell.showModal();
+  };
+  // المدخل الرئيسي: «خطة جديدة ← تلقائي بالمحرك» لعميل الحصص يفتح المسار الكامل (الرياضي يبقى على استوديو الجرامات)
+  var go=A.st170go;
+  if(go)A.st170go=function(v){
+    var c=cur();
+    if(v==='auto'&&c&&c.kind!=='athlete'){A.st170x();return A.exFlowOpen('new');}
+    return go.apply(this,arguments);
   };
 })();

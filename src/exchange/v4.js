@@ -1,6 +1,6 @@
 ;
 // Shared by the offline preview and the sandboxed production editor.
-const v4Demo=typeof stage!=='undefined'
+const v4Demo=!!boot.flow
 ids.forEach(i=>F[i].search=exchangeSearch(F[i]).join(" "))
 const v4Allowed=id=>!!F[id]&&(!v4Demo||allowed3[id])
 const v4Slots=()=>day().slots||boot.week[d].slots
@@ -437,7 +437,8 @@ function ziTools(){
  btn('وازن يومي','ziPreview(\'وازن يومي\',ziBalance)','',day().fixed)+btn('بسّط المقادير','ziPreview(\'تبسيط المقادير\',ziSimplify)','',day().fixed)+
  btn('نوّع الأسبوع','ziPreview(\'تنويع الأسبوع\',ziVariety,true)')+'</div><p>التنويع يستبدل الأصناف المتكررة داخل نفس المجموعة. التبسيط يغيّر الكمية الفعلية المقرّبة بعد موافقتك.</p>')
 }
-if(boot.free&&!day().fixed)transaction(()=>{day().openPlan=true})
+if(boot.flow)flowStart()
+else if(boot.free&&!day().fixed)transaction(()=>{day().openPlan=true})
 else draw()
 
 // Keep the remote request optional. Only suggest titles of recipes that already fit.
