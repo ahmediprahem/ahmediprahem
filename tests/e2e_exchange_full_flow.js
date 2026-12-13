@@ -211,6 +211,26 @@ const shot = async (p, name, full) => { if (SHOT) await p.screenshot({ path: SHO
   assert.strictEqual(await C('return JSON.stringify(c.plan);'), before);
   ok('المسودة تُحفظ في ملف العميل عند الإغلاق، ولا تظهر لعميل آخر (منى حسن تبدأ بلا اختيارات)، والرجوع للعميل الأول يطلب «استئناف المسودة» صراحة');
 
+  // ---- 13ب) زر الرجوع في المتصفح: مرحلة للخلف داخل المسار، ومن الاحتياج يغلقه على نفس العميل، ولا يبقى مدخل زائد في السجل
+  await d.evaluate((c) => DPApp.A.pick(c), code2); await d.waitForTimeout(250); await d.evaluate((c) => DPApp.A.pick(c), code1); await d.waitForTimeout(250);
+  const hPrev = await d.evaluate((c) => DPApp.S.clients.find((x) => x.code === c) && location.hash, code2), h0 = await d.evaluate(() => location.hash);
+  assert(/^#\/c\//.test(h0), 'العنوان لا يحمل ملف العميل: ' + h0);
+  f = await openAuto(); if (await f.locator('#pop[open]').count()) await f.locator('#pop button', { hasText: 'ابدأ من جديد' }).click();
+  await f.click('#next'); await f.waitForTimeout(150); if (await f.locator('#pop[open]').count()) { await f.click('#pop .dlgfoot .primary'); await f.click('#next'); }
+  await f.waitForTimeout(250); assert.strictEqual((await S(f)).stage, 1, 'لم تفتح مرحلة الأسبوع');
+  await d.goBack(); await d.waitForTimeout(400);
+  assert.strictEqual(await d.locator(SEL).count(), 1, 'الرجوع أغلق المسار بدل الرجوع مرحلة'); assert.strictEqual((await S(f)).stage, 0, 'الرجوع لم يرجع للاحتياج');
+  assert.strictEqual(await d.evaluate(() => location.hash), h0, 'الرجوع غيّر العنوان تحت المسار'); assert.strictEqual(await C('return c.code;'), code1, 'الرجوع بدّل العميل تحت المسار');
+  await d.goBack(); await d.waitForSelector(SEL, { state: 'detached' }); await d.waitForTimeout(300);
+  assert.strictEqual(await C('return c.code;'), code1, 'الإغلاق بالرجوع بدّل العميل'); assert.strictEqual(await d.evaluate(() => location.hash), h0);
+  f = await openAuto(); if (await f.locator('#pop[open]').count()) await f.locator('#pop button', { hasText: 'ابدأ من جديد' }).click();
+  await f.locator('header button', { hasText: 'إغلاق' }).click(); await d.waitForSelector(SEL, { state: 'detached' }); await d.waitForTimeout(700);
+  assert.strictEqual(await d.evaluate(() => location.hash), h0, 'الإغلاق غيّر العنوان');
+  await d.goBack(); await d.waitForTimeout(500);
+  assert.strictEqual(await C('return c.code;'), code2, 'بعد إغلاق المسار، الرجوع لم يذهب للصفحة السابقة (بقي مدخل زائد)');
+  await d.evaluate((c) => DPApp.A.pick(c), code1); await d.waitForTimeout(250);
+  ok('زر الرجوع: من الأسبوع يرجع للاحتياج والعنوان والعميل كما هما، ومن الاحتياج يغلق المسار على نفس العميل، وبعد «إغلاق» يرجع للصفحة السابقة بلا ضغطة ضائعة');
+
   // ---- 14) مسار الجرامات (الرياضي) لا يدخل مسار الحصص
   await d.evaluate(() => DPApp.A.new('ath')); await d.waitForSelector('#atg'); await d.fill('[data-f="name"]', 'كابتن رياضي'); await d.press('[data-f="name"]', 'Tab'); await d.waitForTimeout(150);
   assert.strictEqual(await C('return c.kind;'), 'athlete');

@@ -394,6 +394,8 @@ function flowStart(){
 window.addEventListener('message',e=>{
  if(!FLOW||e.source!==parent)return
  const x=e.data||{}
+ // رجوع المتصفح: يغلق النافذة المفتوحة أولًا، ثم مرحلة للخلف، ومن الاحتياج يغلق المسار (المسودة تبقى)
+ if(x.event==='zen-flow-back'){if(flowBusy)return;if($('pop').open&&!draftHold){closeD();return}if(stage>0&&!draftHold){jump(stage-1);return}flowClose();return}
  if(x.event==='zen-flow-ack'){$('saveStatus').textContent=x.message||'✓ محفوظ كمسودة';return}
  if(x.event==='zen-flow-result'){flowBusy=false;draftHold=false;if(x.saved)flowSaved=pendingKey;else persist();if(x.message)msg(x.message);if(stage===4)reviewUI();return}
 })

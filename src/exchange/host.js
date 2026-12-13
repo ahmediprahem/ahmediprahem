@@ -214,7 +214,20 @@
     var html=new TextDecoder().decode(Uint8Array.from(atob('__VIEW64__'),function(x){return x.charCodeAt(0);}));
     frame.srcdoc=html.replace('/*HOST_FONTS*/',function(){return o.fonts;}).replace('__BOOT__',function(){return JSON.stringify(boot).replace(/</g,'\\u003c');});
     function post(v){if(frame.contentWindow)frame.contentWindow.postMessage(v,'*');}
-    function end(){active=false;window.removeEventListener('message',receive);shell.close();shell.remove();}
+    // زر الرجوع في المتصفح/الجوال: مدخل حارس في السجل بنفس العنوان؛ الرجوع ينقل مرحلة للخلف داخل المسار، ومن الاحتياج يغلقه
+    var guard=false, popAfter=null;
+    function pushGuard(){try{history.pushState({zflow:1},'',location.href);guard=true;}catch(e){guard=false;}}
+    function onPop(){
+      if(popAfter){var f=popAfter;popAfter=null;f();return;}
+      if(!active)return;
+      pushGuard(); if(!busy)post({event:'zen-flow-back'});
+    }
+    function end(after){
+      active=false;window.removeEventListener('message',receive);shell.close();shell.remove();
+      var done=false, fin=function(){if(done)return;done=true;popAfter=null;window.removeEventListener('popstate',onPop);if(after)after();};
+      if(!guard)return fin();
+      guard=false;popAfter=fin;setTimeout(fin,600);try{history.back();}catch(e){fin();}
+    }
     function same(){if(cur()!==c)throw Error('ارجع لملف العميل الصحيح');if(original!==JSON.stringify(c.plan||null))throw Error('تغيّرت خطة العميل أثناء العمل. أغلق المسار وافتحه من جديد.');}
     function persist(){
       if (saveC===c) { clearTimeout(saveT); saveT=0; }
@@ -301,17 +314,18 @@
       if(data.event==='zen-flow-draft'){if(!busy)draft(data.draft);return;}
       if(data.event==='zen-v4-ai'){assist(data);return;}
       if(busy)return;
-      if(data.event==='zen-flow-close'){end();if(cur()===c)main();return;}
-      if(data.event==='zen-flow-discard'||data.event==='zen-flow-cancel'){delete c.flowDraft;persist();if(data.event==='zen-flow-cancel'){end();main();toast('أُلغيت الخطة الجديدة. الخطة المعتمدة لم تتغير.');}return;}
+      if(data.event==='zen-flow-close'){end(function(){if(cur()===c)main();});return;}
+      if(data.event==='zen-flow-discard'||data.event==='zen-flow-cancel'){delete c.flowDraft;persist();if(data.event==='zen-flow-cancel'){end(function(){main();toast('أُلغيت الخطة الجديدة. الخطة المعتمدة لم تتغير.');});}return;}
       if(data.event==='zen-flow-save'){saveFlow(data.draft);return;}
       if(data.event==='zen-flow-send'){
         try{same();if(!eligible(c)||!c.plan.flow295)throw Error('احفظ الخطة أولًا');}catch(err){post({event:'zen-flow-result',message:err.message});return;}
-        end();main();if(A.hxSendPlan)A.hxSendPlan();return;
+        end(function(){main();if(A.hxSendPlan)A.hxSendPlan();});return;
       }
     }
-    shell.addEventListener('cancel',function(e){e.preventDefault();end();main();});
+    shell.addEventListener('cancel',function(e){e.preventDefault();end(main);});
     shell.appendChild(frame);document.body.appendChild(shell);
     window.addEventListener('message',receive);active=true;shell.showModal();
+    window.addEventListener('popstate',onPop);pushGuard();
   };
   // المدخل الرئيسي: «خطة جديدة ← تلقائي بالمحرك» لعميل الحصص يفتح المسار الكامل (الرياضي يبقى على استوديو الجرامات)
   var go=A.st170go;
