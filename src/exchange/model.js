@@ -37,7 +37,9 @@ var ZenExchange = (function () {
       if (r.items.every(function (x) { return map[x.name] != null; }))
         recipes.push({name:r.name,items:r.items.map(function (x) {return {id:map[x.name],e:x.e,lock:false};})});
     });
-    var bank=(D.bank||[]).filter(b=>b.on&&!E.mealHeld(b)&&b.ing.length&&!cx.isExcluded(b.n)&&!(client.excludedMeals||[]).includes(b.n)&&b.ing.every(i=>map[i.n]!=null&&i.e>0)).map(b=>({name:b.n,types:b.m,items:b.ing.map(i=>({id:map[i.n],e:i.e}))}));
+    // Exclude pending recipes from proactive suggestions only. Keep manual access unchanged.
+    var pendingReview=["M003", "M005", "M007", "M008", "M009", "M014", "M015", "M018", "M022", "M028", "M030", "M032", "M033", "M035", "M039", "M040", "M046", "M047", "M051", "M052", "M054", "M055", "M059", "M071", "M072"];
+    var bank=(D.bank||[]).filter(b=>b.on&&!E.mealHeld(b)&&b.ing.length&&!cx.isExcluded(b.n)&&!(client.excludedMeals||[]).includes(b.n)&&b.ing.every(i=>map[i.n]!=null&&i.e>0)).map(b=>({review:pendingReview.includes(b.id),name:b.n,types:b.m,items:b.ing.map(i=>({id:map[i.n],e:i.e}))}));
     var layouts=[3,4,5,6].map(n=>E.slots(n,D).filter(s=>s.active).map(s=>({si:s.i,type:s.type,name:s.name,time:D.times[s.i],pct:s.pct})));
     return { layouts:layouts,bank:bank,foods:foods, ex:D.EX, groups:D.groups, week:plan.days.map(function (dy) {
       return {name:dy.name, slots:dy.slots.map(function (s) {return {name:s.name,time:s.time||'',type:s.type};})};
