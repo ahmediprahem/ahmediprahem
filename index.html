@@ -16783,6 +16783,7 @@ function rtTitle() {
 }
 function rtSync() {
   if (!RT187.on || RT187.busy) return; var h = rtOf();
+  if (RT187.want && h !== RT187.want) return;      // 2.98: رابط التحديث لسه مستني تحميل البيانات: لا نكتب فوقه
   try { if (typeof hxBadge === 'function') hxBadge(); else document.title = rtTitle(); } catch (e) { }
   if (h === location.hash || (h === '#/' && !location.hash)) { RT187.last = h; return; }
   try { history[RT187.last ? 'pushState' : 'replaceState'](null, '', h); } catch (e) { } RT187.last = h;
@@ -16812,11 +16813,21 @@ function rtGo(h) {
   var r0 = render; render = function () {
     if (!RT187.on && window.__appStarted) {     // أول عرض بعد فتح القفل: افتح الرابط المطلوب إن وُجد
       RT187.on = true; var h = location.hash;
-      if (/^#\/./.test(h)) return void rtGo(h);
+      if (/^#\/./.test(h)) { RT187.want = h; RT187.wantT = Date.now(); RT187.tries = 0; return void rtGo(h); }
     }
-    return r0.apply(this, arguments);
+    var r = r0.apply(this, arguments); rtWant(); return r;
   };
-  window.addEventListener('popstate', function () { if (RT187.on && location.hash !== RT187.last) rtGo(location.hash); });
+  // 2.98 (بلاغ المالك: التحديث يرجع للبداية): على الموقع تُحمَّل بيانات العملاء بعد أول عرض، فيفشل فتح الرابط ويظهر «اليوم».
+  // الرابط المطلوب يبقى معلّقًا ويُعاد فتحه بعد وصول البيانات، حتى أول نقرة أو كتابة من المستخدم أو 8 ثوانٍ.
+  function rtReady(h) { var a = rtParse(h); return a[0] !== 'c' || (!!a[1] && S.clients.some(function (x) { return x.code === a[1]; })); }
+  function rtWant() {
+    var w = RT187.want; if (!w || RT187.busy) return;
+    if (Date.now() - RT187.wantT > 8000 || RT187.tries >= 4) { RT187.want = null; return; }
+    if (rtOf() === w || !rtReady(w)) return;
+    RT187.tries++; setTimeout(function () { if (RT187.want === w && rtOf() !== w) rtGo(w); }, 0);
+  }
+  ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { RT187.want = null; }, true); });
+  window.addEventListener('popstate', function () { RT187.want = null; if (RT187.on && location.hash !== RT187.last) rtGo(location.hash); });
   window.RT187 = { of: rtOf, go: rtGo, parse: rtParse };
 })();
 
