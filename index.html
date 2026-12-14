@@ -1770,6 +1770,12 @@ html:not([data-tone="light"]) .genstepm,html:not([data-tone="light"]) .genfoot{b
   .pchk:not(.open) :is(ul,.small,.srcs){display:none}
   .pchk:not(.open)::after{content:' ▾';opacity:.7}
 }
+/* 2.72 إصلاح: الرأس كان بيتمدد لـ432px على شاشة 390 — اللوجو (134px) ماكانش بينكمش (min-width:auto) فزر القائمة بيطلع برّه الشاشة. على الجوال بس: اللوجو هو اللي يصغر */
+@media screen and (max-width:900px){
+  html[data-theme] #hd{min-width:0;max-width:100%}
+  html[data-theme] #hd .hlogo{flex:0 1 auto;min-width:0;object-fit:contain}
+}
+@media screen and (max-width:340px){html[data-theme] #hd .hlogo{display:none}}      /* أضيق من كده اللوجو بيبقى نقطة ملهاش لازمة */
 /* ===== 1.29 «توليد الخطة» بواجهة حيوية (اقتراح الفريق وموافقة المالك): بطاقة العميل، بطاقتا النظام، حلقة الماكروز، مقاييس الملاءمة، أيقونات المجموعات، ملخص الخطة، وحركة هادفة تتوقف مع «تقليل الحركة» */
 :root{--g-cb:#C47F12;--g-pr:#287E91;--g-ft:#7B68B5;--g-ok:#1A7A50;--g-warn:#E9A23B;--g-bad:#C2413B;--g-ink:#172D43;--g-mut:#64748b;--g-card:#fff;--g-soft:#f1f5f9;--g-line:rgba(23,45,67,.10);--g-acc:#246F80}
 html:not([data-tone="light"]){--g-ink:#e8ecff;--g-mut:#9aa6c8;--g-card:rgba(255,255,255,.06);--g-soft:rgba(255,255,255,.08);--g-line:rgba(255,255,255,.14)}
