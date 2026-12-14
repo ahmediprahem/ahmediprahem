@@ -70,3 +70,9 @@ html:not([data-tone="light"]) .genstepm,html:not([data-tone="light"]) .genfoot{b
   .pchk:not(.open) :is(ul,.small,.srcs){display:none}
   .pchk:not(.open)::after{content:' ▾';opacity:.7}
 }
+/* 2.72 إصلاح: الرأس كان بيتمدد لـ432px على شاشة 390 — اللوجو (134px) ماكانش بينكمش (min-width:auto) فزر القائمة بيطلع برّه الشاشة. على الجوال بس: اللوجو هو اللي يصغر */
+@media screen and (max-width:900px){
+  html[data-theme] #hd{min-width:0;max-width:100%}
+  html[data-theme] #hd .hlogo{flex:0 1 auto;min-width:0;object-fit:contain}
+}
+@media screen and (max-width:340px){html[data-theme] #hd .hlogo{display:none}}      /* أضيق من كده اللوجو بيبقى نقطة ملهاش لازمة */

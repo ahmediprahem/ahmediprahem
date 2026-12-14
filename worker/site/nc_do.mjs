@@ -23,6 +23,7 @@ const num = (v, d) => (v === undefined || v === null || String(v).trim() === '' 
 const lkCap = (env) => num(env.NC_LK_MIN_CAP, 4500), turnCap = (env) => num(env.NC_TURN_GB_CAP, 900) * 1e9;
 const b64u = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const te = new TextEncoder();
+import { sesMixin, SES } from './nc_ses.mjs';
 export async function lkJwt(env, claims, ttl) {                    // رمز LiveKit (JWT HS256) يُوقّع هنا فقط؛ السر لا يغادر الخادم
   const t = Math.floor(now() / 1000), h = b64u(te.encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))), p = b64u(te.encode(JSON.stringify(Object.assign({ iss: env.LIVEKIT_API_KEY, nbf: t - 10, exp: t + (ttl || 600) }, claims))));
   const k = await crypto.subtle.importKey('raw', te.encode(env.LIVEKIT_API_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -152,7 +153,7 @@ export class NcRoom {
   constructor(state, env) {
     this.s = state; this.env = env; this.sql = state.storage.sql;
     for (const q of ['CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)', 'CREATE TABLE IF NOT EXISTS el (id TEXT PRIMARY KEY, v TEXT, seq INTEGER)', 'CREATE TABLE IF NOT EXISTS hl (id TEXT PRIMARY KEY, v TEXT, seq INTEGER)',
-      'CREATE TABLE IF NOT EXISTS chat (id TEXT PRIMARY KEY, v TEXT, seq INTEGER)', 'CREATE TABLE IF NOT EXISTS note (id TEXT PRIMARY KEY, v TEXT, seq INTEGER)', 'CREATE TABLE IF NOT EXISTS book (i INTEGER PRIMARY KEY, d BLOB)', 'CREATE TABLE IF NOT EXISTS bookup (i INTEGER PRIMARY KEY, d BLOB)']) this.sql.exec(q);
+      'CREATE TABLE IF NOT EXISTS chat (id TEXT PRIMARY KEY, v TEXT, seq INTEGER)', 'CREATE TABLE IF NOT EXISTS seslog (seq INTEGER PRIMARY KEY, v TEXT)', 'CREATE TABLE IF NOT EXISTS note (id TEXT PRIMARY KEY, v TEXT, seq INTEGER)', 'CREATE TABLE IF NOT EXISTS book (i INTEGER PRIMARY KEY, d BLOB)', 'CREATE TABLE IF NOT EXISTS bookup (i INTEGER PRIMARY KEY, d BLOB)']) this.sql.exec(q);
   }
   kv(k, v) { if (v === undefined) { const r = this.sql.exec('SELECT v FROM kv WHERE k = ?', k).toArray()[0]; return r ? JSON.parse(r.v) : null; } this.sql.exec('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, JSON.stringify(v)); return v; }
   seq() { const n = (this.kv('seq') || 0) + 1; this.kv('seq', n); return n; }
@@ -318,14 +319,14 @@ export class NcRoom {
       const a = { id: rid(8), em, guest: gh !== null, name: clean(name, 40) || 'ضيف', color: col, mic: false, hand: false, at: now(), mode: '', page: 0 };
       const [c, s] = Object.values(new WebSocketPair()); this.s.acceptWebSocket(s); s.serializeAttachment(a); if (this.kv('vdel')) this.kv('vdel', 0);      // 2.71: حد رجع قبل ربع الساعة، فالفيديو المؤقت يفضل
       const st = this.kv('state'), me = Object.assign({}, a, { host: this.isHost(a), canSpeak: this.can(a, 'speak'), canDraw: this.can(a, 'draw'), canNote: this.can(a, 'note') });
-      this.send(s, { t: 'init', me, room: Object.assign(pub(m, P.length + 1), { isHost: em === m.host, key: em === m.host ? m.key : undefined, gk: em === m.host ? m.gk || '' : undefined, perms: m.perms }), peers: P.map((p) => Object.assign({}, p, { em: undefined, host: this.isHost(p) })), state: st, els: this.rows('el'), hls: this.rows('hl'), chat: this.rows('chat').slice(-120), notes: this.rows('note'), seq: this.kv('seq') || 0, consent: this.kv('consent') || [], vid: this.kv('vid'), vtr: this.kv('vtr'), vlec: this.kv('vlec'), polls: (this.kv('polls') || []).map(pollPub), now: now() });
-      this.cast({ t: 'join', peer: Object.assign({}, a, { em: undefined, host: this.isHost(a) }) }, s); await this.report();
+      this.send(s, { t: 'init', me, room: Object.assign(pub(m, P.length + 1), { isHost: em === m.host, key: em === m.host ? m.key : undefined, gk: em === m.host ? m.gk || '' : undefined, perms: m.perms }), peers: P.map((p) => Object.assign({}, p, { em: undefined, host: this.isHost(p) })), state: st, ses: this.sesPub(a), sespc: (this.kv('ses') || {}).on ? this.sesPc() : null, els: this.rows('el'), hls: this.rows('hl'), chat: this.rows('chat').slice(-120), notes: this.rows('note'), seq: this.kv('seq') || 0, consent: this.kv('consent') || [], vid: this.kv('vid'), vtr: this.kv('vtr'), vlec: this.kv('vlec'), polls: (this.kv('polls') || []).map(pollPub), now: now() });
+      this.cast({ t: 'join', peer: Object.assign({}, a, { em: undefined, host: this.isHost(a) }) }, s); this.sesJoin(a); await this.report();
       return new Response(null, { status: 101, webSocket: c });
     }
     return J({ ok: false }, 404);
   }
   async webSocketMessage(ws, raw) {
-    if (typeof raw !== 'string' || raw.length > NC.msgMax) return; let x; try { x = JSON.parse(raw); } catch (e) { return; }
+    if (typeof raw !== 'string' || raw.length > (raw.startsWith('{"t":"ses"') ? SES.max : NC.msgMax)) return; let x; try { x = JSON.parse(raw); } catch (e) { return; }
     const a = ws.deserializeAttachment(); if (!a) return; const pid = a.id;
     switch (x.t) {
       case 'ping': return this.send(ws, { t: 'pong', ts: x.ts, now: now() });
@@ -401,6 +402,7 @@ export class NcRoom {
       }
       case 'vid': return this.vid(ws, a, x);
       case 'vtr': return this.vtr(ws, a, x);
+      case 'ses': return this.ses(ws, a, x);      // 2.72 وضع الجلسة
       case 'poll': return this.poll(ws, a, x);
       case 'aimsg': {                                                    // ناتج المساعد يُنشر في المحادثة باسمه (الطالب هو من استدعاه)
         const text = clean(x.text, 4000); if (!text) return; const c = { id: rid(10), by: pid, name: 'Nutrition AI', asker: a.name, color: '#5B4BC4', text, ts: now(), ref: x.ref && typeof x.ref === 'object' ? { p: x.ref.p | 0, q: clean(x.ref.q, 200) } : null, ai: 1, kind: clean(x.kind, 12) };
@@ -530,7 +532,7 @@ export class NcRoom {
   async webSocketError(ws) { await this.gone(ws); }
   async gone(ws) {
     const a = ws.deserializeAttachment(); if (!a) return; try { ws.close(1000, 'bye'); } catch (e) { /* */ }
-    this.cast({ t: 'leave', id: a.id }, ws); const st = this.kv('state'); if (st && st.presenter === a.id) { st.presenter = ''; st.follow = 0; this.kv('state', st); this.cast({ t: 'st', state: st }, ws); }
+    this.cast({ t: 'leave', id: a.id }, ws); this.sesGone(a); const st = this.kv('state'); if (st && st.presenter === a.id) { st.presenter = ''; st.follow = 0; this.kv('state', st); this.cast({ t: 'st', state: st }, ws); }
     const c = this.kv('consent') || []; if (c.includes(a.id)) { c.splice(c.indexOf(a.id), 1); this.kv('consent', c); }
     await this.provDrop(a);
     if (!this.peers(ws).length) { const v = this.kv('via'); if (v === 'st' || v === 'dy') await this.provEnd(v); this.kv('via', ''); this.kv('rbad', []);
@@ -605,3 +607,4 @@ export async function ncGuestInfo(env, r, g) {
 }
 export const ncClean = clean;
 function rh(req) { const o = {}; for (const k of ['upgrade', 'range', 'if-range']) { const v = req.headers.get(k); if (v) o[k] = v; } return o; }   // رؤوس بتعدّي للغرفة
+Object.assign(NcRoom.prototype, sesMixin);      // 2.72 وضع الجلسة (nc_ses.mjs)
