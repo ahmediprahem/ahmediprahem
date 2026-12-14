@@ -17,14 +17,14 @@
   };
   const ic = (k) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (EXTRA[k] || (window.ZICO || {})[k] || '') + '</svg>';
   const S = { me: null, ov: null, sp: null, bk: null, q: '', f: 'all', err: '', at: {}, gq: '', gr: [], gi: -1, off: !navigator.onLine, busy: false };
-  const KEY = { ov: 'ov', sp: 'sp', bk: 'bk', res: 'res', zu: 'zu', audit: 'au' };      // بيانات كل صفحة في S (لآخر تحديث والهياكل وإعادة المحاولة)
+  const KEY = { ov: 'ov', sp: 'sp', bk: 'bk', res: 'res', zu: 'zu', rv: 'rv', audit: 'au' };      // بيانات كل صفحة في S (لآخر تحديث والهياكل وإعادة المحاولة)
   const NAV = [
     ['المتابعة', [['ov', 'home', 'نظرة عامة'], ['sp', 'users', 'الأخصائيون'], ['zu', 'phone', 'مستخدمو «زنها»'], ['org', 'building', 'العيادات والفرق', 1]]],
     ['المال', [['pays', 'receipt', 'المدفوعات'], ['plans', 'tag', 'الخطط والأسعار'], ['pm', 'card', 'وسائل الدفع']]],      // 2.80 الاشتراكات (المرحلة 1): الخطط ووسائل الدفع؛ المدفوعات في المرحلة 2
-    ['المنتج', [['use', 'chart', 'الاستخدام', 1], ['ai', 'sparkles', 'الذكاء الاصطناعي', 1], ['content', 'book', 'المحتوى المشترك', 1], ['news', 'megaphone', 'الإعلانات والدعم', 1]]],
+    ['المنتج', [['use', 'chart', 'الاستخدام', 1], ['ai', 'sparkles', 'الذكاء الاصطناعي', 1], ['rv', 'book', 'مراجعو المكتبة'], ['news', 'megaphone', 'الإعلانات والدعم', 1]]],
     ['النظام', [['res', 'gauge', 'الموارد والحدود'], ['bk', 'shield', 'النسخ والاسترجاع'], ['audit', 'listCheck', 'سجل التدقيق']]]
   ];
-  const TITLE = { ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع', res: 'الموارد والحدود', zu: 'مستخدمو «زنها»', plans: 'الخطط والأسعار', pm: 'وسائل الدفع', pays: 'المدفوعات', audit: 'سجل التدقيق' };
+  const TITLE = { rv:'مراجعو المكتبة', ov: 'نظرة عامة', sp: 'الأخصائيون', bk: 'النسخ والاسترجاع', res: 'الموارد والحدود', zu: 'مستخدمو «زنها»', plans: 'الخطط والأسعار', pm: 'وسائل الدفع', pays: 'المدفوعات', audit: 'سجل التدقيق' };
   const LOC = 'ar-EG-u-nu-latn';      // أرقام لاتينية في التواريخ أيضاً، فلا يختلط ٢٨ مع 28
   const ST_L = { trial: 'في التجربة', trial_ended: 'انتهت التجربة', active: 'نشط', expired: 'انتهى اشتراكه', off: 'موقوف' };
   const fmtD = (ts) => { if (!ts) return '—'; const d = new Date(ts * 1000), o = { day: 'numeric', month: 'long' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString(LOC, o); };      // السنة تظهر إن لم تكن الحالية
@@ -55,7 +55,7 @@
   function side() {
     const cur = page(), soonN = (S.ov && S.ov.soon || []).length;
     return '<aside class="side" aria-label="أقسام الإدارة"><div class="brand"><img class="mark" alt="" src="' + (($('link[rel="apple-touch-icon"]') || {}).href || '') + '"><div><b>إدارة زنها</b><small>لوحة المالك</small></div></div><nav class="navs" aria-label="الأقسام">'
-      + NAV.map(([g, items]) => '<div class="grp">' + g + '</div>' + items.map(([k, i, l, soon]) => soon
+      + NAV.map(([g, items]) => '<div class="grp">' + g + '</div>' + items.filter(([k])=>k!=='rv'||(S.me&&['owner','admin'].includes(S.me.role))).map(([k, i, l, soon]) => soon
         ? '<span class="nv soon" aria-disabled="true">' + ic(i) + l + '<span class="tail">قريباً</span></span>'
         : '<button class="nv" data-go="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + ic(i) + l + (k === 'sp' && soonN ? '<span class="cnt" title="رخص تنتهي خلال 7 أيام">' + soonN + '</span>' : '') + '</button>').join('')).join('') + '</nav>'
       + (S.canInstall && !standalone() ? '<button class="nv inst" data-a="install">' + ic('download') + 'تثبيت على سطح المكتب</button>' : '')
@@ -162,7 +162,7 @@
   }
 
   // ---------- سجل التدقيق (GET /api/audit، 100 في الصفحة، الأحدث أولاً)
-  const AU = { 'spec.add': ['إضافة أخصائي', 'sp'], 'spec.update': ['تعديل أخصائي', 'sp'], 'spec.del': ['حذف أخصائي', 'del'], 'spec.devfree': ['تحرير جهاز', 'sp'],
+  const AU = { 'review.revoke':['سحب المراجعة','sp'], 'review.library':['مراجعة المكتبة','sp'], 'review.community':['مراجعة المكتبة والمجتمع','sp'], 'spec.add': ['إضافة أخصائي', 'sp'], 'spec.update': ['تعديل أخصائي', 'sp'], 'spec.del': ['حذف أخصائي', 'del'], 'spec.devfree': ['تحرير جهاز', 'sp'],
     'member.add': ['إضافة عضو', 'mem'], 'member.update': ['تعديل عضو', 'mem'], 'member.del': ['حذف عضو', 'del'],
     backup: ['نسخة احتياطية', 'bk'], 'backup.download': ['تنزيل نسخة', 'bk'], restore: ['استرجاع نسخة', 'del'], 'store.put': ['حفظ بيانات الإدارة', 'st'], 'store.del': ['حذف بيانات الإدارة', 'del'], 'store.undo': ['تراجع عن تعديل', 'st'] };
   const AUG = [['all', 'الكل'], ['sp', 'الأخصائيون'], ['bk', 'النسخ والاسترجاع'], ['mem', 'أعضاء الإدارة'], ['st', 'بيانات الإدارة']];
@@ -312,9 +312,46 @@
   if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => { });
   async function doInstall() { if (!instEv) { toast('من قائمة المتصفح اختر «تثبيت إدارة زنها»'); return; } instEv.prompt(); const r = await instEv.userChoice.catch(() => null); instEv = null; S.canInstall = false; render(); if (r && r.outcome === 'accepted') toast('جارٍ التثبيت…'); }
 
+  const reviewLabels = ['سحب الصلاحية','المكتبة فقط','المكتبة والمجتمع'];
+  function reviewerRows(term) {
+    const q = term.trim().toLowerCase();
+    const rows = S.rv.people.map((r,i) => ({r,i})).filter(({r}) =>
+      q ? (r.name+' '+r.email).toLowerCase().includes(q) : r.level);
+    return rows.slice(0,q?30:rows.length).map(({r,i}) =>
+      '<div class="rvRow"><div><b>'+esc(r.name)+'</b><br><bdi dir="ltr">'+esc(r.email)+'</bdi></div>'+
+      '<div>'+(r.level?reviewLabels[r.level]:'غير معيّن')+
+      (!r.eligible?' · الحساب غير فعّال':'')+(r.changed?'<div class="small muted">'+fmtDT(r.changed)+'</div>':'')+'</div>'+
+      '<div class="rvActions">'+[1,2,0].filter(v=>v!==r.level && (!v||r.eligible)).map(v=>
+        '<button class="btn '+(v?'ghost':'ghost danger')+'" data-a="review" data-i="'+i+'" data-k="'+v+'">'+reviewLabels[v]+'</button>').join('')+'</div></div>'
+    ).join('') || '<p class="muted">'+(q?'لم نجد أخصائيًا مطابقًا.':'ابحث عن أخصائي لتعيين أول مراجع.')+'</p>';
+  }
+  function reviewers() {
+    if(!S.rv)return skel('rv');
+    const active=S.rv.people.filter(r=>r.level && r.eligible), posts=active.filter(r=>r.level===2);
+    return head('زنها كوفي · صلاحية المراجعة لا تمنح دخولًا للوحة الإدارة')+
+      '<div class="rvHero"><div>مراجعون فعّالون<b>'+n(active.length)+'</b></div><div>روابط معلّقة<b>'+n(S.rv.pending.books)+'</b></div><div>منشورات معلّقة<b>'+n(S.rv.pending.posts)+'</b></div></div>'+
+      (!active.length?'<p role="status">لا يوجد مراجع فعّال. ستظل المساهمات معلّقة.</p>':!posts.length?'<p>منشورات المجتمع تنتظر تعيين مراجع للمجتمع.</p>':'')+
+      '<section class="panel"><label for="rvSearch"><b>تعيين مراجع أو تعديل صلاحياته</b></label>'+
+      '<p class="muted">المكتبة تشمل مراجعة روابط المراجع. المجتمع يضيف طلبات المراجع والأرفف المقترحة. لا يستطيع المراجع اعتماد مساهمته.</p>'+
+      '<input id="rvSearch" type="search" placeholder="ابحث باسم الأخصائي أو بريده" autocomplete="off" aria-label="ابحث باسم الأخصائي أو بريده">'+
+      '<div id="rvList">'+reviewerRows('')+'</div></section>';
+  }
+  document.addEventListener('input',e=>{
+    if(e.target.id==='rvSearch')$('#rvList').innerHTML=reviewerRows(e.target.value);
+  });
+  async function editReviewer(i,level) {
+    const r=S.rv.people[i];
+    if(S.busy || !confirm(reviewLabels[level]+' — '+r.name+' ('+r.email+')؟'))return;
+    S.busy=true;
+    try {
+      await api('POST','/api/coffee-reviewers',{email:r.email,level,previous:r.level});
+      S.rv=null; await load(); if(!S.err)toast('حُفظت الصلاحية في سجل التدقيق');
+    } catch(e){toast(e.message);}
+    finally {S.busy=false;}
+  }
   function render() {
     const pg = page(), X = (window.ZCP || {})[pg], ready = X ? !S.err : S[KEY[pg]], failed = S.err && !ready;      // صفحات «المال» (ZCP) بياناتها عندها
-    const body = failed ? errState() : X ? X.page() : pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : pg === 'res' ? resPage() : pg === 'zu' ? zuPage() : pg === 'audit' ? auPage() : ovPage();
+    const body = failed ? errState() : X ? X.page() : pg === 'sp' ? spPage() : pg === 'bk' ? bkPage() : pg === 'res' ? resPage() : pg === 'zu' ? zuPage() : pg === 'rv' ? reviewers() : pg === 'audit' ? auPage() : ovPage();
     document.title = TITLE[pg] + ' — إدارة زنها';
     const off = S.off ? '<div class="note off" role="status">' + ic('wifiOff') + '<span><b>أنت غير متصل بالإنترنت.</b> تعرض الصفحة آخر ما حُمّل، وتتحدّث تلقائياً عند عودة الاتصال.</span></div>' : '';
     const bad = S.err && !failed ? '<div class="note bad" role="alert">' + ic('alert') + '<span>' + esc(S.err) + '</span><button class="lnk" data-a="retry">أعد المحاولة</button></div>' : '';
@@ -334,6 +371,7 @@
       if (pg === 'res' && !S.res) S.res = await api('GET', '/api/resources');
       if (pg === 'zu' && !S.zu) S.zu = await api('GET', '/api/zusers');
       if ((window.ZCP || {})[pg] && window.ZCP[pg].load) await window.ZCP[pg].load();
+      if (pg === 'rv') { S.rv=await api('GET','/api/coffee-reviewers'); S.at.rv=Date.now(); }
       if (pg === 'audit' && !S.au) { const j = await api('GET', '/api/audit'); S.au = { rows: j.rows, end: j.rows.length < 100 }; }
       if (fresh || !S.at[pg]) S.at[pg] = Date.now();
     } catch (e) { S.err = e.status === 401 ? 'انتهت جلسة الدخول. أعد تحميل الصفحة لتدخل من جديد.' : e.status === 403 ? 'هذا القسم لا يتاح بصلاحياتك.' : e.message; }
@@ -357,6 +395,7 @@
     const go = e.target.closest('[data-go]'); if (go) { location.hash = '#/' + go.dataset.go; return; }
     const f = e.target.closest('[data-f]'); if (f) { S.f = f.dataset.f; render(); return; }
     const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.k, i = a.dataset.i;
+    if (a.dataset.a === 'review') return editReviewer(+i,+k);
     if (a.dataset.a === 'install') { doInstall(); return; }
     if (a.dataset.a === 'skip') { const m = $('#main'); if (m) m.focus(); return; }
     if (a.dataset.a === 'refresh') { if (!S.busy) refresh(); return; }

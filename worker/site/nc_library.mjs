@@ -1,10 +1,17 @@
 // Authenticated specialists only. Metadata and links, no file proxy or remote fetch.
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 const fail=(error,status=400)=>reply({ok:false,error},status);
+async function reviewer(env,email,minimum){
+ try {
+  const {results}=await env.ADB.prepare('SELECT level FROM nc_reviewers WHERE email=?').bind(email).all();
+  if(results.length)return results[0].level>=minimum;
+  return String(env.NC_LIBRARY_REVIEWERS||'').toLowerCase().split(',').map(x=>x.trim()).includes(email);
+ } catch { return false; }
+}
 export async function library(req,env,who){
  const email=String(who?.email||'').trim().toLowerCase();
  if(!email)return fail('سجّل دخولك بحساب الأخصائي',401);
- const admin=String(env.NC_LIBRARY_REVIEWERS||'').toLowerCase().split(',').map(x=>x.trim()).includes(email);
+ const admin=await reviewer(env,email,1);
  const db=env.ADB, query=(q,...args)=>db.prepare(q).bind(...args);
  if(req.method==='GET'){
   const data=await query(`SELECT id,title,author,kind,subject,url,summary,state,created,owner=? AS mine
@@ -45,7 +52,7 @@ export async function library(req,env,who){
 export async function coffee(req,env,who){
  const email=String(who?.email||'').trim().toLowerCase();
  if(!email)return fail('سجّل الدخول',401);
- const admin=String(env.NC_LIBRARY_REVIEWERS||'').toLowerCase().split(',').map(x=>x.trim()).includes(email);
+ const admin=await reviewer(env,email,2);
  const query=(sql,...args)=>env.ADB.prepare(sql).bind(...args);
  if(req.method==='GET'){
   const posts=await query("SELECT id,title,body,kind,status,owner=? AS mine FROM nc_coffee_posts WHERE owner=? OR status='live' OR (?=1 AND status='pending') ORDER BY created DESC LIMIT 250",email,email,+admin).all();

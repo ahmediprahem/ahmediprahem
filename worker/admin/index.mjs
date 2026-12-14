@@ -23,6 +23,8 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS store_hist_k ON store_hist (k, id)',
   // 0.96: الأخصائيون بالبريد. lic = رخصة موقّعة بمفتاح المدير في متصفحه (الخادم لا يوقّع ولا يملك المفتاح)، يتحقق منها «زنها Pro» والمحطة بالمفتاح العام
   'CREATE TABLE IF NOT EXISTS specialists (email TEXT PRIMARY KEY, name TEXT, exp INTEGER, status TEXT, lic TEXT, created INTEGER, updated INTEGER, updated_by TEXT, last_seen INTEGER, note TEXT, devmax INTEGER DEFAULT 2)',
+  'CREATE TABLE IF NOT EXISTS nc_reviewers(email TEXT PRIMARY KEY,level INTEGER NOT NULL CHECK(level IN (0,1,2)),changed INTEGER NOT NULL,actor TEXT NOT NULL)',
+  "CREATE TRIGGER IF NOT EXISTS nc_reviewer_removed AFTER DELETE ON specialists BEGIN UPDATE nc_reviewers SET level=0, changed=unixepoch(), actor='system' WHERE email=OLD.email; END",
   // أجهزة كل أخصائي (يسجّلها موقع الأخصائيين عند الدخول؛ الحد devmax يحدده المدير، 0 = بلا حد)
   'CREATE TABLE IF NOT EXISTS spdevices (email TEXT NOT NULL, dev TEXT NOT NULL, label TEXT, first INTEGER, last INTEGER, PRIMARY KEY (email, dev))'
 ];
@@ -110,6 +112,37 @@ async function api(req, env, url) {
   await run(db, 'UPDATE members SET last_seen = ? WHERE email = ?', now(), me.email);
   const p = url.pathname, method = req.method;
   let J = {}; if (method === 'POST' || method === 'PUT') { const t = await req.text(); if (t.length > LIM.box + 4096) return err(413, 'big', 'الطلب أكبر من المسموح'); try { J = t ? JSON.parse(t) : {}; } catch (e) { return err(400, 'json', 'صيغة غير صالحة'); } }
+  if (p === '/api/coffee-reviewers') {
+    if (!['owner','admin'].includes(me.role)) return err(403,'perm','للمالك والمدير فقط');
+    if (method === 'GET') {
+      const people = await all(db, `SELECT s.name,s.email,coalesce(r.level,0) AS level,r.changed,
+        CASE WHEN s.lic<>'' AND s.status<>'off' AND (coalesce(s.exp,0)=0 OR s.exp>=?) THEN 1 ELSE 0 END AS eligible
+        FROM specialists s LEFT JOIN nc_reviewers r ON s.email=r.email
+        ORDER BY level DESC,s.name,s.email`, now());
+      const pending = await one(db, `SELECT (SELECT count(*) FROM nc_library WHERE state='pending') AS books,
+        (SELECT count(*) FROM nc_coffee_posts WHERE status='pending') AS posts`);
+      return json({ok:true,people,pending});
+    }
+    if (method !== 'POST') return err(405,'method','طلب غير مدعوم');
+    if (req.headers.get('origin') !== url.origin || req.headers.get('content-type')?.split(';')[0] !== 'application/json')
+      return err(403,'origin','الطلب من لوحة الإدارة فقط');
+    const email = normEmail(J?.email), level = J?.level;
+    if (!emailOk(email) || ![0,1,2].includes(level)) return err(400,'invalid','تحقق من الحساب والصلاحية');
+    const ts = now();
+    // Eligibility and previous role are checked in the same write. Only successful edits enter the audit.
+    const [result] = await db.batch([
+      db.prepare(`INSERT INTO nc_reviewers(email,level,changed,actor)
+        SELECT s.email,?,?,? FROM specialists s LEFT JOIN nc_reviewers r ON s.email=r.email
+        WHERE s.email=? AND coalesce(r.level,0)=? AND coalesce(r.level,0)<>?
+        AND (?=0 OR (s.lic<>'' AND s.status<>'off' AND (coalesce(s.exp,0)=0 OR s.exp>=?)))
+        ON CONFLICT(email) DO UPDATE SET level=excluded.level,changed=excluded.changed,actor=excluded.actor`)
+        .bind(level,ts,me.email,email,J.previous ?? -1,level,level,ts),
+      db.prepare("INSERT INTO audit(ts,email,action,detail) SELECT ?,?,?,? WHERE changes()=1")
+        .bind(ts,me.email,['review.revoke','review.library','review.community'][level],email)
+    ]);
+    if (!(result.meta?.changes ?? result.changes)) return err(409,'changed','راجع صلاحية الحساب أو حدّث الصفحة لتظهر آخر التعديلات');
+    return json({ok:true});
+  }
   if (p === '/api/me') return json({ ok: true, me: memberOut(me), perms: PERMS, ver: VER });
   // ---- التخزين المشفّر: /api/store/<key>
   const sm = /^\/api\/store\/([A-Za-z0-9:_-]{1,80})$/.exec(p);
