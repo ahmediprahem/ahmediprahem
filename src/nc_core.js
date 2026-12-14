@@ -111,7 +111,7 @@ function ncOpen(route) {
   var m = /^#nc\/r\/([a-z0-9]{10})(?:\?k=([a-z0-9]+))?/.exec(route);
   if (m) return ncRoomOpen(m[1], m[2] || '');
   if (!NCX.guest && typeof NCStudio !== 'undefined' && /^#nc\/desk\//.test(route)) return NCStudio.open(route.split('/')[2]);
-  if (route === '#nc/library' && !NCX.guest && typeof ncLibrary === 'function') return ncLibrary(!!NCX.preview);
+  if (/^#nc\/library(\/[a-z0-9]{1,12})?$/.test(route) && !NCX.guest && typeof ncLibrary === 'function') return ncLibrary(!!NCX.preview, route.split('/')[2] || '');      // 3.00: #nc/library/za08 يفتح المقال مباشرة
   if (route === '#nc/new') { if(typeof ncRoomLeave==='function')ncRoomLeave(1);clearInterval(NCX.poll);return ncCreate(); }
   return ncHome();
 }

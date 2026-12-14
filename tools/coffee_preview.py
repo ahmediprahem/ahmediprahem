@@ -15,7 +15,7 @@ for part in tree.body:
     if isinstance(part, ast.FunctionDef) and part.name=='nc_scope':
         exec(compile(ast.Module(body=[part],type_ignores=[]),'build_web.py','exec'))
 
-files = NC_JS + ('nc_library.js','nc_sources.js','nc_training.js','nc_studio.js')
+files = NC_JS + ('nc_articles.js','nc_library.js','nc_sources.js','nc_training.js','nc_studio.js')
 js = 'window.DATA='+R('data.json')+';window.ATHLETE='+R('athlete.json')+';\n'+'\n'.join(R(f) for f in ('engine.js','athlete.js')+files)
 css = nc_scope(R('nc.css')+R('nc_kit.css'))+nc_scope(R('nc_library.css')+R('nc_studio.css'))
 css += '#nc .ncwrap{max-width:1160px;width:94%}#nc .ncscroll{height:100%;overflow:auto}#nc .ncbrand{min-width:0}'

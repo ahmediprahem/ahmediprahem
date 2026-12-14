@@ -110,7 +110,7 @@ function homeGlass() {
     + zhBackup() + '</aside>';
   return '<div class="home ghome today zh">'
     + '<div class="tdh zhw"><div class="zhwt"><h2>أهلاً' + (name ? '، ' + esc(name) : '') + '</h2><p class="tdhi"><span class="zhd">' + esc(dt) + '</span>' + (cs.length || n.req ? '' : ' • ' + zhWarm(n, fu)) + '</p></div>'
-    + zz + '</div>'      // 1.50: أُزيلت أزرار «عميل جديد/توليد خطة/موعد» — زر «＋» في الترويسة يفتح نفس القائمة
+    + zz + '</div>' + (typeof ncArtCard === 'function' ? ncArtCard() : '')      // 3.00: لوحة «مقالات زنها» تحت الترحيب. 1.50: أُزيلت أزرار «عميل جديد/توليد خطة/موعد» — زر «＋» في الترويسة يفتح نفس القائمة
     + (cs.length || n.req ? zhPulse(cs, withPlan, fol, n, fu) + '<div class="tdks zhst zhchips" role="group" aria-label="ملخص العمل">' + tdStat('clients', 'users', cs.length, 'إجمالي العملاء', '', 1) + tdStat('appts', 'repeat', fu, 'متابعات اليوم', '', 1) + tdStat('clients', 'file', withPlan, 'الخطط النشطة', '', 1)
       + tdStat('hxv', 'inbox', n.req, 'طلبات تسجيل جديدة', 'a') + tdStat('tdFollow', 'repeat', fol, 'متابعات مستحقة') + '</div>' : '')      // 1.50: حُذفت «رسائل غير مقروءة» (شارة الجرس وشات زنها)، «مواعيد اليوم» (الحلقة وبطاقة المواعيد)، «اشتراكات للتجديد» (بطاقة الاشتراكات)
     + (cs.length ? '<div class="zhcols"><div class="zhmain">' + wkToday()

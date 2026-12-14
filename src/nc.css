@@ -34,6 +34,7 @@
 #nc :where(input,textarea,select){font:inherit;color:inherit;margin:0;min-width:0}
 #nc :where(button,a,input,textarea,select,[tabindex]):focus-visible{outline:none;box-shadow:var(--nc-focus)}
 #nc [hidden]{display:none!important}
+#nc[hidden]{display:none!important}      /* 3.00: الطبقة المقفولة كانت تفضل display:flex فوق التطبيق (شاشة كريمي فاضية بعد قفل كوفي) */
 #nc .ncsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #nc svg.ni{width:22px;height:22px;flex:none;display:block}
 #nc .ni .f1{fill:currentColor;opacity:.16}#nc .ni .f2{fill:currentColor}#nc .ni .s{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

@@ -36,6 +36,7 @@ let n=0;const ok=m=>{n++;console.log('✔',m);};
  await A.click('#nc .cs-tile[data-v=study]');await A.waitForTimeout(800);assert.deepStrictEqual(await st(),['#nc/desk/study',true]);
  await A.goBack();await A.waitForTimeout(800);assert.deepStrictEqual(await st(),['#nc',true],'الرجوع من الاستوديو قفل كوفي');
  await A.goBack();await A.waitForTimeout(800);const e=await st();assert(!e[1]&&!/^#nc/.test(e[0]),JSON.stringify(e));ok('زر الرجوع: المكتبة/الاستوديو ← الصالون ← خروج من كوفي للتطبيق');
+ const cv=await A.evaluate(()=>{const n=document.getElementById('nc'),e=document.elementFromPoint(640,450);return [getComputedStyle(n).display,!!(e&&e.closest('#nc'))];});assert.deepStrictEqual(cv,['none',false],'طبقة كوفي المقفولة لسه مغطية التطبيق');ok('3.00: بعد قفل كوفي الطبقة بتختفي فعلاً والتطبيق بيستقبل الضغط');
  assert.deepStrictEqual(A.errs,[],A.errs.join(' | '));ok('لا أخطاء في الصفحة');
  await db.prepare('UPDATE specialists SET devmax=9').run();      /* أجهزة اختبار إضافية (الجوال) للحساب نفسه */
  for(const dev of [require('playwright').devices['iPhone 13'],{viewport:{width:360,height:780},isMobile:true,hasTouch:true,deviceScaleFactor:2}]){

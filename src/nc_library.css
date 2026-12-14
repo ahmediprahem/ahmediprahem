@@ -138,3 +138,28 @@
 #nc .zl .zl-scope{font-size:12px;color:var(--sub);padding-top:8px}
 #nc .zl .zl-rack .zl-tile:last-child{margin-left:0}
 @media(max-width:450px){#nc .zl .zl-still{left:16%;transform:translateX(-50%) scale(.42)}#nc .zl .zl-hero h1{font-size:21px}#nc .zl .zl-top button{padding:8px 6px;font-size:11px}#nc .zl .zl-btn{min-height:39px}}
+/* 3.00 مقالات زنها: غلاف بالصورة، وقارئ مقال بصفحة واحدة */
+#nc .zl-cover.zl-art{background:#0b1440;justify-content:flex-end;align-items:stretch;text-align:right;padding:12px;overflow:hidden;color:#fff}
+#nc .zl-cover.zl-art:after{inset:0;border:0;background:linear-gradient(to top,#0b1440 38%,rgba(11,20,64,.15) 75%,rgba(11,20,64,0))}
+#nc .zl-cover.zl-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#nc .zl-cover.zl-art small,#nc .zl-cover.zl-art b{position:relative;z-index:1}
+#nc .zl-cover.zl-art small{color:#86e3c3;font-size:10px}
+#nc .zl-cover.zl-art b{font-size:13.5px;line-height:1.5;max-height:82px;color:#fff;margin:3px 0}
+#nc .zl dialog .za figure{margin:-6px 0 14px;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#0b1440}
+#nc .zl dialog .za figure img{width:100%;height:100%;object-fit:cover;display:block}
+#nc .zl dialog .za>small{color:var(--sub);font-size:12px}
+#nc .zl dialog .za h2{margin:6px 0 8px;line-height:1.5}
+#nc .zl dialog .za h3{font-size:17px;margin:22px 0 6px;color:var(--ink)}
+#nc .zl dialog .za h4{font-size:15px;margin:16px 0 4px}
+#nc .zl dialog .za p,#nc .zl dialog .za li{line-height:1.9;font-size:15px}
+#nc .zl dialog .za ol,#nc .zl dialog .za ul{margin:6px 0;padding-inline-start:22px}
+#nc .zl dialog .za li.za-sub{margin-inline-start:18px;list-style:circle}
+#nc .zl dialog .za .za-label{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:#0f9f7322;color:#0b7d59;margin:0 0 6px}
+#nc .zl dialog .za .za-tw{overflow-x:auto;margin:10px 0}
+#nc .zl dialog .za table{border-collapse:collapse;width:100%;font-size:14px}
+#nc .zl dialog .za th,#nc .zl dialog .za td{border:1px solid var(--edge);padding:7px 9px;text-align:right;vertical-align:top}
+#nc .zl dialog .za th{background:#0f9f7314}
+#nc .zl dialog .za code{font-size:13px;direction:ltr;unicode-bidi:isolate}
+/* 3.00: ثيم التطبيق الفاتح كان يلوّن عناوين المكتبة بالكحلي (!important) — عنوان الغلاف الأخضر بقى غامق */
+#nc .zl h1,#nc .zl h2,#nc .zl h3{color:inherit!important;font-family:inherit!important}
+#nc .zl .zl-hero h1{color:#fff9e9!important}
