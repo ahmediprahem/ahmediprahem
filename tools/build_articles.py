@@ -133,7 +133,7 @@ def page(a, style, header, arts):
 
 def hub(arts, style, header):
     cards = ''.join('<a href="/foods/%s/">%s<b>%s</b><span>%s</span></a>' % (
-        b['slug'], ('<img src="/img/foods/%s" alt="" width="1200" height="675" loading="lazy" decoding="async" style="width:100%%;height:auto;border-radius:14px;margin-bottom:12px">' % b['images'][0]['file']) if b.get('images') else '',
+        b['slug'], ('<img src="/img/foods/%s" alt="%s" width="1200" height="675" %s decoding="async" style="width:100%%;height:auto;border-radius:14px;margin-bottom:12px">' % (b['images'][0]['file'], esc(b['images'][0]['alt']), 'fetchpriority="high"' if b is arts[0] else 'loading="lazy"')) if b.get('images') else '',
         esc(b['h1']), esc(b['card'])) for b in arts)
     url = SITE + '/foods/'
     ld = {"@context": "https://schema.org", "@graph": [
@@ -142,7 +142,7 @@ def hub(arts, style, header):
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "زنها Pro", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": "فوائد الأطعمة", "item": url}]}]}
-    desc = 'فوائد الأطعمة بالدليل العلمي: ماذا تقول الدراسات فعلاً عن الرمان والشاي الأخضر وبذور الشيا والحلبة والقرفة وزيت الزيتون وغيرها، مع القيمة الغذائية والكمية المناسبة ومن يجب أن يحذر.'
+    desc = 'أدلة مبسطة عن الرمان والشيا والقرفة وزيت الزيتون وأطعمة أخرى، مع السعرات والعناصر الغذائية وحدود الأدلة والمحاذير.'
     return HUB.format(style=style, header=header, cards=cards, ld=json.dumps(ld, ensure_ascii=False), desc=esc(desc), url=url)
 
 
@@ -202,7 +202,7 @@ FOOT = """<footer><div class="wrap">© <span id="yr">2026</span> زنها Pro �
 CTA = """<section class="cta">
 <h2>إنت أخصائي تغذية؟</h2>
 <p>«زنها Pro» بيحسب الاحتياج ويبني الخطة الغذائية العلاجية بالحصص أو بالجرامات في دقائق، وتطبيق «زنها» بيتابع مع عميلك وجباته ووزنه وماءه كل يوم.</p>
-<div class="row"><a class="btn" href="/">اعرف أكتر عن زنها Pro</a><a class="btn ghost" href="/calories/">احسب سعراتك مجاناً</a></div>
+<div class="row"><a class="btn" href="/dietitian-software/">استكشف برنامج الأخصائي</a><a class="btn ghost" href="/calories/">احسب سعراتك مجاناً</a></div>
 </section>"""
 
 TEMPLATE = (HEAD.replace('{ogtype}', 'article') + """<main class="wrap">
@@ -226,7 +226,7 @@ TEMPLATE = (HEAD.replace('{ogtype}', 'article') + """<main class="wrap">
 </main>
 """ + FOOT)
 
-HUB = (HEAD.replace('{title}', 'فوائد الأطعمة بالدليل العلمي — الرمان والشيا والحلبة والقرفة وزيت الزيتون | زنها')
+HUB = (HEAD.replace('{title}', 'فوائد الأطعمة وقيمتها الغذائية بالدليل العلمي | زنها')
        .replace('{ogtype}', 'website').replace('{og}', 'og.jpg').replace('{ogt}', 'فوائد الأطعمة بالدليل العلمي') + """<main class="wrap">
 <nav class="crumbs" aria-label="مسار الصفحة"><a href="/">زنها Pro</a> ‹ فوائد الأطعمة</nav>
 <h1><span class="hl">فوائد الأطعمة</span> بالدليل العلمي</h1>

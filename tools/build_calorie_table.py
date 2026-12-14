@@ -93,7 +93,7 @@ def build():
     rows = load()
     tab = table(rows)
     n = len(rows)
-    T = 'جدول السعرات الحرارية لجميع الأطعمة لكل 100 جرام + PDF | زنها'
+    T = 'جدول السعرات لكل 100 جرام وللحصة مع PDF | زنها'
     D = 'جدول السعرات الحرارية لـ%d صنف من الأطعمة لكل 100 جرام وللحصة الشائعة (كوب، حبة، ملعقة)، مع البروتين والكربوهيدرات والدهون، وملف PDF للتحميل. المصدر: USDA.' % n
     faq_ld = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
     ld = {"@context": "https://schema.org", "@graph": [
@@ -166,7 +166,7 @@ def build():
 </ul>
 <h2>أسئلة شائعة</h2>
 %(FAQ)s
-<section class="cta"><h2>إنت أخصائي تغذية؟</h2><p>«زنها Pro» بيبني الخطة الغذائية بالحصص أو بالجرامات من نفس قاعدة الأغذية دي، بالبدائل والقياسات المنزلية، ويبعتها لتطبيق عميلك في ثواني.</p><div class="row"><a class="btn" href="/">اعرف أكتر عن زنها Pro</a><a class="btn ghost" href="https://login.zenhapro.com/">تسجيل الدخول</a></div></section>
+<section class="cta"><h2>إنت أخصائي تغذية؟</h2><p>«زنها Pro» بيبني الخطة الغذائية بالحصص أو بالجرامات من نفس قاعدة الأغذية دي، بالبدائل والقياسات المنزلية، ويبعتها لتطبيق عميلك في ثواني.</p><div class="row"><a class="btn" href="/dietitian-software/">استكشف برنامج الأخصائي</a><a class="btn ghost" href="https://login.zenhapro.com/">تسجيل الدخول</a></div></section>
 <h2>المصدر</h2>
 <p>U.S. Department of Agriculture, Agricultural Research Service. FoodData Central — SR Legacy (2018). <a href="https://fdc.nal.usda.gov/" rel="nofollow noopener" target="_blank">fdc.nal.usda.gov</a>. القيم لكل 100 جم من الجزء المأكول؛ الحصص الشائعة من الأوزان المنزلية في نفس القاعدة ومقرّبة.</p>
 <details><summary>رابط كل صنف في قاعدة USDA</summary><p class="srcs">%(SRCS)s</p></details>

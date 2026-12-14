@@ -157,7 +157,7 @@ FAQS
 <section class="cta">
 <h2>الخطوة الجاية: احسب سعراتك</h2>
 <p>لو محتاج تنزل دهون، ابدأ بمعرفة احتياجك اليومي من السعرات. ولو إنت أخصائي تغذية، «زنها Pro» بيحسب الاحتياج ويبني الخطة ويتابع مع عميلك وزنه ومقاساته.</p>
-<div class="row"><a class="btn" href="/calories/">احسب سعراتك مجاناً</a><a class="btn ghost" href="/">اعرف أكتر عن زنها Pro</a></div>
+<div class="row"><a class="btn" href="/calories/">احسب سعراتك مجاناً</a><a class="btn ghost" href="/dietitian-software/">استكشف برنامج الأخصائي</a></div>
 </section>
 
 <h2>المراجع</h2>
