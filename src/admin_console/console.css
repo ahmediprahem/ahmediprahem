@@ -270,3 +270,13 @@ main:focus{outline:none}
   .navs .nv{flex:0 0 auto;white-space:nowrap}
   .nv.inst{display:none}
 }
+.rvHero{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:18px;padding:22px 0;background:linear-gradient(115deg,#174e50,#1e1b4b);color:white;border-radius:18px;text-align:center;font-size:14px}
+.rvHero>div+div{border-inline-start:1px solid #ffffff40}
+.rvHero b{display:block;font-size:26px}
+#rvSearch{width:100%;background:var(--panel);color:inherit;font:inherit;border:1px solid var(--line2);border-radius:12px;padding:12px;margin:4px 0 14px}
+.rvRow,.rvActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rvRow{padding:16px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.rvRow>div:first-child{flex:1;min-width:min(190px,100%)}
+.rvActions{margin-inline-start:auto}
+.rvActions button{min-height:44px}
+@media(max-width:600px){.rvHero{font-size:12px}.rvRow{display:grid;grid-template-columns:minmax(0,1fr)}.rvActions{margin:0}.rvActions button{flex:auto}}

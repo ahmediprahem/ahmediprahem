@@ -190,11 +190,12 @@ function gsReview(c, g) {      // 2.90: محرر البطاقات (gsEd) + نو�
 var GS_MAP = { 1: 2, 2: 4, 3: 5 };      // خطوة الاستوديو ← رقم الخطوة القديمة (g.step) اللي بتستعمله أجزاء تانية (الأرشيف، استيراد «زنها»، «عدّل في المسار»)
 function gsFromStep(c, st) { return st >= 5 ? 3 : st === 4 ? (gsHas(c) ? 3 : 2) : 1; }
 function gsTab(c) {
+  if(typeof g3Restore==="function")g3Restore(c);
   var g = genOf(c); if (g.rev && !g.revSig) g.revSig = gsRevSig(c); if (c.plan && Ath.cleanPlan(c.plan)) save();      // 2.89: مراجعة قديمة بلا توقيع تُختم بالحالي، والخطط المتداخلة القديمة تُنظَّف مرة
   if (g.gsLast !== g.step) { if (g.gs && g.gsLast !== undefined) g.gs = gsFromStep(c, g.step); g.gsLast = g.step; }
   if (!g.gs) g.gs = gsHas(c) && gsReady(c) ? 3 : gsReady(c) ? 2 : 1; if (g.gs === 2 && !gsReady(c)) g.gs = 1; if (g.gs === 3 && !(genBodyOk(c) && g.rev)) g.gs = 1; if (g.gs > 2 && !gsHas(c)) g.gs = 2;      // 2.89: المراجعة القديمة لا تطرد من «المراجعة»؛ تظهر هناك «تحتاج تحديث» ويُمنع الإرسال
   var sent = c.hx && c.hx.planV ? '<div class="chkb st-ok gensent">📤 أُرسلت الخطة إلى «زنها» (v' + c.hx.planV + '). أي تعديل يتبعت إصداراً جديداً v' + (c.hx.planV + 1) + '.</div>' : '';
-  return '<div class="gentab gs gs' + g.gs + '">' + sent + gsBar(c, g) + (g.gs === 1 ? gsNeed : g.gs === 2 ? gsDesign : gsReview)(c, g) + '</div>';
+  return '<div class="gentab gs gs' + g.gs + '">' + sent + '<div class="gsfoot"><strong>الورقة الذكية · الجرامات</strong><button class="btn" data-a="gsPaper3">فتح الاستوديو الجديد</button></div>' + gsBar(c, g) + (g.gs === 1 ? gsNeed : g.gs === 2 ? gsDesign : gsReview)(c, g) + '</div>';
 }
 genTab = (function (f) { return function (c) { return gsOn(c) ? gsTab(c) : f.apply(this, arguments); }; })(genTab);
 genFlowHead = (function (f) { return function (c) { var h = f.apply(this, arguments); if (!gsOn(c)) return h; var g = genOf(c), L = ['الاحتياج والفحص', 'تصميم الأسبوع', 'المراجعة والإرسال'][(g.gs || 1) - 1]; return h.replace(/ • [^•<]*<\/small>/, ' • ' + L + '</small>'); }; })(genFlowHead);

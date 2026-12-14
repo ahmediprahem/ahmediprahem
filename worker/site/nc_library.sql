@@ -19,3 +19,9 @@ CREATE TABLE IF NOT EXISTS nc_coffee_entry(
  scenario INTEGER NOT NULL, member TEXT NOT NULL, meals TEXT NOT NULL, pct TEXT NOT NULL,
  PRIMARY KEY(circle,scenario,member)
 );
+
+-- Revocation (level 0) also overrides the legacy environment list.
+CREATE TABLE IF NOT EXISTS nc_reviewers(
+ email TEXT PRIMARY KEY, level INTEGER NOT NULL CHECK(level IN (0,1,2)),
+ changed INTEGER NOT NULL, actor TEXT NOT NULL
+);
