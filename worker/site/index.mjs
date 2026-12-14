@@ -220,6 +220,16 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/api/profile') { try { return await profile(req, env); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     if (url.pathname === '/api/lic') { try { return await lic(req, env); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
+    if(url.pathname==='/api/grams-foods'&&req.method==='GET'){
+      try {
+        const who=(await verifyAccess(req,env))||(await session(req,env));
+        if(!who)return json({ok:false},401);
+        const sp=await env.ADB.prepare('SELECT lic,status,exp FROM specialists WHERE email=?').bind(who.email).first();
+        if(!sp?.lic||sp.status==='off'||(sp.exp&&sp.exp<now()))return json({ok:false},403);
+        const rows=await env.ADB.prepare("SELECT payload FROM grams_foods WHERE status='active'").all();
+        return Response.json({ok:true,foods:rows.results.map(r=>JSON.parse(r.payload))},{headers:{'Cache-Control':'private, no-store'}});
+      }catch(e){return json({ok:false,error:'تعذّر تحميل الأغذية المعتمدة'},503)}
+    }
     if (url.pathname.startsWith('/api/nc/')) {                       // 2.61 Nutrition Coffee: غرف لحظية للأخصائيين المسجّلين فقط
       try {
         const who = (await verifyAccess(req, env)) || (await session(req, env));

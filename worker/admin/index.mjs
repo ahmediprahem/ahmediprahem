@@ -112,6 +112,32 @@ async function api(req, env, url) {
   await run(db, 'UPDATE members SET last_seen = ? WHERE email = ?', now(), me.email);
   const p = url.pathname, method = req.method;
   let J = {}; if (method === 'POST' || method === 'PUT') { const t = await req.text(); if (t.length > LIM.box + 4096) return err(413, 'big', 'الطلب أكبر من المسموح'); try { J = t ? JSON.parse(t) : {}; } catch (e) { return err(400, 'json', 'صيغة غير صالحة'); } }
+  if (p === '/api/grams-foods') {
+    if (!['owner','admin'].includes(me.role)) return err(403,'role','للمالك والمدير فقط');
+    if (method === 'GET') return json({ok:true,rows:await all(db,'SELECT * FROM grams_foods ORDER BY ts DESC,id')});
+    if(method!=='POST'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')?.split(';')[0]!=='application/json')return err(403,'request','استخدم لوحة الإدارة');
+    if(!J||!['save','approve','retire'].includes(J.action))return err(400,'action','عملية غير متاحة');
+    const old=J.id?await one(db,'SELECT * FROM grams_foods WHERE id=?',String(J.id)):null;
+    if(J.id&&(!old||old.rev!==J.rev))return err(409,'stale','حدّث القائمة قبل التعديل');
+    const draft=J.action==='save', status=draft?'draft':J.action==='approve'?'active':'off';
+    if((!draft&&!old)||(old&&old.status!==(status==='off'?'active':'draft')))return err(409,'state','النسخة المعتمدة ثابتة. أنشئ إصدارًا جديدًا');
+    if(status==='active'&&(me.role!=='owner'||J.checked!==true))return err(403,'review','اعتماد المالك بعد مراجعة المصدر مطلوب');
+    const id=old?.id||'Z'+crypto.randomUUID(), stamp=now();
+    let payload=old?.payload,name=old?.name;
+    if(draft){
+      const f=J.food, valid=(s,max)=>typeof s==='string'&&s.trim().length>0&&s.length<=max&&!/[<>"'\\\u0000-\u001f]/.test(s);
+      if(!f||!valid(f.n,100)||!/[\u0621-\u064a]/.test(f.n)||!valid(f.g,40)||!valid(f.st,60)||!valid(f.source,250)||!valid(f.allergy,200))return err(400,'details','أكمل الاسم العربي والمجموعة والحالة والمصدر ومسببات الحساسية');
+      if(!['بروتين','ألبان','بقوليات','نشويات وحبوب','دهون ومكسرات','فواكه وسكريات','خضروات','مشروبات'].includes(f.g))return err(400,'group','مجموعة غير صالحة');
+      if(!['k','p','c','f','fi','na'].every(k=>Number.isFinite(f[k])&&f[k]>=0&&f[k]<=({k:950,na:100000}[k]||100))||f.p+f.c+f.f>101||Math.abs(4*(f.p+f.c)+9*f.f-f.k)>Math.max(35,f.k*.16))return err(400,'nutrition','راجع قيم كل 100 جم ومجموع الطاقة');
+      if((f.unit||f.grams)&&(!valid(f.unit,40)||!Number.isFinite(f.grams)||f.grams<=0||f.grams>2000))return err(400,'unit','راجع وزن الوحدة');
+      name=f.n.trim();payload=JSON.stringify({id,n:name,g:f.g,st:f.st,k:f.k,p:f.p,c:f.c,f:f.f,fi:f.fi,na:f.na,source:f.source,allergy:f.allergy,unit:f.unit||'',grams:f.grams||0,role:'x',meals:[]});
+    }
+    const write=db.prepare('INSERT INTO grams_foods(id,name,payload,status,rev,actor,ts) VALUES (?,?,?,?,1,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,payload=excluded.payload,status=excluded.status,rev=rev+1,actor=excluded.actor,ts=excluded.ts WHERE grams_foods.rev=?').bind(id,name,payload,status,me.email,stamp,old?.rev||0);
+    try {
+      const [r]=await db.batch([write,db.prepare('INSERT INTO audit(ts,email,action,detail) SELECT ?,?,?,? WHERE changes()=1').bind(stamp,me.email,'grams.'+J.action,id+' '+name)]);
+      return (r.meta?.changes??r.changes)?json({ok:true,id}):err(409,'race','تغير السجل، حدّثه');
+    } catch(e){if(/unique/i.test(String(e)))return err(409,'duplicate','يوجد اسم معتمد مطابق');throw e;}
+  }
   if (p === '/api/coffee-reviewers') {
     if (!['owner','admin'].includes(me.role)) return err(403,'perm','للمالك والمدير فقط');
     if (method === 'GET') {
