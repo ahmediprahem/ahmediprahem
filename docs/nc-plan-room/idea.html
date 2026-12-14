@@ -159,6 +159,30 @@ figcaption{font-size:14px;color:var(--mut);margin-top:10px;max-width:80ch}
 .cflow div{border-top:4px solid var(--mint);background:var(--card);border-radius:0 0 14px 14px;padding:14px}
 .cflow b{font-family:Alexandria,sans-serif;display:block;margin-bottom:4px}
 .cflow p{font-size:14.5px;color:var(--mut);margin:0}
+
+/* brainstorm */
+.rev{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:16px}
+.rev div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px}
+.rev b{font-family:Alexandria,sans-serif;display:block}
+.rev span{color:var(--mut);font-size:13.5px}
+.gaps{display:grid;gap:10px;margin-top:14px}
+.gap{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-inline-start:5px solid #d1343a;border-radius:12px;padding:12px 14px}
+.gap b{font-family:Alexandria,sans-serif}
+.gap span{color:var(--mut);font-size:14.5px}
+.bsh{margin-top:30px}
+.ilist{display:grid;gap:8px;margin-top:12px}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.irow b{font-family:Alexandria,sans-serif;font-size:15px}
+.irow p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.meter{display:flex;gap:3px}
+.meter i{height:8px;flex:1;border-radius:4px;background:var(--line)}
+.meter.v i.on{background:var(--mint)}
+.meter.c i.on{background:#f5b841}
+.irow small{display:block;font-size:11.5px;color:var(--mut);margin-bottom:3px}
+.ihead{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px;gap:10px;padding:0 14px;font-size:12.5px;color:var(--mut)}
+.verdict{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;margin-inline-start:6px;vertical-align:middle}
+.vk{background:#d7f3e7;color:#0b6b4c}.vl{background:#e3e9ff;color:#1c2a8a}.vo{background:#fff6dc;color:#7a5a00}
+@media(max-width:600px){.irow,.ihead{grid-template-columns:minmax(0,1fr) 64px 64px}}
 footer{padding:24px max(5vw,16px);font-size:13px;color:var(--mut)}
 @media(max-width:600px){.pen,.float .fb:not(.mic){display:none}.float{flex-wrap:nowrap}.row{grid-template-columns:minmax(0,1fr)}.tgt{grid-template-columns:repeat(2,minmax(0,1fr))}.hide-s{display:none}}
 </style>
@@ -232,7 +256,7 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--mut)}
 </header>
 
 <nav class="scroll" aria-label="أقسام الصفحة">
- <a href="#case">سيناريو الحالة</a><a href="#mobile">على الموبايل</a><a href="#tools">الأدوات</a><a href="#sync">إزاي بتشتغل</a><a href="#phases">مراحل التنفيذ</a><a href="#decide">قراراتك</a>
+ <a href="#case">سيناريو الحالة</a><a href="#mobile">على الموبايل</a><a href="#tools">الأدوات</a><a href="#sync">إزاي بتشتغل</a><a href="#brainstorm">العصف الذهني</a><a href="#phases">مراحل التنفيذ</a><a href="#decide">قراراتك</a>
 </nav>
 
 
@@ -357,9 +381,41 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--mut)}
  </div>
 </section>
 
+
+<section class="band" id="brainstorm">
+ <div class="wrap">
+  <h2>جلسة عصف ذهني: راجعنا كل حاجة</h2>
+  <p class="lead">راجعت الفكرة من أول ما المحاضر بيجهّز الجلسة لحد ما المتدرب يقفل البرنامج. ده اللي اتفقنا عليه، والثغرات اللي لقيتها، والأفكار اللي تكمّلها.</p>
+
+  <h3 class="bsh">اللي اتفقنا عليه</h3>
+  <div class="rev">
+   <div><b>البرنامج بالشاشة كاملة</b><span>مسار الحصص أو الجرامات زي كل يوم، والكوفي شريط خفيف فوقه.</span></div>
+   <div><b>الحالة الأول</b><span>بطاقة حالة، و«اسأل علشان تعرف»، وسبورة أفكار بتصويت، و«انقل للخطة».</span></div>
+   <div><b>أدوات الشرح</b><span>«بص هنا»، والقلم، و«ليه الرقم ده؟»، وسيناريو أ وب.</span></div>
+   <div><b>المراجع</b><span>درج جانبي: البدائل، والأصناف، والكتاب، والتداخلات المعتمدة.</span></div>
+   <div><b>التفاعل</b><span>الإيد، والتصويت، و«كل واحد يجرّب»، والشات، وارفع إيدك.</span></div>
+   <div><b>بعد الجلسة</b><span>نقطة حفظ، وإعادة تشغيل، وملخص PDF، وشهادة حضور.</span></div>
+  </div>
+
+  <h3 class="bsh">ثغرات لازم تتقفل (هضيفها للمراحل)</h3>
+  <div class="gaps">
+   <div class="gap"><b>اللي يدخل متأخر</b><span>لازم يلحق فوراً: الغرفة تبعتله آخر حالة للخطة والحالة والأفكار المتثبتة، ومعاها سطر «فاتك: الحالة والنقاش، وإحنا دلوقتي في ③».</span></div>
+   <div class="gap"><b>لو نت المحاضر قطع</b><span>الجلسة ماتقفش. المحاضر يحدد «مساعد» من الأول، والقيادة تتنقل له لوحدها لحد ما المحاضر يرجع.</span></div>
+   <div class="gap"><b>حالة فيها بيانات حقيقية بالغلط</b><span>قبل ما الحالة تدخل الجلسة، فحص بيدوّر على أسماء وأرقام تليفونات وأرقام قومية وينبّه المحاضر.</span></div>
+   <div class="gap"><b>إعادة التشغيل فيها أصوات ناس</b><span>لازم تنبيه واضح أول ما حد يدخل إن الجلسة متسجّلة، وإمكانية إن المشارك يكتب من غير صوت.</span></div>
+   <div class="gap"><b>أجهزة بنسخ مختلفة من البرنامج</b><span>كل رسالة بيتبعت معاها رقم نسخة. لو جهاز حد قديم، يطلعله «حدّث البرنامج علشان تكمل» بدل ما يشوف خطة غلط.</span></div>
+   <div class="gap"><b>تكلفة الصوت</b><span>الجلسة الكبيرة بتستهلك دقايق صوت كتير. لازم حد لعدد الحضور ومدة الجلسة حسب الباقة، زي حدود الكوفي الحالية.</span></div>
+  </div>
+
+  <h3 class="bsh">أفكار جديدة تكمّل الخطة</h3>
+    <div class="ilist" id="ideaList"></div>
+  <p class="note" style="margin-top:10px"><span class="verdict vk">ضيفها</span> تدخل المراحل · <span class="verdict vl">بعدين</span> بعد ما الأساس يشتغل · <span class="verdict vo">قرارك</span> فيها فلوس أو محتوى علاجي</p>
+ </div>
+</section>
+
 <section class="band alt" id="phases">
  <div class="wrap">
-  <h2>التنفيذ على 4 مراحل، حوالي 7 أسابيع ونص</h2>
+  <h2>التنفيذ على 4 مراحل، حوالي 9 أسابيع</h2>
   <p class="lead">كل مرحلة بتطلع شغالة لوحدها ونجرّبها في ورشة حقيقية قبل اللي بعدها. المدد تقديرية.</p>
   <div class="ph" id="ph"></div>
  </div>
@@ -367,11 +423,12 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--mut)}
 
 <section class="band" id="decide">
  <div class="wrap">
-  <h2>محتاج منك 4 قرارات قبل ما أبدأ</h2>
+  <h2>محتاج منك 5 قرارات قبل ما أبدأ</h2>
   <ol class="dec">
    <li>توافق على تعديل شاشة بناء الخطة؟ المؤشر والقلم و«ليه الرقم ده؟» والإيد بيترسموا عليها، ودي جزء أساسي في البرنامج.</li>
    <li>الحالات في الجلسة تدريبية أو من غير اسم ولا تليفون بس؟ وخانات بطاقة الحالة اللي فوق كافية ولا تحب تزوّد حاجة؟</li>
    <li>مين يدخل: أخصائيين زنها برو يعدّلوا بالإيد، والضيوف بالرابط يتفرجوا بس؟ والميزة في أنهي باقة؟</li>
+   <li>حدود الجلسة: أقصى عدد حضور ومدة لكل باقة، علشان تكلفة الصوت؟ ومكتبة الحالات المشتركة والورش المدفوعة نعملهم ولا لأ؟</li>
    <li>الترتيب: نبدأ بيها قبل ولا بعد الاشتراكات و«زنها» المفتوح؟ ونسخة 2.71 لسه مستنية التوكن علشان أرفعها.</li>
   </ol>
  </div>
@@ -417,11 +474,30 @@ const groups=[
 ];
 document.getElementById('toolsBox').innerHTML=groups.map(g=>`<div class="grp"><h3>${g[0]}</h3><div class="tgrid">${g[1].map(t=>`<article class="tool"><h3>${t[0]}</h3><p>${t[1]}</p><div class="chips">${t[2].map(c=>`<span class="chip ${c}">${S[c]}</span>`).join('')}</div></article>`).join('')}</div></div>`).join('');
 
+
+const ideas=[
+ ["أجندة الجلسة ومؤقتها","المحاضر يرتّب الفقرات بمددها: الحالة 10 دقايق، والنقاش 10، والخطوات. وشريط صغير بيقول فاضل كام في الفقرة.",4,1,"vk","ضيفها"],
+ ["«لاقي الغلطة»","المحاضر يحط غلطة مقصودة في الخطة، زي حصة زيادة أو صنف مايناسبش الحالة، والمشاركين يكتشفوها. من أقوى طرق التعليم.",5,2,"vk","ضيفها"],
+ ["«الحالة اتغيرت»","في نص الجلسة المحاضر يكشف تطور: «بعد شهر الوزن ثابت» أو «التحاليل الجديدة طلعت كذا». والكل يعدّل الخطة. ده تدريب على زيارة المتابعة.",5,2,"vk","ضيفها"],
+ ["مؤشر الفهم","كل مشارك يدوس «فاهم» أو «مش فاهم» في أي لحظة، والمحاضر بيشوف النسبة لايف من غير ما حد يتكسف.",4,1,"vk","ضيفها"],
+ ["ملاحظات المحاضر الخاصة","سكريبت ونقط للمحاضر ماحدش يشوفها غيره، جنب كل فقرة في الأجندة.",3,1,"vk","ضيفها"],
+ ["أسئلة مرتبة بالتصويت","أسئلة الحضور في مكان لوحدها بعيد عن الشات، والأكتر أصوات يطلع فوق.",3,1,"vk","ضيفها"],
+ ["واجب بعد الجلسة","كل متدرب يبني خطة لحالة شبه اللي اتشرحت ويبعتها، والمحاضر يصحح بتعليقات على الخطة نفسها.",5,3,"vl","بعدين"],
+ ["اختبار قبل وبعد","3 أو 5 أسئلة في الأول ونفسها في الآخر، فيبان المتدرب اتعلم قد إيه. والشهادة ممكن تتربط بالحضور والنتيجة.",4,2,"vl","بعدين"],
+ ["نص الكلام وملخص بالذكاء","الكلام يتحوّل لنص مكتوب، ومنه ملخص للجلسة. ده نفس شغل المرحلة 3 بتاعة الفيديو، فيتعمل مرة واحدة للاتنين.",4,3,"vl","بعدين"],
+ ["تقييم الجلسة","نجوم وتعليق من الحضور للمحاضر. والتعليق مايستعملش في التسويق غير بإذن صاحبه.",3,1,"vl","بعدين"],
+ ["سجل المتدرب","كل جلساته وشهاداته وساعاته في مكان واحد. من غير ما نقول إنها ساعات معتمدة رسمياً إلا لو جهة اعتمدتها فعلاً.",3,2,"vl","بعدين"],
+ ["مكتبة حالات مشتركة","المحاضرين يشاركوا حالاتهم بوسوم (سكر، رياضي، حمل) ومستوى صعوبة. والحالة تتراجع قبل ما تبقى متاحة للكل.",4,2,"vo","قرارك"],
+ ["ورش مدفوعة","صفحة للورشة بميعاد وسعر وعدد أماكن، والدفع بنظام الاشتراكات. ونسبة للمحاضر لو هي منصة مفتوحة.",5,3,"vo","قرارك"]
+];
+const m=(n,cls)=>`<div class="meter ${cls}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+document.getElementById('ideaList').innerHTML=ideas.map(i=>`<div class="irow"><div><b>${i[0]}</b><span class="verdict ${i[4]}">${i[5]}</span><p>${i[1]}</p></div><div><small>القيمة</small>${m(i[2],'v')}</div><div><small>المجهود</small>${m(i[3],'c')}</div></div>`).join('');
+
 const phases=[
- ["1. وضع الجلسة والحالة","«صغّر الجلسة»، والشريط الخفيف، و«تابع المضيف»، وبطاقة الحالة، و«اسأل علشان تعرف»، وسبورة الأفكار، و«انقل للخطة»",0,36],
- ["2. أدوات الشرح والمراجع","«بص هنا»، و«ليه الرقم ده؟»، ودرج المراجع، والقلم",36,26],
- ["3. التعديل المشترك","الإيد، والألوان، والقفل، والتراجع، و«كل واحد يجرّب»",62,23],
- ["4. المتابعة والجرامات","نقطة الحفظ، وإعادة التشغيل، والملخص، ونفس الكلام لمسار الجرامات",85,15]
+ ["1. وضع الجلسة والحالة","«صغّر الجلسة»، والشريط، و«تابع المضيف»، واللي يدخل متأخر يلحق، والمساعد لو النت قطع، ورقم النسخة، وبطاقة الحالة وفحص البيانات الحقيقية، و«اسأل علشان تعرف»، وسبورة الأفكار، و«انقل للخطة»، والأجندة والمؤقت",0,36],
+ ["2. أدوات الشرح والمراجع","«بص هنا»، و«ليه الرقم ده؟»، ودرج المراجع، والقلم، ومؤشر الفهم، والأسئلة بالتصويت، وملاحظات المحاضر",36,24],
+ ["3. التعديل والتدريب","الإيد، والألوان، والقفل، والتراجع، و«كل واحد يجرّب»، و«لاقي الغلطة»، و«الحالة اتغيرت»",60,25],
+ ["4. المتابعة والجرامات","نقطة الحفظ، وإعادة التشغيل بتنبيه التسجيل، والملخص، ونفس الكلام لمسار الجرامات. وبعدها: الواجب، والاختبار، والتقييم، والنص المكتوب",85,15]
 ];
 document.getElementById('ph').innerHTML=phases.map(p=>`<div class="row"><h3>${p[0]}</h3><div><div class="track"><div class="fill" style="inset-inline-start:${p[2]}%;width:${p[3]}%"></div></div><small>${p[1]}</small></div></div>`).join('');
 }
