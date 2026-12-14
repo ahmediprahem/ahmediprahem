@@ -865,6 +865,7 @@ function zkAudit(){
    for(let x of current.rows)if(S.avoid.includes(x.id)||!put(m,food(x.id),x.g))return toast('تعذر اعتماد الحصة')
    if(!fav&&mode==='replace'&&!confirm('استبدال كل مكونات الوجبة؟'))return
    mark()
+   if(!fav){const v=zkFilm(current.r);if(v&&/^[-_a-zA-Z0-9]{11}$/.test(v.id))m.dish={t:String(current.r.title||'').replace(/[<>]/g,'').slice(0,90),v:v.id,n:String(v.note||'').replace(/[<>]/g,'').slice(0,160)};else if(mode==='replace')delete m.dish}      // 3.07: الطبق وفيديوه يتحفظوا مع الوجبة ويوصلوا «زنها»
    if(fav)S.faves.push(m);else Object.assign(meal(),m)
    closeBox();draw();toast(fav?'حُفظت في وجباتي':'تم تحديث الوجبة')
  }

@@ -1,0 +1,30 @@
+// 3.07: طبق من «مطبخ الورقة» فيه فيديو يوتيوب → يتحفظ في وجبة الخطة → يتبعت لـ«زنها» كوصفة بفيديو مدمج (youtube-nocookie). سيرفر محلي على 127.0.0.1:8798
+const {chromium}=require('playwright'),path=require('path'),ck=require(path.resolve(process.argv[2]||'.','cookie.js')),B='http://127.0.0.1:8798',out=[],ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' → '+x:''));
+(async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:1366,height:900}});
+ await c.addCookies(ck('host@x.com').split('; ').map(kv=>{const i=kv.indexOf('=');return {name:kv.slice(0,i),value:kv.slice(i+1),url:B}}));
+ const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
+ await p.goto(B+'/');await p.waitForSelector('#ep');await p.fill('#ep','Test-pass-12345');await p.click('#ebtn');await p.waitForFunction(()=>getComputedStyle(document.getElementById('app')).display!=='none',null,{timeout:20000});await p.waitForTimeout(800);
+ await p.evaluate(()=>{localStorage.setItem('zp_g301','0');DPApp.A.new('ath')});await p.waitForSelector('#atg');
+ for(const [k,v] of [['name','تجربة الفيديو'],['age','32'],['weight','80'],['height','175']])await p.fill(`[data-f="${k}"]`,v);
+ await p.press('[data-f="height"]','Tab');await p.click('button:has-text("أنشئ الخطة")');await p.check('[data-gsrev]');await p.click('[data-a="gsPaper3"]');
+ const f=await (await p.waitForSelector('#g3shell iframe',{timeout:20000})).contentFrame();await f.waitForSelector('.phases',{timeout:20000});
+ ok('المطبخ شغّال افتراضياً (الأصلي كمان)',await f.evaluate(()=>zkEnabled===true));
+ await f.evaluate(()=>{go(1);setCounts(0);build('demo');go(2)});await f.waitForTimeout(800);
+ // نختار وجبة غدا عشان الوصفات المصرية بالفيديو
+ const mi=await f.evaluate(()=>{const ms=day().meals;let j=ms.findIndex(m=>/غداء|غدا/.test(m.name));return j<0?0:j});
+ await f.evaluate(j=>{try{S.meal=j}catch(e){};dishes()},mi);await f.waitForTimeout(1500);
+ const btn=f.locator('button:has-text("افتح الوصفة")').first();
+ ok('فيه وصفات بفيديو في النتايج',await btn.count()>0,await f.locator('button:has-text("افتح الوصفة")').count());
+ await btn.click();await f.waitForTimeout(600);
+ const yt=await f.evaluate(()=>{const fr=document.querySelector('iframe[src*="youtube"]');return fr?fr.src:''});
+ await f.locator('button:has-text("أضف حصة إلى")').first().click();await f.waitForTimeout(600);
+ const dish=await f.evaluate(()=>{for(const m of day().meals)if(m.dish)return m.dish;return null});
+ ok('الوجبة اتسجل عليها الطبق + كود الفيديو',dish&&/^[-_A-Za-z0-9]{11}$/.test(dish.v)&&dish.t.length>0,JSON.stringify(dish));
+ if(yt)ok('معاينة الفيديو في المطبخ هي نفس الكود',yt.indexOf(dish.v)>=0,yt);
+ await f.evaluate(()=>{go(3);simulate()});await p.waitForSelector('#g3shell',{state:'detached',timeout:20000});await p.waitForTimeout(500);
+ const r=await p.evaluate(()=>{const c=DPApp.S.clients.find(x=>x.code===DPApp.S.cur);const ms=[].concat(...c.plan.days.map(d=>d.meals));const m=ms.find(x=>x.dish);const s=DPApp.HXA.snapG(c);return {saved:m&&m.dish,rec:s.recipes||null,slot:s.days.map(d=>d.slots.map(x=>x.meal)).flat().find(x=>s.recipes&&s.recipes[x])}});
+ ok('الطبق اتحفظ في خطة العميل',r.saved&&r.saved.v===dish.v,JSON.stringify(r.saved));
+ ok('لقطة «زنها» فيها وصفة بالفيديو على اسم الوجبة',r.rec&&r.slot&&r.rec[r.slot].yt===dish.v&&r.slot.indexOf(dish.t)===0,JSON.stringify(r.rec).slice(0,200));
+ require('fs').writeFileSync('/tmp/claude-0/s/795438803969/scratchpad/snap307.json',JSON.stringify(await p.evaluate(()=>DPApp.HXA.snapG(DPApp.S.clients.find(x=>x.code===DPApp.S.cur)))));
+ ok('مفيش أخطاء',!errs.length,JSON.stringify(errs).slice(0,300));
+ console.log(out.join('\n'));console.log(out.some(x=>x.startsWith('FAIL'))?'SOME FAIL':'ALL PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

@@ -59,7 +59,7 @@ function hxAuto() {            // ربط تلقائي: إن حمل التصدي�
   var d = hxDef(), r = String(d.relay || '').trim().replace(/\/+$/, ''); if (hxOn() || HX.autoTried || HX.loaded !== true || !hxUrlOk(r)) return null; HX.autoTried = 1;
   return Promise.resolve(CFG.aiToken ? CFG.aiToken() : null).then(function (lic) { return hxRegister(r, d.regKey || '', String(HX.st.name || BR().specialist || firstName() || 'الأخصائي').slice(0, 60), lic || ''); }).then(function () { main(); hxRail(); toast('✓ رُبط جهازك بمحطة «زنها» تلقائياً'); }).catch(function (e) { HX.err = (e && e.message) || 'تعذّر الربط التلقائي'; });
 }
-if (window.DPApp) window.DPApp.HXA = { auto: hxAuto, pub: function () { return hxPub(); }, st: function () { return HX; }, on: function () { return hxOn(); } };
+if (window.DPApp) window.DPApp.HXA = { auto: hxAuto, pub: function () { return hxPub(); }, st: function () { return HX; }, on: function () { return hxOn(); }, snapG: function (c) { return hxSnapG(c); } };
 function hxRegister(relay, regKey, name, lic) {
   HX.st.relay = relay; HX.st.name = name;
   return (HX.st.ident ? Promise.resolve(HX.st.ident) : HXC0.genIdentity()).then(function (id) {
@@ -293,20 +293,23 @@ function hxSnap(c) {
 }
 // لقطة خطة نظام الجرامات: نفس شكل «زنها» مع أهداف كل يوم، والسطر = [فئة، صنف، «الجرامات + المقياس المنزلي»، بدائل بجرامات تعادل الماكرو الرئيسي]
 function hxSnapG(c) {
-  var AD = window.ATHLETE, p = c.plan, cats = [], ci = {}, av = c.avoid || [], ex = ec(c), by = Ath.index(AD), r = function (x) { return Math.round(x || 0); };
+  var AD = window.ATHLETE, p = c.plan, cats = [], ci = {}, av = c.avoid || [], ex = ec(c), by = Ath.index(AD), rec = {}, r = function (x) { return Math.round(x || 0); };
   var cat = function (n) { var f = AD.foods.filter(function (x) { return x.n === n; })[0], g = (f && f.g) || 'أخرى'; if (ci[g] === undefined) { ci[g] = cats.length; cats.push(g); } return ci[g]; };
   var txt = function (it, g) { var hm = window.AthImport && AthImport.hmText(it.hm, g); return g + ' جم ' + (it.label || it.n) + (hm ? ' (' + hm + ')' : ''); };
   var days = p.days.map(function (d) {
     return { type: d.t.type, kcal: r(d.t.kcal), p: r(d.t.p), c: r(d.t.c), f: r(d.t.f), water: Math.round(d.t.water * 10) / 10, slots: d.meals.map(function (m) {
       var s = Ath.sum(m.items);
-      return { name: mealNm(p, { si: m.si, name: m.name }), type: Ath.mealType(m.name), time: m.time || '', kcal: r(s.k), meal: 'بروتين ' + r(s.p) + ' • كارب ' + r(s.c) + ' • دهون ' + r(s.f) + ' جم', lines: m.items.map(function (it) {
+      var dsh = m.dish && /^[-_A-Za-z0-9]{11}$/.test(m.dish.v || '') ? m.dish : null, ml = (dsh ? dsh.t + ' • ' : '') + 'بروتين ' + r(s.p) + ' • كارب ' + r(s.c) + ' • دهون ' + r(s.f) + ' جم';      // 3.07: اسم الطبق + فيديوه كوصفة في «زنها»
+      if (dsh) rec[ml] = { steps: [], mins: 0, img: '', yt: dsh.v, tip: 'فيديو «' + dsh.t + '» لطريقة التحضير بس. المقادير والأوزان من خطتك.' + (dsh.n ? ' ' + dsh.n : '') };
+      return { name: mealNm(p, { si: m.si, name: m.name }), type: Ath.mealType(m.name), time: m.time || '', kcal: r(s.k), meal: ml, lines: m.items.map(function (it) {
         var alts = []; try { alts = Ath.alts(AD, ex, it, m.type).filter(function (f) { return av.indexOf(f.n) < 0; }).slice(0, 6).map(function (f) { var g = Ath.swapGrams(AD, it, by[f.id] || f); return [f.n, txt(f, g)]; }); } catch (e) { }
         return [cat(it.n), it.label || it.n, txt(it, it.g), alts];
       }) };
     }) };
   });
   var T0 = p.days[0].t;
-  return { sys: 'g', kcal: r(T0.kcal), pro: r(T0.p), cho: r(T0.c), fat: r(T0.f), water: Math.round(T0.water * 10) / 10, groups: cats, dayNames: p.days.map(function (d, i) { return dayName(p, i); }), days: days };
+  var o = { sys: 'g', kcal: r(T0.kcal), pro: r(T0.p), cho: r(T0.c), fat: r(T0.f), water: Math.round(T0.water * 10) / 10, groups: cats, dayNames: p.days.map(function (d, i) { return dayName(p, i); }), days: days };
+  if (Object.keys(rec).length) o.recipes = rec; return o;
 }
 // ---------- الواجهة
 function hxCounts() {

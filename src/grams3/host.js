@@ -22,7 +22,9 @@ function g3Stage(c,data,extra) {
     d.meals=meals.map(function(m,j){
       requireOk(m.items.length&&m.items.length<=100&&typeof m.name==='string'&&m.name.trim()&&!/[<>]/.test(m.name));
       var name=m.name.slice(0,55);
-      return {si:j,i:j,name:name,type:Ath.mealType(name),time:/^\d\d:\d\d$/.test(m.time)?m.time:'',lock:!!m.lock,edited:true,items:[],target:{p:d.t.p/meals.length,c:d.t.c/meals.length,f:d.t.f/meals.length}};
+      var o={si:j,i:j,name:name,type:Ath.mealType(name),time:/^\d\d:\d\d$/.test(m.time)?m.time:'',lock:!!m.lock,edited:true,items:[],target:{p:d.t.p/meals.length,c:d.t.c/meals.length,f:d.t.f/meals.length}};
+      if(m.dish&&typeof m.dish.t==='string'&&m.dish.t.trim()&&/^[-_A-Za-z0-9]{11}$/.test(m.dish.v||''))o.dish={t:m.dish.t.replace(/[<>]/g,'').slice(0,90),v:m.dish.v,n:String(m.dish.n||'').replace(/[<>]/g,'').slice(0,160)};      // 3.07: طبق «مطبخ الورقة» وفيديو يوتيوب بتاعه
+      return o;
     });
     meals.forEach(function(m,j){m.items.forEach(function(it){
       var f=by[it.id];
@@ -106,4 +108,4 @@ Object.assign(A,{gsPaper3:async function(){
   GS.g3open=1;shell.append(close,frame);document.body.appendChild(shell);document.body.style.overflow='hidden';
  }catch(err){toast(err.message);}
 }});
-function g3Smart(){var h=location.hostname;try{if(localStorage.getItem('zk-smart')==='0')return false;}catch(e){}return /^hessanu-preview\./.test(h)||h==='localhost'||h==='127.0.0.1';}      // 3.06: الأصلي مقفول لحد اعتماد المالك
+function g3Smart(){try{if(localStorage.getItem('zk-smart')==='0')return false;}catch(e){}return true;}      // 3.07: شغّال في الأصلي بطلب المالك (zk-smart=0 يرجّع المطبخ القديم)
