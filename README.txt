@@ -2407,6 +2407,7 @@
   • العملاء الذين خطتهم من الخطوات السابقة يبقون على مسارهم («تصميم الأسبوع» أساسي)، والاستوديو الجديد متاح لهم من الأعلى.
   • src/gstudio.js: g3First() وزر الخطوة الأولى. localStorage zp_g301 = '0' يرجّع الشكل السابق؛ tests/auth_helper.js يضبطه للاختبارات القديمة ما لم يُضبط ZP_G301=1.
   • الاختبار: جديد tests/e2e_grams302.js (6، لقطات docs/shots/grams302/). نجح أيضًا: grams3_browser، e2e_gstudio، e2e_gstudio_v2، e2e_exchange_v4، e2e_exchange_full_flow 20 (بـZP_F297=1 كما صُمم)، test_grams3، test_athlete، test_engine، e2e_articles300، e2e_nc_inapp2991، test_site، e2e_console 22.
+  • النشر (ضمن التفويض بعد نجاح الاختبارات، 2026-12-14): hessanu/login.zenhapro.com من 0c99a3b — النسخة 53f6a30e-7d1a-4fb7-83c8-244803787c16؛ السابقة للرجوع 60f485ea-2b64-422f-a99f-e499f7975163 (3.01). index وgrams-v3 مطابقان للبناء على الدومينين، admin.html 404.
 
 3.01 — استوديو الجرامات v3 (الورقة الذكية، المقادير المنزلية، «قاعدة الأغذية» و«مراجعو المكتبة» في لوحة المالك) مدموج مع 3.00 (طلب المالك «انشر» 2026-12-14)
   • دمج feature/zenha-grams-v3 عند 58ab24c (نجح فحصه grams_release.sh --check) فوق 3.00، بلا تعارضات؛ النشر من الفرع وحده كان سيحذف مقالات 3.00 وإصلاح ‎#nc[hidden]‎.
