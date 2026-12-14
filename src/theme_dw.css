@@ -85,7 +85,9 @@ html[data-dw="dark"][data-tone][data-theme]:not(#dwdark) #tabbar button.on,html[
 html[data-dw] .dwbtn{min-width:40px;font-size:16px;line-height:1}
 html[data-dw="dark"][data-tone][data-theme]:not(#dwdark) .dwbtn{color:var(--c-accent)!important;border-color:color-mix(in srgb,var(--c-accent) 45%,transparent)!important}
 
-@media (max-width:380px){html[data-dw] #hd .hlogo{max-width:92px;height:auto;object-fit:contain}html[data-dw] #hd .dwbtn{min-width:36px}}      /* أضيق الشاشات: يتسع زر الليلي دون تمرير أفقي */
+@media (max-width:380px){html[data-dw] #hd .hlogo{max-width:92px;height:auto;object-fit:contain}html[data-dw] #hd .dwbtn{min-width:36px}}
+@media (max-width:480px){html #hd{gap:6px;padding-inline:10px}html #hd .hlogo{flex:0 1 auto;min-width:0;width:auto;max-width:112px;height:auto;max-height:38px;object-fit:contain}}      /* 2.99.1: أزرار الرأس زادت (المظهر، القفل، البحث) فصار أعرض من الجوال (444 على 390) ويتسع عرض الصفحة كلها؛ الشعار يصغر ليتسع الباقي */
+@media (max-width:380px){html #hd{gap:3px;padding-inline:6px}html #hd #menuBtn{min-width:40px;width:40px;padding:0}html #hd .uchip .cav{width:32px;height:32px}}      /* أضيق الشاشات: يتسع زر الليلي دون تمرير أفقي */
 @media (max-width:480px){html[data-dw] #hd .hdast .hdl{display:none}}      /* الجوال: «المساعد» أيقونة فقط (زره العائم أسفل الشاشة) ليتسع زر الليلي */
 
 /* 1.39 شات زنها بالرموز الدلالية (نهاري وليلي): كان مصمماً بخلفيات داكنة ثابتة من الزجاجي، وصفوفه تأخذ لون الزر الأساسي */

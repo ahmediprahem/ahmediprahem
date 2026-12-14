@@ -16,7 +16,7 @@ let n=0;const ok=m=>{n++;console.log('✔',m);};
 
  const b=await chromium.launch();
  const appSrc=s0=>0;
- async function appPage(w,h){const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(String(e)));p.on('dialog',d=>d.accept());
+ async function appPage(w,h,dev){const ctx=await b.newContext(dev||{viewport:{width:w,height:h}});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(String(e)));p.on('dialog',d=>d.accept());
   await p.route(/\/api\/lic(\?|$)/,async rt=>{const r=await rt.fetch();let j;try{j=await r.json();}catch(e){return rt.fulfill({response:r});}if(j&&j.ok){j.needProf=0;j.needWa=0;}rt.fulfill({response:r,json:j});});
   await p.route(/\/api\/nc\/rooms(\?|$)/,rt=>rt.request().method()==='GET'?rt.fulfill({json:{rooms:[]}}):rt.continue());
   await p.route(/hissati\.ah6171317\.workers\.dev/,rt=>rt.abort());
@@ -37,5 +37,13 @@ let n=0;const ok=m=>{n++;console.log('✔',m);};
  await A.goBack();await A.waitForTimeout(800);assert.deepStrictEqual(await st(),['#nc',true],'الرجوع من الاستوديو قفل كوفي');
  await A.goBack();await A.waitForTimeout(800);const e=await st();assert(!e[1]&&!/^#nc/.test(e[0]),JSON.stringify(e));ok('زر الرجوع: المكتبة/الاستوديو ← الصالون ← خروج من كوفي للتطبيق');
  assert.deepStrictEqual(A.errs,[],A.errs.join(' | '));ok('لا أخطاء في الصفحة');
+ await db.prepare('UPDATE specialists SET devmax=9').run();      /* أجهزة اختبار إضافية (الجوال) للحساب نفسه */
+ for(const dev of [require('playwright').devices['iPhone 13'],{viewport:{width:360,height:780},isMobile:true,hasTouch:true,deviceScaleFactor:2}]){
+  const M=await appPage(0,0,dev);await M.waitForTimeout(1200);const w=()=>M.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth,document.getElementById('hd').scrollWidth]);
+  let [sw,cw,hw]=await w();assert(sw<=cw&&hw<=cw,'الصفحة أعرض من الجوال: '+[sw,cw,hw]);
+  const lg=await M.evaluate(()=>document.querySelector('#hd .hlogo').getBoundingClientRect().width);assert(lg>=80,'الشعار صغير جدًا '+lg);
+  await M.evaluate(()=>document.querySelector('[data-a=ncOpen]').click());await M.waitForSelector('#nc .cs-hero');await M.waitForTimeout(400);
+  const hx=await M.evaluate(()=>{const r=document.querySelector('#nc .cs-hero').getBoundingClientRect();return [r.left,r.right,innerWidth];});assert(hx[0]>=0&&hx[1]<=hx[2],'كوفي متزاح على الجوال '+hx);
+  ok('الجوال '+cw+'px: الرأس والصفحة بعرض الشاشة (الشعار '+Math.round(lg)+'px) وكوفي غير متزاح');assert.deepStrictEqual(M.errs,[],M.errs.join(' | '));await M.context().close();}
  await b.close();srv.close();console.log('\nنجح '+n+' اختبارات كوفي داخل التطبيق');process.exit(0);
 })().catch(e=>{console.error('✘',e);process.exit(1);});
