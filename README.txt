@@ -2407,6 +2407,7 @@
   • tests/e2e_console.js: عدد «قريباً» صار ≥ 4 لأن «المحتوى المشترك» صار صفحتين حقيقيتين (تغيير مقصود في فرع الجرامات لم يحدَّث اختباره).
   • قاعدة zenha_admin: worker/admin/grams.sql إضافي فقط (CREATE … IF NOT EXISTS).
   • الاختبار: test_grams3، grams3_host، test_site، test_admin، test_coffee_reviewers، test_athlete، test_engine، grams3_sim، grams3_browser، e2e_gstudio، e2e_gstudio_v2، e2e_exchange_v4، e2e_articles300، e2e_nc_inapp2991، coffee_smoke، test_nc_library، e2e_home250، e2e_today، e2e_glass، e2e_mobile، e2e_theme_light، e2e_console (22) — كلها نجحت.
+  • النشر (بموافقة المالك «انشر» 2026-12-14) من 6b85a90: grams.sql على zenha_admin (نجح، إضافي)؛ zenha-admin النسخة 6e06a7b2-2e69-4cf3-9597-7f362ab9893c (السابقة b60f20a0-f78c-41d4-97e7-388ea89ad01a)؛ hessanu النسخة 60f485ea-2b64-422f-a99f-e499f7975163 (السابقة ebb7ad0a-5a5e-4875-87b7-a044025a36bb). grams-v3 وindex على الدومينين مطابقان للبناء حرفيًا، admin.html 404، صور المقالات 200، /api/ncg/health ok.
 
 3.00 — «مقالات زنها» في المكتبة ولوحة متحركة في صفحة «اليوم»، وإصلاح شاشة فاضية بعد قفل كوفي (طلب المالك 2026-12-14)
   • المحتوى: 14 مقالًا (الدفعة الأولى من خطة 70) و8 حالات «من العيادة» في docs/articles/، بمراجعها، وصورها من المالك (WebP 1600 و800). اعتمدها المالك («تمام ابدا»).
