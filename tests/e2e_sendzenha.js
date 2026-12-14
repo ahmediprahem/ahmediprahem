@@ -25,11 +25,10 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   // ---- 3) «تصدير وإرسال ← أرسل إلى زنها» يفتح الدعوة مملوءة
   await d.evaluate(() => DPApp.A.tab('client')); await d.evaluate(() => DPApp.A.gen()); await d.waitForSelector('.pbar');
   await d.click('.pbar [data-a="genOpen"][data-v="5"]'); await d.waitForSelector('.gensend'); assert.strictEqual(await d.locator('.cfhead [data-a="hxSendPlan"], .pbar [data-a="hxSendOrInvite"]').count(), 0, 'لا إرسال خارج خطوة «الإرسال»');
-  await d.click('.gensend [data-a="hxSendOrInvite"]'); await d.waitForSelector('.hxempty .hxform');
-  assert.strictEqual(await d.inputValue('#hxi_l'), 'سلمى حسن'); assert.strictEqual(await d.inputValue('#hxi_p'), '0509876543'); assert.strictEqual(await d.inputValue('#hxi_s'), 'ex');
-  await d.click('[data-a="hxInvMake"]'); await d.waitForSelector('.hxempty .hxinv.made .hxlink'); assert(/#t=/.test(await d.textContent('.hxempty .hxinv.made .hxlink')));
-  assert.strictEqual(await d.locator('.hxempty [data-a="hxInvC"]').count(), 0, 'زر الدعوة لا يتكرر بعد إنشاء الرابط');
-  ok('خطوة «الإرسال» لغير المرتبط: «ادعُ العميل إلى زنها» يفتح تبويب «زنها» على الدعوة بالاسم والجوال والنظام من ملفه، و«إنشاء الرابط» يعرض رابط واتساب في التبويب نفسه');
+  await d.click('.gensend [data-a="hxSendNew"]'); await d.waitForSelector('.gensend .hxinv.made .hxlink'); assert(/#t=/.test(await d.textContent('.gensend .hxinv.made .hxlink')));      // 3.08: رابط جديد في مكانه مربوط بالعميل وخطته
+  const iv = await d.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur), H = DPApp.HXA.st().st; return Object.values(H.inv).filter((v) => v.cl === c.code).map((v) => [v.label, v.phone, v.sys, v.auto]); }); assert.deepStrictEqual(iv, [['سلمى حسن', '0509876543', 'ex', 1]]);
+  await d.evaluate(() => DPApp.A.tab('hx')); await d.waitForSelector('.hxempty .hxinv.made .hxlink'); assert.strictEqual(await d.locator('.hxempty [data-a="hxInvC"]').count(), 0, 'زر الدعوة لا يتكرر بعد إنشاء الرابط');
+  ok('خطوة «الإرسال» لغير المرتبط (3.08): «أرسل الخطة إلى زنها» يولّد رابطاً جديداً بالاسم والجوال والنظام من ملفه ومربوطاً بخطته، ويظهر في مكانه وفي تبويب «زنها»');
   // ---- 4) عميل مرتبط: البند يرسل وتصل الخطة
   await d.evaluate(() => { const c = DPApp.S.clients.find((x) => x.hx); return DPApp.A.pick(c.code); }); await d.waitForTimeout(200);
   let c = await C(); const v0 = c.hx.planV; assert(v0 >= 1); await d.evaluate(() => DPApp.A.tab('plan')); await d.waitForSelector('.pbar');

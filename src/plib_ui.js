@@ -62,12 +62,12 @@ function pwEdit(c) {                                                  // 4) تع
       return '<div class="pwmeal"><div class="pwmh"><b>' + esc(m.l) + '</b><small>' + PL.mealKcal(m) + ' سعرة' + (m.g ? ' • ' + Object.keys(m.g).map(function (k) { return (PL.GK[k] ? PL.GK[k][0] : k) + ' ' + m.g[k]; }).join('، ') : '') + '</small></div>'
         + m.it.map(function (t, ii) { return '<div class="pwit"><input aria-label="الاسم الظاهر للعميل" data-pwn="' + esc(t) + '" value="' + esc(PL.show(t, nm)) + '"' + (nm[t] ? ' class="ren"' : '') + '><select aria-label="انقل إلى وجبة" data-pwmv="' + mi + ':' + ii + '"><option value="">نقل…</option>' + y.m.map(function (z, zi) { return zi === mi ? '' : '<option value="' + zi + '">إلى ' + esc(z.l) + '</option>'; }).join('') + '</select><button class="sec sm" data-a="pwDel" data-v="' + mi + ':' + ii + '" aria-label="حذف الصنف">✕</button></div>'; }).join('') + '</div>';
     }).join('')
-    + '<div class="row"><button class="sec" data-a="pwReset">استعادة الخطة كما في المكتبة</button>' + (c.hx ? '<button data-a="pwSend">اعتمد وأرسل إلى «زنها»</button>' : '<span class="small dim">اربط العميل بـ«زنها» لإرسال الخطة.</span>') + '</div></div>';
+    + '<div class="row"><button class="sec" data-a="pwReset">استعادة الخطة كما في المكتبة</button>' + '<button data-a="pwSend">اعتمد وأرسل إلى «زنها»</button>' + '</div></div>';
 }
 function pwEngine(c) {                                                // المحرك: الأسماء الظاهرة وتوزيع الحصص
   if (c.planSrc === 'plib' || !c.plan || !c.v2) return '';
   var names = {}; c.plan.days.forEach(function (d) { d.slots.forEach(function (s) { s.lines.forEach(function (l) { if (!l.missing) names[l.name] = 1; }); }); });
-  return '<div class="ucard pwcard"><h3>٤ خطة التفصيل على المقاس</h3><p class="small">' + Math.round(c.plan.targets.kcal) + ' سعرة. توزيع الحصص على الوجبات والأيام من تبويب «الخطة» (عمود لكل مجموعة).</p><p><button class="sec" data-a="tab" data-v="plan">افتح توزيع الحصص في «الخطة»</button> <button class="sec" data-a="gen">أعد التوليد بالسعرات الحالية</button>' + (c.hx ? ' <button data-a="hxSendPlan">اعتمد وأرسل إلى «زنها»</button>' : '') + '</p>'
+  return '<div class="ucard pwcard"><h3>٤ خطة التفصيل على المقاس</h3><p class="small">' + Math.round(c.plan.targets.kcal) + ' سعرة. توزيع الحصص على الوجبات والأيام من تبويب «الخطة» (عمود لكل مجموعة).</p><p><button class="sec" data-a="tab" data-v="plan">افتح توزيع الحصص في «الخطة»</button> <button class="sec" data-a="gen">أعد التوليد بالسعرات الحالية</button>' + (' <button data-a="hxSendPlan">اعتمد وأرسل إلى «زنها»</button>') + '</p>'
     + '<details><summary>الأسماء الظاهرة للعميل (' + Object.keys(names).length + ' صنفاً)</summary><div class="pwal">' + Object.keys(names).map(function (n) { return '<label><span>' + esc(n) + '</span><input data-pwal="' + esc(n) + '" value="' + esc((c.alias || {})[n] || '') + '" placeholder="كما هو"></label>'; }).join('') + '</div></details></div>';
 }
 function pwTab(c) {
@@ -100,7 +100,7 @@ document.addEventListener('change', function (e) {
 });
 function pwPlanView(c) {                                              // تبويب «الخطة» لعميل خطته من المكتبة الجديدة: الأسبوع كما سيصل العميل
   var R = c.plib; if (!PL.plans) pwLoad();
-  return '<div class="ucard pwcard"><h3>📗 ' + esc(R.name) + ' — ' + esc(R.vname) + ' — ' + R.kcal + ' سعرة</h3><p class="small">من مكتبة الأنظمة' + (R.edited ? ' (معدّلة)' : '') + (R.sentV ? ' • أُرسلت v' + R.sentV : '') + '. التعديل من «نافذة الأخصائي».</p><p><button data-a="tab" data-v="pw">افتح نافذة الأخصائي</button> ' + (c.hx ? '<button class="sec" data-a="pwSend">اعتمد وأرسل إلى «زنها»</button> ' : '') + '<button class="sec" data-a="pwClear">أزل خطة المكتبة</button></p></div>'
+  return '<div class="ucard pwcard"><h3>📗 ' + esc(R.name) + ' — ' + esc(R.vname) + ' — ' + R.kcal + ' سعرة</h3><p class="small">من مكتبة الأنظمة' + (R.edited ? ' (معدّلة)' : '') + (R.sentV ? ' • أُرسلت v' + R.sentV : '') + '. التعديل من «نافذة الأخصائي».</p><p><button data-a="tab" data-v="pw">افتح نافذة الأخصائي</button> ' + '<button class="sec" data-a="pwSend">اعتمد وأرسل إلى «زنها»</button> ' + '<button class="sec" data-a="pwClear">أزل خطة المكتبة</button></p></div>'
     + R.doc.days.map(function (y, i) { return '<div class="ucard pwday"><h4>' + esc(D.days[i] || '') + ' • ' + esc(y.t) + '</h4>' + y.m.map(function (m) { return '<div class="pwmeal"><b>' + esc(m.l) + '</b><ul>' + m.it.map(function (t) { return '<li>' + esc(PL.show(t, R.names)) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>'; }).join('');
 }
 Object.assign(A, { pwClear: function () { var c = cur(); if (!c || !c.plib || !confirm('إزالة خطة المكتبة من العميل؟')) return; delete c.plib; c.planSrc = 'engine'; save(); main(); } });

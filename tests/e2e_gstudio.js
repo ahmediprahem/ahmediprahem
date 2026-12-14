@@ -64,7 +64,7 @@ async function client(p, name) {
   await p.click('[data-a="gsDay"][data-v="3"]'); assert(/الأربعاء/.test(await p.textContent('.gssticky .gsprog')));
   await p.click('[data-a="gsView"][data-v="cl"]'); await p.waitForSelector('.gsphone'); const ph = await p.textContent('.gsphone'); s = await cur(p);
   assert(ph.includes(s.plan.days[3].name) && ph.includes(Math.round(s.plan.days[3].meals[0].items[0].g) + ' جم'), ph.slice(0, 200)); assert(!/cup|tbsp|oz\b/i.test(ph), 'مقادير إنجليزي في المعاينة');
-  await p.click('.gsseg [data-a="gsView"][data-v="ed"]'); await p.click('[data-a="gsDlg"][data-v="rev"]'); await p.waitForSelector('#gsdlgh .gssend'); assert(await p.locator('.gssend button[data-a="hxSendOrInvite"], .gssend button[data-a="hxSendPlan"]').count() === 1); assert(await p.locator('.gssend').textContent().then((t) => /PDF/.test(t) && /Word/.test(t))); await p.keyboard.press('Escape');
+  await p.click('.gsseg [data-a="gsView"][data-v="ed"]'); await p.click('[data-a="gsDlg"][data-v="rev"]'); await p.waitForSelector('#gsdlgh .gssend'); assert(await p.locator('.gssend button[data-a="hxSendNew"], .gssend button[data-a="hxSendPlan"]').count() === 1); assert(await p.locator('.gssend').textContent().then((t) => /PDF/.test(t) && /Word/.test(t))); await p.keyboard.press('Escape');
   ok('«كما يراها العميل» لليوم المختار بالجرامات والمقادير المنزلية بالعربي، والإرسال إلى «زنها» وPDF وWord بالأزرار الحالية');
   if (SHOT) await p.screenshot({ path: SHOT + '_3.png', fullPage: true });
   await p.evaluate(() => DPApp.A.genOpen('2')); await p.waitForSelector('.gentab.gs.gs1'); ok('«عدّل في المسار» من ملف العميل يفتح ① الاحتياج في الاستوديو');

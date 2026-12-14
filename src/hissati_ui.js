@@ -113,6 +113,31 @@ function hxSendTo(cid, enc, tok, payload) {
 }
 function hxSend(c, payload) { return hxSendTo(c.hx.cid, c.hx.enc, c.hx.tok, payload); }
 function hxClientOf(cid) { return S.clients.filter(function (c) { return c.hx && c.hx.cid === cid; })[0]; }
+// ---------- 3.08: «أرسل إلى زنها» من آخر خطوة حتى لعميل لم يسجّل: رابط جديد مربوط بالعميل وخطته (inv.cl + inv.auto)، وأول ما يسجّل تُعتمد دعوته وتُرسل خطته الحالية تلقائياً
+function hxAutoOk(req) {
+  var iv = HX.st.inv[req.h], it = req.intake || {}; if (!iv || !iv.auto || !iv.cl) return false;
+  if (!S.clients.some(function (q) { return q.code === iv.cl && !q.hx; })) return false;
+  if ([].concat(it.cond || [], it.allg || []).filter(Boolean).length) { toast('📲 ' + (it.name || req.label) + ' سجّل في «زنها» وذكر حالة صحية أو حساسية: راجع طلبه واعتمده بنفسك قبل إرسال الخطة'); return false; }
+  return true;
+}
+function hxAutoRun() {
+  var q = HX.autoQ || []; HX.autoQ = [];
+  return q.reduce(function (pr, cid) { return pr.then(function () { var r = HX.st.reqs[cid]; if (!r || !hxAutoOk(r)) return; return hxApprove(cid); }).catch(hxErr); }, Promise.resolve());
+}
+function hxPlanBlock(c) {
+  var po = planOf(c); if (!po.has) return 'ولّد الخطة أولاً';
+  if (c.kind !== 'athlete' && po.src === 'engine') { try { if (E.targets(ec(c), D).lowBlock) return 'السعرات اليدوية أقل من الحد الآمن: أكّدها في ملف العميل'; } catch (e) { } }
+  if (po.src === 'athlete' && typeof athVal === 'function') { var vv = athVal(c); if (vv && !vv.canSend) return vv.blocking[0].msg; }
+  if (c.kind !== 'athlete' && typeof g171Allergy === 'function') { try { if (g171Allergy(c).length) return 'في الخطة صنف من حساسية العميل'; } catch (e) { } }
+  return '';
+}
+function hxSendBox(c, ok, label) {      // زر الإرسال في آخر خطوة (الحصص والجرامات)
+  if (c.hx) return '<button data-a="hxSendPlan"' + (ok ? '' : ' disabled aria-disabled="true"') + '>' + IC('send') + ' ' + (label || 'أرسل الخطة إلى «زنها»') + '</button>';
+  var h = HX.made && HX.madeFor === c.code && HX.st && HX.st.inv[HX.made] ? HX.made : '';
+  return '<button data-a="hxSendNew"' + (ok ? '' : ' disabled aria-disabled="true"') + '>' + IC('send') + ' ' + (h ? 'ولّد رابطاً جديداً بالخطة' : 'أرسل الخطة إلى «زنها» (رابط جديد)') + '</button>'
+    + '<span class="small hxsnote">العميل لم يسجّل في «زنها» بعد: يتولّد رابط جديد مربوط بخطته، وأول ما يسجّل منه تصله الخطة تلقائياً.</span>'
+    + (h ? hxInvCard(h, HX.st.inv[h]).replace('hxinv', 'hxinv made') : '');
+}
 // ---------- الاستقبال
 function hxPoll() {
   if (!hxOn() || HX.busy) return Promise.resolve(0);
@@ -126,7 +151,8 @@ function hxPoll() {
     Object.keys(touched).forEach(function (k) { var c = S.clients.filter(function (x) { return x.code === k; })[0]; if (c) persist(c); });
     return hxSave().then(function () { return n ? hxFetch('POST', '/v1/ack', { upTo: maxId }, true).catch(function () { }) : 0; });
   }).catch(function (e) { HX.err = e.message; HX.last = Date.now(); }).then(function () {
-    HX.busy = false; if (got) { var c = cur(); if (S.view === 'hx' || (c && S.view === 'client' && typeof cfLive === 'function' && cfLive())) hxRe(); hxRail(); }
+    HX.busy = false; if (HX.autoQ && HX.autoQ.length) hxAutoRun();
+    if (got) { var c = cur(); if (S.view === 'hx' || (c && S.view === 'client' && typeof cfLive === 'function' && cfLive())) hxRe(); hxRail(); }
     return got;
   });
 }
@@ -150,7 +176,7 @@ function hxReq(req, p, enc) {                                     // قبل ال
   if (p.t === 'intake') {
     return HXC0.fpOf(enc).then(function (fp) {
       if (p.fp !== fp || !p.p || !String(p.p.name || '').trim()) return 0;
-      if (p.p.cq && p.p.cq.x_waist != null && !(+p.p.cq.x_waist > 30 && +p.p.cq.x_waist < 300)) delete p.p.cq.x_waist; /* 2.04 نطاق الوسط كما في رسالة prof */ req.intake = p.p; req.st = 'new'; req.at = p.ts || Date.now(); toast('📲 طلب جديد من «زنها»: ' + p.p.name); return 1;
+      if (p.p.cq && p.p.cq.x_waist != null && !(+p.p.cq.x_waist > 30 && +p.p.cq.x_waist < 300)) delete p.p.cq.x_waist; /* 2.04 نطاق الوسط كما في رسالة prof */ req.intake = p.p; req.st = 'new'; req.at = p.ts || Date.now(); if (hxAutoOk(req)) { HX.autoQ = (HX.autoQ || []).concat([req.cid]); return 1; } toast('📲 طلب جديد من «زنها»: ' + p.p.name); return 1;
     });
   }
   if (p.t === 'msgdel') { hxDelIn(req.msgs, p, req); return 1; }
@@ -544,6 +570,16 @@ Object.assign(A, {
   hxInvForm: function () { HX.form = !HX.form; HX.q = null; if (!HX.form) HX.pre = null; HX.made = null; main(); var i = $('#hxi_l'); if (i) i.focus(); },
   hxInvC: function () { var c = cur(); if (!c) return; HX.cform = HX.cform === c.code && !HX.made ? null : c.code; HX.made = null; HX.madeFor = null; S.tab = 'link'; main(); var i = $('#hxi_p'); if (i && !i.value) i.focus(); },
   hxSendOrInvite: function () { var c = cur(); if (!c) return; if (c.hx) { A.hxSendPlan(); return; } HX.cform = c.code; HX.made = null; HX.madeFor = null; S.tab = 'link'; main(); window.scrollTo(0, 0); toast('«' + (c.name || 'العميل') + '» لم يتصل بـ«زنها» بعد — أرسل له الدعوة أولاً'); },
+  hxSendNew: function () {
+    var c = cur(); if (!c) return; if (c.hx) { A.hxSendPlan(); return; }
+    var why = hxPlanBlock(c); if (why) { toast('⛔ لا تُرسل الخطة: ' + why); return; }
+    if (!hxOn()) { toast('اربط هذا الجهاز بمحطة «زنها» أولاً (الإعدادات ← زنها)، ثم ارجع لهنا'); return; }
+    var old = Object.keys(HX.st.inv).filter(function (h) { var v = HX.st.inv[h]; return v.cl === c.code && !v.used; });
+    Promise.all(old.map(function (h) { return hxFetch('POST', '/v1/invites/revoke', { h: h }, true).catch(function () { }).then(function () { delete HX.st.inv[h]; }); }))
+      .then(function () { return hxInvite(String(c.name || 'العميل').slice(0, 80), c.phone || '', 14, c.kind === 'athlete' ? 'g' : 'ex', 'custom', hxPre(c)); })
+      .then(function (inv) { var h = Object.keys(HX.st.inv).filter(function (q) { return HX.st.inv[q] === inv; })[0]; inv.cl = c.code; inv.auto = 1; HX.made = h; HX.madeFor = c.code; return hxSave().then(function () { main(); toast('✓ رابط جديد بخطة «' + (c.name || 'العميل') + '» — ابعته على واتساب'); }); })
+      .catch(hxErr);
+  },
   hxInvMake: function () {
     var l = ($('#hxi_l').value || '').trim(), ph = ($('#hxi_p').value || '').trim(), d = +$('#hxi_d').value || 7, pv = ($('#hxi_s') || {}).value, sy = pv === 'g' ? 'g' : 'ex', pth = pv === 'tailor' ? 'tailor' : 'custom';
     if (!l) { toast('اكتب اسم العميل'); return; }
@@ -574,7 +610,7 @@ Object.assign(A, {
     var ts = Date.now(); hxSendTo(cid, q.encPub, HX.st.inv[q.h].tok, { t: 'msg', text: t.slice(0, 2000), ts: ts }).then(function () { q.msgs = (q.msgs || []).concat([{ from: 'd', t: t, ts: ts }]); q.unread = 0; return hxSave(); }).then(main).catch(hxErr);
   },
   hxSendPlan: function () {
-    var c = cur(), po = planOf(c), rd = po.src === 'ready', pb = po.src === 'plib'; if (!c || !c.hx || !po.has) return; var snap;
+    var c = cur(), po = planOf(c), rd = po.src === 'ready', pb = po.src === 'plib'; if (c && !c.hx && po.has) { A.hxSendNew(); return; } if (!c || !c.hx || !po.has) return; var snap;
     if (c.kind !== 'athlete' && po.src === 'engine') { try { if (E.targets(ec(c), D).lowBlock) { toast('⛔ السعرات اليدوية أقل من الحد الآمن: أكّدها في ملف العميل قبل الإرسال'); return; } } catch (e) { } }      // 1.18 قرار المالك: مانع إلا بتأكيد صريح
     if (po.src === 'athlete' && typeof athVal === 'function') { var vv = athVal(c); if (vv && !vv.canSend) { toast('⛔ لا تُرسل الخطة: ' + vv.blocking[0].msg + (vv.blocking.length > 1 ? ' (+' + (vv.blocking.length - 1) + ')' : '')); return; } }      // 2.89: خطة الجرامات الفارغة أو المتقادمة أو بأصناف ممنوعة لا تصل العميل
     try { snap = po.snap(); } catch (e) { toast('تعذّر تجهيز الخطة: ' + e.message); return; }

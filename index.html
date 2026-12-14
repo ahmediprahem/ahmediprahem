@@ -10871,6 +10871,31 @@ function hxSendTo(cid, enc, tok, payload) {
 }
 function hxSend(c, payload) { return hxSendTo(c.hx.cid, c.hx.enc, c.hx.tok, payload); }
 function hxClientOf(cid) { return S.clients.filter(function (c) { return c.hx && c.hx.cid === cid; })[0]; }
+// ---------- 3.08: «أرسل إلى زنها» من آخر خطوة حتى لعميل لم يسجّل: رابط جديد مربوط بالعميل وخطته (inv.cl + inv.auto)، وأول ما يسجّل تُعتمد دعوته وتُرسل خطته الحالية تلقائياً
+function hxAutoOk(req) {
+  var iv = HX.st.inv[req.h], it = req.intake || {}; if (!iv || !iv.auto || !iv.cl) return false;
+  if (!S.clients.some(function (q) { return q.code === iv.cl && !q.hx; })) return false;
+  if ([].concat(it.cond || [], it.allg || []).filter(Boolean).length) { toast('📲 ' + (it.name || req.label) + ' سجّل في «زنها» وذكر حالة صحية أو حساسية: راجع طلبه واعتمده بنفسك قبل إرسال الخطة'); return false; }
+  return true;
+}
+function hxAutoRun() {
+  var q = HX.autoQ || []; HX.autoQ = [];
+  return q.reduce(function (pr, cid) { return pr.then(function () { var r = HX.st.reqs[cid]; if (!r || !hxAutoOk(r)) return; return hxApprove(cid); }).catch(hxErr); }, Promise.resolve());
+}
+function hxPlanBlock(c) {
+  var po = planOf(c); if (!po.has) return 'ولّد الخطة أولاً';
+  if (c.kind !== 'athlete' && po.src === 'engine') { try { if (E.targets(ec(c), D).lowBlock) return 'السعرات اليدوية أقل من الحد الآمن: أكّدها في ملف العميل'; } catch (e) { } }
+  if (po.src === 'athlete' && typeof athVal === 'function') { var vv = athVal(c); if (vv && !vv.canSend) return vv.blocking[0].msg; }
+  if (c.kind !== 'athlete' && typeof g171Allergy === 'function') { try { if (g171Allergy(c).length) return 'في الخطة صنف من حساسية العميل'; } catch (e) { } }
+  return '';
+}
+function hxSendBox(c, ok, label) {      // زر الإرسال في آخر خطوة (الحصص والجرامات)
+  if (c.hx) return '<button data-a="hxSendPlan"' + (ok ? '' : ' disabled aria-disabled="true"') + '>' + IC('send') + ' ' + (label || 'أرسل الخطة إلى «زنها»') + '</button>';
+  var h = HX.made && HX.madeFor === c.code && HX.st && HX.st.inv[HX.made] ? HX.made : '';
+  return '<button data-a="hxSendNew"' + (ok ? '' : ' disabled aria-disabled="true"') + '>' + IC('send') + ' ' + (h ? 'ولّد رابطاً جديداً بالخطة' : 'أرسل الخطة إلى «زنها» (رابط جديد)') + '</button>'
+    + '<span class="small hxsnote">العميل لم يسجّل في «زنها» بعد: يتولّد رابط جديد مربوط بخطته، وأول ما يسجّل منه تصله الخطة تلقائياً.</span>'
+    + (h ? hxInvCard(h, HX.st.inv[h]).replace('hxinv', 'hxinv made') : '');
+}
 // ---------- الاستقبال
 function hxPoll() {
   if (!hxOn() || HX.busy) return Promise.resolve(0);
@@ -10884,7 +10909,8 @@ function hxPoll() {
     Object.keys(touched).forEach(function (k) { var c = S.clients.filter(function (x) { return x.code === k; })[0]; if (c) persist(c); });
     return hxSave().then(function () { return n ? hxFetch('POST', '/v1/ack', { upTo: maxId }, true).catch(function () { }) : 0; });
   }).catch(function (e) { HX.err = e.message; HX.last = Date.now(); }).then(function () {
-    HX.busy = false; if (got) { var c = cur(); if (S.view === 'hx' || (c && S.view === 'client' && typeof cfLive === 'function' && cfLive())) hxRe(); hxRail(); }
+    HX.busy = false; if (HX.autoQ && HX.autoQ.length) hxAutoRun();
+    if (got) { var c = cur(); if (S.view === 'hx' || (c && S.view === 'client' && typeof cfLive === 'function' && cfLive())) hxRe(); hxRail(); }
     return got;
   });
 }
@@ -10908,7 +10934,7 @@ function hxReq(req, p, enc) {                                     // قبل ال
   if (p.t === 'intake') {
     return HXC0.fpOf(enc).then(function (fp) {
       if (p.fp !== fp || !p.p || !String(p.p.name || '').trim()) return 0;
-      if (p.p.cq && p.p.cq.x_waist != null && !(+p.p.cq.x_waist > 30 && +p.p.cq.x_waist < 300)) delete p.p.cq.x_waist; /* 2.04 نطاق الوسط كما في رسالة prof */ req.intake = p.p; req.st = 'new'; req.at = p.ts || Date.now(); toast('📲 طلب جديد من «زنها»: ' + p.p.name); return 1;
+      if (p.p.cq && p.p.cq.x_waist != null && !(+p.p.cq.x_waist > 30 && +p.p.cq.x_waist < 300)) delete p.p.cq.x_waist; /* 2.04 نطاق الوسط كما في رسالة prof */ req.intake = p.p; req.st = 'new'; req.at = p.ts || Date.now(); if (hxAutoOk(req)) { HX.autoQ = (HX.autoQ || []).concat([req.cid]); return 1; } toast('📲 طلب جديد من «زنها»: ' + p.p.name); return 1;
     });
   }
   if (p.t === 'msgdel') { hxDelIn(req.msgs, p, req); return 1; }
@@ -11302,6 +11328,16 @@ Object.assign(A, {
   hxInvForm: function () { HX.form = !HX.form; HX.q = null; if (!HX.form) HX.pre = null; HX.made = null; main(); var i = $('#hxi_l'); if (i) i.focus(); },
   hxInvC: function () { var c = cur(); if (!c) return; HX.cform = HX.cform === c.code && !HX.made ? null : c.code; HX.made = null; HX.madeFor = null; S.tab = 'link'; main(); var i = $('#hxi_p'); if (i && !i.value) i.focus(); },
   hxSendOrInvite: function () { var c = cur(); if (!c) return; if (c.hx) { A.hxSendPlan(); return; } HX.cform = c.code; HX.made = null; HX.madeFor = null; S.tab = 'link'; main(); window.scrollTo(0, 0); toast('«' + (c.name || 'العميل') + '» لم يتصل بـ«زنها» بعد — أرسل له الدعوة أولاً'); },
+  hxSendNew: function () {
+    var c = cur(); if (!c) return; if (c.hx) { A.hxSendPlan(); return; }
+    var why = hxPlanBlock(c); if (why) { toast('⛔ لا تُرسل الخطة: ' + why); return; }
+    if (!hxOn()) { toast('اربط هذا الجهاز بمحطة «زنها» أولاً (الإعدادات ← زنها)، ثم ارجع لهنا'); return; }
+    var old = Object.keys(HX.st.inv).filter(function (h) { var v = HX.st.inv[h]; return v.cl === c.code && !v.used; });
+    Promise.all(old.map(function (h) { return hxFetch('POST', '/v1/invites/revoke', { h: h }, true).catch(function () { }).then(function () { delete HX.st.inv[h]; }); }))
+      .then(function () { return hxInvite(String(c.name || 'العميل').slice(0, 80), c.phone || '', 14, c.kind === 'athlete' ? 'g' : 'ex', 'custom', hxPre(c)); })
+      .then(function (inv) { var h = Object.keys(HX.st.inv).filter(function (q) { return HX.st.inv[q] === inv; })[0]; inv.cl = c.code; inv.auto = 1; HX.made = h; HX.madeFor = c.code; return hxSave().then(function () { main(); toast('✓ رابط جديد بخطة «' + (c.name || 'العميل') + '» — ابعته على واتساب'); }); })
+      .catch(hxErr);
+  },
   hxInvMake: function () {
     var l = ($('#hxi_l').value || '').trim(), ph = ($('#hxi_p').value || '').trim(), d = +$('#hxi_d').value || 7, pv = ($('#hxi_s') || {}).value, sy = pv === 'g' ? 'g' : 'ex', pth = pv === 'tailor' ? 'tailor' : 'custom';
     if (!l) { toast('اكتب اسم العميل'); return; }
@@ -11332,7 +11368,7 @@ Object.assign(A, {
     var ts = Date.now(); hxSendTo(cid, q.encPub, HX.st.inv[q.h].tok, { t: 'msg', text: t.slice(0, 2000), ts: ts }).then(function () { q.msgs = (q.msgs || []).concat([{ from: 'd', t: t, ts: ts }]); q.unread = 0; return hxSave(); }).then(main).catch(hxErr);
   },
   hxSendPlan: function () {
-    var c = cur(), po = planOf(c), rd = po.src === 'ready', pb = po.src === 'plib'; if (!c || !c.hx || !po.has) return; var snap;
+    var c = cur(), po = planOf(c), rd = po.src === 'ready', pb = po.src === 'plib'; if (c && !c.hx && po.has) { A.hxSendNew(); return; } if (!c || !c.hx || !po.has) return; var snap;
     if (c.kind !== 'athlete' && po.src === 'engine') { try { if (E.targets(ec(c), D).lowBlock) { toast('⛔ السعرات اليدوية أقل من الحد الآمن: أكّدها في ملف العميل قبل الإرسال'); return; } } catch (e) { } }      // 1.18 قرار المالك: مانع إلا بتأكيد صريح
     if (po.src === 'athlete' && typeof athVal === 'function') { var vv = athVal(c); if (vv && !vv.canSend) { toast('⛔ لا تُرسل الخطة: ' + vv.blocking[0].msg + (vv.blocking.length > 1 ? ' (+' + (vv.blocking.length - 1) + ')' : '')); return; } }      // 2.89: خطة الجرامات الفارغة أو المتقادمة أو بأصناف ممنوعة لا تصل العميل
     try { snap = po.snap(); } catch (e) { toast('تعذّر تجهيز الخطة: ' + e.message); return; }
@@ -13697,12 +13733,12 @@ function pwEdit(c) {                                                  // 4) تع
       return '<div class="pwmeal"><div class="pwmh"><b>' + esc(m.l) + '</b><small>' + PL.mealKcal(m) + ' سعرة' + (m.g ? ' • ' + Object.keys(m.g).map(function (k) { return (PL.GK[k] ? PL.GK[k][0] : k) + ' ' + m.g[k]; }).join('، ') : '') + '</small></div>'
         + m.it.map(function (t, ii) { return '<div class="pwit"><input aria-label="الاسم الظاهر للعميل" data-pwn="' + esc(t) + '" value="' + esc(PL.show(t, nm)) + '"' + (nm[t] ? ' class="ren"' : '') + '><select aria-label="انقل إلى وجبة" data-pwmv="' + mi + ':' + ii + '"><option value="">نقل…</option>' + y.m.map(function (z, zi) { return zi === mi ? '' : '<option value="' + zi + '">إلى ' + esc(z.l) + '</option>'; }).join('') + '</select><button class="sec sm" data-a="pwDel" data-v="' + mi + ':' + ii + '" aria-label="حذف الصنف">✕</button></div>'; }).join('') + '</div>';
     }).join('')
-    + '<div class="row"><button class="sec" data-a="pwReset">استعادة الخطة كما في المكتبة</button>' + (c.hx ? '<button data-a="pwSend">اعتمد وأرسل إلى «زنها»</button>' : '<span class="small dim">اربط العميل بـ«زنها» لإرسال الخطة.</span>') + '</div></div>';
+    + '<div class="row"><button class="sec" data-a="pwReset">استعادة الخطة كما في المكتبة</button>' + '<button data-a="pwSend">اعتمد وأرسل إلى «زنها»</button>' + '</div></div>';
 }
 function pwEngine(c) {                                                // المحرك: الأسماء الظاهرة وتوزيع الحصص
   if (c.planSrc === 'plib' || !c.plan || !c.v2) return '';
   var names = {}; c.plan.days.forEach(function (d) { d.slots.forEach(function (s) { s.lines.forEach(function (l) { if (!l.missing) names[l.name] = 1; }); }); });
-  return '<div class="ucard pwcard"><h3>٤ خطة التفصيل على المقاس</h3><p class="small">' + Math.round(c.plan.targets.kcal) + ' سعرة. توزيع الحصص على الوجبات والأيام من تبويب «الخطة» (عمود لكل مجموعة).</p><p><button class="sec" data-a="tab" data-v="plan">افتح توزيع الحصص في «الخطة»</button> <button class="sec" data-a="gen">أعد التوليد بالسعرات الحالية</button>' + (c.hx ? ' <button data-a="hxSendPlan">اعتمد وأرسل إلى «زنها»</button>' : '') + '</p>'
+  return '<div class="ucard pwcard"><h3>٤ خطة التفصيل على المقاس</h3><p class="small">' + Math.round(c.plan.targets.kcal) + ' سعرة. توزيع الحصص على الوجبات والأيام من تبويب «الخطة» (عمود لكل مجموعة).</p><p><button class="sec" data-a="tab" data-v="plan">افتح توزيع الحصص في «الخطة»</button> <button class="sec" data-a="gen">أعد التوليد بالسعرات الحالية</button>' + (' <button data-a="hxSendPlan">اعتمد وأرسل إلى «زنها»</button>') + '</p>'
     + '<details><summary>الأسماء الظاهرة للعميل (' + Object.keys(names).length + ' صنفاً)</summary><div class="pwal">' + Object.keys(names).map(function (n) { return '<label><span>' + esc(n) + '</span><input data-pwal="' + esc(n) + '" value="' + esc((c.alias || {})[n] || '') + '" placeholder="كما هو"></label>'; }).join('') + '</div></details></div>';
 }
 function pwTab(c) {
@@ -13735,7 +13771,7 @@ document.addEventListener('change', function (e) {
 });
 function pwPlanView(c) {                                              // تبويب «الخطة» لعميل خطته من المكتبة الجديدة: الأسبوع كما سيصل العميل
   var R = c.plib; if (!PL.plans) pwLoad();
-  return '<div class="ucard pwcard"><h3>📗 ' + esc(R.name) + ' — ' + esc(R.vname) + ' — ' + R.kcal + ' سعرة</h3><p class="small">من مكتبة الأنظمة' + (R.edited ? ' (معدّلة)' : '') + (R.sentV ? ' • أُرسلت v' + R.sentV : '') + '. التعديل من «نافذة الأخصائي».</p><p><button data-a="tab" data-v="pw">افتح نافذة الأخصائي</button> ' + (c.hx ? '<button class="sec" data-a="pwSend">اعتمد وأرسل إلى «زنها»</button> ' : '') + '<button class="sec" data-a="pwClear">أزل خطة المكتبة</button></p></div>'
+  return '<div class="ucard pwcard"><h3>📗 ' + esc(R.name) + ' — ' + esc(R.vname) + ' — ' + R.kcal + ' سعرة</h3><p class="small">من مكتبة الأنظمة' + (R.edited ? ' (معدّلة)' : '') + (R.sentV ? ' • أُرسلت v' + R.sentV : '') + '. التعديل من «نافذة الأخصائي».</p><p><button data-a="tab" data-v="pw">افتح نافذة الأخصائي</button> ' + '<button class="sec" data-a="pwSend">اعتمد وأرسل إلى «زنها»</button> ' + '<button class="sec" data-a="pwClear">أزل خطة المكتبة</button></p></div>'
     + R.doc.days.map(function (y, i) { return '<div class="ucard pwday"><h4>' + esc(D.days[i] || '') + ' • ' + esc(y.t) + '</h4>' + y.m.map(function (m) { return '<div class="pwmeal"><b>' + esc(m.l) + '</b><ul>' + m.it.map(function (t) { return '<li>' + esc(PL.show(t, R.names)) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>'; }).join('');
 }
 Object.assign(A, { pwClear: function () { var c = cur(); if (!c || !c.plib || !confirm('إزالة خطة المكتبة من العميل؟')) return; delete c.plib; c.planSrc = 'engine'; save(); main(); } });
@@ -19702,7 +19738,7 @@ function gsDialog(c, V) {
   if (k === 'copy') { return gsDlgBox('نسخ ' + esc(p.days[di].name) + ' إلى…', '<p class="small">تُنسخ الأصناف وتُضبط جراماتها على أهداف اليوم المنسوخ إليه.</p><div class="a212cd gscd">' + p.days.map(function (x, j) { return j === di ? '' : '<label class="gschk"><input type="checkbox" data-cd="' + j + '"> ' + esc(x.name) + '</label>'; }).join('') + '<p class="gsact"><button data-a="athCopyDay" data-d="' + di + '">انسخ</button></p></div>'); }
   if (k === 'rev') { var ok = V.canSend;
     return gsDlgBox('مراجعة الأسبوع', gsWeek(c, V) + '<ul class="gsrl">' + p.days.map(function (x, i) { var r = V.days[i]; return '<li><button class="sec sm" data-a="gsDay" data-v="' + i + '">' + esc(x.name) + '</button><span class="num">' + Math.round(r.got.k) + ' سعرة • ب ' + Math.round(r.got.p) + ' • ك ' + Math.round(r.got.c) + ' • د ' + Math.round(r.got.f) + '</span><small class="st-' + r.st + '">' + (r.st === 'ok' ? '✓ ضمن الهامش' : (r.st === 'warn' ? '⚠ ' : '⛔ ') + esc(r.reasons[0] || E.ST_AR[r.st])) + '</small></li>'; }).join('') + '</ul>'
-      + gsIssues(c, V) + '<section class="gssend"><p class="gsact">' + (c.hx ? '<button data-a="hxSendPlan"' + (ok ? '' : ' disabled aria-disabled="true"') + '>' + IC('send') + ' اعتماد وإرسال إلى «زنها»</button>' : '<button data-a="hxSendOrInvite">ادعُ العميل إلى «زنها» لإرسال الخطة</button>') + '<button class="sec" data-a="gsView" data-v="cl">معاينة كما يراها العميل</button></p>'
+      + gsIssues(c, V) + '<section class="gssend"><p class="gsact">' + hxSendBox(c, ok, 'اعتماد وإرسال إلى «زنها»') + '<button class="sec" data-a="gsView" data-v="cl">معاينة كما يراها العميل</button></p>'
       + (ok ? '' : '<p class="small gsdraft">أصلح الموانع أولاً. التصدير الآن «مسودة غير معتمدة».</p>') + genOut(c) + '</section>', true); }
   return '';
 }
@@ -29524,7 +29560,7 @@ function genSend(c, g) {
     + (pf.length ? '<div class="chkb st-warn genpref">⚠ في الخطة أصناف لا تناسب تفضيلات العميل: ' + pf.map(function (x) { return '<b>' + esc(x.n) + '</b> (' + x.why + ')'; }).join('، ') + '. راجعها قبل الإرسال.</div>' : '')
     + (ck ? '<ul>' + ck.days.map(function (d, i) { return '<li class="st-' + d.st + '">' + esc(dayName(c.plan, i)) + ': ' + { ok: '✔', warn: '⚠', block: '⛔' }[d.st] + ' ' + E.ST_AR[d.st] + (d.reasons.length ? ' — ' + esc(d.reasons[0]) : '') + '</li>'; }).join('') + '</ul>' : '')
     + (T && T.lowBlock ? '<p class="err">السعرات اليدوية تحت الحد الآمن بلا تأكيد: أكّدها من «البيانات».</p>' : '')
-    + (!po.has ? '<p class="small">ولّد الخطة أولاً.</p>' : c.hx ? '<p><button data-a="hxSendPlan"' + (T && T.lowBlock ? ' disabled' : '') + '>' + IC('send') + ' أرسل الخطة إلى «زنها»</button></p>' : '<p><button class="sec" data-a="hxSendOrInvite">ادعُ العميل إلى «زنها» لإرسال الخطة</button></p>')
+    + (!po.has ? '<p class="small">ولّد الخطة أولاً.</p>' : '<p>' + hxSendBox(c, !(T && T.lowBlock)) + '</p>')
     + genOut(c) + '</div>';
 }
 // ---- 1.24 المرحلة 9: قسم الجرامات — الخطوات نفسها بمحرك الرياضيين (Ath)، والفحص بالحدود نفسها على كل يوم (السعرات مقابل سعرات الماكروز المستهدفة)
@@ -29556,7 +29592,7 @@ function genAthPlan(c, g) {
 function genAthSend(c, g) {
   var ck = genAthPlanCk(c), po = planOf(c), st = ck ? ck.st : 'ok';
   return '<div class="ucard gensend gen-st-' + st + '" data-st="' + st + '"><h3>' + { ok: '✔', warn: '⚠', block: '⛔' }[st] + ' ' + E.ST_AR[st] + '</h3>' + (ck ? '<ul>' + c.plan.days.map(function (d, i) { var r = ck.days[i]; return '<li class="st-' + r.st + '">' + esc(d.name) + ': ' + { ok: '✔', warn: '⚠', block: '⛔' }[r.st] + ' ' + E.ST_AR[r.st] + (r.reasons.length ? ' — ' + esc(r.reasons[0]) : '') + '</li>'; }).join('') + '</ul>' : '')
-    + (!po.has ? '<p class="small">ولّد الخطة أولاً.</p>' : c.hx ? '<p><button data-a="hxSendPlan">' + IC('send') + ' أرسل الخطة إلى «زنها»</button></p>' : '<p><button class="sec" data-a="hxSendOrInvite">ادعُ العميل إلى «زنها» لإرسال الخطة</button></p>') + genOut(c) + '</div>';
+    + (!po.has ? '<p class="small">ولّد الخطة أولاً.</p>' : '<p>' + hxSendBox(c, true) + '</p>') + genOut(c) + '</div>';
 }
 // ---- 1.29 مسار بلا تكرار وواجهة حيوية: بطاقة العميل، بطاقتا النظام، حلقة الماكروز، مقاييس الملاءمة، أيقونات المجموعات، بطاقات الوجبات على الجوال، وانتقال ناعم بين الخطوات
 var GEN_GI = ['🍞', '🫘', '🍗', '🐟', '🥚', '🥩', '🥛', '🥛', '🥛', '🥦', '🍎', '🫒', '🍯'], GEN_GC = ['st', 'le', 'm1', 'm2', 'm3', 'm4', 'd1', 'd2', 'd3', 've', 'fr', 'fa', 'su'];

@@ -194,7 +194,7 @@ function genSend(c, g) {
     + (pf.length ? '<div class="chkb st-warn genpref">⚠ في الخطة أصناف لا تناسب تفضيلات العميل: ' + pf.map(function (x) { return '<b>' + esc(x.n) + '</b> (' + x.why + ')'; }).join('، ') + '. راجعها قبل الإرسال.</div>' : '')
     + (ck ? '<ul>' + ck.days.map(function (d, i) { return '<li class="st-' + d.st + '">' + esc(dayName(c.plan, i)) + ': ' + { ok: '✔', warn: '⚠', block: '⛔' }[d.st] + ' ' + E.ST_AR[d.st] + (d.reasons.length ? ' — ' + esc(d.reasons[0]) : '') + '</li>'; }).join('') + '</ul>' : '')
     + (T && T.lowBlock ? '<p class="err">السعرات اليدوية تحت الحد الآمن بلا تأكيد: أكّدها من «البيانات».</p>' : '')
-    + (!po.has ? '<p class="small">ولّد الخطة أولاً.</p>' : c.hx ? '<p><button data-a="hxSendPlan"' + (T && T.lowBlock ? ' disabled' : '') + '>' + IC('send') + ' أرسل الخطة إلى «زنها»</button></p>' : '<p><button class="sec" data-a="hxSendOrInvite">ادعُ العميل إلى «زنها» لإرسال الخطة</button></p>')
+    + (!po.has ? '<p class="small">ولّد الخطة أولاً.</p>' : '<p>' + hxSendBox(c, !(T && T.lowBlock)) + '</p>')
     + genOut(c) + '</div>';
 }
 // ---- 1.24 المرحلة 9: قسم الجرامات — الخطوات نفسها بمحرك الرياضيين (Ath)، والفحص بالحدود نفسها على كل يوم (السعرات مقابل سعرات الماكروز المستهدفة)
@@ -226,7 +226,7 @@ function genAthPlan(c, g) {
 function genAthSend(c, g) {
   var ck = genAthPlanCk(c), po = planOf(c), st = ck ? ck.st : 'ok';
   return '<div class="ucard gensend gen-st-' + st + '" data-st="' + st + '"><h3>' + { ok: '✔', warn: '⚠', block: '⛔' }[st] + ' ' + E.ST_AR[st] + '</h3>' + (ck ? '<ul>' + c.plan.days.map(function (d, i) { var r = ck.days[i]; return '<li class="st-' + r.st + '">' + esc(d.name) + ': ' + { ok: '✔', warn: '⚠', block: '⛔' }[r.st] + ' ' + E.ST_AR[r.st] + (r.reasons.length ? ' — ' + esc(r.reasons[0]) : '') + '</li>'; }).join('') + '</ul>' : '')
-    + (!po.has ? '<p class="small">ولّد الخطة أولاً.</p>' : c.hx ? '<p><button data-a="hxSendPlan">' + IC('send') + ' أرسل الخطة إلى «زنها»</button></p>' : '<p><button class="sec" data-a="hxSendOrInvite">ادعُ العميل إلى «زنها» لإرسال الخطة</button></p>') + genOut(c) + '</div>';
+    + (!po.has ? '<p class="small">ولّد الخطة أولاً.</p>' : '<p>' + hxSendBox(c, true) + '</p>') + genOut(c) + '</div>';
 }
 // ---- 1.29 مسار بلا تكرار وواجهة حيوية: بطاقة العميل، بطاقتا النظام، حلقة الماكروز، مقاييس الملاءمة، أيقونات المجموعات، بطاقات الوجبات على الجوال، وانتقال ناعم بين الخطوات
 var GEN_GI = ['🍞', '🫘', '🍗', '🐟', '🥚', '🥩', '🥛', '🥛', '🥛', '🥦', '🍎', '🫒', '🍯'], GEN_GC = ['st', 'le', 'm1', 'm2', 'm3', 'm4', 'd1', 'd2', 'd3', 've', 'fr', 'fa', 'su'];
