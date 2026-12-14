@@ -4,6 +4,7 @@
 var NS = { s: null, pc: null, rev: 0, last: {}, free: 0, mode: '', min: 0, panel: 'case', t: 0, tryMine: 0, snaps: [], log: null, rp: null, flash: {}, ed: null, warned: 0 };
 var NS_PV = 1, NS_APP = typeof main === 'function' && typeof cur === 'function' && typeof promote === 'function' && typeof persist === 'function';
 var NS_FIELDS = [['age', 'السن'], ['sex', 'النوع'], ['height', 'الطول (سم)'], ['weight', 'الوزن (كجم)'], ['act', 'النشاط'], ['goal', 'الهدف'], ['comp', 'الشكوى'], ['dx', 'الأمراض والأدوية'], ['labs', 'التحاليل'], ['work', 'الدوام'], ['sleep', 'النوم'], ['food', 'الأكل المعتاد'], ['dislike', 'أكل مابيحبوش'], ['budget', 'الميزانية']];
+var NS_START = ['comp', 'dx', 'labs'];      // 3.05: خانات الحالة الافتراضية (الباقي يتضاف بـ«ضيف خانة»)
 var NS_NAV = '[data-a="genEs"],[data-a="genStep"],[data-a="tab"],[data-a="page"],[data-a="genFlow"],.eqsteps button,.gstepper button';
 var NS_BAN = { hx: 1, phone: 1, email: 1, msgs: 1, files: 1, photos: 1, vault: 1, docs: 1, nid: 1, address: 1, code: 1 };      // نفس قائمة الغرفة: حقول ملف حقيقي مابتتبعتش أبداً
 function nsKeys(c) { return Object.keys(c).filter(function (k) { return !NS_BAN[k] && /^[A-Za-z_][A-Za-z0-9_]{0,40}$/.test(k) && typeof c[k] !== 'function'; }); }
@@ -241,18 +242,22 @@ function nsTabs() {
   var T = [['case', 'الحالة'], ['ideas', 'الأفكار'], ['qs', 'الأسئلة'], ['plan', 'الخطة'], ['why', 'ليه الرقم ده؟'], ['refs', 'المراجع'], ['tools', nsLead() ? 'أدوات المحاضر' : 'أدوات'], ['agenda', 'الأجندة'], ['after', 'بعد الجلسة']];
   return '<div class="ns-tabs" role="tablist">' + T.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (NS.panel === t[0]) + '" class="' + (NS.panel === t[0] ? 'on' : '') + '" data-ns-a="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
 }
+function nsDraft(ev) { var e = document.getElementById('nssheet'); if (!e || !ev.target || !e.contains(ev.target) || !e.querySelector('.ns-form') || nsOn()) return; var k = nsReadKase(), r = document.getElementById('ns_rec'); k.rec = r && r.checked ? 1 : 0; NS.draft = k; }
+if (!window.__nsDraft) { window.__nsDraft = 1; document.addEventListener('input', nsDraft, true); document.addEventListener('change', nsDraft, true); }
 function nsSheet() {
   var e = document.getElementById('nssheet'); if (!e) { e = document.createElement('div'); e.id = 'nssheet'; e.className = 'ns-ui ns-sheet'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'جلسة الخطة'); document.body.appendChild(e); }
   var sc = e.querySelector('.ns-body'), top = sc ? sc.scrollTop : 0, act = document.activeElement, aid = act && e.contains(act) ? act.id : '';
   if (aid && /^(INPUT|TEXTAREA)$/.test(act.tagName)) return;          // بيكتب: ماترسمش فوقه
+  if (e.querySelector('.ns-form') && ((!nsOn() && nsHost()) || (NS.ed === 'kase' && nsOn()))) return;      // 3.05: الفورم مفتوح — ماترسمهوش من جديد عشان المكتوب مايتمسحش
   var body = !nsOn() ? nsStartHtml() : ({ case: nsCaseHtml, ideas: nsIdeasHtml, qs: nsQsHtml, plan: nsPlanHtml, why: nsWhyHtml, refs: nsRefsHtml, tools: nsToolsHtml, agenda: nsAgendaHtml, after: nsAfterHtml }[NS.panel] || nsCaseHtml)();
   e.innerHTML = '<div class="ns-hd"><b>' + (nsOn() ? 'جلسة الخطة' + (NS.s.kase && NS.s.kase.title ? ': ' + nsE(NS.s.kase.title) : '') : 'جلسة خطة جديدة') + '</b><button type="button" class="ns-ic" data-ns-a="close" aria-label="اقفل">✕</button></div>' + (nsOn() ? nsTabs() : '') + '<div class="ns-body">' + body + '</div>';
   sc = e.querySelector('.ns-body'); if (sc) sc.scrollTop = top; if (aid) { var b = document.getElementById(aid); if (b) b.focus(); }
 }
 function nsStartHtml() {
   if (!nsHost()) return '<p>الجلسة لسه مابدأتش. المحاضر هو اللي بيبدأها.</p>';
-  return '<p class="ns-lead">اكتب سيناريو الحالة: بتعاني من إيه، وعمرها كام، ودوامها إزاي. وأي خانة تقدر تخبّيها لحد ما حد يسأل عنها.</p>' + nsKaseForm({ title: '', story: '', fields: NS_FIELDS.map(function (f) { return { k: f[0], l: f[1], v: '', h: f[0] === 'dx' || f[0] === 'labs' ? 1 : 0 }; }), path: 'eqv' })
-    + '<label class="ns-chk"><input type="checkbox" id="ns_rec"> سجّل خطوات الجلسة علشان تتعاد بعدين (من غير صوت، والكل هيعرف)</label><div class="ns-row"><button type="button" class="ns-b pri" data-ns-a="start">ابدأ الجلسة</button></div>'
+  var d = NS.draft || { title: '', story: '', fields: NS_START.map(function (k) { var f = NS_FIELDS.filter(function (x) { return x[0] === k; })[0]; return { k: k, l: f[1], v: '', h: k === 'dx' || k === 'labs' ? 1 : 0 }; }), path: 'eqv' };      // 3.05: السن والوزن والنشاط بيتكتبوا جوه المسار
+  return '<p class="ns-lead">اكتب سيناريو الحالة: بتعاني من إيه، وإيه المهم في قصتها. السن والوزن والنشاط بتكملهم جوه مسار الخطة بعد «انقل للخطة». وأي خانة تقدر تخبّيها لحد ما حد يسأل عنها.</p>' + nsKaseForm(d)
+    + '<label class="ns-chk"><input type="checkbox" id="ns_rec"' + (d.rec ? ' checked' : '') + '> سجّل خطوات الجلسة علشان تتعاد بعدين (من غير صوت، والكل هيعرف)</label><div class="ns-row"><button type="button" class="ns-b pri" data-ns-a="start">ابدأ الجلسة</button></div>'
     + '<p class="ns-note">الحالة تدريبية بس. ماتكتبش اسم حقيقي ولا تليفون ولا رقم قومي.</p>';
 }
 function nsKaseForm(k) {
@@ -434,7 +439,7 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-ns-a]'); if (!b) return; var a = b.getAttribute('data-ns-a'), v = b.getAttribute('data-v'), s = NS.s || {}; e.preventDefault();
   var A = {
     open: function () { if (!nsOn() && !nsHost()) return nsToast('الجلسة لسه مابدأتش'); nsSheetOpen(); }, close: nsSheetClose, tab: function () { NS.panel = v; NS.ed = null; if (v === 'tools' && nsLead()) nsTx({ op: 'snaps' }); nsSheet(); },
-    start: function () { var k = nsReadKase(); if (!k.title && !k.story) return nsToast('اكتب عنوان أو قصة للحالة', 'err'); var p = nsPrivacy(k); if (p.length && !confirm('الحالة فيها حاجة شكلها بيانات حقيقية: ' + p.join('، ') + '.\nالجلسة للحالات التدريبية بس. تكمّل برضه؟')) return; var rec = document.getElementById('ns_rec'); nsTx({ op: 'start', kase: k, rec: rec && rec.checked ? 1 : 0 }); NS.panel = 'case'; },
+    start: function () { var k = nsReadKase(); if (!k.title && !k.story) return nsToast('اكتب عنوان أو قصة للحالة', 'err'); var p = nsPrivacy(k); if (p.length && !confirm('الحالة فيها حاجة شكلها بيانات حقيقية: ' + p.join('، ') + '.\nالجلسة للحالات التدريبية بس. تكمّل برضه؟')) return; var rec = document.getElementById('ns_rec'); nsTx({ op: 'start', kase: k, rec: rec && rec.checked ? 1 : 0 }); NS.panel = 'case'; NS.draft = null; },
     addf: function () { var w = document.getElementById('ns_fl'); if (w) w.insertAdjacentHTML('beforeend', nsFieldRow({ k: 'x' + Date.now().toString(36).slice(-5), l: '', v: '', h: 0 })); },
     kaseed: function () { NS.ed = 'kase'; nsSheet(); }, kasecancel: function () { NS.ed = null; nsSheet(); },
     kasesave: function () { var k = nsReadKase(), p = nsPrivacy(k); if (p.length && !confirm('الحالة فيها حاجة شكلها بيانات حقيقية: ' + p.join('، ') + '. تكمّل برضه؟')) return; var old = (s.kase && s.kase.fields) || []; k.fields.forEach(function (f) { var o = old.filter(function (q) { return q.k === f.k; })[0]; if (o) { f.s = o.s; f.by = o.by; } }); NS.ed = null; nsTx({ op: 'kase', kase: k }); },

@@ -128,8 +128,8 @@ body.ns-minroom #nc{display:none!important}
 .ns-ag2 li.done{opacity:.55}
 .ns-note2{margin-top:4px;font-size:12.5px}
 .ns-rp input[type=range]{width:100%}
-.ns-fab{position:absolute;z-index:40;bottom:96px;inset-inline-start:16px;border-radius:999px;padding:10px 16px;background:#0b1440;color:#fff;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(11,20,64,.3)}
-.ns-fab.live{background:#0f9f73}
+.ns-fab{position:absolute;z-index:40;bottom:96px;inset-inline-start:16px;border-radius:999px;padding:10px 16px;background:#3ddc97;color:#0b1440;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(11,20,64,.3)}
+.ns-fab.live{background:#0f9f73;color:#fff}
 .ns-ink{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147482990;pointer-events:none}
 .ns-ink.on{pointer-events:auto;cursor:crosshair}
 .ns-spot,.ns-lock,.ns-err,.ns-mine,.ns-fl{position:relative;outline:3px solid var(--nsc,#f5b841)!important;outline-offset:2px;border-radius:6px}

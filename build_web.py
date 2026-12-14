@@ -59,6 +59,7 @@ def ns_scope(css):                              # 2.72 «وضع الجلسة» �
         xs = [x.strip() for x in m.group(1).split(',')]
         if not any(x.startswith(('.ns', 'body.ns', '#nc ')) for x in xs): return m.group(0)
         b = any(c in BC for x in xs for c in re.findall(r'\.([a-z][a-z0-9-]*)', x)) or any(re.search(r'\bbutton\b', x) for x in xs)
+        xs = xs + ['#nc ' + x for x in xs if x.startswith('.ns')]      # 3.05: زراير الجلسة جوه #nc تغلب ريسيت أزرار الغرفة (#nc :where(button))
         return ','.join(P + x for x in xs) + '{' + ';'.join(d + '!important' if d.strip() and '!important' not in d else d for d in m.group(2).split(';')) + '}'
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
     return re.sub(r'([^{}]+?)\{([^{}]*)\}', lambda m: m.group(0) if m.group(1).strip().startswith('@') else sel(m), css)
