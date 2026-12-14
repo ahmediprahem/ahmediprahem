@@ -42,4 +42,6 @@ node seed.js . && node flow.js
 
 ## النشر
 - المالك وافق على النشر بعد ما كل حاجة تخلص (2026-12-14).
-- الحالة: شوف رد الجلسة الأخير وآخر سطر هنا.
+- 2026-12-14: اندمج في `claude/nutrition-coffee` (الكوميت 2f905f5). تشغيل النشر على المعاينة (49360185683) وقع: Cloudflare رفض التوكن `HESSANU_CF_TOKEN` على `workers/services/hessanu-preview` نفسه (Authentication error 10000)، مش R2 بس. يعني التوكن اتلغى أو اتغير أو مالوش صلاحية Workers Scripts:Edit.
+- المطلوب من المالك: توكن فيه Workers Scripts:Edit وWorkers R2 Storage:Edit وD1:Edit على الحساب، ويتحط في سر المستودع `HESSANU_CF_TOKEN`. بعدها نفس أمر docs/nc-video/DEPLOY_PROMPT.md بـ `inputs[ref]=2f905f5…` وtarget=preview، وبعد ما المعاينة تشتغل target=production (موافق عليه للإصدار ده).
+- التأكد بعد النشر: `curl -s https://hessanu-preview.ah6171317.workers.dev/nc/app.js | grep -c nsSheetOpen` لازم 1 أو أكتر.
