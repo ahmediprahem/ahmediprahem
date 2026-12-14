@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الخطة جوه زنها كوفي</title>
-<meta name="claude:search" content="شرح مرسوم لفكرة بناء الخطة الغذائية مع مجموعة أخصائيين لايف جوه غرفة صوت وصورة. فيه شكل الغرفة على الكمبيوتر والموبايل، ومراحل الجلسة، ورسم لطريقة المزامنة، والصلاحيات، ومراحل التنفيذ، وأفكار إضافية. بالعربي ومن اليمين للشمال، بألوان كحلي ونعناعي.">
+<meta name="claude:search" content="شرح مرسوم لفكرة «وضع الجلسة»: مسار الحصص والجرامات بيتفتح بالشاشة كاملة، والصوت والأدوات طبقة خفيفة فوقه، علشان أخصائي يعلّم مجموعة أخصائيين لايف. فيه شكل الشاشة على الكمبيوتر والموبايل، والأدوات (مؤشر، وقلم، والمراجع، وليه الرقم ده)، ورسم للمزامنة، ومراحل التنفيذ. بالعربي بألوان كحلي ونعناعي.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0a1033);--card:light-dark(#fff,#141b4d);--ink:light-dark(#0b1440,#f3f5ff);--mut:light-dark(#55607f,#a9b1da);--line:light-dark(#dde3ee,#2e3a80);--mint:light-dark(#0f9f73,#3ddc97);--navy:#0b1440;--deep:#070b26;
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0a1033);--card:light-dark(#fff,#141b4d);--ink:light-dark(#0b1440,#f3f5ff);--mut:light-dark(#55607f,#a9b1da);--line:light-dark(#dde3ee,#2e3a80);--mint:light-dark(#0f9f73,#3ddc97);
 --c1:#3ddc97;--c2:#f5b841;--c3:#5ab8ff;--c4:#ff7a9a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif}
-h1{font-size:clamp(30px,5vw,50px);line-height:1.15;margin:0 0 12px}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.15;margin:0 0 12px}
 h2{font-size:clamp(24px,3.2vw,34px);line-height:1.2;margin:0 0 8px}
-h3{font-size:18px;margin:0 0 6px}
+h3{font-size:17px;margin:0 0 4px}
 p{margin:0 0 10px;max-width:68ch}
 .band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
@@ -25,139 +25,139 @@ p{margin:0 0 10px;max-width:68ch}
 nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
 nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);font-size:14px;min-height:40px;display:flex;align-items:center}
 nav.scroll a:focus-visible{outline:3px solid var(--mint)}
-
-/* hero */
-.hero{background:var(--deep);color:#f3f5ff}
-.hero .lead{color:#c9cff0}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
-@media(min-width:980px){.hgrid{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);align-items:center}}
+.hero{background:#070b26;color:#f3f5ff}
+.hero .lead{color:#c9cff0}.hero .note{color:#a9b1da}
 .tag{display:inline-block;background:#14513c;color:#3ddc97;border-radius:99px;padding:4px 12px;font-size:13px;margin-bottom:12px}
+.htxt{max-width:860px;margin-bottom:26px}
 
-/* room mock */
-.room{background:#0b1238;border:1px solid #2e3a80;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -20px #000a}
-.rtop{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0d1440;border-bottom:1px solid #222b66;font-size:13px;color:#c9cff0;flex-wrap:wrap}
-.live{background:#d1343a;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px}
-.tabs{display:flex;gap:4px;margin-inline-start:auto}
-.tabs span{padding:4px 10px;border-radius:8px;color:#a9b1da}
-.tabs .on{background:#3ddc97;color:#062a1c;font-weight:600}
-.rbody{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-@media(min-width:700px){.rbody{grid-template-columns:minmax(0,1fr) 170px}}
-.stage{padding:14px;background:#0b1238}
-.builder{background:#f7f8fc;color:#1e1e2a;border-radius:12px;padding:12px;position:relative}
-.steps{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-.steps span{font-size:12px;padding:4px 9px;border-radius:99px;background:#e6eaf3;color:#55607f}
+/* full app mock */
+.app{position:relative;background:#f4f7fb;color:#1e1e2a;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -20px #000c}
+.ahead{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid #e3e7f0;font-size:14px;flex-wrap:wrap}
+.ahead b{font-family:Alexandria,sans-serif;color:#0b1440}
+.ahead .case{color:#55607f;font-size:13px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.steps span{font-size:12.5px;padding:5px 11px;border-radius:99px;background:#e6eaf3;color:#55607f}
 .steps .done{background:#d7f3e7;color:#0b6b4c}
 .steps .on{background:#0b1440;color:#fff}
-.follow{font-size:12px;background:#fff6dc;color:#7a5a00;border-radius:8px;padding:4px 10px;display:inline-block;margin-bottom:10px}
-.tgt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
-.tgt div{background:#fff;border:1px solid #e3e7f0;border-radius:8px;padding:6px;font-size:11px;color:#55607f}
-.tgt b{display:block;font-family:Alexandria,sans-serif;font-size:14px;color:#0b1440}
-.bar{height:5px;border-radius:9px;background:#e6eaf3;margin-top:4px;overflow:hidden}
+.abody{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px 18px 92px}
+@media(min-width:900px){.abody{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);padding-inline-end:300px}}
+.tgt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tgt>div{background:#fff;border:1px solid #e3e7f0;border-radius:12px;padding:10px;font-size:12px;color:#55607f;position:relative}
+.tgt b{display:block;font-family:Alexandria,sans-serif;font-size:clamp(14px,1.6vw,17px);white-space:nowrap;color:#0b1440}
+.bar{height:6px;border-radius:9px;background:#e6eaf3;margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:#0f9f73}
-.meal{background:#fff;border:1px solid #e3e7f0;border-radius:10px;padding:8px 10px;margin-bottom:8px}
-.meal h4{margin:0 0 4px;font:600 13px Alexandria,sans-serif;color:#0b1440;display:flex;gap:8px;align-items:center}
-.lock{font:500 11px "IBM Plex Sans Arabic",sans-serif;color:#7a5a00;background:#fff6dc;border-radius:6px;padding:0 6px}
-.it{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}
-.it .who{width:8px;height:8px;border-radius:50%;flex:none}
-.it .by{margin-inline-start:auto;font-size:11px;color:#6b6b7a}
-.it.new{background:linear-gradient(90deg,transparent,#f5b84122);border-radius:6px;padding-inline:4px}
-.cur{position:absolute;font-size:11px;color:#062a1c;padding:1px 7px;border-radius:6px 6px 6px 0;white-space:nowrap}
-.side{background:#0d1440;border-inline-start:1px solid #222b66;padding:12px;display:flex;flex-direction:column;gap:8px}
-.p{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#f3f5ff}
-.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 12px Alexandria,sans-serif;color:#062a1c;flex:none;position:relative}
-.av.spk{box-shadow:0 0 0 3px #3ddc9766}
-.hand{font-size:10.5px;color:#3ddc97;display:block}
-.p small{color:#a9b1da;display:block;font-size:10.5px}
-.rbot{display:flex;justify-content:center;gap:10px;padding:10px;background:#0d1440;border-top:1px solid #222b66}
-.rbot span{width:38px;height:38px;border-radius:50%;background:#1c2560;display:grid;place-items:center}
-.rbot .mic{background:#3ddc97}
-.rbot svg{width:18px;height:18px}
+.spot{outline:3px solid #f5b841;outline-offset:3px}
+.spot::after{content:"";position:absolute;inset:-9px;border-radius:16px;border:2px solid #f5b84188}
+@media(prefers-reduced-motion:no-preference){.spot::after{animation:pulse 1.6s ease-out infinite}@keyframes pulse{to{inset:-18px;opacity:0}}}
+.spotlbl{position:absolute;top:-30px;inset-inline-start:0;background:#f5b841;color:#3b2a00;font-size:11.5px;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.meals{display:grid;gap:10px;margin-top:14px}
+.meal{background:#fff;border:1px solid #e3e7f0;border-radius:12px;padding:10px 12px}
+.meal h4{margin:0 0 4px;font:600 14px Alexandria,sans-serif;color:#0b1440}
+.it{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:4px 0}
+.it .who{width:9px;height:9px;border-radius:50%;flex:none}
+.it .by{margin-inline-start:auto;font-size:11.5px;color:#6b6b7a}
+.it.new{background:linear-gradient(90deg,transparent,#f5b84126);border-radius:6px;padding-inline:4px}
+.why{background:#fff;border:1px solid #e3e7f0;border-radius:12px;padding:12px 14px;font-size:13.5px}
+.why h4{margin:0 0 8px;font:600 14px Alexandria,sans-serif;color:#0b1440}
+.why ol{margin:0;padding-inline-start:20px}
+.why li{padding:3px 0}
+.why .eq{font-family:Alexandria,sans-serif;color:#0b6b4c}
+.pen{position:absolute;pointer-events:none}
+.drawer{display:none}
+@media(min-width:900px){.drawer{display:block;position:absolute;top:58px;bottom:0;inset-inline-end:0;width:280px;background:#fff;border-inline-start:1px solid #e3e7f0;box-shadow:-12px 0 30px -18px #0b144055;padding:14px;font-size:13px}}
+.drawer h4{margin:0 0 4px;font:600 14px Alexandria,sans-serif;color:#0b1440}
+.dtabs{display:flex;gap:4px;margin:8px 0 10px;flex-wrap:wrap}
+.dtabs span{font-size:11.5px;padding:3px 9px;border-radius:99px;background:#e6eaf3;color:#55607f}
+.dtabs .on{background:#0b1440;color:#fff}
+.drawer table{width:100%;border-collapse:collapse;font-size:12.5px}
+.drawer td{padding:5px 2px;border-bottom:1px solid #eef1f6}
+.drawer td:last-child{text-align:end;color:#55607f}
+.float{position:absolute;bottom:16px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;background:#0b1238ee;color:#f3f5ff;border:1px solid #2e3a80;border-radius:99px;padding:6px 8px 6px 14px;box-shadow:0 14px 30px -12px #000b;font-size:13px;flex-wrap:wrap;justify-content:center}
+.float .live{background:#d1343a;color:#fff;border-radius:6px;padding:0 7px;font-size:11.5px}
+.avs{display:flex}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 12px Alexandria,sans-serif;color:#062a1c;border:2px solid #0b1238;margin-inline-start:-8px}
+.av:first-child{margin-inline-start:0}
+.av.spk{box-shadow:0 0 0 3px #3ddc97aa}
+.fb{width:36px;height:36px;border-radius:50%;background:#1c2560;display:grid;place-items:center}
+.fb.mic{background:#3ddc97}
+.fb svg{width:18px;height:18px}
+.tools{background:#3ddc97;color:#062a1c;border-radius:99px;padding:7px 14px;font-weight:600}
+.follow{color:#c9cff0;font-size:12px}
 
-/* sections */
-.alt{background:var(--card)}
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;counter-reset:s;margin-top:18px}
-.flow li{list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative}
-.alt .flow li{background:var(--bg)}
-.flow li::before{counter-increment:s;content:counter(s);font:800 22px Alexandria,sans-serif;color:var(--mint);display:block;margin-bottom:4px}
-.flow p{font-size:14.5px;color:var(--mut);margin:0}
-ol.flow{padding:0;margin-inline:0}
-
+/* phone */
 .two{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center}
-@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.phone{width:min(280px,100%);margin:0 auto;background:#070b26;border-radius:34px;padding:10px;border:1px solid #2e3a80;box-shadow:0 20px 40px -18px #000a}
-.scr{background:#0b1238;border-radius:26px;overflow:hidden;color:#f3f5ff}
-.scr .rtop{border-radius:0}
-.scr .builder{margin:10px;font-size:12px}
-.pill{display:flex;gap:6px;padding:0 10px 10px;flex-wrap:wrap}
-.pill span{font-size:11.5px;background:#1c2560;color:#c9cff0;border-radius:99px;padding:5px 10px}
-.pill .go{background:#3ddc97;color:#062a1c}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,320px) minmax(0,1fr)}}
+.phone{width:min(290px,100%);margin:0 auto;background:#070b26;border-radius:36px;padding:9px;box-shadow:0 20px 40px -18px #000a}
+.scr{background:#f4f7fb;border-radius:28px;overflow:hidden;position:relative;height:560px;color:#1e1e2a}
+.scr .ahead{padding:12px}
+.scr .tgt{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 12px 0}
+.scr .meals{padding:0 12px}
+.scr .float{bottom:10px;padding:5px;gap:6px}
+.scr .float .fb{width:34px;height:34px}
 .pts{padding:0;margin:0;list-style:none}
-.pts li{padding:10px 0;border-bottom:1px solid var(--line)}
+.pts li{padding:12px 0;border-bottom:1px solid var(--line)}
 .pts li:last-child{border:0}
 .pts b{font-family:Alexandria,sans-serif}
 
+/* tools */
+.alt{background:var(--card)}
+.grp{margin-top:26px}
+.grp h3{font-size:20px;margin-bottom:10px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.tool{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.band:not(.alt) .tool{background:var(--card)}
+.tool p{font-size:14.5px;color:var(--mut);margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.chip{font-size:12.5px;border-radius:99px;padding:3px 10px;border:1px solid var(--line)}
+.chip.have{background:#e3e9ff;color:#1c2a8a;border-color:#ccd6ff}
+.chip.new{background:#d7f3e7;color:#0b6b4c;border-color:#bfe8d6}
+.chip.ask{background:#fff6dc;color:#7a5a00;border-color:#f3e2b0}
+.chip.first{background:#0b1440;color:#fff;border-color:#0b1440}
+
 figure{margin:18px 0 0}
+.scroll{overflow-x:auto}
 .dg{width:100%;min-width:640px;height:auto;color:var(--ink);max-width:1000px;display:block;margin:0 auto}
 figcaption{font-size:14px;color:var(--mut);margin-top:10px;max-width:80ch}
+.found{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:18px}
+.found b{font-family:Alexandria,sans-serif}
 
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border-radius:14px;overflow:hidden}
-th,td{padding:12px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-family:Alexandria,sans-serif;font-size:14px;color:var(--mut);font-weight:500}
-td b{font-family:Alexandria,sans-serif}
-.y{color:var(--mint);font-weight:700}
-.n{color:var(--mut)}
-
-.ph{display:grid;gap:10px;margin-top:16px}
-.row{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr);gap:12px;align-items:center}
-.track{background:var(--line);border-radius:10px;height:34px;position:relative;overflow:hidden}
-.fill{position:absolute;inset-block:0;background:var(--mint);border-radius:10px;display:flex;align-items:center;padding-inline:10px;color:#062a1c;font-size:13px;font-weight:600;white-space:nowrap}
+.ph{display:grid;gap:12px;margin-top:16px}
+.row{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr);gap:12px;align-items:center}
+.track{background:var(--line);border-radius:10px;height:30px;position:relative;overflow:hidden}
+.fill{position:absolute;inset-block:0;background:var(--mint);border-radius:10px}
 .row h3{font-size:15px;margin:0}
-.row small{display:block;color:var(--mut);font-size:13px}
-
-.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
-.idea{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
-.idea p{font-size:14.5px;color:var(--mut);margin:0}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
-.chip{font-size:12.5px;border-radius:99px;padding:3px 10px;background:var(--bg);border:1px solid var(--line)}
-.chip.ok{background:#d7f3e7;color:#0b6b4c;border-color:#bfe8d6}
-.chip.wait{background:#fff6dc;color:#7a5a00;border-color:#f3e2b0}
-
+.row small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
 .dec{counter-reset:d;padding:0;margin:16px 0 0;display:grid;gap:10px}
 .dec li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:12px}
 .dec li::before{counter-increment:d;content:counter(d);font:800 18px Alexandria,sans-serif;color:var(--mint);flex:none;width:24px}
 footer{padding:24px max(5vw,16px);font-size:13px;color:var(--mut)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.row{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:no-preference){.cur{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translate(-6px,3px)}}}
+@media(max-width:600px){.pen,.float .fb:not(.mic){display:none}.float{flex-wrap:nowrap}.row{grid-template-columns:minmax(0,1fr)}.tgt{grid-template-columns:repeat(2,minmax(0,1fr))}.hide-s{display:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
 <header class="band hero">
- <div class="wrap hgrid">
-  <div>
+ <div class="wrap">
+  <div class="htxt">
    <span class="tag">فكرة لزنها كوفي · مقترح</span>
-   <h1>الخطة جوه زنها كوفي: نبنيها مع بعض، لايف</h1>
-   <p class="lead">أخصائي يفتح غرفة برابط، ويمشي مع مجموعة أخصائيين في خطوات الخطة واحدة واحدة بالصوت والصورة. وأي حد ياخد «إيد» من المضيف يقدر يضيف وجبات في نفس اللحظة، والكل يشوف التعديل في ثانيتها.</p>
+   <h1>وضع الجلسة: البرنامج بالشاشة كاملة، والكوفي فوقه</h1>
+   <p class="lead">بتفتح مسار الحصص أو الجرامات عادي جداً زي كل يوم. والصوت والمشاركين والأدوات بقوا شريط خفيف فوق البرنامج، مش شاشة صغيرة. كل واحد بيشوف البرنامج مفتوح عنده بوضوح كامل، وبيتابعك خطوة بخطوة.</p>
    <p class="note">الشكل والأسماء والأرقام اللي في الرسومات للتوضيح بس.</p>
   </div>
 
-  <div class="room" role="img" aria-label="شكل غرفة زنها كوفي على الكمبيوتر وفيها تبويب الخطة: المضيفة في الخطوة الثالثة، وسارة بتضيف صنف للفطار بلونها، وقائمة المشاركين على الجنب">
-   <div class="rtop"><span class="live">لايف</span><span>ورشة: خطة لمريضة سكر نوع 2 (حالة تدريبية)</span>
-    <div class="tabs"><span>الكتاب</span><span>السبورة</span><span>الفيديو</span><span class="on">الخطة</span></div></div>
-   <div class="rbody">
-    <div class="stage">
-     <div class="builder">
-      <div class="steps"><span class="done">① الاحتياج</span><span class="done">② النظام</span><span class="on">③ الوجبات</span><span>④ الأيام</span><span>⑤ المراجعة</span></div>
-      <span class="follow">بتتابع د. منى · اتفرج براحتي</span>
-      <div class="tgt">
-       <div>السعرات<b class="num">1620 / 1700</b><div class="bar"><i style="width:95%"></i></div></div>
-       <div>بروتين<b class="num">78 / 85 جم</b><div class="bar"><i style="width:92%"></i></div></div>
-       <div>نشويات<b class="num">180 / 190 جم</b><div class="bar"><i style="width:94%"></i></div></div>
-       <div>دهون<b class="num">52 / 57 جم</b><div class="bar"><i style="width:91%"></i></div></div>
-      </div>
-      <div class="meal"><h4>الفطار <span class="lock">سارة بتعدّل</span></h4>
+  <div class="app" role="img" aria-label="شاشة بناء الخطة بالعرض الكامل، وعليها مؤشر «بص هنا» على السعرات، وشرح «ليه الرقم ده»، ودرج المراجع مفتوح على الجنب، وشريط الجلسة الخفيف تحت">
+   <div class="ahead"><b>خطة جديدة</b><span class="case">حالة تدريبية: سكر نوع 2، 42 سنة</span>
+    <div class="steps"><span class="done">① الاحتياج</span><span class="done">② النظام</span><span class="on">③ الوجبات</span><span>④ الأيام</span><span>⑤ المراجعة</span></div></div>
+   <div class="abody">
+    <div>
+     <div class="tgt">
+      <div class="spot"><span class="spotlbl">د. منى: بصوا هنا</span>السعرات<b class="num">1620 / 1700</b><div class="bar"><i style="width:95%"></i></div></div>
+      <div>بروتين<b class="num">78 / 85 جم</b><div class="bar"><i style="width:92%"></i></div></div>
+      <div>نشويات<b class="num">180 / 190 جم</b><div class="bar"><i style="width:94%"></i></div></div>
+      <div>دهون<b class="num">52 / 57 جم</b><div class="bar"><i style="width:91%"></i></div></div>
+     </div>
+     <div class="meals">
+      <div class="meal"><h4>الفطار</h4>
        <div class="it"><i class="who" style="background:var(--c1)"></i>عيش بلدي · نص رغيف<span class="by">د. منى</span></div>
        <div class="it new"><i class="who" style="background:var(--c2)"></i>فول مدمس · ½ كوب<span class="by">سارة · دلوقتي</span></div>
       </div>
@@ -165,167 +165,143 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--mut)}
        <div class="it"><i class="who" style="background:var(--c1)"></i>صدر فراخ مشوي · 120 جم<span class="by">د. منى</span></div>
        <div class="it"><i class="who" style="background:var(--c3)"></i>سلطة خضرا · طبق<span class="by">كريم</span></div>
       </div>
-      <span class="cur" style="background:var(--c2);top:150px;left:30%">سارة</span>
-      <span class="cur" style="background:var(--c3);top:250px;left:12%">كريم</span>
      </div>
     </div>
-    <div class="side">
-     <div class="p"><span class="av spk" style="background:var(--c1)">م</span><div>د. منى<small>المضيفة · بتتكلم</small></div></div>
-     <div class="p"><span class="av" style="background:var(--c2)">س</span><div>سارة<span class="hand">معاها إيد</span></div></div>
-     <div class="p"><span class="av" style="background:var(--c3)">ك</span><div>كريم<span class="hand">معاه إيد</span></div></div>
-     <div class="p"><span class="av" style="background:var(--c4)">ن</span><div>نور<small>بتتفرج</small></div></div>
-     <div class="p"><span class="av" style="background:#a9b1da">+8</span><div><small>ضيوف بالرابط</small></div></div>
+    <div class="why hide-s">
+     <h4>ليه 1700 سعرة؟</h4>
+     <ol>
+      <li>الحرق وقت الراحة (المعادلة): <span class="eq num">1480</span></li>
+      <li>× معامل النشاط 1.35: <span class="eq num">2000</span></li>
+      <li>− العجز للهدف: <span class="eq num">300</span></li>
+      <li>= الهدف اليومي: <span class="eq num">1700</span></li>
+     </ol>
     </div>
    </div>
-   <div class="rbot" aria-hidden="true">
-    <span><svg viewBox="0 0 24 24" fill="none" stroke="#c9cff0" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span>
-    <span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="#062a1c" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
-    <span><svg viewBox="0 0 24 24" fill="none" stroke="#c9cff0" stroke-width="2"><path d="M7 11V6a2 2 0 0 1 4 0v5M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v8a7 7 0 0 1-14 0v-3a2 2 0 0 1 4 0"/></svg></span>
+   <svg class="pen" style="top:118px;inset-inline-start:24%;width:150px;height:80px" viewBox="0 0 150 80" aria-hidden="true"><path d="M140 10 C 100 10, 60 30, 20 62" fill="none" stroke="#ff7a9a" stroke-width="4" stroke-linecap="round"/><path d="M20 62 l14 -2 M20 62 l4 -13" stroke="#ff7a9a" stroke-width="4" stroke-linecap="round"/></svg>
+   <aside class="drawer">
+    <h4>المراجع</h4>
+    <div class="dtabs"><span class="on">جدول البدائل</span><span>الأصناف</span><span>الكتاب</span><span>التداخلات</span></div>
+    <table><tbody>
+     <tr><td>نشويات</td><td>حصة = 15 جم كارب</td></tr>
+     <tr><td>عيش بلدي</td><td>¼ رغيف</td></tr>
+     <tr><td>أرز مطبوخ</td><td>⅓ كوب</td></tr>
+     <tr><td>فول مدمس</td><td>½ كوب</td></tr>
+     <tr><td>بطاطس مسلوقة</td><td>1 صغيرة</td></tr>
+    </tbody></table>
+    <p class="note" style="margin-top:8px">من نفس الجداول المعتمدة في البرنامج</p>
+   </aside>
+   <div class="float">
+    <span class="live">لايف</span>
+    <div class="avs"><span class="av spk" style="background:var(--c1)">م</span><span class="av" style="background:var(--c2)">س</span><span class="av" style="background:var(--c3)">ك</span><span class="av" style="background:var(--c4)">ن</span><span class="av" style="background:#a9b1da">+8</span></div>
+    <span class="follow hide-s">الكل بيتابع د. منى</span>
+    <span class="fb mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#062a1c" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+    <span class="fb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#c9cff0" stroke-width="2"><path d="M7 11V6a2 2 0 0 1 4 0v5M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v8a7 7 0 0 1-14 0v-3a2 2 0 0 1 4 0"/></svg></span>
+    <span class="tools">الأدوات</span>
    </div>
   </div>
  </div>
 </header>
 
 <nav class="scroll" aria-label="أقسام الصفحة">
- <a href="#session">الجلسة خطوة بخطوة</a><a href="#mobile">على الموبايل</a><a href="#sync">المزامنة</a><a href="#roles">الصلاحيات</a><a href="#phases">مراحل التنفيذ</a><a href="#ideas">أفكار زيادة</a><a href="#decide">قراراتك</a>
+ <a href="#mobile">على الموبايل</a><a href="#tools">الأدوات</a><a href="#sync">إزاي بتشتغل</a><a href="#phases">مراحل التنفيذ</a><a href="#decide">قراراتك</a>
 </nav>
 
-<section class="band" id="session">
- <div class="wrap">
-  <h2>الجلسة بتمشي كده</h2>
-  <p class="lead">نفس غرفة الكوفي اللي موجودة، وجنب الكتاب والسبورة والفيديو بيبقى فيه تبويب جديد اسمه «الخطة».</p>
-  <ol class="flow">
-   <li><h3>افتح غرفة وابعت الرابط</h3><p>زي النهارده بالظبط: غرفة جديدة، ورابط للأخصائيين، ورابط للضيوف لو عايز.</p></li>
-   <li><h3>اختار حالة تدريبية</h3><p>من بنك حالات جاهزة، أو «نسخة مجهّلة» من حالة عندك. الاسم والتليفون وأي حاجة بتعرّف صاحب الحالة بتتشال قبل ما تدخل الغرفة.</p></li>
-   <li><h3>امشي في الخطوات</h3><p>تنقل من ① لـ⑤ والكل بيتنقل معاك. الأرقام والعدّادات بتتحدّث عند الكل في نفس اللحظة.</p></li>
-   <li><h3>ادي «إيد»</h3><p>تختار سارة أو الكل. اللي معاه إيد يضيف أو يعدّل صنف، والصنف بيظهر بلونه واسمه.</p></li>
-   <li><h3>«كل واحد يجرّب»</h3><p>كل مشارك ياخد نسخة من نفس الحالة ويبني خطته. بعد الوقت تطلع مقارنة بين الخطط.</p></li>
-   <li><h3>اقفل وصدّر</h3><p>الخطة النهائية PDF للحاضرين، و«احفظ كقالب» عندك، وشهادة حضور لكل واحد لو حابب.</p></li>
-  </ol>
- </div>
-</section>
-
-<section class="band alt" id="mobile">
+<section class="band" id="mobile">
  <div class="wrap two">
-  <div class="phone" role="img" aria-label="شكل الخطة على الموبايل: عرض بس مع زرار اقترح صنف">
+  <div class="phone" role="img" aria-label="نفس البرنامج على الموبايل بالشاشة كاملة، وشريط الجلسة صغير تحت">
    <div class="scr">
-    <div class="rtop"><span class="live">لايف</span><span>الخطة · ③ الوجبات</span></div>
-    <div class="builder">
-     <div class="tgt" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-      <div>السعرات<b class="num">1620 / 1700</b></div><div>بروتين<b class="num">78 / 85</b></div>
-     </div>
+    <div class="ahead"><b>③ الوجبات</b><span class="case">حالة تدريبية</span></div>
+    <div class="tgt"><div class="spot"><span class="spotlbl">بصوا هنا</span>السعرات<b class="num">1620 / 1700</b></div><div>بروتين<b class="num">78 / 85</b></div></div>
+    <div class="meals">
      <div class="meal"><h4>الفطار</h4>
       <div class="it"><i class="who" style="background:var(--c1)"></i>عيش بلدي · نص رغيف</div>
-      <div class="it new"><i class="who" style="background:var(--c2)"></i>فول مدمس · ½ كوب</div>
-     </div>
+      <div class="it new"><i class="who" style="background:var(--c2)"></i>فول مدمس · ½ كوب</div></div>
      <div class="meal"><h4>الغدا</h4>
       <div class="it"><i class="who" style="background:var(--c1)"></i>صدر فراخ · 120 جم</div>
-     </div>
+      <div class="it"><i class="who" style="background:var(--c3)"></i>سلطة خضرا · طبق</div></div>
     </div>
-    <div class="pill"><span class="go">اقترح صنف</span><span>ارفع إيدك</span><span>الشات</span></div>
+    <div class="float"><div class="avs"><span class="av spk" style="background:var(--c1)">م</span><span class="av" style="background:var(--c2)">س</span><span class="av" style="background:#a9b1da">+9</span></div>
+     <span class="fb mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#062a1c" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+     <span class="tools">الأدوات</span></div>
    </div>
   </div>
   <div>
-   <h2>الموبايل للمتابعة، والكمبيوتر للتعديل</h2>
+   <h2>نفس البرنامج، على أي جهاز</h2>
    <ul class="pts">
-    <li><b>الموبايل:</b> بتشوف الخطة نفسها والعدّادات بشكل مرتّب، وتسمع وتتكلم، وتقدر «تقترح صنف» يوصل للمضيف يقبله أو يرفضه بضغطة.</li>
-    <li><b>الكمبيوتر والتابلت:</b> شاشة بناء الخطة كاملة، ومعاها الإيد والتعديل.</li>
-    <li><b>ليه كده:</b> بناء خطة على شاشة صغيرة وفي نفس الوقت صوت وصورة متعب ومش دقيق.</li>
+    <li><b>مش فيديو لشاشة المضيف:</b> كل مشارك بيشوف البرنامج مفتوح عنده هو، فالأرقام واضحة ويقدر يضغط ويقلّب ويكبّر.</li>
+    <li><b>«تابع المضيف»:</b> شغال من الأول. المضيف لما ينقل خطوة الكل بينقل معاه، وأي حد يقدر يدوس «اتفرج براحتي» ويرجع بضغطة.</li>
+    <li><b>الشريط:</b> فيه الميكروفون والمشاركين و«الأدوات». بيقعد تحت على الموبايل، وبيتصغّر لنقطة لو عايز الشاشة فاضية خالص.</li>
+    <li><b>الصوت مابيقفش:</b> بيفضل شغال لو المضيف فتح أي شاشة تانية في البرنامج.</li>
    </ul>
   </div>
  </div>
 </section>
 
+<section class="band alt" id="tools">
+ <div class="wrap">
+  <h2>الأدوات</h2>
+  <p class="lead">كلها بتطلع من زرار «الأدوات» في الشريط. كل أداة عليها حالتها: موجودة عندنا، أو جديدة، أو محتاجة موافقتك.</p>
+  <div id="toolsBox"></div>
+ </div>
+</section>
+
 <section class="band" id="sync">
  <div class="wrap">
-  <h2>المزامنة: بنبعت «العملية» مش الشاشة</h2>
-  <p class="lead">كل تعديل عملية صغيرة. الغرفة بترتّبها وتحفظها وتبعتها للكل، وكل جهاز بيعيد الحساب بنفس المحرك. وتوليد الخطة كاملة للمضيف بس، وبيتبعت معاه «البذرة» علشان النتيجة تطلع واحدة عند الكل.</p>
+  <h2>إزاي بتشتغل: بنبعت «اللي حصل» مش الشاشة</h2>
+  <p class="lead">كل حركة، زي نقل خطوة أو إضافة صنف أو «بص هنا»، بتتبعت كرسالة صغيرة للغرفة. الغرفة بترتّبها وتبعتها للكل، وكل جهاز بيعرضها في البرنامج اللي مفتوح عنده.</p>
   <figure>
-   <div class="scroll"><svg class="dg" viewBox="0 0 900 360" role="img" aria-label="المضيف والمشاركين بيبعتوا عمليات صغيرة لغرفة الكوفي، والغرفة بترتبها وتحفظها وتوزعها، وكل جهاز بيعيد الحساب بالمحرك. وملف العميل الحقيقي مابيدخلش، بتدخل نسخة مجهّلة بس">
+   <div class="scroll"><svg class="dg" viewBox="0 0 900 330" role="img" aria-label="المضيف والمشاركين بيبعتوا رسايل صغيرة لغرفة الكوفي، والغرفة بترتبها وتوزعها، وكل جهاز بيعرضها في البرنامج المفتوح عنده. وملف العميل الحقيقي مابيدخلش">
     <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
     <g font-family="IBM Plex Sans Arabic, sans-serif" font-size="14" fill="currentColor" text-anchor="middle">
-     <!-- host -->
-     <rect x="640" y="40" width="230" height="110" rx="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
-     <text x="755" y="72" font-weight="600" font-size="15">متصفح المضيف</text>
-     <text x="755" y="98">شاشة بناء الخطة + المحرك</text>
-     <text x="755" y="122" fill="#0f9f73">«ولّد الخطة» + البذرة</text>
-     <!-- room -->
-     <rect x="330" y="110" width="240" height="140" rx="14" fill="#0f9f7322" stroke="#0f9f73" stroke-width="2"/>
-     <text x="450" y="145" font-weight="700" font-size="15">غرفة الكوفي</text>
-     <text x="450" y="168" font-size="12">(Durable Object)</text>
-     <text x="450" y="195">يرتّب العمليات برقم</text>
-     <text x="450" y="217">يحفظ آخر نسخة + السجل</text>
-     <text x="450" y="239">يتأكد من الإيد قبل القبول</text>
-     <!-- participants -->
-     <rect x="30" y="40" width="230" height="70" rx="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
-     <text x="145" y="70" font-weight="600">سارة (معاها إيد)</text><text x="145" y="94" font-size="13">تبعت: ضيف فول للفطار</text>
-     <rect x="30" y="140" width="230" height="70" rx="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
-     <text x="145" y="170" font-weight="600">كريم (معاه إيد)</text><text x="145" y="194" font-size="13">يعيد الحساب بالمحرك</text>
-     <rect x="30" y="240" width="230" height="70" rx="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>
-     <text x="145" y="270" font-weight="600">نور والضيوف</text><text x="145" y="294" font-size="13">عرض بس + «اقترح»</text>
-     <!-- arrows -->
-     <line x1="640" y1="110" x2="575" y2="140" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)"/>
-     <text x="620" y="155" font-size="12">عملية + رقم</text>
-     <line x1="262" y1="75" x2="326" y2="130" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)"/>
-     <text x="300" y="88" font-size="12">عملية</text>
-     <line x1="328" y1="180" x2="264" y2="178" stroke="#0f9f73" stroke-width="2" marker-end="url(#ar)"/>
-     <text x="296" y="170" font-size="12" fill="#0f9f73">توزيع</text>
-     <line x1="330" y1="230" x2="264" y2="265" stroke="#0f9f73" stroke-width="2" marker-end="url(#ar)"/>
-     <line x1="575" y1="200" x2="660" y2="153" stroke="#0f9f73" stroke-width="2" marker-end="url(#ar)"/>
-     <!-- privacy -->
-     <rect x="640" y="245" width="230" height="90" rx="14" fill="none" stroke="#d1343a" stroke-width="1.5" stroke-dasharray="6 4"/>
-     <text x="755" y="275" font-weight="600">ملف العميل الحقيقي</text>
-     <text x="755" y="298" font-size="13">مشفّر، مابيدخلش الغرفة</text>
-     <text x="755" y="320" font-size="13" fill="#0f9f73">بيدخل «نسخة مجهّلة» بس</text>
-     <line x1="640" y1="290" x2="575" y2="240" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+     <rect x="640" y="30" width="230" height="110" rx="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
+     <text x="755" y="62" font-weight="600" font-size="15">جهاز المضيف</text>
+     <text x="755" y="88">البرنامج بالشاشة كاملة</text>
+     <text x="755" y="112" fill="#0f9f73">نقل خطوة · بص هنا · قلم</text>
+     <rect x="330" y="100" width="240" height="130" rx="14" fill="#0f9f7322" stroke="#0f9f73" stroke-width="2"/>
+     <text x="450" y="135" font-weight="700" font-size="15">غرفة الكوفي</text>
+     <text x="450" y="162">ترقّم كل رسالة</text>
+     <text x="450" y="186">تحفظ آخر حالة للي يدخل متأخر</text>
+     <text x="450" y="210">تتأكد من الإيد قبل التعديل</text>
+     <rect x="30" y="30" width="230" height="70" rx="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
+     <text x="145" y="60" font-weight="600">سارة (معاها إيد)</text><text x="145" y="84" font-size="13">تضيف فول للفطار</text>
+     <rect x="30" y="130" width="230" height="70" rx="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
+     <text x="145" y="160" font-weight="600">كريم</text><text x="145" y="184" font-size="13">بيتابع، أو «اتفرج براحتي»</text>
+     <rect x="30" y="230" width="230" height="70" rx="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>
+     <text x="145" y="260" font-weight="600">الضيوف بالرابط</text><text x="145" y="284" font-size="13">بيتفرجوا ويسمعوا</text>
+     <line x1="640" y1="100" x2="575" y2="130" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)"/>
+     <line x1="262" y1="70" x2="326" y2="120" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)"/>
+     <text x="300" y="80" font-size="12">رسالة</text>
+     <line x1="328" y1="168" x2="264" y2="166" stroke="#0f9f73" stroke-width="2" marker-end="url(#ar)"/>
+     <text x="296" y="157" font-size="12" fill="#0f9f73">توزيع</text>
+     <line x1="330" y1="215" x2="264" y2="255" stroke="#0f9f73" stroke-width="2" marker-end="url(#ar)"/>
+     <line x1="575" y1="190" x2="660" y2="143" stroke="#0f9f73" stroke-width="2" marker-end="url(#ar)"/>
+     <rect x="640" y="220" width="230" height="90" rx="14" fill="none" stroke="#d1343a" stroke-width="1.5" stroke-dasharray="6 4"/>
+     <text x="755" y="250" font-weight="600">ملف العميل الحقيقي</text>
+     <text x="755" y="273" font-size="13">مشفّر، مابيدخلش الجلسة</text>
+     <text x="755" y="295" font-size="13" fill="#0f9f73">بتدخل حالة تدريبية بس</text>
     </g>
    </svg></div>
-   <figcaption>الغرفة هي «الحَكَم»: بترقّم كل عملية، فلو اتنين عدّلوا في نفس اللحظة الكل بيشوف نفس الترتيب. وكل وجبة عليها «قفل» وقت ما حد بيعدّل فيها. ومحرك الخطة عنده «بذرة» أصلاً، فتوليد الخطة بيطلع واحد عند الكل.</figcaption>
+   <figcaption>«ولّد الخطة كاملة» للمضيف بس. ومحرك الخطة بيقبل رقم ثابت للتوليد، فلو اتبعت نفس الرقم للكل المفروض تطلع نفس الخطة عند الكل. ده لسه هيتجرّب على أكتر من جهاز في أول مرحلة.</figcaption>
   </figure>
+  <div class="found"><b>لقيت إيه في الكود:</b> الكوفي حالياً طبقة فوق البرنامج أصلاً، بس لما تقفلها الصوت بيقف وبتخرج من الغرفة. المطلوب زرار «صغّر الجلسة» بدل «اقفل»: الغرفة تفضل متصلة والصوت شغال، والطبقة تبقى الشريط الخفيف بس. وده بيخلي الفكرة سهلة نسبياً.</div>
  </div>
 </section>
 
-<section class="band alt" id="roles">
+<section class="band alt" id="phases">
  <div class="wrap">
-  <h2>مين يقدر يعمل إيه</h2>
-  <div class="scroll">
-  <table class="stack">
-   <thead><tr><th>الدور</th><th>يتنقل في الخطوات</th><th>يضيف ويعدّل</th><th>«ولّد الخطة»</th><th>يقترح</th></tr></thead>
-   <tbody>
-    <tr><td><b>المضيف</b></td><td class="y">✓ والكل يتابعه</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-    <tr><td><b>مشارك معاه إيد</b></td><td>لنفسه بس</td><td class="y">✓ بلونه</td><td class="n">—</td><td class="y">✓</td></tr>
-    <tr><td><b>مشارك</b></td><td>لنفسه بس</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
-    <tr><td><b>ضيف بالرابط</b></td><td>يتابع المضيف</td><td class="n">—</td><td class="n">—</td><td>حسب ما المضيف يسمح</td></tr>
-   </tbody>
-  </table>
-  </div>
- </div>
-</section>
-
-<section class="band" id="phases">
- <div class="wrap">
-  <h2>التنفيذ على 5 مراحل، حوالي 7 أسابيع</h2>
-  <p class="lead">كل مرحلة بتطلع شغالة لوحدها ونقدر نجربها في ورشة حقيقية قبل اللي بعدها. المدد تقديرية.</p>
+  <h2>التنفيذ على 4 مراحل، حوالي 6 أسابيع</h2>
+  <p class="lead">كل مرحلة بتطلع شغالة لوحدها ونجرّبها في ورشة حقيقية قبل اللي بعدها. المدد تقديرية.</p>
   <div class="ph" id="ph"></div>
- </div>
-</section>
-
-<section class="band alt" id="ideas">
- <div class="wrap">
-  <h2>أفكار زيادة أقدر أنفذها</h2>
-  <p class="lead">كلها مبنية على حاجات موجودة في البرنامج، فتكلفتها قليلة.</p>
-  <div class="ideas" id="ideasBox"></div>
  </div>
 </section>
 
 <section class="band" id="decide">
  <div class="wrap">
-  <h2>محتاج منك 5 قرارات قبل ما أبدأ</h2>
+  <h2>محتاج منك 4 قرارات قبل ما أبدأ</h2>
   <ol class="dec">
-   <li>نبدأ بالحالات التدريبية بس (المجهّلة أو المتألفة)؟ واستعمال حالة حقيقية بموافقة صاحبها يتأجل؟</li>
-   <li>مين يدخل يعدّل: أخصائيين زنها برو بس؟ والضيوف بالرابط يتفرجوا بس؟</li>
-   <li>مكانها في الباقات: «احترافي» و«عيادة»، وتتحسب من ساعات القهوة؟</li>
-   <li>تعديل شاشة بناء الخطة مكوّن أساسي في البرنامج، فمحتاج موافقتك عليه لوحده.</li>
+   <li>توافق على تعديل شاشة بناء الخطة؟ المؤشر والقلم و«ليه الرقم ده؟» والإيد بيترسموا عليها، ودي جزء أساسي في البرنامج.</li>
+   <li>الحالات في الجلسة تدريبية أو من غير اسم ولا تليفون بس؟</li>
+   <li>مين يدخل: أخصائيين زنها برو يعدّلوا بالإيد، والضيوف بالرابط يتفرجوا بس؟ والميزة في أنهي باقة؟</li>
    <li>الترتيب: نبدأ بيها قبل ولا بعد الاشتراكات و«زنها» المفتوح؟ ونسخة 2.71 لسه مستنية التوكن علشان أرفعها.</li>
   </ol>
  </div>
@@ -335,25 +311,42 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--mut)}
 
 <script>
 {
-const phases=[
- ["0. تجربة سريعة","المحرك بيطلع نفس الخطة على أكتر من جهاز بنفس البذرة، وحجم الخطة لما تتبعت",4,0],
- ["1. تفرّج وتابع","تبويب «الخطة»، والكل يتابع المضيف لايف، والحالات التدريبية والنسخة المجهّلة",22,4],
- ["2. تعديل مشترك","الإيد، والعمليات المرقّمة، والألوان، والقفل، والتراجع، و«اقترح صنف»",30,26],
- ["3. أدوات التدريب","«كل واحد يجرّب» والمقارنة، وPDF للحاضرين، و«احفظ كقالب»",22,56],
- ["4. الجرامات","نفس الكلام لمسار الجرامات والرياضيين",14,78]
+const S={have:'موجودة عندنا',new:'جديدة',ask:'محتاجة موافقتك',first:'أول مرحلة'};
+const groups=[
+ ["للشرح",[
+  ["«بص هنا»","تدوس على أي رقم أو خانة، فتنوّر وتنبض عند الكل.",["new","first"]],
+  ["قلم الشرح","سهم أو دايرة أو تعليم على أي حتة في البرنامج. بيختفي لوحده بعد ثواني، أو تثبّته.",["new"]],
+  ["«ليه الرقم ده؟»","ضغطة على السعرات أو الحصص تفتح الحسبة خطوة بخطوة: المعادلة، ومعامل النشاط، والعجز، وتوزيع الماكروز. المحرك بيحسبها أصلاً.",["new","first"]],
+  ["سيناريو أ وسيناريو ب","«لو العجز 500 بدل 300؟» نسختين جنب بعض والفرق واضح.",["new"]]
+ ]],
+ ["مراجع على الجنب (درج بيطلع من الحافة ويرجع)",[
+  ["جدول البدائل والحصص","المجموعات وحجم الحصة، وجدول الجرامات للرياضيين.",["have","first"]],
+  ["قاعدة الأصناف","بحث سريع عن أي صنف بقيمه الغذائية وبدايله.",["have"]],
+  ["الكتاب","أي PDF مرفوع في الغرفة يتفتح على الصفحة اللي المضيف عايزها، بقارئ الكتاب الموجود.",["have"]],
+  ["الأمراض والتداخلات","الجداول اللي إنت معتمدها بس.",["have","ask"]]
+ ]],
+ ["للتفاعل",[
+  ["الإيد","المضيف يسمح لحد يضيف وجبات أو يعدّل، وكل حاجة بلون صاحبها.",["new"]],
+  ["سؤال سريع وتصويت","«تفتكروا البروتين كام جرام؟» وبعدين يكشف الإجابة.",["have"]],
+  ["«كل واحد يجرّب»","كل مشارك ياخد نسخة من الحالة ويبني خطته، وتطلع مقارنة بين الخطط.",["new"]],
+  ["مؤقت، وارفع إيدك، والشات، والملاحظات","موجودين في الغرفة، وبينتقلوا للشريط.",["have"]]
+ ]],
+ ["للمتابعة",[
+  ["اسأل المساعد","سؤال للمساعد الذكي عن الخطوة اللي إنتوا فيها. النصوص العلاجية محتاجة موافقتك.",["have","ask"]],
+  ["نقطة حفظ","ترجع لأي لحظة في الجلسة.",["new"]],
+  ["إعادة تشغيل الجلسة","الجلسة تتعاد بعدين خطوة بخطوة بالصوت، من غير تسجيل فيديو تقيل.",["new"]],
+  ["ملخص آخر الجلسة","PDF بالخطة والملاحظات، وشهادة حضور من مولّد الشهادات الموجود.",["have"]]
+ ]]
 ];
-document.getElementById('ph').innerHTML=phases.map(p=>`<div class="row"><div><h3>${p[0]}</h3></div><div><div class="track"><div class="fill" style="inset-inline-start:${p[3]}%;width:${p[2]}%"></div></div><small>${p[1]}</small></div></div>`).join('');
+document.getElementById('toolsBox').innerHTML=groups.map(g=>`<div class="grp"><h3>${g[0]}</h3><div class="tgrid">${g[1].map(t=>`<article class="tool"><h3>${t[0]}</h3><p>${t[1]}</p><div class="chips">${t[2].map(c=>`<span class="chip ${c}">${S[c]}</span>`).join('')}</div></article>`).join('')}</div></div>`).join('');
 
-const ideas=[
- ["إعادة تشغيل الجلسة","كل العمليات متسجلة برقمها، فنقدر نعيد بناء الخطة خطوة بخطوة زي الفيديو بالظبط بس أخف بكتير. واللي فاته الورشة يتفرج عليها بعدين.","ok","أسبوع"],
- ["شهادة حضور أوتوماتيك","مولّد الشهادات موجود في «الإبداع والسوشيال». في آخر الورشة كل حاضر ياخد شهادة باسمه وتاريخ الورشة.","ok","3 أيام"],
- ["خمّن قبل ما تشوف","المضيف يخبّي رقم (مثلاً السعرات) والمشاركين يخمّنوا بتصويت سريع، وبعدين يكشفه. التصويت موجود أصلاً في الغرفة.","ok","يومين"],
- ["المساعد الذكي يراجع الخطة","زرار «راجع الخطة» يطلّع ملاحظات فحص الجودة الموجود، والمساعد يشرح ليه بكلام بسيط للمتدربين. النصوص العلاجية محتاجة موافقتك.","wait","أسبوع"],
- ["بنك حالات تدريبية","10 حالات جاهزة (سكر، وضغط، وحامل، ورياضي، وتكيس…) يكتبها ويعتمدها أخصائي. أنا أجهّز الشكل والمكان، والمحتوى السريري عليك.","wait","أسبوع + محتوى"],
- ["ورش مدفوعة","صفحة للورشة فيها الميعاد والسعر وعدد الأماكن، والدفع بنفس نظام الاشتراكات اللي في البرومبت. ده قرار مالي ليك.","wait","بعد الاشتراكات"],
- ["جلسة تفصيل مع العميل","العميل يدخل برابط مع أخصائيه ويختار الأكل اللي بيحبه لايف، وهو بيتفرج على الخطة وهي بتتبني. بيانات العميل بتاعته فمفيش مشكلة خصوصية، بس محتاجة ربط بتطبيق «زنها».","wait","بعد المرحلة 2"]
+const phases=[
+ ["1. وضع الجلسة","«صغّر الجلسة»، والشريط الخفيف، و«تابع المضيف»، وتأكيد إن الخطة بتطلع واحدة على كل الأجهزة",0,30],
+ ["2. أدوات الشرح والمراجع","«بص هنا»، و«ليه الرقم ده؟»، ودرج المراجع، والقلم",30,30],
+ ["3. التعديل المشترك","الإيد، والألوان، والقفل، والتراجع، و«كل واحد يجرّب»",60,25],
+ ["4. المتابعة والجرامات","نقطة الحفظ، وإعادة التشغيل، والملخص، ونفس الكلام لمسار الجرامات",85,15]
 ];
-document.getElementById('ideasBox').innerHTML=ideas.map(i=>`<article class="idea"><h3>${i[0]}</h3><p>${i[1]}</p><div class="chips"><span class="chip ${i[2]}">${i[2]==='ok'?'أقدر أنفذها على طول':'محتاجة قرار منك'}</span><span class="chip">${i[3]}</span></div></article>`).join('');
+document.getElementById('ph').innerHTML=phases.map(p=>`<div class="row"><h3>${p[0]}</h3><div><div class="track"><div class="fill" style="inset-inline-start:${p[2]}%;width:${p[3]}%"></div></div><small>${p[1]}</small></div></div>`).join('');
 }
 </script>
 </body>
