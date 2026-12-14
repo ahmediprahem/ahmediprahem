@@ -2401,6 +2401,13 @@
   • الملفات: src/hissati_ui.js (hxCat/hxInvite بياخدوا استبيان اختياري، ومحرر hxQEditor)، src/gen_ui.js (genSurvey وgenNewChoice)، src/style.css، src/gym_ui.js.
   • الاختبار: tests/e2e_invq.js (9) بمحطة محلية: الخطأ وإعادة المحاولة، الأقفال، الحذف والإرجاع، الإضافة، الاعتماد والتوليد، الاستبيان المرسل فعلاً، الجرامات، الجوال 390.
 
+3.01 — استوديو الجرامات v3 (الورقة الذكية، المقادير المنزلية، «قاعدة الأغذية» و«مراجعو المكتبة» في لوحة المالك) مدموج مع 3.00 (طلب المالك «انشر» 2026-12-14)
+  • دمج feature/zenha-grams-v3 عند 58ab24c (نجح فحصه grams_release.sh --check) فوق 3.00، بلا تعارضات؛ النشر من الفرع وحده كان سيحذف مقالات 3.00 وإصلاح ‎#nc[hidden]‎.
+  • المطابقة: grams-v3.html المبنية = ملف المراجعة المرسل من المالك (Zenha-Grams-Review) عدا سطر فارغ؛ 15 خطوة نقر على 1280 و390 بنفس النصوص وصفر أخطاء، واللقطات متطابقة عدا توقيت إشعار مؤقت.
+  • tests/e2e_console.js: عدد «قريباً» صار ≥ 4 لأن «المحتوى المشترك» صار صفحتين حقيقيتين (تغيير مقصود في فرع الجرامات لم يحدَّث اختباره).
+  • قاعدة zenha_admin: worker/admin/grams.sql إضافي فقط (CREATE … IF NOT EXISTS).
+  • الاختبار: test_grams3، grams3_host، test_site، test_admin، test_coffee_reviewers، test_athlete، test_engine، grams3_sim، grams3_browser، e2e_gstudio، e2e_gstudio_v2، e2e_exchange_v4، e2e_articles300، e2e_nc_inapp2991، coffee_smoke، test_nc_library، e2e_home250، e2e_today، e2e_glass، e2e_mobile، e2e_theme_light، e2e_console (22) — كلها نجحت.
+
 3.00 — «مقالات زنها» في المكتبة ولوحة متحركة في صفحة «اليوم»، وإصلاح شاشة فاضية بعد قفل كوفي (طلب المالك 2026-12-14)
   • المحتوى: 14 مقالًا (الدفعة الأولى من خطة 70) و8 حالات «من العيادة» في docs/articles/، بمراجعها، وصورها من المالك (WebP 1600 و800). اعتمدها المالك («تمام ابدا»).
   • tools/articles_build.py (يشغّله build_web.py) يبني src/nc_articles.js من ملفات Markdown وينسخ الصور إلى worker/site/static/art/. النص يُهرَّب، و«ملاحظات للمراجعة» وعلامات المسودة لا تُنشر.

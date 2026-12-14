@@ -37,7 +37,7 @@ const SHOT = process.env.SHOT || '', DPR = +process.env.SHOT_DPR || 2; let n = 0
   assert(/كل الأخصائيين\s*6/.test(jt) && /في التجربة المجانية\s*2/.test(jt) && /انتهت تجربتهم ولم يشتركوا\s*1/.test(jt) && /مشتركون نشطون\s*2/.test(jt), jt);
   const att = await p.textContent('.row2 .panel:nth-child(2)'); assert(/د. سلمى عادل/.test(att) && /د. هاني فؤاد/.test(att) && /آخر نسخة احتياطية/.test(att) && /2 أخصائي بلا رقم واتساب/.test(att), att);
   const wa = await p.getAttribute('.row2 .panel:nth-child(2) a.wa >> nth=0', 'href'); assert(/^https:\/\/wa\.me\/201001234567\?text=/.test(wa), wa);
-  assert.strictEqual(await p.getAttribute('[data-go="ov"]', 'aria-current'), 'page'); assert.strictEqual(await p.textContent('.nv .cnt'), '2'); assert((await p.locator('.nv.soon').count()) >= 5);
+  assert.strictEqual(await p.getAttribute('[data-go="ov"]', 'aria-current'), 'page'); assert.strictEqual(await p.textContent('.nv .cnt'), '2'); assert((await p.locator('.nv.soon').count()) >= 4);      // 3.01: «المحتوى المشترك» صار صفحتين حقيقيتين (قاعدة الأغذية ومراجعو المكتبة)
   const fam = await p.evaluate(() => [getComputedStyle(document.querySelector('.journey .v')).fontFamily, getComputedStyle(document.body).fontFamily, getComputedStyle(document.querySelector('h1')).letterSpacing]); assert(/Alexandria/.test(fam[0]) && /Hissa Plex/.test(fam[1]) && fam[2] === 'normal', fam.join('|'));
   if (SHOT) await p.screenshot({ path: SHOT + '_ov.png', fullPage: true });
   ok('نظرة عامة: رحلة الأخصائي بأرقام حقيقية (6 كلهم، 2 في التجربة، 1 انتهت تجربته، 2 نشطان)، و«يحتاج انتباهك» برخص الأسبوع وزر واتساب برسالة جاهزة، وآخر نسخة، ومن بلا رقم؛ Alexandria للأرقام وPlex للنص بلا تباعد أحرف');
