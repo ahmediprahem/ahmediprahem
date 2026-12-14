@@ -1,4 +1,5 @@
 
+
 const boot=window.GRAMS_BOOT||null;
 D.foods=D.foods.filter(f=>!f.draft).concat(boot?.extra||[]);delete D._by;
 const refs=[
@@ -22,6 +23,7 @@ function measures(f){
  if(f.id==='P079'&&z[1].startsWith('medium'))label='تفاحة متوسطة';
  if(!label)label=({'cup, chopped or diced':'كوب مكعبات','cup, cubes':'كوب مكعبات','cup, diced':'كوب مكعبات','cup, sliced':'كوب شرائح','cup, cooked':'كوب مطبوخ','cup, drained':'كوب مصفّى','cup (not packed)':'كوب دون ضغط','cup, mashed':'كوب مهروس','cup, shredded':'كوب مبشور','cup grated':'كوب مبشور','cup, whole':'كوب كامل','cup, ground':'كوب مطحون','cup, pureed':'كوب مهروس','cup pieces':'كوب قطع','cup, sections':'كوب فصوص','cup cut':'كوب مقطّع','cup shredded':'كوب مبشور','cup (8 fl oz)':'كوب ٨ أونصات سائلة','large':'حبة كبيرة','medium':'حبة متوسطة','small':'حبة صغيرة','extra large':'حبة كبيرة جدًا','potato large':'حبة بطاطس كبيرة','potato medium':'حبة بطاطس متوسطة','leaf':'ورقة','kernel':'حبة','fruit':'ثمرة','fruit without refuse':'ثمرة بعد التنظيف','breast':'صدر','fillet':'شريحة فيليه','thigh without skin':'فخذ دون جلد','oz':'أونصة','container (6 oz)':'عبوة ٦ أونصات','container (8 oz)':'عبوة ٨ أونصات','slice (1 oz)':'شريحة أونصة','cup penne':'كوب أقلام','cup shells':'كوب أصداف','cup rotini':'كوب حلزوني','cup farfalle':'كوب فراشات','cup spaghetti not packed':'كوب إسباجتي دون ضغط','pita, small  (4" dia)':'رغيف قطره ٤ بوصات','pita, large (6-1/2" dia)':'رغيف قطره ٦½ بوصة','cucumber (8-1/4")':'خيارة بطول ٨¼ بوصة','medium whole (2-3/5" dia)':'ثمرة متوسطة','large whole (3" dia)':'ثمرة كبيرة'})[z[1]];
  if(label&&+z[2]>0)a.push([label,+z[2]])}
+ if(zkEnabled)a=zaMeasures(f,a)
  return a.sort((x,y)=>+(/الشخصية|بيضة|تفاحة/.test(y[0]))-+(/الشخصية|بيضة|تفاحة/.test(x[0])))
 }
 const short=n=>Math.round(n*100)/100;
@@ -56,7 +58,7 @@ for(let [type,n,A,B,C,g] of [
 ]){
  let q=0;for(let x of A)for(let y of B)for(let z of C)if(q++<n){let ids=[x,y,z].map(x=>'P'+String(x).padStart(3,'0'));recipes.push({type,ids,g,name:ids.map(id=>D.foods.find(f=>f.id===id).n.split(' (')[0]).join(' + ')})}
 }
-function dishes(){
+function legacyDishes(){
  box('مطبخ الورقة',`<div class="stack gap"><small>٥٠٠ تركيبة مقترحة قابلة للتعديل · غير معتمدة تلقائيًا</small><input id="dq" placeholder="اكتب صنفًا أو اسم طبق"><select id="dt"><option value="">جميع الأنواع</option>${[...new Set(recipes.map(r=>r.type))].map(t=>`<option>${t}</option>`).join('')}</select>${boot?btn('اقتراح من مساعد زنها','askDish()','soft'):''}<div id="dr" class="stack" style="max-height:45vh;overflow:auto"></div></div>`);
  let update=()=>$('#dr').innerHTML=recipes.map((r,i)=>(!$('#dt').value||r.type===$('#dt').value)&&norm(r.name).includes(norm($('#dq').value))&&!r.ids.some(id=>S.avoid.includes(id))?btn(E(r.type+' · '+r.name),`dish(${i})`,'btn'):'').join('')||'لا توجد تركيبات مناسبة';
  $('#dt').onchange=$('#dq').oninput=update;update()
@@ -69,3 +71,4 @@ function dish(i){
  function paint(){let a=compute(),s=a&&Ath.sum(a);$('#serving').textContent=s?`للحصة ${N(s.k)} سعرة · ${keys.map(k=>names[k]+' '+short(s[k])).join(' · ')}`:'راجع المقادير والاستبعادات'}
  all('.modal input').forEach(e=>e.oninput=paint);paint();window.applyDish=()=>{let a=compute(),m=day().meals[activeMeal];if(!a||m.lock)return toast('راجع المقادير أو التثبيت');mark();m.items.push(...a);closeBox();draw()}
 }
+

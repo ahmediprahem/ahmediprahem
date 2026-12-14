@@ -98,7 +98,7 @@ Object.assign(A,{gsPaper3:async function(){
       state.avoid=Array.from(new Set(avoid.concat((p.avoid||[]).filter(function(id){return AD.foods.concat(extra).some(function(f){return !f.draft&&f.id===id;});}))));}
     state.days=c.plan.days;state.counts=state.days.map(function(d){return d.meals.length;});state.page=2;
   }
-  var payload={state:state,extra:extra,context:{bf:c.bf,bmrF:c.bmrF}};
+  var payload={state:state,extra:extra,context:{bf:c.bf,bmrF:c.bmrF},smartKitchen:g3Smart()};      // 3.06: «مطبخ الورقة» تجريبي: شغّال في المعاينة والنسخة المحلية بس
   shell.id='g3shell';shell.style.cssText='position:fixed;inset:0;z-index:2147483646;background:white;display:flex;flex-direction:column';
   var close=document.createElement('button');close.textContent='× إغلاق الورقة والعودة للملف';close.onclick=function(){if(!busy&&confirm('إغلاق الورقة دون حفظ التعديلات المفتوحة؟')){end();if(g3First(c)&&!gsHas(c)&&A.genExit)A.genExit();}};
   frame.setAttribute('sandbox','allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox');frame.title='الورقة الذكية';frame.style.cssText='width:100%;flex:1;border:0';
@@ -106,3 +106,4 @@ Object.assign(A,{gsPaper3:async function(){
   GS.g3open=1;shell.append(close,frame);document.body.appendChild(shell);document.body.style.overflow='hidden';
  }catch(err){toast(err.message);}
 }});
+function g3Smart(){var h=location.hostname;try{if(localStorage.getItem('zk-smart')==='0')return false;}catch(e){}return /^hessanu-preview\./.test(h)||h==='localhost'||h==='127.0.0.1';}      // 3.06: الأصلي مقفول لحد اعتماد المالك

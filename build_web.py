@@ -135,6 +135,7 @@ import runpy
 _g3=runpy.run_path(os.path.join(H,'tools','grams3','build.py'))
 def _console():
     alex = ''.join("@font-face{font-family:'Zn Alexandria';font-style:normal;font-display:swap;font-weight:500 800;src:url(data:font/woff2;base64,%s) format('woff2');unicode-range:%s}\n" % (base64.b64encode(open(os.path.join(H, 'assets', 'fonts', 'alexandria-%s-500-800.woff2' % sub), 'rb').read()).decode(), rng) for sub, rng in RANGES.items())
+    open(os.path.join(_sd,'grams-3d.html'),'w',encoding='utf8').write(R(os.path.join('grams3','viewer3d.html')))      # 3.06: عارض الحصص 3D (V8.2) — صفحة مستقلة من غير بيانات
     with open(os.path.join(_sd,'grams-v3.html'),'w',encoding='utf8') as out:
         out.write(_g3['render'](font_css()+alex.replace('Zn Alexandria','Zenha Head'),open(os.path.join(H,'assets','zenhapro','icon-192.png'),'rb').read()))
     t = R(os.path.join('admin_console', 'console.html'))

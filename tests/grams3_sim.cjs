@@ -2,7 +2,7 @@
 const fs=require('fs'),assert=require('node:assert/strict'),vm=require('vm');
 const D=require('../src/athlete.json'),Ath=require('../src/athlete.js');D.activity=require('../src/data.json').settings.activity;
 const read=f=>fs.readFileSync(__dirname+'/../src/grams3/'+f+'.js','utf8');
-const code=read('tools')+'\n'+read('paper').split('let desktop=')[0].replace('SCREEN_DATA','[]');
+const code=read('tools')+'\n'+read('kitchen')+'\n'+read('paper').split('let desktop=')[0].replace('SCREEN_DATA','[]');
 const result=vm.runInNewContext(code+`
 if(recipes.length!==500||new Set(recipes.map(r=>r.ids.join())).size!==500)throw Error('recipes');
 for(let [s,g] of [['٢ بيضة',100],['١ ملعقة صغيرة زيت زيتون',4.5],['٢ ملعقة كبيرة زيت زيتون',27]])assert.equal(parse(s).g,g,s);
