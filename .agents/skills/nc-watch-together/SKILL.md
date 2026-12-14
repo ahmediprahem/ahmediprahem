@@ -28,6 +28,14 @@ Plan and phases: `docs/nc-video/PLAN.md`.
 - CSP changes live in `worker/site/public/_headers` (`frame-src`, `script-src`, `img-src`, `media-src`). Recording needs `Permissions-Policy` `camera=(self)` and `display-capture=(self)`.
 - Recording a session needs everyone's consent first. AI transcripts are deleted with the media and survive only inside the downloaded PDF.
 
+## Plan session mode (2.72)
+- A host starts a «جلسة خطة» in a room: a practice case (title, story, fields, some hidden until someone asks). «انقل للخطة» turns it into a practice client (`practice:1`, code `TR-…`) opened in the real plan screen (portions or grams), full screen, with the room minimized to a thin bar (`src/nc_session.js`).
+- Sync: changed top-level keys of the practice client only (`{t:'ses',op:'pc'}`), numbered by the room (`worker/site/nc_ses.mjs`). The plan itself travels with the client, so no shared random seed is needed.
+- Privacy: practice clients are never saved locally (`save`/`persist`/`promote` wrapped); a real client is never sent; the room rejects `hx, phone, email, msgs, files, photos, vault, docs, nid, address, code`. Practice cases only.
+- Rights: host, the lead (assistant) and specialists the host gave a «إيد» can edit; guests view, suggest and vote. If the host drops, lead moves to a host-peer or hand holder and returns on rejoin.
+- Body classes are `ns-session`, `ns-ro`, `ns-hasbar`, `ns-minroom`. Never reuse a component class name (like `ns-live`) on `body`.
+- Tests: `tests/nc-session/setup.sh`, then `wrangler dev --port 8798`, then `node seed.js . && node flow.js` (seed makes a throwaway trial key and fake accounts; run it before each run).
+
 ## Testing
 - `scratchpad/nct`: `npx wrangler dev --port 8799` after copying `index.mjs` and `nc_do.mjs` from `worker/site`.
 - Test video from ffmpeg with a burned-in seconds counter. Playwright with 3 contexts: drift < 0.3 s after play, pause and seek; a late joiner syncs in < 2 s; offline and back recovers alone.
