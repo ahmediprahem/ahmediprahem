@@ -8,7 +8,7 @@
 #nc .cs-hero:before{content:'';position:absolute;left:0;bottom:0;right:0;top:0;z-index:-1;background:repeating-radial-gradient(circle at 20% 55%,transparent 0 24px,#ffdc9624 25px,transparent 26px);-webkit-mask-image:linear-gradient(to right,#000,transparent 72%)}
 #nc .cs-hero small{color:#efcf96;letter-spacing:3px;font:700 12px Georgia}
 #nc .cs-hero p{color:#d0e8da}
-#nc .cs-hero aside{width:34%;height:213px;position:relative;pointer-events:none}
+#nc .cs-hero .cs-art{width:34%;height:213px;position:relative;pointer-events:none}
 #nc .cs-desk{background:repeating-linear-gradient(172deg,#fff1 0 1px,transparent 2px 6px),radial-gradient(ellipse at 30% 40%,#d7a870,#9f5d35 70%);border-radius:50%;position:absolute;left:50%;bottom:9px;width:285px;height:112px;transform:translateX(-50%);box-shadow:inset 0 0 0 4px #f6cf9a77,0 7px #7d4929,0 12px #623a25,0 28px 28px #041c22aa}
 #nc .cs-desk:before{content:'';position:absolute;left:34px;top:10px;width:148px;height:77px;transform:rotate(-9deg);border-radius:4px;background:linear-gradient(90deg,#eee1bf,#fff6dc 45%,#c8af87 50%,#fffbeb 56%,#edd8b4);box-shadow:0 4px #af895b,0 7px #16483e,0 13px 10px #41261266}
 #nc .cs-hero img{position:absolute;width:155px;left:50%;bottom:44px;transform:translateX(-30%);filter:drop-shadow(-6px 12px 9px #351d1388)}
@@ -48,12 +48,12 @@
 #nc #cs-lines button{background:white!important;color:#16483e!important;display:block;width:100%;text-align:right;overflow-wrap:anywhere}
 #nc .cs details summary{cursor:pointer}
 #nc #nc-plan-template{color:#163b38;background:white;border-radius:9px;padding:8px}
-@media(max-width:900px){#nc .cs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#nc .cs-hero aside{transform:scale(.72)}}
+@media(max-width:900px){#nc .cs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#nc .cs-hero .cs-art{transform:scale(.72)}}
 @media(max-width:650px){
 #nc .cs-grid,#nc .cs-split{grid-template-columns:1fr 1fr;gap:9px}
 #nc .cs-split{display:block}
 #nc .cs-hero{padding:24px 16px}
-#nc .cs-hero aside{position:absolute;left:-7px;top:-27px;transform:scale(.36)}
+#nc .cs-hero .cs-art{position:absolute;left:-7px;top:-27px;transform:scale(.36)}
 #nc .cs-hero h1{font-size:22px;max-width:70%}
 #nc .cs-hero p{font-size:12px}
 #nc .cs-hero small{font-size:9px;letter-spacing:1px}
@@ -73,3 +73,6 @@
 #nc #cs-training ul{padding:0 20px 0 0}
 #nc #cs-training li{margin:7px 0}
 #nc .cs-badges span{display:inline-block;padding:5px 12px;background:#f7e6bf;color:#704618;border:1px solid #e1c58d;border-radius:24px;font-size:12px;margin:4px}
+
+/* 2.99.1: ثيم «زنها Pro» الفاتح يفرض لون وخط العناوين بـ!important؛ عناوين كوفي ترث من تصميمها */
+#nc .cs h1,#nc .cs h2,#nc .cs h3{color:inherit!important;font-family:inherit!important}

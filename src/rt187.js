@@ -20,7 +20,7 @@ function rtTitle() {
   var t = c ? (c.name || c.code) : (T[v] || ''); return (t ? t + ' — ' : '') + 'زنها Pro';
 }
 function rtSync() {
-  if (!RT187.on || RT187.busy) return; var h = rtOf();
+  if (!RT187.on || RT187.busy || /^#nc(\/|$)/.test(location.hash)) return; var h = rtOf();
   if (RT187.want && h !== RT187.want) return;      // 2.98: رابط التحديث لسه مستني تحميل البيانات: لا نكتب فوقه
   try { if (typeof hxBadge === 'function') hxBadge(); else document.title = rtTitle(); } catch (e) { }
   if (h === location.hash || (h === '#/' && !location.hash)) { RT187.last = h; return; }
@@ -65,6 +65,6 @@ function rtGo(h) {
     RT187.tries++; setTimeout(function () { if (RT187.want === w && rtOf() !== w) rtGo(w); }, 0);
   }
   ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { RT187.want = null; }, true); });
-  window.addEventListener('popstate', function () { RT187.want = null; if (RT187.on && location.hash !== RT187.last) rtGo(location.hash); });
+  window.addEventListener('popstate', function () { RT187.want = null; if (/^#nc(\/|$)/.test(location.hash)) return; if (RT187.on && location.hash !== RT187.last) rtGo(location.hash); });      // 2.99.1: روابط نيوترشن كوفي (#nc…) يتولاها كوفي نفسه؛ الرجوع داخله لا يغلقه
   window.RT187 = { of: rtOf, go: rtGo, parse: rtParse };
 })();
