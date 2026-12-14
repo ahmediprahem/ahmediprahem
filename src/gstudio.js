@@ -14,6 +14,9 @@ function gsHas(c) { return !!(c.plan && c.plan.kind === 'athlete' && c.plan.days
 function gsRevSig(c) { var b = {}; ['sex', 'age', 'weight', 'height', 'bf', 'bmrF', 'activity', 'phase'].forEach(function (k) { b[k] = c[k]; }); return Ath.targetSignature(b) + '|' + Ath.safetySignature(c); }      // 2.89: «راجعت البيانات» مرتبطة ببيانات الجسم والهدف والسلامة وقت المراجعة (تقسيم الوجبات وجدول التمرين في «تصميم الأسبوع» لا يلغيها؛ تغيّرها يظهر «تحتاج تحديث» في المراجعة)
 function gsRevOk(c) { var g = genOf(c); return !!g.rev && (!g.revSig || g.revSig === gsRevSig(c)); }
 function gsReady(c) { return genBodyOk(c) && gsRevOk(c); }
+// 3.02 (طلب المالك 2026-12-14: «طبق الاستوديو الجديد كأساسي بنفس طريقة نظام الحصص»): بعد «الاحتياج والفحص» الزر الأساسي يفتح استوديو الجرامات الجديد،
+// و«الخطوات السابقة» رابط ثانوي. العملاء الذين خطتهم من الخطوات السابقة يبقون على مسارهم. localStorage zp_g301 = '0' يرجّع الشكل السابق (للاختبارات القديمة).
+function g3First(c) { try { if (localStorage.getItem('zp_g301') === '0') return false; } catch (e) {} return !gsHas(c) || !!c.plan.g3; }
 function gsDay(T) { var n = T ? T.days.length : 1; return Math.min(n - 1, Math.max(0, +S.athDay || 0)); }
 function gsDet(id, sum, body) { return '<details class="gsdet" data-gsd="' + id + '"' + (GS.open[id] ? ' open' : '') + '><summary>' + sum + '</summary><div class="gsdb">' + body + '</div></details>'; }
 
@@ -80,7 +83,10 @@ function gsNeed(c, g) {
     + '<section class="gscard"><h3>الفحص والاستبعادات</h3>' + gsExcl(c)
     + (g.rev && !gsRevOk(c) ? '<div class="warn gsrevx" role="alert">↻ اتغيّرت بيانات الحساب أو الاستبعادات بعد آخر مراجعة — راجعها وعلّم من جديد.</div>' : '')
     + '<label class="gschk"><input type="checkbox" data-gsrev="1"' + (gsRevOk(c) ? ' checked' : '') + '> راجعت البيانات والهدف والاستبعادات</label></section>'
-    + '<div class="gsfoot"><small>' + (gsReady(c) ? '✓ جاهز لتصميم الأسبوع' : !genBodyOk(c) ? 'أكمل الاسم والجنس والعمر والوزن والطول' : 'علّم «راجعت البيانات» للمتابعة') + '</small><button data-a="gsGo" data-v="2"' + (gsReady(c) ? '' : ' disabled') + '>تصميم الأسبوع ‹</button></div>';
+    + (g3First(c)      // 3.02: الاستوديو الجديد هو الزر الأساسي، والخطوات السابقة رابط ثانوي (نفس طريقة 2.97 في نظام الحصص)
+      ? '<div class="gsfoot g302"><small>' + (gsReady(c) ? '✓ جاهز: الاستوديو يبدأ ببيانات العميل والمرحلة' : !genBodyOk(c) ? 'أكمل الاسم والجنس والعمر والوزن والطول' : 'علّم «راجعت البيانات» للمتابعة') + '</small><button data-a="gsPaper3"' + (gsReady(c) ? '' : ' disabled') + '>التالي: استوديو الجرامات ‹</button></div>'
+        + '<p class="small g302old"><button class="link" data-a="gsGo" data-v="2"' + (gsReady(c) ? '' : ' disabled') + '>أو استخدم الخطوات السابقة</button></p>'
+      : '<div class="gsfoot"><small>' + (gsReady(c) ? '✓ جاهز لتصميم الأسبوع' : !genBodyOk(c) ? 'أكمل الاسم والجنس والعمر والوزن والطول' : 'علّم «راجعت البيانات» للمتابعة') + '</small><button data-a="gsGo" data-v="2"' + (gsReady(c) ? '' : ' disabled') + '>تصميم الأسبوع ‹</button></div>');
 }
 
 // ---------- ② تصميم الأسبوع
@@ -195,7 +201,7 @@ function gsTab(c) {
   if (g.gsLast !== g.step) { if (g.gs && g.gsLast !== undefined) g.gs = gsFromStep(c, g.step); g.gsLast = g.step; }
   if (!g.gs) g.gs = gsHas(c) && gsReady(c) ? 3 : gsReady(c) ? 2 : 1; if (g.gs === 2 && !gsReady(c)) g.gs = 1; if (g.gs === 3 && !(genBodyOk(c) && g.rev)) g.gs = 1; if (g.gs > 2 && !gsHas(c)) g.gs = 2;      // 2.89: المراجعة القديمة لا تطرد من «المراجعة»؛ تظهر هناك «تحتاج تحديث» ويُمنع الإرسال
   var sent = c.hx && c.hx.planV ? '<div class="chkb st-ok gensent">📤 أُرسلت الخطة إلى «زنها» (v' + c.hx.planV + '). أي تعديل يتبعت إصداراً جديداً v' + (c.hx.planV + 1) + '.</div>' : '';
-  return '<div class="gentab gs gs' + g.gs + '">' + sent + '<div class="gsfoot"><strong>الورقة الذكية · الجرامات</strong><button class="btn" data-a="gsPaper3">فتح الاستوديو الجديد</button></div>' + gsBar(c, g) + (g.gs === 1 ? gsNeed : g.gs === 2 ? gsDesign : gsReview)(c, g) + '</div>';
+  return '<div class="gentab gs gs' + g.gs + '">' + sent + (g3First(c) && g.gs === 1 ? '' : '<div class="gsfoot"><strong>الورقة الذكية · الجرامات</strong><button class="btn" data-a="gsPaper3">' + (g3First(c) && c.plan && c.plan.g3 ? 'فتح في استوديو الجرامات' : 'فتح الاستوديو الجديد') + '</button></div>') + gsBar(c, g) + (g.gs === 1 ? gsNeed : g.gs === 2 ? gsDesign : gsReview)(c, g) + '</div>';
 }
 genTab = (function (f) { return function (c) { return gsOn(c) ? gsTab(c) : f.apply(this, arguments); }; })(genTab);
 genFlowHead = (function (f) { return function (c) { var h = f.apply(this, arguments); if (!gsOn(c)) return h; var g = genOf(c), L = ['الاحتياج والفحص', 'تصميم الأسبوع', 'المراجعة والإرسال'][(g.gs || 1) - 1]; return h.replace(/ • [^•<]*<\/small>/, ' • ' + L + '</small>'); }; })(genFlowHead);
