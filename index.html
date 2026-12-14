@@ -19356,7 +19356,7 @@ setTimeout(function () { ['g171Goal', 'g171Man'].forEach(function (k) { if (A[k]
 // - تقسيم الماكروز على الوجبات اختياري: مطوي ويعمل بالقيم الافتراضية الحالية، ويظهر «مخصص» عند تعديله مع «رجّع للتلقائي».
 // - طريقة البناء (توليد سريع / أصنافي المفضلة / من الصفر) والتنويع (اقتصادي / عملي / متنوع / مخصص) بنسخ وجبات اليوم الأول وضبط جراماتها على أهداف كل يوم (Ath.refit).
 // - محرر اليوم بشريط أهداف ثابت، وتراجع لآخر 30 تعديلاً على الخطة، ومراجعة أسبوع بحدود الفحص الحالية (genAthCheck)، ومعاينة «كما يراها العميل».
-var GS = { K: 'zp_gs', U: {}, R: {}, open: {}, MAX: 30, metric: 'k' };
+var GS = { K: 'zp_gs', U: {}, R: {}, open: {}, old: {}, g3open: 0, MAX: 30, metric: 'k' };
 function gsFlag() { try { return localStorage.getItem(GS.K) !== '0'; } catch (e) { return true; } }
 function gsOn(c) { return !!c && c.kind === 'athlete' && gsFlag(); }
 function gsT(c) { try { return Ath.targets(ec(c), AD); } catch (e) { return null; } }
@@ -19366,7 +19366,8 @@ function gsRevOk(c) { var g = genOf(c); return !!g.rev && (!g.revSig || g.revSig
 function gsReady(c) { return genBodyOk(c) && gsRevOk(c); }
 // 3.02 (طلب المالك 2026-12-14: «طبق الاستوديو الجديد كأساسي بنفس طريقة نظام الحصص»): بعد «الاحتياج والفحص» الزر الأساسي يفتح استوديو الجرامات الجديد،
 // و«الخطوات السابقة» رابط ثانوي. العملاء الذين خطتهم من الخطوات السابقة يبقون على مسارهم. localStorage zp_g301 = '0' يرجّع الشكل السابق (للاختبارات القديمة).
-function g3First(c) { try { if (localStorage.getItem('zp_g301') === '0') return false; } catch (e) {} return !gsHas(c) || !!c.plan.g3; }
+function g3First(c) { try { if (localStorage.getItem('zp_g301') === '0') return false; } catch (e) {} return !GS.old[c.code] && (!gsHas(c) || !!c.plan.g3); }
+A.g303Old = function () { var c = cur(); if (!c) return; GS.old[c.code] = 1; main(); toast('الخطوات السابقة: ابدأ بـ«الاحتياج والفحص»'); };
 function gsDay(T) { var n = T ? T.days.length : 1; return Math.min(n - 1, Math.max(0, +S.athDay || 0)); }
 function gsDet(id, sum, body) { return '<details class="gsdet" data-gsd="' + id + '"' + (GS.open[id] ? ' open' : '') + '><summary>' + sum + '</summary><div class="gsdb">' + body + '</div></details>'; }
 
@@ -19551,6 +19552,11 @@ function gsTab(c) {
   if (g.gsLast !== g.step) { if (g.gs && g.gsLast !== undefined) g.gs = gsFromStep(c, g.step); g.gsLast = g.step; }
   if (!g.gs) g.gs = gsHas(c) && gsReady(c) ? 3 : gsReady(c) ? 2 : 1; if (g.gs === 2 && !gsReady(c)) g.gs = 1; if (g.gs === 3 && !(genBodyOk(c) && g.rev)) g.gs = 1; if (g.gs > 2 && !gsHas(c)) g.gs = 2;      // 2.89: المراجعة القديمة لا تطرد من «المراجعة»؛ تظهر هناك «تحتاج تحديث» ويُمنع الإرسال
   var sent = c.hx && c.hx.planV ? '<div class="chkb st-ok gensent">📤 أُرسلت الخطة إلى «زنها» (v' + c.hx.planV + '). أي تعديل يتبعت إصداراً جديداً v' + (c.hx.planV + 1) + '.</div>' : '';
+  if (g3First(c) && g.gs === 1 && genBodyOk(c)) {      // 3.03 (طلب المالك 2026-12-14): الاستوديو الجديد يحل محل صفحة «الاحتياج والفحص» ويفتح ملء الشاشة تلقائيًا
+    if (!GS.g3open) setTimeout(function () { if (!GS.g3open && cur() === c && document.querySelector('.g303')) A.gsPaper3(); }, 0);
+    return '<div class="gentab gs gs1">' + sent + '<section class="gscard g303"><h3>استوديو الجرامات</h3><p>الاحتياج والتصميم والورقة والمراجعة في شاشة واحدة، ببيانات ' + esc(c.name || 'العميل') + ' من ملفه.</p>'
+      + '<p class="genfoot"><button data-a="gsPaper3">افتح استوديو الجرامات ‹</button></p><p class="small"><button class="link" data-a="g303Old">أو استخدم الخطوات السابقة</button></p></section></div>';
+  }
   return '<div class="gentab gs gs' + g.gs + '">' + sent + (g3First(c) && g.gs === 1 ? '' : '<div class="gsfoot"><strong>الورقة الذكية · الجرامات</strong><button class="btn" data-a="gsPaper3">' + (g3First(c) && c.plan && c.plan.g3 ? 'فتح في استوديو الجرامات' : 'فتح الاستوديو الجديد') + '</button></div>') + gsBar(c, g) + (g.gs === 1 ? gsNeed : g.gs === 2 ? gsDesign : gsReview)(c, g) + '</div>';
 }
 genTab = (function (f) { return function (c) { return gsOn(c) ? gsTab(c) : f.apply(this, arguments); }; })(genTab);
@@ -19731,7 +19737,9 @@ function g3Restore(c) {
 }
 function g3Stage(c,data,extra) {
   function requireOk(v){if(!v)throw Error('راجع الأهداف والمكونات والمثبتات والاستبعادات');}
-  requireOk(gsReady(c)&&Number.isInteger(data.phase)&&AD.phases[data.phase]&&Array.isArray(data.days)&&data.days.length===7);
+  // 3.03: الاستوديو مكان «الاحتياج والفحص» (بيانات الجسم تُعدَّل من ملف العميل فقط)، وتأكيد المراجعة صار في رسالة الحفظ
+  var b=typeof g3First==='function'&&g3First(c);
+  requireOk((b?genBodyOk(c):gsReady(c))&&Number.isInteger(data.phase)&&AD.phases[data.phase]&&Array.isArray(data.days)&&data.days.length===7);
   var used={},by=Ath.index(AD),ctx=athCtx(c);
   var updated=Object.assign({},c,{gen:Object.assign({},genOf(c)),phase:AD.phases[data.phase].n,trainLink:false,carbMethod:'remainder',planSrc:'',updated:Date.now()});
   updated.dayOv=data.days.map(function(d){
@@ -19760,15 +19768,15 @@ function g3Stage(c,data,extra) {
   var check=Ath.validatePlan(x,plan,AD,{ctx:ctx,check:athCheckT,reviewOk:true});
   requireOk(check.complete&&!check.blocking.some(function(e){return e.code!=='OFF_TARGET';}));
   updated.plan=plan;
-  var gen=genOf(updated);gsSetStep(gen,3);gen.gsView='ed';gen.revSig=gsRevSig(updated);
+  var gen=genOf(updated);if(b){gen.rev=Date.now();gen.revSig=gsRevSig(updated);}gsSetStep(gen,3);gen.gsView='ed';gen.revSig=gsRevSig(updated);
   return updated;
 }
 Object.assign(A,{gsPaper3:async function(){
- var c=cur();if(!gsOn(c)||!gsReady(c))return toast('أكمل بيانات العميل وأكّد الفحص في الاحتياج أولًا');
+ var c=cur();if(!gsOn(c)||!(g3First(c)?genBodyOk(c):gsReady(c)))return toast(g3First(c)?'أكمل الاسم والجنس والعمر والوزن والطول أولًا':'أكمل بيانات العميل وأكّد الفحص في الاحتياج أولًا');
  if(document.getElementById('g3shell'))return;
  var sig=JSON.stringify([c.plan,gsRevSig(c),Ath.targetSignature(c)]),frame=document.createElement('iframe'),shell=document.createElement('div'),busy=false;
- function check(){if(cur()!==c||!gsReady(c)||sig!==JSON.stringify([c.plan,gsRevSig(c),Ath.targetSignature(c)]))throw Error('تغيّر الملف. أعد فتح الورقة');}
- function end(){window.removeEventListener('message',receive);shell.remove();document.body.style.overflow=old;}
+ function check(){if(cur()!==c||!(g3First(c)?genBodyOk(c):gsReady(c))||sig!==JSON.stringify([c.plan,gsRevSig(c),Ath.targetSignature(c)]))throw Error('تغيّر الملف. أعد فتح الورقة');}
+ function end(){window.removeEventListener('message',receive);shell.remove();document.body.style.overflow=old;GS.g3open=0;}
  function reply(obj){frame.contentWindow.postMessage(obj,'*');}
  var old=document.body.style.overflow;
  async function catalog(){
@@ -19799,7 +19807,7 @@ Object.assign(A,{gsPaper3:async function(){
    if(data.g3!=='save')return;
    var extras=extra.length?await catalog():[];
    check();var next=g3Stage(c,data,extras);
-   if(!confirm('راجعت بيانات العميل والمرحلة والأهداف؟ ستُحفظ مسودة الأسبوع بأهداف يومية مستقلة عن التدريب، وتُؤرشف الخطة السابقة إن وجدت، دون إرسال.'))return;
+   if(!confirm('راجعت بيانات العميل والمرحلة والأهداف والاستبعادات؟ ستُحفظ مسودة الأسبوع بأهداف يومية مستقلة عن التدريب، وتُؤرشف الخطة السابقة إن وجدت، دون إرسال.'))return;
    if(c.plan&&!(await arSave(c,'manual')))throw Error('تعذّر أرشفة الخطة السابقة');
    check();
    if(saveC===c){clearTimeout(saveT);saveT=0;}
@@ -19823,10 +19831,10 @@ Object.assign(A,{gsPaper3:async function(){
   }
   var payload={state:state,extra:extra,context:{bf:c.bf,bmrF:c.bmrF}};
   shell.id='g3shell';shell.style.cssText='position:fixed;inset:0;z-index:2147483646;background:white;display:flex;flex-direction:column';
-  var close=document.createElement('button');close.textContent='× إغلاق الورقة والعودة للملف';close.onclick=function(){if(!busy&&confirm('إغلاق الورقة دون حفظ التعديلات المفتوحة؟'))end();};
+  var close=document.createElement('button');close.textContent='× إغلاق الورقة والعودة للملف';close.onclick=function(){if(!busy&&confirm('إغلاق الورقة دون حفظ التعديلات المفتوحة؟')){end();if(g3First(c)&&!gsHas(c)&&A.genExit)A.genExit();}};
   frame.setAttribute('sandbox','allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox');frame.title='الورقة الذكية';frame.style.cssText='width:100%;flex:1;border:0';
   window.addEventListener('message',receive);frame.srcdoc=html.replace('/*G3BOOT*/',function(){return 'window.GRAMS_BOOT='+JSON.stringify(payload).replace(/</g,'\\u003c')+';';});
-  shell.append(close,frame);document.body.appendChild(shell);document.body.style.overflow='hidden';
+  GS.g3open=1;shell.append(close,frame);document.body.appendChild(shell);document.body.style.overflow='hidden';
  }catch(err){toast(err.message);}
 }});
 
