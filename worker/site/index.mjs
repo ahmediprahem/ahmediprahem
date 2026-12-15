@@ -203,7 +203,7 @@ const BGATE = { paymob: 'PAYMOB_SECRET_KEY', fawry: 'FAWRY_SECRET_KEY', stripe: 
 async function billCatalog(req, env, who) {
   const db = env.ADB; if (!db) return json({ ok: true, hidden: true });
   let vis = '0', prev = [], row = null; try { const k = (await db.prepare("SELECT k, v FROM billing_kv WHERE k IN ('visible', 'preview')").all()).results || []; k.forEach((r) => { if (r.k === 'visible') vis = r.v; else prev = JSON.parse(r.v || '[]'); }); row = await db.prepare("SELECT ver, data FROM plan_catalog WHERE status = 'live' ORDER BY ver DESC LIMIT 1").first(); } catch (e) { return json({ ok: true, hidden: true }); }
-  const pv = Array.isArray(prev) && prev.indexOf(who.email) >= 0; if (!row || (vis !== '1' && !pv)) return json({ ok: true, hidden: true });
+  const pv = !!who && Array.isArray(prev) && prev.indexOf(who.email) >= 0; if (!row || (vis !== '1' && !pv)) return json({ ok: true, hidden: true });      // 3.10: who = null للصفحة العامة = المنشور بس، من غير قايمة التجربة
   let C; try { C = JSON.parse(row.data); } catch (e) { return json({ ok: true, hidden: true }); }
   const u = new URL(req.url), ctry = String((req.cf && req.cf.country) || req.headers.get('cf-ipcountry') || '').toUpperCase(), cbc = C.currencyByCountry || {}, want = String(u.searchParams.get('cur') || '').toUpperCase();
   const cur = BCURS.indexOf(want) >= 0 ? want : cbc[ctry] || cbc['*'] || 'USD', durs = Array.isArray(C.durations) ? C.durations : [12, 6, 3, 1];
@@ -245,6 +245,7 @@ export default {
       } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); }
     }
     if (url.pathname.startsWith('/api/ncg/')) { try { return await guestApi(req, env, url); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
+    if (url.pathname === '/api/billing/public' && req.method === 'GET') { try { const r = await billCatalog(req, env, null); const h = new Headers(r.headers); h.set('cache-control', 'private, max-age=60'); return new Response(r.body, { status: r.status, headers: h }); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }      // 3.10 صفحة الاشتراكات العامة جنب تسجيل الدخول
     if (url.pathname === '/api/billing/catalog' && req.method === 'GET') { try { const who = (await verifyAccess(req, env)) || (await session(req, env)); if (!who) return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401); return await billCatalog(req, env, who); } catch (e) { return json({ ok: true, hidden: true }); } }
     if (/^\/api\/billing\/(mine|order|receipt|cancel)$/.test(url.pathname)) { try { const who = (await verifyAccess(req, env)) || (await session(req, env)); if (!who) return json({ ok: false, code: 'access', error: 'سجّل الدخول أولاً' }, 401); return await billSite(req, env, url, who); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
     if (url.pathname.startsWith('/api/auth/')) { try { return await authApi(req, env, url.pathname); } catch (e) { return json({ ok: false, code: 'server', error: 'خطأ في الخادم' }, 500); } }
