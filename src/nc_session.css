@@ -1,7 +1,7 @@
 /* 2.72 «وضع الجلسة»: شريط خفيف فوق البرنامج، ولوحة الأدوات، وطبقة الشرح. بره #nc علشان تشتغل والغرفة متصغرة */
 .ns-ui{font-family:"NC Alexandria",Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl;box-sizing:border-box}
 .ns-ui *{box-sizing:border-box}
-body.ns-hasbar{padding-top:56px}
+body.ns-hasbar{padding-top:var(--nsh,56px)}
 body.ns-minroom #nc{display:none!important}
 #nc .ntoast span{white-space:normal!important;overflow-wrap:anywhere}
 .ns-toasts{position:fixed;z-index:2147483002;inset-inline:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
@@ -40,7 +40,7 @@ body.ns-minroom #nc{display:none!important}
 .ns-sheet .ns-ic{background:#eef1f8;width:34px;height:34px}
 .ns-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #e6e9f2}
 .ns-hd b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ns-tabs{display:flex;gap:4px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid #e6e9f2;scrollbar-width:thin}
+.ns-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px;overflow-x:visible;border-bottom:1px solid #e6e9f2;scrollbar-width:thin}
 .ns-tabs button{white-space:nowrap;background:transparent;color:#55607f;padding:7px 10px;border-radius:999px;font-size:13px;font-weight:600}
 .ns-tabs button.on{background:#0b1440;color:#fff}
 .ns-body{flex:1;overflow:auto;padding:14px;font-size:14px;line-height:1.7}
@@ -154,3 +154,12 @@ body.ns-ro main input,body.ns-ro main select,body.ns-ro main textarea{cursor:not
 }
 @media (prefers-reduced-motion:reduce){.ns-spot,.ns-fl{animation:none}}
 @media print{.ns-ui,.ns-ink{display:none!important}body.ns-hasbar{padding-top:0}}
+
+/* 3.09: شريط الجلسة دايماً فوق «ورقة الجرامات» و«مسار الحصص»، ومابيطلعش برا الشاشة */
+body.ns-session #g3shell{top:var(--nsh,56px)!important;z-index:2147482995!important}
+@media (max-width:520px){.ns-bar{flex-wrap:wrap;overflow-x:visible;row-gap:6px}}
+.ns-fab.inhead{position:static;flex:none;margin-top:4px;padding:6px 12px;font-size:12.5px;line-height:1.5;box-shadow:none;white-space:nowrap;inset:auto}
+body.ns-session #tdfab,body.ns-hasbar #tdfab{display:none!important}
+@media (max-width:959px){.ns-toasts{bottom:calc(92px + env(safe-area-inset-bottom))}}
+.ns-here{position:relative;outline:3px solid var(--nsh-c,#3ddc97)!important;outline-offset:3px;border-radius:8px}
+.ns-here:after{content:attr(data-nsh);position:absolute;z-index:5;top:-24px;inset-inline-start:0;background:var(--nsh-c,#3ddc97);color:#0b1440;font:600 11.5px/1 Alexandria,Tahoma,sans-serif;padding:5px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}

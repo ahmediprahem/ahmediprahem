@@ -49,6 +49,8 @@ function nsMsg(x) {
     case 'ack': NS.rev = x.rev; break;
     case 'full': { NS.pc = x.pc; NS.rev = x.rev; if (x.s) NS.s = x.s; nsApply({ reset: 1, full: 1, name: x.name, why: x.why }); if (x.why === 'undo') nsToast('رجعنا خطوة لورا'); else if (x.why === 'restore') nsToast('رجعنا لـ«' + (x.name || 'نقطة الحفظ') + '»'); break; }
     case 'view': if (NS.s) NS.s.view = x.v; if (NS.s && NS.s.follow && !NS.free && !nsLead()) nsGoView(x.v); return nsBar();
+    case 'fx': return nsFxIn(x);
+    case 'pt': return nsPtIn(x);
     case 'locks': if (NS.s) NS.s.locks = x.locks; return nsDecor();
     case 'spot': if (NS.s) NS.s.spot = x.spot; return nsDecor(1);
     case 'ink': if (NS.s) NS.s.ink = x.ink; return nsInkDraw();
@@ -122,7 +124,7 @@ if (NS_APP && !main.__ns) {                                           // الح�
   var nsSave0 = save; save = function () { var c = cur(); if (c && c.practice) { nsDirty(); return; } return nsSave0.apply(this, arguments); };
   var nsMain0 = main; main = function () { var r = nsMain0.apply(this, arguments); try { nsAfter(); } catch (e) { /* */ } return r; }; main.__ns = 1;
 }
-function nsView() { var c = nsPC(); return c ? { tab: S.tab, es: c.gen ? c.gen.es | 0 : 0, gs: c.gen ? c.gen.step | 0 : 0, page: String(S.page), path: c.kind === 'athlete' ? 'ath' : 'eqv' } : null; }
+function nsView() { var c = nsPC(); return c ? { tab: S.tab, es: c.gen ? c.gen.es | 0 : 0, gs: c.gen ? c.gen.step | 0 : 0, page: String(S.page), path: c.kind === 'athlete' ? 'ath' : 'eqv', ov: nsOv(), dlg: typeof GS !== 'undefined' && GS.dlg ? String(GS.dlg).slice(0, 20) : '' } : null; }
 function nsAfter() {                                                  // بعد كل رسم للبرنامج: المحاضر بيبعت مكانه، والطبقة بتترسم
   var c = nsPC(); document.body.classList.toggle('ns-session', !!(c && nsOn()));
   document.body.classList.toggle('ns-ro', !!(c && nsOn() && !nsCan() && !NS.tryMine));
@@ -133,8 +135,47 @@ function nsGoView(v) {
   if (!NS_APP || !v || NCX.guest) return; var c = nsPC(); if (!c) return; var ch = 0;
   if (v.tab && S.tab !== v.tab) { S.tab = v.tab; ch = 1; } if (v.page && String(S.page) !== v.page) { S.page = /^\d+$/.test(v.page) ? +v.page : v.page; ch = 1; }
   if (c.gen) { if (v.es && c.gen.es !== v.es) { c.gen.es = v.es; ch = 1; } if (v.gs && c.gen.step !== v.gs) { c.gen.step = v.gs; ch = 1; } }
+  if (typeof GS !== 'undefined' && v.dlg !== undefined && (GS.dlg || '') !== (v.dlg || '')) { GS.dlg = v.dlg || ''; ch = 1; }
   if (ch && S.cur === c.code) main();
+  nsOvGo(v.ov || '');
 }
+// ---------- 3.09: «ورقة الجرامات» و«مسار الحصص» في الجلسة — بيتفتحوا ويتقفلوا مع المحاضر، واللي جواهم بيتنقل للكل
+function nsShell() { var g = document.getElementById('g3shell'); if (g) return { k: 'g3', el: g, f: g.querySelector('iframe') }; var d = document.querySelector('dialog[open].zsx, dialog[open] > iframe'); if (d) { var dl = d.tagName === 'DIALOG' ? d : d.parentNode; return { k: 'ex', el: dl, f: dl.querySelector('iframe') }; } return null; }
+function nsOv() { var x = nsShell(); return x ? x.k : ''; }
+function nsOvGo(k) {
+  if (!nsPC() || !nsOn() || nsLead() || NS.free) return; var x = nsShell(), A0 = window.DPApp && DPApp.A;
+  if (x && x.k !== k) { if (x.el.zsEnd) x.el.zsEnd(); x = null; }
+  if (!x && k && A0 && !NS.ovT) { NS.ovT = setTimeout(function () { NS.ovT = 0; }, 2500); try { if (k === 'g3' && A0.gsPaper3) A0.gsPaper3(); else if (k === 'ex' && A0.exFlowOpen) { var c = nsPC(); A0.exFlowOpen(c && c.plan && c.plan.flow295 ? 'edit' : 'new'); } } catch (e) { /* */ } }
+}
+function nsFxIn(x) {                                                 // العضو: حالة المحاضر جوه الإطار
+  NS.fx = x; if (!nsPC() || !nsOn() || nsLead() || NS.free || !NS.s || !NS.s.follow) return; var sh = nsShell();
+  if (!sh || sh.k !== x.k) { nsOvGo(x.k); return; } if (sh.f && sh.f.contentWindow && sh.f.zsReady) sh.f.contentWindow.postMessage({ zsync: 'apply', st: x.st, y: x.y }, '*');
+}
+window.addEventListener('message', function (e) {
+  var d = e.data; if (!d || !d.zsync) return; var sh = nsShell(); if (!sh || !sh.f || e.source !== sh.f.contentWindow) return;
+  if (d.zsync === 'ready') { sh.f.zsReady = 1; if (!nsOn() || !nsPC()) return; if (nsLead() && !NS.free) sh.f.contentWindow.postMessage({ zsync: 'lead' }, '*'); else if (NS.fx && NS.fx.k === sh.k) nsFxIn(NS.fx); else nsTx({ op: 'fxq' }); return; }
+  if (d.zsync === 'st' && nsOn() && nsLead() && !NS.free && nsPC()) { var now = Date.now(), j = d.st ? JSON.stringify(d.st) : ''; if (j.length > 330000) d.st = null; clearTimeout(NS.fxT); var go = function () { NS.fxAt = Date.now(); nsTx({ op: 'fx', k: sh.k, st: d.st, y: d.y }); }; if (now - (NS.fxAt || 0) > 350) go(); else NS.fxT = setTimeout(go, 350); }
+});
+if (window.MutationObserver) new MutationObserver(function () { var k = nsOv(); if (k === NS.ovk) return; NS.ovk = k; document.body.classList.toggle('ns-shell', !!k); if (nsOn() && nsPC() && nsLead() && !NS.free) { var v = nsView(), j = JSON.stringify(v); if (j !== NS.vj) { NS.vj = j; nsTx({ op: 'view', v: v }); } } nsBar(); }).observe(document.body, { childList: true, subtree: false, attributes: true, attributeFilter: ['open'] });
+// ---------- 3.09: السكرول — الشاشة بتمشي مع المحاضر، والجزء اللي هو عنده بيتعلّم بلونه
+function nsAnchor() {
+  var m = nsMain(); if (!m) return null; var top = (document.getElementById('nsbar') || { offsetHeight: 0 }).offsetHeight + 8, L = m.querySelectorAll('h2,h3,.ucard,.g5meal,section,.gsday,.pwcard'), el = null;
+  for (var i = 0; i < L.length; i++) { var r = L[i].getBoundingClientRect(); if (r.height > 0 && r.bottom > top + 24) { el = L[i]; break; } }
+  var mx = document.documentElement.scrollHeight - innerHeight; return { sig: el ? nsSig(el) : '', r: mx > 0 ? scrollY / mx : 0 };
+}
+window.addEventListener('scroll', function () {
+  if (NS.ptSkip && Date.now() < NS.ptSkip) return; if (!nsOn() || !nsPC() || !nsLead() || NS.free || nsOv() || !NS.s || !NS.s.follow) return;
+  clearTimeout(NS.ptT); NS.ptT = setTimeout(function () { var a = nsAnchor(); if (!a) return; var j = a.sig + '|' + Math.round(a.r * 100); if (j === NS.ptj) return; NS.ptj = j; nsTx({ op: 'pt', sig: a.sig, r: a.r }); }, 250);
+}, { passive: true });
+function nsPtIn(x) {
+  NS.pt = x; if (!nsPC() || !nsOn() || nsLead() || NS.free || NS.sfree || nsOv() || !NS.s || !NS.s.follow) return;
+  var el = x.sig && nsFind(x.sig), top = (document.getElementById('nsbar') || { offsetHeight: 0 }).offsetHeight + 8; NS.ptSkip = Date.now() + 900;
+  if (el) { window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - top), behavior: 'smooth' }); [].forEach.call(document.querySelectorAll('.ns-here'), function (q) { q.classList.remove('ns-here'); }); el.classList.add('ns-here'); el.style.setProperty('--nsh-c', x.color || '#3ddc97'); el.setAttribute('data-nsh', nsIso(x.name || 'المحاضر') + ' هنا'); clearTimeout(NS.hereT); NS.hereT = setTimeout(function () { el.classList.remove('ns-here'); }, 3500); }
+  else { var mx = document.documentElement.scrollHeight - innerHeight; window.scrollTo({ top: mx * (x.r || 0), behavior: 'smooth' }); }
+}
+function nsManual() { if (!nsOn() || !nsPC() || nsLead() || NS.free || !NS.s || !NS.s.follow || NS.sfree || nsOv()) return; NS.sfree = 1; nsBar(); }
+window.addEventListener('wheel', nsManual, { passive: true }); window.addEventListener('touchmove', nsManual, { passive: true });
+document.addEventListener('keydown', function (e) { if (/^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown| )$/.test(e.key) && !(e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) nsManual(); });
 
 // ---------- منع التعديل للي ماعندوش إيد، والقفل على الخانة، والأوضاع (بص هنا / الغلطة)
 if (NS_APP) {
@@ -209,12 +250,13 @@ function nsRestore() { if (!NCX.root) return; NCX.root.hidden = false; document.
 function nsUi() { nsFab(); nsBar(); if (NS.open) nsSheet(); }
 function nsFab() {                                                    // زرار «الجلسة» جوه الغرفة
   if (!NCX.root || !NR || !NR.me) return; var f = NCX.root.querySelector('.ns-fab'), show = nsOn() || (NR.me.host && !NCX.guest && NS_APP);
-  if (!show) { if (f) f.remove(); return; } if (!f) { f = document.createElement('button'); f.type = 'button'; f.className = 'ns-fab'; f.setAttribute('data-ns-a', 'open'); NCX.root.appendChild(f); }
-  f.textContent = nsOn() ? 'جلسة الخطة' : 'ابدأ جلسة خطة'; f.classList.toggle('live', nsOn());
+  if (!show) { if (f) f.remove(); return; } if (!f) { f = document.createElement('button'); f.type = 'button'; f.className = 'ns-fab'; f.setAttribute('data-ns-a', 'open'); }
+  var hd = innerWidth < 960 && NCX.root.querySelector('.k-head'), live = hd && hd.querySelector('.k-live'); if (hd) { f.classList.add('inhead'); if (f.parentNode !== hd) hd.insertBefore(f, live || null); } else { f.classList.remove('inhead'); if (f.parentNode !== NCX.root) NCX.root.appendChild(f); }      // 3.09: على الموبايل جوه الهيدر (كان فوق أدوات السبورة)
+  f.textContent = hd ? (nsOn() ? 'الجلسة' : 'جلسة خطة') : nsOn() ? 'جلسة الخطة' : 'ابدأ جلسة خطة'; f.setAttribute('aria-label', nsOn() ? 'جلسة الخطة' : 'ابدأ جلسة خطة'); f.classList.toggle('live', nsOn());
 }
 function nsBar() {                                                    // الشريط الخفيف فوق البرنامج
   var b = document.getElementById('nsbar'), show = NR && NS.min && !NCX.guest;
-  if (!show) { if (b) b.remove(); document.body.classList.remove('ns-hasbar'); return; }
+  if (!show) { if (b) b.remove(); document.body.classList.remove('ns-hasbar'); document.documentElement.style.setProperty('--nsh', '0px'); return; }
   if (!b) { b = document.createElement('div'); b.id = 'nsbar'; b.className = 'ns-ui ns-bar'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', 'شريط الجلسة'); document.body.appendChild(b); }
   document.body.classList.add('ns-hasbar');
   var r = NR, ppl = Object.keys(r.peers).map(function (k) { return r.peers[k]; }), s = NS.s || {}, ag = s.agenda || {}, cur0 = ag.i >= 0 && ag.items ? ag.items[ag.i] : null;
@@ -225,13 +267,13 @@ function nsBar() {                                                    // الش�
   if (nsOn()) h += '<button type="button" class="ns-b pri" data-ns-a="open">الأدوات</button>';
   h += '<button type="button" class="ns-b" data-ns-a="back">ارجع للغرفة</button><button type="button" class="ns-ic ns-dot" data-ns-a="dot" aria-label="صغّر الشريط">–</button>';
   if (cur0) h += '<span class="ns-ag' + (left === 0 ? ' late' : '') + '" title="الفقرة الحالية">' + nsE(cur0.t) + ' · ' + nsMin2(left) + '</span>';
-  if (nsOn() && NS.free && nsPC()) h += '<button type="button" class="ns-b ns-follow" data-ns-a="refollow">ارجع للمحاضر</button>'; else if (nsOn() && nsPC() && !nsLead() && s.follow) h += '<span class="ns-fl2">بتتابع المحاضر</span>';
+  if (nsOn() && NS.free && nsPC()) h += '<button type="button" class="ns-b ns-follow" data-ns-a="refollow">ارجع للمحاضر</button>'; else if (nsOn() && nsPC() && !nsLead() && s.follow && NS.sfree) h += '<button type="button" class="ns-b ns-follow" data-ns-a="scrback">بتتصفح لوحدك · ارجع للمحاضر</button>'; else if (nsOn() && nsPC() && !nsLead() && s.follow) h += '<span class="ns-fl2">' + (nsOv() ? 'بتتفرج على شاشة المحاضر' : 'بتتابع المحاضر') + '</span>';
   if (NS.mode) h += '<button type="button" class="ns-b ns-mode" data-ns-a="modeoff">' + ({ spot: 'دوس على المكان', pen: 'بترسم… خلّصت', mark: 'دوس على مكان الغلطة', errset: 'دوس على مكان الغلطة المقصودة' })[NS.mode] + '</button>';
   if (NS.tryMine) h += '<button type="button" class="ns-b ns-mode" data-ns-a="trysub">ابعت نتيجتي</button><button type="button" class="ns-b" data-ns-a="tryback">ارجع للخطة المشتركة</button>';
   if (nsOn() && !nsHost()) h += '<span class="ns-g"><button type="button" class="ns-b sm' + (s.gauge && s.gauge.me === 1 ? ' on' : '') + '" data-ns-a="g1" aria-pressed="' + (s.gauge && s.gauge.me === 1) + '">فاهم</button><button type="button" class="ns-b sm' + (s.gauge && s.gauge.me === 0 ? ' on' : '') + '" data-ns-a="g0" aria-pressed="' + (s.gauge && s.gauge.me === 0) + '">مش فاهم</button></span>';
   else if (nsOn() && s.gauge) h += '<span class="ns-gauge" title="فاهم / مش فاهم">فاهم ' + s.gauge.ok + ' · مش فاهم ' + s.gauge.no + '</span>';
   if (!nsPC() && NS.pc && nsOn()) h += '<button type="button" class="ns-b" data-ns-a="load">افتح الخطة</button>';
-  b.innerHTML = h; b.classList.toggle('dot', !!NS.dot); clearTimeout(NS.barT); if (cur0 || NS.min) NS.barT = setTimeout(nsBar, 1000);
+  b.innerHTML = h; b.classList.toggle('dot', !!NS.dot); document.documentElement.style.setProperty('--nsh', b.offsetHeight + 'px'); clearTimeout(NS.barT); if (cur0 || NS.min) NS.barT = setTimeout(nsBar, 1000);
 }
 function nsTwist(t) { nsSheetOpen('case'); nsToast('الحالة اتغيرت: ' + t, '', null, 9000); }
 
@@ -444,7 +486,8 @@ document.addEventListener('click', function (e) {
     kaseed: function () { NS.ed = 'kase'; nsSheet(); }, kasecancel: function () { NS.ed = null; nsSheet(); },
     kasesave: function () { var k = nsReadKase(), p = nsPrivacy(k); if (p.length && !confirm('الحالة فيها حاجة شكلها بيانات حقيقية: ' + p.join('، ') + '. تكمّل برضه؟')) return; var old = (s.kase && s.kase.fields) || []; k.fields.forEach(function (f) { var o = old.filter(function (q) { return q.k === f.k; })[0]; if (o) { f.s = o.s; f.by = o.by; } }); NS.ed = null; nsTx({ op: 'kase', kase: k }); },
     ask: function () { nsTx({ op: 'ask', k: v }); }, toplan: nsToPlan, load: function () { nsLoad(); nsMin(); if (s.view) nsGoView(s.view); },
-    min: function () { nsSheetClose(); nsMin(); }, back: nsRestore, dot: function () { NS.dot = !NS.dot; nsBar(); }, refollow: function () { NS.free = 0; if (NS.tryMine) return; nsApply({ reset: 1, full: 1 }); if (s.view) nsGoView(s.view); nsBar(); },
+    scrback: function () { NS.sfree = 0; nsBar(); if (NS.pt) nsPtIn(NS.pt); },
+    min: function () { nsSheetClose(); nsMin(); }, back: nsRestore, dot: function () { NS.dot = !NS.dot; nsBar(); }, refollow: function () { NS.free = 0; NS.sfree = 0; if (NS.fx) setTimeout(function () { nsFxIn(NS.fx); }, 600); if (NS.tryMine) return; nsApply({ reset: 1, full: 1 }); if (s.view) nsGoView(s.view); nsBar(); },
     mic: function () { ncMic(!NR.micOn); setTimeout(nsBar, 200); }, hand: function () { if (NCA.hand) NCA.hand(); setTimeout(nsBar, 100); },
     g1: function () { nsTx({ op: 'gauge', v: s.gauge && s.gauge.me === 1 ? -1 : 1 }); }, g0: function () { nsTx({ op: 'gauge', v: s.gauge && s.gauge.me === 0 ? -1 : 0 }); },
     idea: function () { var i = document.getElementById('ns_i' + v); if (!i || !i.value.trim()) return; nsTx({ op: 'idea', col: +v, text: i.value }); i.value = ''; },

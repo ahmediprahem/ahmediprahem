@@ -401,3 +401,11 @@ window.addEventListener('message',e=>{
  if(x.event==='zen-flow-result'){flowBusy=false;draftHold=false;if(x.saved)flowSaved=pendingKey;else persist();if(x.message)msg(x.message);if(stage===4)reviewUI();return}
 })
 if(FLOW){config=configFrom(boot.client);state=Object.assign({days:[],recipes:[],fav:[]},state)}
+// 3.09: «جلسة الخطة» — المحاضر بيبعت حالة المسار (نفس بيانات المسودة)، والعضو بيشوفها زيه ومابيحفظش مسودة
+if(FLOW){let zsLead=0,zsLast='';const zsY=()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m:0};
+ const zsTick=()=>{if(!zsLead)return;let st=null,j='';try{st=draftData();j=JSON.stringify([st,Math.round(zsY()*200)])}catch(e){}if(j&&j!==zsLast){zsLast=j;parent.postMessage({zsync:'st',st,y:zsY()},'*')}setTimeout(zsTick,600)};
+ window.addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.zsync)return;const x=e.data;
+  if(x.zsync==='lead'){zsLead=1;zsTick()}
+  if(x.zsync==='apply'){zsLead=0;draftHold=true;const st=x.st;if(st&&st.state){config=Object.assign(config,st.config||{});state=st.state;if(!state.fav)state.fav=[];if(!state.recipes)state.recipes=[];d=st.d||0;stage=Math.min(4,st.stage||0);try{refreshAllowed()}catch(e){}try{if($('pop').open)closeD()}catch(e){}render()}
+   if(x.y!=null)requestAnimationFrame(()=>{const m=document.documentElement.scrollHeight-innerHeight;scrollTo({top:m*x.y,behavior:'smooth'})})}});
+ parent.postMessage({zsync:'ready'},'*')}

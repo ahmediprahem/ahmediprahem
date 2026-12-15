@@ -105,6 +105,7 @@ Object.assign(A,{gsPaper3:async function(){
   var close=document.createElement('button');close.textContent='× إغلاق الورقة والعودة للملف';close.onclick=function(){if(!busy&&confirm('إغلاق الورقة دون حفظ التعديلات المفتوحة؟')){end();if(g3First(c)&&!gsHas(c)&&A.genExit)A.genExit();}};
   frame.setAttribute('sandbox','allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox');frame.title='الورقة الذكية';frame.style.cssText='width:100%;flex:1;border:0';
   window.addEventListener('message',receive);frame.srcdoc=html.replace('/*G3BOOT*/',function(){return 'window.GRAMS_BOOT='+JSON.stringify(payload).replace(/</g,'\\u003c')+';';});
+  shell.zsEnd=function(){end();main();};      // 3.09: الجلسة بتقفل نسخة العضو لما المحاضر يقفل
   GS.g3open=1;shell.append(close,frame);document.body.appendChild(shell);document.body.style.overflow='hidden';
  }catch(err){toast(err.message);}
 }});

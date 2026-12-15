@@ -165,7 +165,7 @@
     }
     shell.addEventListener('cancel',function(e){e.preventDefault();cancel();});
     shell.appendChild(frame);document.body.appendChild(shell);
-    window.addEventListener('message',receive);active=true;shell.showModal();
+    window.addEventListener('message',receive);active=true;zsShow(shell);
   };
   // ---------- 2.95 مسار الحصص الكامل: «خطة جديدة» من ملف العميل تبدأ بالاحتياج داخل نفس إطار الاستوديو
   function frameShell(title){
@@ -194,6 +194,12 @@
     if(cfg.touched)Object.assign(x,{macroMode:'manual',choPct:cfg.p[0]/100,proPct:cfg.p[1]/100,fatPct:cfg.p[2]/100});
     else x.macroMode=cfg.mode||x.macroMode;
     return x;
+  }
+  // 3.09: جوه «جلسة الخطة» النافذة بتتفتح تحت شريط الجلسة (المايك والإيد والرجوع للغرفة يفضلوا ظاهرين)
+  function zsShow(shell){
+    if(!document.body.classList.contains('ns-session')){shell.showModal();return;}
+    shell.classList.add('zsx');['position:fixed','top:var(--nsh,56px)','bottom:0','inset-inline:0','height:auto','max-height:none','z-index:2147482995','margin:0'].forEach(function(r){var i=r.indexOf(':');shell.style.setProperty(r.slice(0,i),r.slice(i+1),'important');});
+    shell.show();
   }
   A.exFlowOpen = function (mode) {
     if (active) return;
@@ -323,8 +329,9 @@
       }
     }
     shell.addEventListener('cancel',function(e){e.preventDefault();end(main);});
+    shell.zsEnd=function(){end(main);};
     shell.appendChild(frame);document.body.appendChild(shell);
-    window.addEventListener('message',receive);active=true;shell.showModal();
+    window.addEventListener('message',receive);active=true;zsShow(shell);
     window.addEventListener('popstate',onPop);pushGuard();
   };
   // المدخل الرئيسي: «خطة جديدة ← تلقائي بالمحرك» لعميل الحصص يفتح المسار الكامل (الرياضي يبقى على استوديو الجرامات)

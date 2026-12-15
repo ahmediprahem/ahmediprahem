@@ -281,6 +281,13 @@ function bankAdd(id){
 let desktop=innerWidth>1040;
 window.addEventListener('resize',()=>{if(desktop!==(innerWidth>1040)){desktop=innerWidth>1040;if(S.page===2){closeBox();draw()}}});
 function askDish(){parent.postMessage({g3:'recipe',meal:activeMeal,day:S.d,dish:$('#dq').value},'*')}
+// 3.09: «جلسة الخطة» — المحاضر بيبعت حالة الورقة، والعضو بيشوفها زيه بالظبط
+if(boot){let zsLead=0,zsLast='';const zsY=()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m:0};
+ const zsTick=()=>{if(!zsLead)return;let st={S},j;try{j=JSON.stringify([st,Math.round(zsY()*200)])}catch(e){j=''}if(j&&j!==zsLast){zsLast=j;parent.postMessage({zsync:'st',st,y:zsY()},'*')}setTimeout(zsTick,600)};
+ addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.zsync)return;const x=e.data;
+  if(x.zsync==='lead'){zsLead=1;zsTick()}
+  if(x.zsync==='apply'){zsLead=0;if(x.st&&x.st.S){S=x.st.S;closeBox();draw()}if(x.y!=null)requestAnimationFrame(()=>{const m=document.documentElement.scrollHeight-innerHeight;scrollTo({top:m*x.y,behavior:'smooth'})})}});
+ parent.postMessage({zsync:'ready'},'*')}
 if(boot)addEventListener('message',e=>{
  if(e.source!==parent||!e.data)return;
  let a=e.data;if(a.error)return toast(a.error);

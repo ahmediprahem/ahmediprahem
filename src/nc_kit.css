@@ -410,3 +410,9 @@
 #nc.k .k-empty.dark>b{color:var(--k-ink)!important}
 #nc.k .k-sbar .t{color:var(--k-tx2)!important}
 @media (max-width:959px){#nc .k-selbar{left:8px!important;right:8px!important;max-width:none;justify-content:space-between}#nc .k-selbar button{padding:0 6px;gap:4px;font-size:12px}#nc .k-selbar button .ki{width:16px;height:16px}}
+
+/* 3.09: زرار الحاضرين في هيدر الموبايل (ارفع إيدك/الدعوة/تابعني من أي عرض) */
+#nc .k-pplb{display:inline-flex;align-items:center;gap:4px;flex:none;margin-top:4px;height:32px;padding:0 10px;border-radius:99px;border:1px solid var(--k-bd);background:var(--k-card,#141c4a);color:var(--k-tx);font:600 12px/1 var(--k-f)}
+#nc .k-pplb.on{background:#F5B941;border-color:#F5B941;color:#3A2A05}
+#nc .k-room[data-kv=book] .k-pplb{display:none}
+@media (min-width:960px){#nc .k-pplb{display:none}}

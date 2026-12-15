@@ -61,7 +61,7 @@ function ncRoomRender() {
   var chips = [kTypeLb(R.type), NC_AUD[R.aud] ? kAudLb(R.aud) : '', NC_COMM[R.comm] && R.comm !== 'general' ? NC_COMM[R.comm][0] : '', R.priv === 'invite' ? 'بدعوة' : ''].filter(Boolean);
   NCX.root.querySelector('.nroom').outerHTML = '<div class="nroom k-room" id="ncroom">'
     + '<div role="banner" class="k-head"><button type="button" class="k-back m" data-nc="leaveAsk" aria-label="رجوع (خروج من الغرفة)">' + ki('chevron-right', 18, 2.2) + '</button><span class="k-logo d" aria-hidden="true">Z</span>'
-    + '<div class="k-ttl"><small>Nutrition Coffee</small><h1 title="' + ncEsc(R.title) + '">' + ncEsc(R.title) + '</h1></div><span class="k-live">● مباشر</span>'
+    + '<div class="k-ttl"><small>Nutrition Coffee</small><h1 title="' + ncEsc(R.title) + '">' + ncEsc(R.title) + '</h1></div><button type="button" class="k-pplb m" data-nc="ppl" id="ncpplb" aria-label="الحاضرين: ارفع إيدك والدعوة">' + ki('hand', 16) + '<span id="ncpplbn"></span></button><span class="k-live">● مباشر</span>'
     + '<div class="k-chips d">' + chips.map(function (c) { return '<span>' + ncEsc(c) + '</span>'; }).join('') + '</div><span class="sp d"></span>'
     + '<span class="k-clock d">' + ki('clock', 16) + '<span id="nctimer">' + kDur(0) + '</span></span><button type="button" class="k-btn d" data-nc="invite">دعوة ضيف</button><button type="button" class="k-btn red d" data-nc="leaveAsk">مغادرة</button></div>'
     + '<div class="k-ppl m" id="ncmseats" aria-label="الحاضرين"></div>'
@@ -109,7 +109,8 @@ function kPeople() { var r = NR; return Object.keys(r.peers).map(function (k) { 
 function kAv(p, cls) { return '<span class="k-avc ' + (cls || '') + '" style="' + kSt(p.color) + '">' + ncEsc(kIni(p.name)) + '</span>'; }
 function kStatus(p) { var r = NR; return p.id === r._glow ? 'بيتكلم دلوقتي…' : p.hand ? 'الإيد مرفوعة' : p.mode === 'board' ? 'على السبورة' : p.mic ? 'الميك مفتوح' : 'الميك مقفول'; }
 function ncPeopleUi() {
-  var r = NR; if (!r || !NCX.root) return; var P = kPeople(), el = NCX.root.querySelector('#ncmseats'), show = P, more = 0;
+  var r = NR; if (!r || !NCX.root) return; var P = kPeople(), el = NCX.root.querySelector('#ncmseats'), show = P, more = 0, pb = NCX.root.querySelector('#ncpplbn'), pbb = NCX.root.querySelector('#ncpplb');
+  if (pb) { pb.textContent = ncAr(P.length); pbb.classList.toggle('on', !!r.hand); pbb.setAttribute('aria-label', 'الحاضرين (' + ncAr(P.length) + '): ارفع إيدك والدعوة'); }      // 3.09
   if (P.length > 5) { show = P.slice(0, 4); more = P.length - 4; }
   if (el) el.innerHTML = show.map(function (p) { return '<button type="button" class="k-av nms' + (p.id === r._glow ? ' spk' : '') + (p.mic ? '' : ' off') + '" data-id="' + p.id + '" data-nc="ppl" style="' + kSt(p.color) + '" aria-label="' + ncEsc(p.name + (p.host ? '، المضيف' : '') + (p.mic ? '، الميك مفتوح' : '، الميك مقفول') + (p.hand ? '، الإيد مرفوعة' : '')) + '"><span class="c">' + ncEsc(kIni(p.name)) + (p.hand ? '<span class="hd">' + ki('hand', 12, 2.6) + '</span>' : '') + '</span><span class="n">' + ncEsc(ncFirst(p.name)) + '</span></button>'; }).join('')
     + (more ? '<button type="button" class="k-av more" data-nc="ppl" aria-label="كل الحاضرين (' + ncAr(P.length) + ')"><span class="c">+' + ncAr(more) + '</span><span class="n">كمان</span></button>' : '');
@@ -140,7 +141,9 @@ function kPplSheet() {                                                  // شي�
     if (p.mode === 'book' && p.page && !me) acts += '<button type="button" class="k-sbtn" data-nc="goto" data-v="' + p.page + '">روح لصفحته</button>';
     if (r.me.host && !me) acts += (p.canSpeak || p.mic ? '<button type="button" class="k-sbtn" data-nc="grant" data-v="' + p.id + ':0">اقفل مايكه</button>' : '<button type="button" class="k-sbtn" data-nc="grant" data-v="' + p.id + ':1">اسمح بالكلام</button>') + '<button type="button" class="k-sbtn' + (r.state.presenter === p.id ? ' on' : '') + '" data-nc="present" data-v="' + p.id + '">' + (r.state.presenter === p.id ? 'هو ماسك القراية' : 'خلّيه يمسك القراية') + '</button>';
     return '<div class="k-mrow' + (p.mic ? '' : ' off') + '" style="' + kSt(p.color) + '"><span class="k-avc">' + ncEsc(kIni(p.name)) + '</span><span class="t"><b>' + ncEsc(p.name) + (me ? ' <small>(انت)</small>' : '') + (p.host ? ' <small>• المضيف</small>' : '') + '</b><span class="s">' + kStatus(p) + (p.mode === 'book' && p.page ? ' • ص ' + ncAr(p.page) : '') + '</span>' + (acts ? '<span class="a">' + acts + '</span>' : '') + '</span></div>'; }).join('') + '</div>';
-  var f = '<div class="k-row2"><button type="button" class="k-btn' + (r.hand ? ' on' : '') + '" data-nc="hand" aria-pressed="' + !!r.hand + '">' + ki('hand', 18) + (r.hand ? 'نزّل إيدك' : 'ارفع إيدك') + '</button><button type="button" class="k-btn" data-nc="invite">دعوة ضيف</button></div>' + (r.me.host ? '<button type="button" class="k-btn red wide" data-nc="endRoom">إنهاء القعدة للكل</button>' : '');
+  var f = '<div class="k-row2"><button type="button" class="k-btn' + (r.hand ? ' on' : '') + '" data-nc="hand" aria-pressed="' + !!r.hand + '">' + ki('hand', 18) + (r.hand ? 'نزّل إيدك' : 'ارفع إيدك') + '</button><button type="button" class="k-btn" data-nc="invite">دعوة ضيف</button></div>'
+    + (kHolder() ? '<button type="button" class="k-btn wide' + (r.state.follow ? ' on' : '') + '" data-nc="followAll" aria-pressed="' + !!r.state.follow + '">' + ki('sync', 18) + (r.state.follow ? '«تابعني» شغال: الكل بيتحرك معاك' : 'شغّل «تابعني»: الكل يتحرك معاك') + '</button>' : !r.follow ? '<button type="button" class="k-btn wide" data-nc="follow">' + ki('sync', 18) + 'ارجع للمقدّم</button>' : '')      // 3.09
+    + (r.me.host ? '<button type="button" class="k-btn red wide" data-nc="endRoom">إنهاء القعدة للكل</button>' : '');
   f+='<button class="k-sbtn" data-nc="coffeePulse">مؤشر الفهم</button>';
   kSheet('ppl', 'في الغرفة دلوقتي • ' + ncAr(P.length), h, f);
 }
@@ -305,6 +308,7 @@ Object.assign(NCA, {
   boardTg: function () { var r = NR, v = r.mode === 'board' ? 'book' : 'board'; if (kMob()) return kKv(v); NCA.mode(v); ncSideUi(); },
   leaveAsk: function () { kSheet('leave', 'تخرج من الغرفة؟', '<p class="k-p">التظليلات والملاحظات محفوظة، وتقدر ترجع تدخل في أي وقت والقعدة شغالة.</p>', '<button type="button" class="k-btn red wide" data-nc="leave">اخرج من الغرفة</button><button type="button" class="k-btn wide" data-x="1">خليني</button>'); },
   ppl: function () { kPplSheet(); },
+  followAll: function () { var r = NR; if (!kHolder()) return; ncSend({ t: 'st', follow: !r.state.follow, page: r.page, mode: r.mode, vp: typeof ncBoardVp === 'function' ? ncBoardVp() : null }); setTimeout(function () { if (NCX.root && NCX.root.querySelector('.k-sheet[data-k="ppl"]')) kPplSheet(); }, 400); },
   hand: function () { var r = NR; r.hand = !r.hand; ncSend({ t: 'pres', mic: r.micOn, hand: r.hand, mode: r.mode, page: r.page }); r.peers[r.me.id].hand = r.hand; ncDockUi(); ncPeopleUi(); ncToast(r.hand ? 'رفعت إيدك — المضيف هيشوفها' : 'نزّلت إيدك', r.hand ? 'ok' : ''); },
   follow: function () { var r = NR; r.bkFree = false; r.follow = true; if (r.mode !== 'book') kKv('book'); ncBookFollow(); kSyncUi(); },
   present: function (id) { var r = NR; ncSend({ t: 'st', presenter: r.state.presenter === id ? '' : id }); ncToast(r.state.presenter === id ? 'رجعت القراية للمضيف' : ncFirst(r.peers[id] ? r.peers[id].name : '') + ' هو اللي ماسك القراية دلوقتي', 'ok'); },

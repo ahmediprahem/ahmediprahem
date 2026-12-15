@@ -48,7 +48,7 @@ export const sesMixin = {
         if (!host) return no(); const k = x.kase || {}; Object.assign(s, base(), { on: 1, lead: a.id, started: now(), rev: (s.rev | 0), rec: x.rec ? 1 : 0, kase: this.sesKase(k, { twist: [] }) });
         this.kv('sespc', null); this.kv('sesundo', []); return save({ kase: s.kase });
       }
-      case 'end': { if (!host) return no(); s.on = 0; s.locks = {}; s.spot = null; s.ink = []; return save({}); }
+      case 'end': { if (!host) return no(); this.sesFx = null; s.on = 0; s.locks = {}; s.spot = null; s.ink = []; return save({}); }
       case 'kase': { if (!host) return no(); s.kase = this.sesKase(x.kase || {}, s.kase); return save({ kase: s.kase }); }
       case 'ask': {                                                   // «اسأل علشان تعرف»: الخانة المخفية بتتكشف للكل وباسم اللي سأل
         const f = s.kase.fields.find((q) => q.k === one(x.k, 20)); if (!f || !f.h || f.s) return; f.s = 1; f.by = a.name; return save({ ask: f.k });
@@ -57,9 +57,18 @@ export const sesMixin = {
       case 'lead': {                                                  // المحاضر يسلّم القيادة لحد (مساعد)
         if (!host) return no(); const p = this.peers().find((q) => q.id === one(x.id, 12)); if (!p || p.guest) return; s.lead = p.id; return save({ lead: p.name });
       }
+      case 'fx': {                                                    // 3.09: اللي جوه «ورقة الجرامات» و«مسار الحصص» عند المحاضر: الكل بيشوفه (مابيتخزنش في الجلسة)
+        if (!lead) return; const k = x.k === 'g3' || x.k === 'ex' ? x.k : ''; if (!k) return;
+        this.sesFx = { k, st: x.st && typeof x.st === 'object' ? x.st : null, y: Math.max(0, Math.min(1, +x.y || 0)), by: a.id };
+        return this.cast(Object.assign({ t: 'ses', op: 'fx', pv: SES.pv }, this.sesFx), ws);
+      }
+      case 'fxq': { if (this.sesFx) this.send(ws, Object.assign({ t: 'ses', op: 'fx', pv: SES.pv }, this.sesFx)); return; }
+      case 'pt': {                                                    // 3.09: مكان المحاضر في الصفحة (السكرول) — الكل بيتحرك معاه
+        if (!lead) return; return this.cast({ t: 'ses', op: 'pt', pv: SES.pv, sig: one(x.sig, 200), r: Math.max(0, Math.min(1, +x.r || 0)), by: a.id, color: a.color, name: a.name }, ws);
+      }
       case 'follow': { if (!lead) return no(); s.follow = x.on ? 1 : 0; return save({}); }
       case 'view': {                                                  // مكان المحاضر في البرنامج: الكل بيتابعه
-        if (!lead) return; const v = x.v || {}; s.view = { tab: one(v.tab, 20), es: v.es | 0, gs: v.gs | 0, page: one(v.page, 20), path: v.path === 'ath' ? 'ath' : 'eqv', at: now() };
+        if (!lead) return; const v = x.v || {}; s.view = { tab: one(v.tab, 20), es: v.es | 0, gs: v.gs | 0, page: one(v.page, 20), path: v.path === 'ath' ? 'ath' : 'eqv', ov: v.ov === 'g3' || v.ov === 'ex' ? v.ov : '', dlg: one(v.dlg, 20), at: now() };
         this.sesPut(s); this.cast({ t: 'ses', op: 'view', pv: SES.pv, v: s.view, by: a.id }, ws); return this.sesLog({ op, v: s.view });
       }
       case 'pc': {                                                    // تعديل على الحالة التدريبية: مفاتيح الكائن اللي اتغيرت بس
