@@ -3,7 +3,7 @@
 // ثم نبحث عن البريد في قائمة الأخصائيين في قاعدة الإدارة (D1 zenha_admin مربوطة باسم ADB، للقراءة وتحديث «آخر دخول» فقط)
 // ونعيد رخصته الموقّعة بمفتاح المدير. الخادم لا يوقّع شيئاً؛ «زنها Pro» يتحقق من الرخصة بالمفتاح العام.
 // بلا Access (أو قبل ضبطه) يرد /api/lic بـ401 فيعمل الدخول القديم (اسم المستخدم وكلمة السر والكود) كما هو.
-import { billSite } from './bill_site.mjs';      // 2.81 الاشتراك بالدفع اليدوي
+import { billSite, curFor } from './bill_site.mjs';      // 2.81 الاشتراك بالدفع اليدوي
 import { library, coffee } from './nc_library.mjs';
 import { ncApi, ncGuestInfo, ncHealth, ncClean, ncSweep } from './nc_do.mjs';
 export { NcRoom, NcLobby } from './nc_do.mjs';
@@ -206,14 +206,15 @@ async function billCatalog(req, env, who) {
   const pv = !!who && Array.isArray(prev) && prev.indexOf(who.email) >= 0; if (!row || (vis !== '1' && !pv)) return json({ ok: true, hidden: true });      // 3.10: who = null للصفحة العامة = المنشور بس، من غير قايمة التجربة
   let C; try { C = JSON.parse(row.data); } catch (e) { return json({ ok: true, hidden: true }); }
   const u = new URL(req.url), ctry = String((req.cf && req.cf.country) || req.headers.get('cf-ipcountry') || '').toUpperCase(), cbc = C.currencyByCountry || {}, want = String(u.searchParams.get('cur') || '').toUpperCase();
-  const cur = BCURS.indexOf(want) >= 0 ? want : cbc[ctry] || cbc['*'] || 'USD', durs = Array.isArray(C.durations) ? C.durations : [12, 6, 3, 1];
+  const cur = pv && BCURS.indexOf(want) >= 0 ? want : curFor(C, ctry),      // 3.10: العملة ثابتة حسب البلد، وقايمة التجربة بس تقدر تبدّل عشان تراجع
+    durs = Array.isArray(C.durations) ? C.durations : [12, 6, 3, 1];
   const plans = (C.plans || []).filter((p) => p.visible !== false).sort((a, b) => (a.order || 0) - (b.order || 0)).map((p) => {
     const pr = ((C.prices || {})[p.id] || {})[cur] || {}, price = {}; durs.forEach((m) => { if (pr[m] != null) price[m] = +pr[m]; });
     return { id: p.id, name: p.name, tagline: p.tagline, badge: p.badge, highlight: !!p.highlight, buy: p.buy !== false, limits: p.limits, points: p.points, support: p.support, features: p.features, price };
   });
   const addons = (C.addons || []).filter((a) => a.on !== false && a.prices && a.prices[cur] != null).map((a) => ({ id: a.id, name: a.name, kind: a.kind, price: +a.prices[cur] }));
   let methods = []; try { methods = ((await db.prepare('SELECT id, kind, label, countries, eta FROM pay_methods WHERE enabled = 1 ORDER BY ord').all()).results || []).filter((m) => { const c = String(m.countries || '').split(','); return (!BGATE[m.kind] || !!env[BGATE[m.kind]]) && (c.indexOf('*') >= 0 || c.indexOf(ctry) >= 0); }).map((m) => ({ id: m.id, kind: m.kind, label: m.label, eta: m.eta || '' })); } catch (e) { methods = []; }
-  return json({ ok: true, hidden: false, preview: vis !== '1' ? 1 : 0, ver: row.ver, cur, curs: BCURS, country: ctry, durations: durs, plans, addons, trialDays: C.trialDays, trialPlan: C.trialPlan, founders: C.founders || { on: false }, vatIncluded: C.vatIncluded !== false, contactWa: C.contactWa || '', methods });
+  return json({ ok: true, hidden: false, preview: vis !== '1' ? 1 : 0, ver: row.ver, cur, curs: pv ? BCURS : [cur], country: ctry, durations: durs, plans, addons, trialDays: C.trialDays, trialPlan: C.trialPlan, founders: C.founders || { on: false }, vatIncluded: C.vatIncluded !== false, contactWa: C.contactWa || '', methods });
 }
 export default {
   async fetch(req, env) {

@@ -7,6 +7,9 @@ const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\
 const rid = (n) => { const a = new Uint8Array(n), c = 'abcdefghijkmnpqrstuvwxyz23456789'; crypto.getRandomValues(a); return Array.from(a, (x) => c[x % c.length]).join(''); };
 const CURS = ['EGP', 'SAR', 'USD'], MANUAL = ['vfcash', 'instapay', 'bank'], OPEN = ['await', 'review'];
 const MAXR = 5 * 1048576, RTYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
+// 3.10: العملة بتتحدد من البلد ومحدش يقدر يغيّرها: مصر = جنيه، السعودية = ريال، والباقي من جدول «عملة كل بلد» (وإلا دولار)
+export const FIXCUR = { EG: 'EGP', SA: 'SAR' };
+export function curFor(C, ctry) { const cbc = (C && C.currencyByCountry) || {}, c = FIXCUR[ctry] || cbc[ctry] || cbc['*'] || 'USD'; return CURS.indexOf(c) >= 0 ? c : 'USD'; }
 export function addMonths(ts, m) { const d = new Date(ts * 1000), day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + m); const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); return Math.floor(d.getTime() / 1000); }
 const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const bad = (s, code, error) => J({ ok: false, code, error }, s);
@@ -45,7 +48,7 @@ export async function billSite(req, env, url, who) {
   if (p === '/api/billing/order' && req.method === 'POST') {
     let o; try { o = JSON.parse((await req.text()).slice(0, 4000)); } catch (e) { return bad(400, 'json', 'طلب غير صالح'); }
     const cat = await liveCat(db); if (!cat) return bad(503, 'off', 'الأسعار مش متاحة');
-    const C = cat.C, plan = (C.plans || []).find((x) => x.id === o.plan && x.visible !== false), months = +o.months, cur = String(o.cur || '').toUpperCase();
+    const C = cat.C, plan = (C.plans || []).find((x) => x.id === o.plan && x.visible !== false), months = +o.months, cur = curFor(C, ctryOf(req));      // 3.10: مش بناخد العملة من الطلب
     if (!plan || plan.buy === false) return bad(400, 'plan', 'الباقة دي مش متاحة للشراء من البرنامج');
     if ((C.durations || []).indexOf(months) < 0 || CURS.indexOf(cur) < 0) return bad(400, 'dur', 'اختار مدة وعملة صحيحة');
     const m = await db.prepare('SELECT * FROM pay_methods WHERE id = ? AND enabled = 1').bind(String(o.method || '')).first(), ctry = ctryOf(req), cs = m ? String(m.countries || '').split(',') : [];

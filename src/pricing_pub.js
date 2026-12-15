@@ -29,7 +29,7 @@
   function open() {
     var g = document.getElementById('gate'); if (!g || !window.ZPC) return; var o = document.getElementById('zpp');
     if (!o) {
-      o = document.createElement('div'); o.id = 'zpp'; o.className = 'zpw'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'zpph');
+      o = document.createElement('div'); o.id = 'zpp'; o.className = 'zpw'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'zpph'); o.setAttribute('tabindex', '-1');
       o.innerHTML = '<div class="zpp-in"><div class="zpp-top"><button type="button" class="sec zpp-x" data-zp="close" aria-label="رجوع لتسجيل الدخول"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span>تسجيل الدخول</span></button></div>'
         + '<div class="zpp-hd"><div class="zpp-tx"><span class="zpp-k">باقات «زنها Pro»</span><h2 id="zpph">اختار الباقة اللي تناسب عيادتك</h2><p>كل الباقات فيها «زنها Pro» للأخصائي وتطبيق «زنها» لعملائك.</p></div></div><div class="zpp-bd"></div></div>';
       g.appendChild(o);
@@ -45,7 +45,7 @@
     o.hidden = false; document.documentElement.classList.add('zpp-on'); o.scrollTop = 0;
     if (!P.C) load(); else draw();
     try { if (location.hash !== '#/pricing') history.pushState(null, '', '#/pricing'); } catch (e) { }
-    setTimeout(function () { var x = o.querySelector('.zpp-x'); if (x) x.focus(); }, 30);
+    setTimeout(function () { try { o.focus({ preventScroll: true }); } catch (e) { o.focus(); } }, 30);
   }
   function close(toLogin) {
     var o = document.getElementById('zpp'); if (!o || o.hidden) return; o.hidden = true; document.documentElement.classList.remove('zpp-on');
@@ -70,7 +70,7 @@
     + '#zpp[hidden]{display:none}html.zpp-on,html.zpp-on body{overflow:hidden}'
     + 'html:not(#zpq):not(#zpr) #zpp .zpp-in{max-width:1120px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}'
     + 'html:not(#zpq):not(#zpr) #zpp .zpp-top{display:flex;justify-content:flex-start}'
-    + 'html:not(#zpq):not(#zpr) #zpp button.zpp-x{all:unset;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;gap:6px!important;min-height:42px!important;padding:0 14px!important;border-radius:999px!important;color:#16324A!important;font:inherit!important;font-weight:600!important;font-size:14px!important;cursor:pointer!important}#zpp button.zpp-x:hover{background:rgba(22,50,74,.06)}#zpp button.zpp-x:focus-visible{outline:2px solid #12A88E}'
+    + 'html:not(#zpq):not(#zpr) #zpp button.zpp-x{all:unset;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;gap:6px!important;min-height:42px!important;padding:0 14px!important;border-radius:999px!important;color:#16324A!important;font:inherit!important;font-weight:600!important;font-size:14px!important;cursor:pointer!important}#zpp button.zpp-x:hover{background:rgba(22,50,74,.06)}#zpp button.zpp-x:focus{outline:none!important;box-shadow:none!important}#zpp button.zpp-x:focus-visible{outline:2px solid #12A88E!important;outline-offset:2px}#zpp:focus{outline:none}'
     + 'html:not(#zpq):not(#zpr) #zpp .zpp-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}'
     + 'html:not(#zpq):not(#zpr) #zpp .zpp-hd{text-align:center;margin:10px auto 18px;max-width:640px}#zpp .zpp-k{display:inline-block;font-size:13px;font-weight:700;color:#0E7F72;background:rgba(79,227,164,.22);padding:5px 14px;border-radius:999px}'
     + 'html:not(#zpq):not(#zpr) #zpp .zpp-hd h2{margin:14px 0 8px;font-size:clamp(26px,4.4vw,38px);line-height:1.3;color:#16324A;font-weight:800}#zpp .zpp-hd p{margin:0;color:#6B7C8B;font-size:15.5px;line-height:1.7}'
@@ -81,8 +81,8 @@
   // 3.10 صورة الهيدر (من المالك): على الكمبيوتر كارت بالصورة والكلام في المساحة الفاضية يمين، وعلى الموبايل الصورة فوق والكلام تحتها
   css += 'html:not(#zpq):not(#zpr) #zpp .zpp-hd{position:relative;max-width:none;margin:8px 0 22px;border-radius:28px;overflow:hidden;background:#F1F8F8;border:1px solid rgba(22,50,74,.08);box-shadow:0 18px 50px rgba(22,50,74,.08)}'
     + 'html:not(#zpq):not(#zpr) #zpp .zpp-hd .zpp-tx{position:relative;z-index:1}'
-    + '@media (min-width:900px){html:not(#zpq):not(#zpr) #zpp .zpp-hd{min-height:380px;display:flex;align-items:center;background:#F1F8F8 url(/pricing/hero.webp) left center/auto 100% no-repeat}html:not(#zpq):not(#zpr) #zpp .zpp-hd .zpp-tx{width:44%;padding:40px 48px;text-align:start}html:not(#zpq):not(#zpr) #zpp .zpp-hd h2{font-size:clamp(30px,3.2vw,42px)}}'
-    + '@media (max-width:899px){html:not(#zpq):not(#zpr) #zpp .zpp-hd{text-align:center;padding:0 0 22px}html:not(#zpq):not(#zpr) #zpp .zpp-hd:before{content:"";display:block;height:clamp(170px,46vw,260px);background:url(/pricing/hero_m.webp) center/contain no-repeat;margin:12px 12px 4px}html:not(#zpq):not(#zpr) #zpp .zpp-hd .zpp-tx{padding:0 18px}}';
+    + '@media (min-width:900px){html:not(#zpq):not(#zpr) #zpp .zpp-hd{min-height:380px;display:flex;align-items:center;background:#F1F8F8 url(/pricing/hero.webp) left center/auto 100% no-repeat;background-blend-mode:multiply}html:not(#zpq):not(#zpr) #zpp .zpp-hd .zpp-tx{width:44%;padding:40px 48px;text-align:start}html:not(#zpq):not(#zpr) #zpp .zpp-hd h2{font-size:clamp(30px,3.2vw,42px)}}'
+    + '@media (max-width:899px){html:not(#zpq):not(#zpr) #zpp .zpp-hd{text-align:center;padding:0 0 22px}html:not(#zpq):not(#zpr) #zpp .zpp-hd:before{content:"";display:block;height:clamp(170px,46vw,260px);background:url(/pricing/hero_m.webp) center/contain no-repeat;mix-blend-mode:multiply;margin:12px 12px 4px}html:not(#zpq):not(#zpr) #zpp .zpp-hd .zpp-tx{padding:0 18px}}';
   var st = document.createElement('style'); st.id = 'zppcss'; st.textContent = css; (document.head || document.documentElement).appendChild(st);
   var g0 = window.G161; window.G161 = function (g, cfg) { var r = g0 ? g0.apply(this, arguments) : undefined; link(g); var dp = window.__afterLogin === '#/pricing' || location.hash === '#/pricing'; if (window.__afterLogin === '#/pricing') window.__afterLogin = '#/settings/mysub'; if (dp && !P.deep) { P.deep = 1; setTimeout(open, 0); } return r; };
   window.ZPP = { open: open, close: close, st: function () { return P; } };
