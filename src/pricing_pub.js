@@ -31,7 +31,7 @@
     if (!o) {
       o = document.createElement('div'); o.id = 'zpp'; o.className = 'zpw'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'zpph');
       o.innerHTML = '<div class="zpp-in"><div class="zpp-top"><button type="button" class="sec zpp-x" data-zp="close" aria-label="رجوع لتسجيل الدخول"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span>تسجيل الدخول</span></button></div>'
-        + '<div class="zpp-hd"><span class="zpp-k">باقات «زنها Pro»</span><h2 id="zpph">اختار الباقة اللي تناسب عيادتك</h2><p>كل الباقات فيها «زنها Pro» للأخصائي وتطبيق «زنها» لعملائك.</p></div><div class="zpp-bd"></div></div>';
+        + '<div class="zpp-hd"><div class="zpp-tx"><span class="zpp-k">باقات «زنها Pro»</span><h2 id="zpph">اختار الباقة اللي تناسب عيادتك</h2><p>كل الباقات فيها «زنها Pro» للأخصائي وتطبيق «زنها» لعملائك.</p></div></div><div class="zpp-bd"></div></div>';
       g.appendChild(o);
       o.addEventListener('click', function (e) {
         var b = e.target.closest('[data-zp]'); if (!b) return; var k = b.getAttribute('data-zp');
@@ -78,6 +78,11 @@
     + 'html:not(#zpq):not(#zpr) #zpp .zpp-b2{all:unset;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;min-height:46px!important;padding:0 22px!important;border-radius:14px!important;background:#0E7F72!important;color:#fff!important;font:inherit!important;font-weight:700!important;cursor:pointer!important;text-decoration:none!important}'
     + 'html:not(#zpq):not(#zpr) #zpp .zpp-pm{text-align:center;color:#6B7C8B;font-size:13px;margin:10px 0 0}#zpp .zpp-pm b{color:#16324A;font-weight:600}'
     + '@media (max-width:600px){#gate .zpp-nav{inset-inline-end:12px;top:max(10px,env(safe-area-inset-top))}#gate a.zpp-l{min-height:38px;padding:0 14px;font-size:13.5px}#zpp .zpp-in{padding-inline:14px}}';
+  // 3.10 صورة الهيدر (من المالك): على الكمبيوتر كارت بالصورة والكلام في المساحة الفاضية يمين، وعلى الموبايل الصورة فوق والكلام تحتها
+  css += 'html:not(#zpq):not(#zpr) #zpp .zpp-hd{position:relative;max-width:none;margin:8px 0 22px;border-radius:28px;overflow:hidden;background:#F1F8F8;border:1px solid rgba(22,50,74,.08);box-shadow:0 18px 50px rgba(22,50,74,.08)}'
+    + 'html:not(#zpq):not(#zpr) #zpp .zpp-hd .zpp-tx{position:relative;z-index:1}'
+    + '@media (min-width:900px){html:not(#zpq):not(#zpr) #zpp .zpp-hd{min-height:380px;display:flex;align-items:center;background:#F1F8F8 url(/pricing/hero.webp) left center/auto 100% no-repeat}html:not(#zpq):not(#zpr) #zpp .zpp-hd .zpp-tx{width:44%;padding:40px 48px;text-align:start}html:not(#zpq):not(#zpr) #zpp .zpp-hd h2{font-size:clamp(30px,3.2vw,42px)}}'
+    + '@media (max-width:899px){html:not(#zpq):not(#zpr) #zpp .zpp-hd{text-align:center;padding:0 0 22px}html:not(#zpq):not(#zpr) #zpp .zpp-hd:before{content:"";display:block;height:clamp(170px,46vw,260px);background:url(/pricing/hero_m.webp) center/contain no-repeat;margin:12px 12px 4px}html:not(#zpq):not(#zpr) #zpp .zpp-hd .zpp-tx{padding:0 18px}}';
   var st = document.createElement('style'); st.id = 'zppcss'; st.textContent = css; (document.head || document.documentElement).appendChild(st);
   var g0 = window.G161; window.G161 = function (g, cfg) { var r = g0 ? g0.apply(this, arguments) : undefined; link(g); var dp = window.__afterLogin === '#/pricing' || location.hash === '#/pricing'; if (window.__afterLogin === '#/pricing') window.__afterLogin = '#/settings/mysub'; if (dp && !P.deep) { P.deep = 1; setTimeout(open, 0); } return r; };
   window.ZPP = { open: open, close: close, st: function () { return P; } };
