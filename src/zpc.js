@@ -67,6 +67,7 @@
     + 'html:not(#zpq):not(#zpr) .zpw .zpc-trust svg{width:16px;height:16px;fill:none;stroke:var(--zg);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}'
     + 'html:not(#zpq):not(#zpr) .zpw .zpc-c b,html:not(#zpq):not(#zpr) .zpw .zpc-c h4,html:not(#zpq):not(#zpr) .zpw .zpc-c span:not(.zpc-bg){color:inherit!important}'
     + 'html:not(#zpq):not(#zpr) .zpw .zpc-p span,html:not(#zpq):not(#zpr) .zpw .zpc-na{color:var(--zmu)!important}html:not(#zpq):not(#zpr) .zpw .zpc-c.hi .zpc-p span{color:rgba(255,255,255,.7)!important}'
+    + 'html:not(#zpq):not(#zpr) .zpw .zpc-ct{text-align:center;margin:12px 0 0;font-size:13.5px;color:var(--zmu)}html:not(#zpq):not(#zpr) .zpw .zpc-ct a{display:inline-flex!important;align-items:center;min-height:40px;padding:0 4px;color:var(--zt)!important;font-weight:700;text-decoration:underline;text-underline-offset:3px}'
     + '@media (max-width:600px){html:not(#zpq):not(#zpr) .zpw .zpc-g{grid-template-columns:1fr;gap:22px}.zpw .zpc-p b{font-size:36px!important}.zpw button.zpc-sb{padding:0 12px!important}}'
     + '@media (prefers-reduced-motion:reduce){html:not(#zpq):not(#zpr) .zpw *{transition:none!important}}';
   function trust(C) {
@@ -76,5 +77,7 @@
     return '<div class="zpc-trust">' + t.map(function (x) { return '<span>' + CK + esc(x) + '</span>'; }).join('') + '</div>';
   }
   if (!document.getElementById('zpccss')) { var st = document.createElement('style'); st.id = 'zpccss'; st.textContent = css; (document.head || document.documentElement).appendChild(st); }
-  window.ZPC = { card: card, durBar: durBar, curBar: curBar, trust: trust, price: price, durT: durT, n: n, esc: esc, CN: CN };
+  var MAIL = 'zenhapro@gmail.com';      // بريد التواصل (طلب المالك)
+  function contact() { return '<p class="zpc-ct">عندك سؤال عن الباقات؟ راسلنا على <a href="mailto:' + MAIL + '?subject=' + encodeURIComponent('سؤال عن باقات زنها Pro') + '" dir="ltr">' + MAIL + '</a></p>'; }
+  window.ZPC = { contact: contact, MAIL: MAIL, card: card, durBar: durBar, curBar: curBar, trust: trust, price: price, durT: durT, n: n, esc: esc, CN: CN };
 })();

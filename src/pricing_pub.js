@@ -13,14 +13,14 @@
     var C = P.C;
     if (P.busy && !C) return '<p class="zpp-msg" role="status">بنحمّل الباقات…</p>';
     if (P.err) return '<p class="zpp-msg" role="alert">' + esc(P.err) + '</p><div class="zpp-c"><button type="button" class="sec zpp-b2" data-zp="retry">حاول تاني</button></div>';
-    if (!C || C.hidden || !(C.plans || []).length) return '<p class="zpp-msg">الأسعار هتتعلن قريباً.' + (C && C.contactWa ? '' : '') + '</p>' + (C && C.contactWa ? '<div class="zpp-c"><a class="sec zpp-b2" href="https://wa.me/' + esc(String(C.contactWa).replace(/\D/g, '')) + '" target="_blank" rel="noopener">كلّمنا على واتساب</a></div>' : '');
+    if (!C || C.hidden || !(C.plans || []).length) return '<p class="zpp-msg">الأسعار هتتعلن قريباً.</p>' + ZPC.contact() + (C && C.contactWa ? '<div class="zpp-c"><a class="sec zpp-b2" href="https://wa.me/' + esc(String(C.contactWa).replace(/\D/g, '')) + '" target="_blank" rel="noopener">كلّمنا على واتساب</a></div>' : '');
     var cards = C.plans.map(function (p) {
       var ask = p.buy === false, act = ask && C.contactWa ? '<a class="sec zpc-bt ghost" href="https://wa.me/' + esc(String(C.contactWa).replace(/\D/g, '')) + '" target="_blank" rel="noopener" aria-label="كلّمنا عن باقة ' + esc(p.name) + '">كلّمنا</a>'
         : ask ? '' : '<button type="button" class="sec zpc-bt" data-zp="go" aria-label="ابدأ بباقة ' + esc(p.name) + ': سجّل الدخول الأول">ابدأ · سجّل الدخول</button>';
       return ZPC.card(p, C, P.m, act);
     }).join('');
     return '<div class="zpc-bar">' + ZPC.durBar(C, P.m, 'data-zp="dur"') + ZPC.curBar(C, 'data-zp="cur"') + '</div><div class="zpc-g">' + cards + '</div>' + ZPC.trust(C)
-      + ((C.methods || []).length ? '<p class="zpp-pm">الدفع المتاح في بلدك: ' + C.methods.map(function (x) { return '<b>' + esc(x.label) + '</b>'; }).join(' · ') + '</p>' : '');
+      + ZPC.contact() + ((C.methods || []).length ? '<p class="zpp-pm">الدفع المتاح في بلدك: ' + C.methods.map(function (x) { return '<b>' + esc(x.label) + '</b>'; }).join(' · ') + '</p>' : '');
   }
   function draw() {
     var o = document.getElementById('zpp'); if (!o) return;

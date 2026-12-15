@@ -29,6 +29,7 @@ const CAT = (cur) => {
   assert(asked.length === 1 && !/zs=/.test(asked[0]), 'طلب عام من غير كوكيز'); const pro = await p.textContent('#zpp .zpc-c[data-plan="pro"]');
   assert(/666/.test(pro) && /الإجمالي 7,990/.test(pro) && /الأكثر اختياراً/.test(pro), pro); assert(/فودافون كاش/.test(await p.textContent('#zpp .zpp-pm'))); assert(/wa\.me\/01000000000/.test(await p.getAttribute('#zpp .zpc-c[data-plan="clinic"] a.zpc-bt', 'href')));
   const row = await p.evaluate(() => new Set([...document.querySelectorAll('#zpp .zpc-c')].map((e) => Math.round(e.getBoundingClientRect().top / 40))).size); assert(row <= 2, 'الـ4 كروت في صف واحد');
+  assert.strictEqual(await p.getAttribute('#zpp .zpc-ct a', 'href').then((h) => h.split('?')[0]), 'mailto:zenhapro@gmail.com');
   ok('الصفحة العامة: 4 باقات في صف، «احترافي» مميزة (666 في الشهر والإجمالي 7,990)، و«عيادة» = كلّمنا، ووسائل الدفع، والطلب من غير كوكيز');
   if (SHOT) await p.screenshot({ path: SHOT + '/pub_pricing_1366.png' });
   await p.click('#zpp [data-zp="dur"][data-v="1"]'); assert(/799/.test(await p.textContent('#zpp .zpc-c[data-plan="pro"] .zpc-p')) && /بيتجدد كل شهر/.test(await p.textContent('#zpp .zpc-c[data-plan="pro"]')));
@@ -48,6 +49,6 @@ const CAT = (cur) => {
   if (SHOT) await p.screenshot({ path: SHOT + '/pub_login_390.png' }); assert.deepStrictEqual(ov, [], 'الرابط راكب على حاجة على الموبايل'); if (SHOT) await p.screenshot({ path: SHOT + '/pub_login_390.png' }); ok('موبايل: «الاشتراكات» مش راكبة على زرار أو خانة في الدخول');
   await ctx.close();
   hidden = true; ({ ctx, p } = await run('مخفي', { viewport: { width: 1280, height: 800 } }, true)); await p.waitForFunction(() => /هتتعلن قريباً/.test((document.querySelector('#zpp') || {}).textContent || ''));
-  assert.strictEqual(await p.locator('#zpp .zpc-c').count(), 0); ok('لو الأسعار مش منشورة: «الأسعار هتتعلن قريباً» من غير أي باقة'); await ctx.close();
+  assert.strictEqual(await p.locator('#zpp .zpc-c').count(), 0); assert(/zenhapro@gmail\.com/.test(await p.textContent('#zpp')), 'البريد ظاهر حتى قبل نشر الأسعار'); ok('لو الأسعار مش منشورة: «الأسعار هتتعلن قريباً» من غير أي باقة'); await ctx.close();
   assert.deepStrictEqual(errs, []); await b.close(); console.log('\nنجح ' + n + ' اختبارات');
 })().catch((e) => { console.error('✘', e); process.exit(1); });

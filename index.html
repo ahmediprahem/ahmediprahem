@@ -18896,7 +18896,7 @@ function sbpPage() {
     + (C.preview ? '<p class="sbpnote">معاينة: الأسعار دي لسه مش ظاهرة لباقي الأخصائيين.</p>' : '')
     + sbpNow(left) + sbpCo()
     + '<div class="zpw"><div class="zpc-bar">' + Z.durBar(C, m, 'data-a="sbpDur"') + Z.curBar(C, 'data-a="sbpCur"') + '</div>'
-    + '<div class="zpc-g sbpg">' + cards + '</div>' + Z.trust(C) + '</div>'
+    + '<div class="zpc-g sbpg">' + cards + '</div>' + Z.trust(C) + Z.contact() + '</div>'
     + (ad ? '<section class="sbps"><h4>إضافات</h4><ul class="sbpad">' + ad + '</ul></section>' : '')
     + sbpHist() + '<section class="sbps"><h4>وسائل الدفع في بلدك</h4>' + (me ? '<ul class="sbpm">' + me + '</ul>' : '<p class="small">وسائل الدفع هتتعلن قريباً.</p>') + '</section>'
     + '</div>';
@@ -30036,6 +30036,7 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
     + 'html:not(#zpq):not(#zpr) .zpw .zpc-trust svg{width:16px;height:16px;fill:none;stroke:var(--zg);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}'
     + 'html:not(#zpq):not(#zpr) .zpw .zpc-c b,html:not(#zpq):not(#zpr) .zpw .zpc-c h4,html:not(#zpq):not(#zpr) .zpw .zpc-c span:not(.zpc-bg){color:inherit!important}'
     + 'html:not(#zpq):not(#zpr) .zpw .zpc-p span,html:not(#zpq):not(#zpr) .zpw .zpc-na{color:var(--zmu)!important}html:not(#zpq):not(#zpr) .zpw .zpc-c.hi .zpc-p span{color:rgba(255,255,255,.7)!important}'
+    + 'html:not(#zpq):not(#zpr) .zpw .zpc-ct{text-align:center;margin:12px 0 0;font-size:13.5px;color:var(--zmu)}html:not(#zpq):not(#zpr) .zpw .zpc-ct a{display:inline-flex!important;align-items:center;min-height:40px;padding:0 4px;color:var(--zt)!important;font-weight:700;text-decoration:underline;text-underline-offset:3px}'
     + '@media (max-width:600px){html:not(#zpq):not(#zpr) .zpw .zpc-g{grid-template-columns:1fr;gap:22px}.zpw .zpc-p b{font-size:36px!important}.zpw button.zpc-sb{padding:0 12px!important}}'
     + '@media (prefers-reduced-motion:reduce){html:not(#zpq):not(#zpr) .zpw *{transition:none!important}}';
   function trust(C) {
@@ -30045,7 +30046,9 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
     return '<div class="zpc-trust">' + t.map(function (x) { return '<span>' + CK + esc(x) + '</span>'; }).join('') + '</div>';
   }
   if (!document.getElementById('zpccss')) { var st = document.createElement('style'); st.id = 'zpccss'; st.textContent = css; (document.head || document.documentElement).appendChild(st); }
-  window.ZPC = { card: card, durBar: durBar, curBar: curBar, trust: trust, price: price, durT: durT, n: n, esc: esc, CN: CN };
+  var MAIL = 'zenhapro@gmail.com';      // بريد التواصل (طلب المالك)
+  function contact() { return '<p class="zpc-ct">عندك سؤال عن الباقات؟ راسلنا على <a href="mailto:' + MAIL + '?subject=' + encodeURIComponent('سؤال عن باقات زنها Pro') + '" dir="ltr">' + MAIL + '</a></p>'; }
+  window.ZPC = { contact: contact, MAIL: MAIL, card: card, durBar: durBar, curBar: curBar, trust: trust, price: price, durT: durT, n: n, esc: esc, CN: CN };
 })();
 
 // ================= 1.62 شاشة الدخول بتصميم صفحة الاستقبال (طلب المالك): لوحة صورة بجانب البطاقة، خلفية فاتحة، رسومات مطبخ خطية متحركة
@@ -30141,14 +30144,14 @@ refresh:function(){render()},vaultRekey:function(vc){return typeof vtRekey==='fu
     var C = P.C;
     if (P.busy && !C) return '<p class="zpp-msg" role="status">بنحمّل الباقات…</p>';
     if (P.err) return '<p class="zpp-msg" role="alert">' + esc(P.err) + '</p><div class="zpp-c"><button type="button" class="sec zpp-b2" data-zp="retry">حاول تاني</button></div>';
-    if (!C || C.hidden || !(C.plans || []).length) return '<p class="zpp-msg">الأسعار هتتعلن قريباً.' + (C && C.contactWa ? '' : '') + '</p>' + (C && C.contactWa ? '<div class="zpp-c"><a class="sec zpp-b2" href="https://wa.me/' + esc(String(C.contactWa).replace(/\D/g, '')) + '" target="_blank" rel="noopener">كلّمنا على واتساب</a></div>' : '');
+    if (!C || C.hidden || !(C.plans || []).length) return '<p class="zpp-msg">الأسعار هتتعلن قريباً.</p>' + ZPC.contact() + (C && C.contactWa ? '<div class="zpp-c"><a class="sec zpp-b2" href="https://wa.me/' + esc(String(C.contactWa).replace(/\D/g, '')) + '" target="_blank" rel="noopener">كلّمنا على واتساب</a></div>' : '');
     var cards = C.plans.map(function (p) {
       var ask = p.buy === false, act = ask && C.contactWa ? '<a class="sec zpc-bt ghost" href="https://wa.me/' + esc(String(C.contactWa).replace(/\D/g, '')) + '" target="_blank" rel="noopener" aria-label="كلّمنا عن باقة ' + esc(p.name) + '">كلّمنا</a>'
         : ask ? '' : '<button type="button" class="sec zpc-bt" data-zp="go" aria-label="ابدأ بباقة ' + esc(p.name) + ': سجّل الدخول الأول">ابدأ · سجّل الدخول</button>';
       return ZPC.card(p, C, P.m, act);
     }).join('');
     return '<div class="zpc-bar">' + ZPC.durBar(C, P.m, 'data-zp="dur"') + ZPC.curBar(C, 'data-zp="cur"') + '</div><div class="zpc-g">' + cards + '</div>' + ZPC.trust(C)
-      + ((C.methods || []).length ? '<p class="zpp-pm">الدفع المتاح في بلدك: ' + C.methods.map(function (x) { return '<b>' + esc(x.label) + '</b>'; }).join(' · ') + '</p>' : '');
+      + ZPC.contact() + ((C.methods || []).length ? '<p class="zpp-pm">الدفع المتاح في بلدك: ' + C.methods.map(function (x) { return '<b>' + esc(x.label) + '</b>'; }).join(' · ') + '</p>' : '');
   }
   function draw() {
     var o = document.getElementById('zpp'); if (!o) return;
