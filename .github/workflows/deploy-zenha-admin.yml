@@ -1,0 +1,29 @@
+# نشر لوحة الإدارة zenha-admin (admin.zenhapro.com ورا Cloudflare Access) — بيشتغل بس لما الفرع deploy/zenha-admin يتدفع، وبإذن المالك.
+# بيبني (build_web.py بيكتب worker/admin/public/console) وينشر من worker/admin بـ wrangler. القاعدة D1 والمتغيرات من wrangler.toml كما هي.
+name: Deploy zenha-admin
+on:
+  push:
+    branches: [deploy/zenha-admin]
+concurrency:
+  group: deploy-zenha-admin
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.HESSANU_CF_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 3e7b8bedf393239f1f760889b3bcb758
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: البناء
+        run: |
+          python3 build_web.py
+          test -s worker/admin/public/console/index.html
+          grep -q "العروض الخاصة" worker/admin/public/console/index.html
+      - name: النشر
+        working-directory: worker/admin
+        run: npx -y wrangler@4 deploy
