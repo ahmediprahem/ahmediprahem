@@ -10,6 +10,16 @@ const MAXR = 5 * 1048576, RTYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'i
 // 3.10: العملة بتتحدد من البلد ومحدش يقدر يغيّرها: مصر = جنيه، السعودية = ريال، والباقي من جدول «عملة كل بلد» (وإلا دولار)
 export const FIXCUR = { EG: 'EGP', SA: 'SAR' };
 export function curFor(C, ctry) { const cbc = (C && C.currencyByCountry) || {}, c = FIXCUR[ctry] || cbc[ctry] || cbc['*'] || 'USD'; return CURS.indexOf(c) >= 0 ? c : 'USD'; }
+// 3.10 العروض الخاصة (مناسبة زي اليوم الوطني): المالك بيعملها من الإدارة وبتتحفظ في billing_kv.offers.
+// العرض الشغال = مفعّل، والوقت دلوقتي جوه مدته، وبلد الأخصائي ضمن بلاده؛ ولو أكتر من عرض، الأكبر خصم. الخصم بيتحسب هنا على الخادم بس.
+export function activeOffer(list, ctry, t) {
+  t = t || Math.floor(Date.now() / 1000); let best = null;
+  (Array.isArray(list) ? list : []).forEach((o) => { if (!o || !o.on || !(o.pct > 0 && o.pct < 100) || !(o.from <= t && t < o.to)) return; const cs = Array.isArray(o.countries) ? o.countries : []; if (cs.indexOf('*') < 0 && cs.indexOf(ctry) < 0) return; if (!best || o.pct > best.pct) best = o; });
+  return best;
+}
+export const offerHits = (o, plan, months) => !!o && (!(o.plans || []).length || o.plans.indexOf(plan) >= 0) && (!(o.durs || []).length || o.durs.indexOf(+months) >= 0);
+export const offerPrice = (v, pct) => Math.max(1, Math.round(+v * (100 - pct) / 100));
+export async function loadOffers(db) { try { const r = await db.prepare("SELECT v FROM billing_kv WHERE k = 'offers'").first(); const L = JSON.parse((r && r.v) || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } }
 export function addMonths(ts, m) { const d = new Date(ts * 1000), day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + m); const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); return Math.floor(d.getTime() / 1000); }
 const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const bad = (s, code, error) => J({ ok: false, code, error }, s);
@@ -60,7 +70,9 @@ export async function billSite(req, env, url, who) {
     const fz = await db.prepare("SELECT price_ver FROM subscriptions WHERE email = ? AND founder = 1 AND status IN ('active', 'replaced') AND ends > ? ORDER BY ends DESC LIMIT 1").bind(email, now() - 7 * 86400).first();      // «طول ما اشتراكه شغال» + أسبوع سماح للتجديد
     if (fz) { founder = 1; const r = await db.prepare('SELECT data FROM plan_catalog WHERE ver = ?').bind(fz.price_ver).first(); try { const OC = r ? JSON.parse(r.data) : null; const op = OC && ((OC.prices || {})[plan.id] || {})[cur]; if (op && op[months] != null) { PC = OC; ver = fz.price_ver; } } catch (e) { } }
     else if (C.founders && C.founders.on) { const n = await db.prepare("SELECT COUNT(DISTINCT email) AS n FROM subscriptions WHERE founder = 1 AND status IN ('active', 'replaced', 'pending')").first(); if (!n || n.n < (+C.founders.limit || 100)) founder = 1; }
-    const amount = ((PC.prices || {})[plan.id] || {})[cur] ? +PC.prices[plan.id][cur][months] : NaN; if (!isFinite(amount) || amount <= 0) return bad(400, 'price', 'السعر مش متاح للمدة والعملة دي');
+    let amount = ((PC.prices || {})[plan.id] || {})[cur] ? +PC.prices[plan.id][cur][months] : NaN; if (!isFinite(amount) || amount <= 0) return bad(400, 'price', 'السعر مش متاح للمدة والعملة دي');
+    const ofr = activeOffer(await loadOffers(db), ctryOf(req)), cp = ((C.prices || {})[plan.id] || {})[cur];      // 3.10: العرض على سعر النسخة الحالية، والمؤسس بياخد الأقل
+    if (offerHits(ofr, plan.id, months) && cp && cp[months] != null) amount = Math.min(amount, offerPrice(cp[months], ofr.pct));
     const lim = ((PC.plans || []).find((x) => x.id === plan.id) || plan).limits || null, t = now(), sid = 's_' + rid(14), pid = 'p_' + rid(14);
     const q = [db.prepare("INSERT INTO subscriptions (id, email, plan, months, currency, amount, price_ver, status, starts, ends, created, updated, founder, lim) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 0, 0, ?, ?, ?, ?)").bind(sid, email, plan.id, months, cur, amount, ver, t, t, founder, JSON.stringify(lim)),
       db.prepare("INSERT INTO payments (id, sub_id, email, method, amount, currency, ref, txn, receipt_key, status, note, created) VALUES (?, ?, ?, ?, ?, ?, ?, '', '', 'await', '', ?)").bind(pid, sid, email, m.id, amount, cur, pid.slice(2, 10).toUpperCase(), t)];

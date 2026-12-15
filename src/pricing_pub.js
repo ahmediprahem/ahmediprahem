@@ -19,7 +19,7 @@
         : ask ? '' : '<button type="button" class="sec zpc-bt" data-zp="go" aria-label="ابدأ بباقة ' + esc(p.name) + ': سجّل الدخول الأول">ابدأ · سجّل الدخول</button>';
       return ZPC.card(p, C, P.m, act);
     }).join('');
-    return '<div class="zpc-bar">' + ZPC.durBar(C, P.m, 'data-zp="dur"') + ZPC.curBar(C, 'data-zp="cur"') + '</div><div class="zpc-g">' + cards + '</div>' + ZPC.trust(C)
+    return ZPC.offer(C) + '<div class="zpc-bar">' + ZPC.durBar(C, P.m, 'data-zp="dur"') + ZPC.curBar(C, 'data-zp="cur"') + '</div><div class="zpc-g">' + cards + '</div>' + ZPC.trust(C)
       + ZPC.contact() + ((C.methods || []).length ? '<p class="zpp-pm">الدفع المتاح في بلدك: ' + C.methods.map(function (x) { return '<b>' + esc(x.label) + '</b>'; }).join(' · ') + '</p>' : '');
   }
   function draw() {
@@ -60,9 +60,26 @@
     host.insertAdjacentHTML('afterbegin', '<nav class="zpp-nav" aria-label="روابط"><a href="#/pricing" id="zppl" class="zpp-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>الاشتراكات</a></nav>');
     g.querySelector('#zppl').addEventListener('click', function (e) { e.preventDefault(); open(); });
   }
+  // 3.10 جزء واضح تحت بطاقة الدخول يودّي لصفحة الباقات، ولو فيه عرض خاص شغال لبلد الزائر بيظهر عليه
+  function cta(g) {
+    if (!g || g.querySelector('#zppcta')) return; var gc = g.querySelector('.gcard'); if (!gc) return;
+    gc.insertAdjacentHTML('afterend', '<a href="#/pricing" id="zppcta" class="zpp-cta"><span class="zpp-ci" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><span class="zpp-ct2"><b>الباقات والأسعار</b><small id="zppcs">شوف مزايا كل باقة وسعرها قبل ما تسجّل</small></span><span class="zpp-ca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></a>');
+    g.querySelector('#zppcta').addEventListener('click', function (e) { e.preventDefault(); open(); });
+    pub().then(function (j) { var a = g.querySelector('#zppcta'), sm = g.querySelector('#zppcs'); if (!a || !sm || !j || j.hidden) return;
+      if (j.offer && j.offer.pct) { a.classList.add('of'); sm.textContent = j.offer.name + ': خصم ' + j.offer.pct + '٪ لفترة محدودة'; }
+      else if (j.trialDays) sm.textContent = 'شوف مزايا كل باقة، وأي حساب جديد بيبدأ بتجربة ' + j.trialDays + ' يوم'; });
+  }
+  var pubP = null;
+  function pub() { if (!/^https?:$/.test(location.protocol)) return Promise.resolve(null); if (!pubP) pubP = fetch('/api/billing/public', { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && !P.C) P.C = j; return j; }).catch(function () { pubP = null; return null; }); return pubP; }
   var css = ''
     + '#gate .zpp-nav{position:absolute;top:max(14px,env(safe-area-inset-top));inset-inline-end:18px;z-index:5;display:flex;gap:8px}'
     + '#gate .g161m{position:relative}'
+    + 'html:not(#zpq):not(#zpr) #gate a.zpp-cta{display:flex;align-items:center;gap:14px;width:100%;max-width:410px;box-sizing:border-box;padding:14px 18px;border-radius:20px;background:#fff;border:1.5px solid rgba(14,127,114,.28);color:#16324A;text-decoration:none;box-shadow:0 10px 30px rgba(22,50,74,.08);transition:transform .2s,box-shadow .2s}'
+    + 'html:not(#zpq):not(#zpr) #gate a.zpp-cta:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(22,50,74,.12)}html:not(#zpq):not(#zpr) #gate a.zpp-cta:focus-visible{outline:2px solid #12A88E;outline-offset:3px}'
+    + 'html:not(#zpq):not(#zpr) #gate .zpp-ci{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(79,227,164,.22)}html:not(#zpq):not(#zpr) #gate .zpp-ci svg{width:22px;height:22px;fill:none;stroke:#0E7F72;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
+    + 'html:not(#zpq):not(#zpr) #gate .zpp-ct2{flex:1;display:grid;gap:2px;text-align:start;min-width:0}html:not(#zpq):not(#zpr) #gate .zpp-ct2 b{font-size:16px;font-weight:800;color:#16324A!important}html:not(#zpq):not(#zpr) #gate .zpp-ct2 small{font-size:13px;line-height:1.5;color:#4A5E70!important}'
+    + 'html:not(#zpq):not(#zpr) #gate .zpp-ca svg{width:22px;height:22px;fill:none;stroke:#0E7F72;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}'
+    + 'html:not(#zpq):not(#zpr) #gate a.zpp-cta.of{background:linear-gradient(90deg,#0E7F72,#16324A);border-color:transparent}html:not(#zpq):not(#zpr) #gate a.zpp-cta.of .zpp-ct2 b{color:#fff!important}html:not(#zpq):not(#zpr) #gate a.zpp-cta.of .zpp-ct2 small{color:#CFF7E6!important;font-weight:700}html:not(#zpq):not(#zpr) #gate a.zpp-cta.of .zpp-ci{background:#4FE3A4}html:not(#zpq):not(#zpr) #gate a.zpp-cta.of .zpp-ci svg{stroke:#0B3B33}html:not(#zpq):not(#zpr) #gate a.zpp-cta.of .zpp-ca svg{stroke:#fff}'
     + '#gate a.zpp-l{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border-radius:999px;background:#fff;color:#16324A;font-weight:700;font-size:14.5px;text-decoration:none;box-shadow:0 4px 16px rgba(22,50,74,.12);border:1px solid rgba(22,50,74,.1)}'
     + '#gate a.zpp-l:hover{background:#F0FBF7}#gate a.zpp-l:focus-visible{outline:2px solid #12A88E;outline-offset:2px}'
     + '#gate a.zpp-l svg{width:18px;height:18px;fill:none;stroke:#12A88E;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
@@ -84,6 +101,6 @@
     + '@media (min-width:900px){html:not(#zpq):not(#zpr) #zpp .zpp-hd{min-height:380px;display:flex;align-items:center;background:#F1F8F8 url(/pricing/hero.webp) left center/auto 100% no-repeat;background-blend-mode:multiply}html:not(#zpq):not(#zpr) #zpp .zpp-hd .zpp-tx{width:44%;padding:40px 48px;text-align:start}html:not(#zpq):not(#zpr) #zpp .zpp-hd h2{font-size:clamp(30px,3.2vw,42px)}}'
     + '@media (max-width:899px){html:not(#zpq):not(#zpr) #zpp .zpp-hd{text-align:center;padding:0 0 22px}html:not(#zpq):not(#zpr) #zpp .zpp-hd:before{content:"";display:block;height:clamp(170px,46vw,260px);background:url(/pricing/hero_m.webp) center/contain no-repeat;mix-blend-mode:multiply;margin:12px 12px 4px}html:not(#zpq):not(#zpr) #zpp .zpp-hd .zpp-tx{padding:0 18px}}';
   var st = document.createElement('style'); st.id = 'zppcss'; st.textContent = css; (document.head || document.documentElement).appendChild(st);
-  var g0 = window.G161; window.G161 = function (g, cfg) { var r = g0 ? g0.apply(this, arguments) : undefined; link(g); var dp = window.__afterLogin === '#/pricing' || location.hash === '#/pricing'; if (window.__afterLogin === '#/pricing') window.__afterLogin = '#/settings/mysub'; if (dp && !P.deep) { P.deep = 1; setTimeout(open, 0); } return r; };
+  var g0 = window.G161; window.G161 = function (g, cfg) { var r = g0 ? g0.apply(this, arguments) : undefined; link(g); cta(g); var dp = window.__afterLogin === '#/pricing' || location.hash === '#/pricing'; if (window.__afterLogin === '#/pricing') window.__afterLogin = '#/settings/mysub'; if (dp && !P.deep) { P.deep = 1; setTimeout(open, 0); } return r; };
   window.ZPP = { open: open, close: close, st: function () { return P; } };
 })();

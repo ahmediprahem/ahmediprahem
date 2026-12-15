@@ -25,9 +25,10 @@
     if (free) pz = '<div class="zpc-p"><b>مجاني</b></div>';
     else if (ask) pz = '<div class="zpc-p"><b class="sm">بالتواصل</b></div>';
     else if (pr == null) pz = '<div class="zpc-p"><span class="zpc-na">مش متاحة لمدة ' + durT(m) + '</span></div>';
-    else { var mo = m > 1 ? Math.round(pr / m) : pr;
-      pz = '<div class="zpc-p"><b>' + n(mo) + '</b><span>' + esc(cn) + ' / شهر</span></div>'
-        + '<div class="zpc-tot">' + (m > 1 ? 'الإجمالي ' + n(pr) + ' ' + esc(cn) + ' كل ' + durT(m) : 'بيتجدد كل شهر') + '</div>'; }
+    else { var mo = m > 1 ? Math.round(pr / m) : pr, ws = p.was && p.was[m] != null ? +p.was[m] : 0, wm = ws ? (m > 1 ? Math.round(ws / m) : ws) : 0;      // 3.10 العرض الخاص: القديم مشطوب
+      pz = (wm > mo ? '<div class="zpc-was"><s aria-label="السعر قبل العرض ' + n(wm) + ' ' + esc(cn) + ' في الشهر">' + n(wm) + ' ' + esc(cn) + '</s><em>خصم ' + (C.offer ? C.offer.pct : Math.round((1 - pr / ws) * 100)) + '٪</em></div>' : '')
+        + '<div class="zpc-p"><b>' + n(mo) + '</b><span>' + esc(cn) + ' / شهر</span></div>'
+        + '<div class="zpc-tot">' + (m > 1 ? 'الإجمالي ' + n(pr) + ' ' + esc(cn) + ' كل ' + durT(m) + (ws > pr ? ' بدل ' + n(ws) : '') : (ws > pr ? 'أول شهر بالخصم' : 'بيتجدد كل شهر')) + '</div>'; }
     var L = p.limits || {}, li = LIM.filter(function (x) { return x[0] !== 'coffeeHours' || L.coffeeHours !== 0; }).map(function (x) { var v = L[x[0]]; return '<li>' + CK + '<span><b>' + (v == null ? 'بلا حد' : n(v)) + '</b> ' + x[1] + '</span></li>'; }).join('');
     var pts = (p.points || []).map(function (t) { return '<li>' + CK + '<span>' + esc(t) + '</span></li>'; }).join('');
     return '<article class="zpc-c' + (p.highlight ? ' hi' : '') + '" data-plan="' + esc(p.id) + '">' + (p.badge ? '<span class="zpc-bg">' + esc(p.badge) + '</span>' : '')
@@ -70,7 +71,24 @@
     + 'html:not(#zpq):not(#zpr) .zpw .zpc-ct{text-align:center;margin:12px 0 0;font-size:13.5px;color:var(--zmu)}html:not(#zpq):not(#zpr) .zpw .zpc-ct a{display:inline-flex!important;align-items:center;min-height:40px;padding:0 4px;color:var(--zt)!important;font-weight:700;text-decoration:underline;text-underline-offset:3px}'
     + '@media (max-width:600px){html:not(#zpq):not(#zpr) .zpw .zpc-seg{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:22px}html:not(#zpq):not(#zpr) .zpw button.zpc-sb{justify-content:center;min-height:46px}}'
     + '@media (max-width:600px){html:not(#zpq):not(#zpr) .zpw .zpc-g{grid-template-columns:1fr;gap:22px}.zpw .zpc-p b{font-size:36px!important}.zpw button.zpc-sb{padding:0 12px!important}}'
+    + 'html:not(#zpq):not(#zpr) .zpw .zpc-was{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}html:not(#zpq):not(#zpr) .zpw .zpc-was s{color:var(--zmu)!important;text-decoration-thickness:1.5px}html:not(#zpq):not(#zpr) .zpw .zpc-was em{font-style:normal;font-size:12px;font-weight:800;color:#B4232A!important;background:#FDECEC;padding:2px 8px;border-radius:999px}'
+    + 'html:not(#zpq):not(#zpr) .zpw .zpc-c.hi .zpc-was s{color:rgba(255,255,255,.6)!important}html:not(#zpq):not(#zpr) .zpw .zpc-c.hi .zpc-was em{background:#FFE4E4;color:#9B1C22!important}'
+    + 'html:not(#zpq):not(#zpr) .zpw .zpc-was + .zpc-p{margin-top:2px}'
+    + 'html:not(#zpq):not(#zpr) .zpw .zpc-of{display:flex;align-items:center;gap:14px;margin:0 0 18px;padding:14px 18px;border-radius:18px;background:linear-gradient(90deg,#0E7F72,#16324A);color:#fff!important;box-shadow:0 12px 30px rgba(14,127,114,.25)}'
+    + 'html:not(#zpq):not(#zpr) .zpw .zpc-ofp{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:var(--zm);color:#0B3B33!important;font-weight:800;font-size:19px}'
+    + 'html:not(#zpq):not(#zpr) .zpw .zpc-oft{flex:1;display:grid;gap:2px;min-width:0}html:not(#zpq):not(#zpr) .zpw .zpc-oft b{font-size:17px;color:#fff!important}html:not(#zpq):not(#zpr) .zpw .zpc-oft span{font-size:13.5px;color:rgba(255,255,255,.82)!important}html:not(#zpq):not(#zpr) .zpw .zpc-oft small{font-size:12.5px;color:rgba(255,255,255,.7)}'
+    + 'html:not(#zpq):not(#zpr) .zpw .zpc-ofl{flex:none;display:grid;text-align:center;font-weight:800;font-size:14px;color:#fff!important;background:rgba(255,255,255,.12);padding:8px 12px;border-radius:12px}html:not(#zpq):not(#zpr) .zpw .zpc-ofl small{font-weight:500;font-size:11.5px;color:rgba(255,255,255,.75)}'
+    + '@media (max-width:600px){html:not(#zpq):not(#zpr) .zpw .zpc-of{flex-wrap:wrap;gap:10px}html:not(#zpq):not(#zpr) .zpw .zpc-ofl{flex-basis:100%;display:flex;justify-content:center;gap:8px}}'
     + '@media (prefers-reduced-motion:reduce){html:not(#zpq):not(#zpr) .zpw *{transition:none!important}}';
+  // 3.10 شريط العرض الخاص فوق الباقات: اسمه وجملته والخصم والمدة الباقية، من الخادم زي ما هو
+  function offer(C) {
+    var o = C && C.offer; if (!o || !o.pct) return '';
+    var left = Math.max(0, o.to - Math.floor(Date.now() / 1000)), d = Math.floor(left / 86400), h = Math.ceil((left % 86400) / 3600);
+    var lt = d >= 1 ? (d === 1 ? 'باقي يوم' : d === 2 ? 'باقي يومين' : 'باقي ' + d + (d <= 10 ? ' أيام' : ' يوم')) : 'باقي ' + Math.max(1, h) + ' ساعة';
+    var end = new Date(o.to * 1000), dt = end.getDate() + '/' + (end.getMonth() + 1);
+    var sc = (o.plans || []).length || (o.durs || []).length ? '<small>على ' + ((o.durs || []).length ? 'مدة ' + o.durs.map(durT).join(' و') : 'باقات مختارة') + '</small>' : '';
+    return '<div class="zpc-of" role="note"><span class="zpc-ofp">' + o.pct + '٪</span><div class="zpc-oft"><b>' + esc(o.name) + '</b><span>' + esc(o.text || 'خصم لفترة محدودة') + ' · خصم ' + o.pct + '٪ ' + sc + '</span></div><span class="zpc-ofl">' + lt + '<small>لحد ' + dt + '</small></span></div>';
+  }
   function trust(C) {
     var t = [];
     if (C.trialDays) t.push('أي حساب جديد بيبدأ بتجربة ' + C.trialDays + ' يوم');
@@ -80,5 +98,5 @@
   if (!document.getElementById('zpccss')) { var st = document.createElement('style'); st.id = 'zpccss'; st.textContent = css; (document.head || document.documentElement).appendChild(st); }
   var MAIL = 'zenhapro@gmail.com';      // بريد التواصل (طلب المالك)
   function contact() { return '<p class="zpc-ct">عندك سؤال عن الباقات؟ راسلنا على <a href="mailto:' + MAIL + '?subject=' + encodeURIComponent('سؤال عن باقات زنها Pro') + '" dir="ltr">' + MAIL + '</a></p>'; }
-  window.ZPC = { contact: contact, MAIL: MAIL, card: card, durBar: durBar, curBar: curBar, trust: trust, price: price, durT: durT, n: n, esc: esc, CN: CN };
+  window.ZPC = { offer: offer, contact: contact, MAIL: MAIL, card: card, durBar: durBar, curBar: curBar, trust: trust, price: price, durT: durT, n: n, esc: esc, CN: CN };
 })();

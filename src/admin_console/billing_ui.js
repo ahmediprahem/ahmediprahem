@@ -140,6 +140,60 @@
     return head('الدفع اليدوي (فودافون كاش وإنستاباي والتحويل): راجع الإيصال والمبلغ في حسابك، وبعدها «وافق وفعّل» بيطلّع رخصة بالباقة للأخصائي. الإيصالات بتتمسح بعد سنة.')
       + tabs + (P.review && B.pst === 'review' ? keyBox('الموافقة محتاجة مفتاح التوقيع (كلمة سر المدير)') : '') + '<div id="rcv"></div>' + (rows || '<div class="panel empty">' + (B.pst === 'review' ? 'مفيش مدفوعات مستنية مراجعة.' : 'مفيش مدفوعات.') + '</div>');
   }
+  // ---------- 3.10 العروض الخاصة: خصم ٪ لمناسبة (اليوم الوطني مثلاً) لمدة محددة، على بلاد وباقات ومدد. الأسعار الأصلية مابتتغيّرش
+  const CTRY_L = { '*': 'كل البلاد', EG: 'مصر', SA: 'السعودية', AE: 'الإمارات', KW: 'الكويت', QA: 'قطر', BH: 'البحرين', OM: 'عُمان' };
+  const OPL_L = { basic: 'أساسي', pro: 'احترافي', clinic: 'عيادة' };
+  const pad = (x) => String(x).padStart(2, '0'), toLocal = (t) => { if (!t) return ''; const d = new Date(t * 1000); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  const fromLocal = (v) => { const t = Date.parse(v); return isFinite(t) ? Math.floor(t / 1000) : 0; };
+  const nextDay = (mo, day) => { const n = new Date(), y = n.getFullYear(), a = new Date(y, mo - 1, day); if (a.getTime() + 3 * 864e5 < n.getTime()) a.setFullYear(y + 1); return Math.floor(a.getTime() / 1000); };
+  const PRESETS = [
+    ['sa_nd', 'اليوم الوطني السعودي', () => { const f = nextDay(9, 23); return { name: 'عرض اليوم الوطني', text: 'بمناسبة اليوم الوطني السعودي', countries: ['SA'], from: f, to: f + 4 * 86400 }; }],
+    ['sa_fd', 'يوم التأسيس', () => { const f = nextDay(2, 22); return { name: 'عرض يوم التأسيس', text: 'بمناسبة يوم التأسيس', countries: ['SA'], from: f, to: f + 3 * 86400 }; }],
+    ['blank', 'عرض فاضي', () => { const f = Math.floor(Date.now() / 1000); return { name: '', text: '', countries: ['*'], from: f, to: f + 7 * 86400 }; }]
+  ];
+  const ofrState = (o, t) => !o.on ? ['p-off', 'موقوف'] : t < o.from ? ['p-trial', 'مجدول'] : t >= o.to ? ['p-off', 'خلص'] : ['p-active', 'شغال دلوقتي'];
+  function ofrPage() {
+    const { esc, ic, head } = Z(), O = B.ofr; if (!O) return head('جارٍ التحميل…') + '<div class="panel empty">جارٍ تحميل العروض…</div>';
+    const t = Math.floor(Date.now() / 1000), L = O.offers;
+    const card = (o, i) => {
+      const [cls, st] = ofrState(o, t), cs = o.countries || [];
+      const cty = Object.keys(CTRY_L).map((c) => '<label class="ochk"><input type="checkbox" data-oc="' + c + '"' + (cs.indexOf(c) >= 0 ? ' checked' : '') + '>' + CTRY_L[c] + '</label>').join('');
+      const pls = Object.keys(OPL_L).map((p) => '<label class="ochk"><input type="checkbox" data-op="' + p + '"' + (!(o.plans || []).length || o.plans.indexOf(p) >= 0 ? ' checked' : '') + '>' + OPL_L[p] + '</label>').join('');
+      const drs = [1, 3, 6, 12].map((d) => '<label class="ochk"><input type="checkbox" data-od="' + d + '"' + (!(o.durs || []).length || o.durs.indexOf(d) >= 0 ? ' checked' : '') + '>' + DUR_L[d] + '</label>').join('');
+      return '<div class="panel pmcard ofc" data-oi="' + i + '"><div class="pmh"><span class="pmic" aria-hidden="true">🎉</span><input class="pml" data-o="name" value="' + esc(o.name) + '" placeholder="اسم العرض (مثلاً: عرض اليوم الوطني)" aria-label="اسم العرض">'
+        + '<label class="sw"><input type="checkbox" data-o="on"' + (o.on ? ' checked' : '') + ' aria-label="تفعيل العرض"><span></span>مفعّل</label></div>'
+        + '<p><span class="pill ' + cls + '">' + st + '</span></p>'
+        + '<label class="fl">الجملة اللي هتظهر للأخصائي<input data-o="text" value="' + esc(o.text) + '" placeholder="مثلاً: بمناسبة اليوم الوطني السعودي" maxlength="140"></label>'
+        + '<div class="lims"><label class="fl">الخصم ٪<input class="num" type="number" min="1" max="90" data-o="pct" value="' + (o.pct || '') + '"></label>'
+        + '<label class="fl">يبدأ<input type="datetime-local" data-o="from" value="' + toLocal(o.from) + '"></label><label class="fl">ينتهي<input type="datetime-local" data-o="to" value="' + toLocal(o.to) + '"></label></div>'
+        + '<fieldset class="ofs"><legend>البلاد</legend>' + cty + '</fieldset><fieldset class="ofs"><legend>الباقات</legend>' + pls + '</fieldset><fieldset class="ofs"><legend>المدد</legend>' + drs + '</fieldset>'
+        + '<p class="small muted">مثال: باقة سعرها 1,000 هتبقى ' + num(Math.max(1, Math.round(1000 * (100 - (o.pct || 0)) / 100))) + ' طول مدة العرض، والسعر القديم بيظهر مشطوب جنبها.</p>'
+        + '<p class="obtns"><button class="btn sm" data-ob="save">' + ic('checkCircle') + 'احفظ العروض</button><button class="btn ghost sm" data-ob="del" data-v="' + i + '" aria-label="امسح ' + esc(o.name || 'العرض') + '">' + ic('trash') + 'امسح</button></p></div>';
+    };
+    return head('خصم لمناسبة معيّنة (اليوم الوطني، يوم التأسيس، رمضان…) لمدة محددة. بيظهر للأخصائيين في البلاد اللي تختارها بس، والخصم بيتحسب على الخادم وقت الدفع كمان.')
+      + '<div class="panel"><b>عرض جديد</b><p class="obtns">' + PRESETS.map((p) => '<button class="btn sm' + (p[0] === 'blank' ? ' ghost' : '') + '" data-ob="new" data-v="' + p[0] + '">' + ic('plus') + esc(p[1]) + '</button>').join('') + '</p>'
+      + '<p class="small muted">العرض بيشتغل بس لو الأسعار ظاهرة («اظهر الأسعار»). لو فيه أكتر من عرض شغال لنفس البلد، الأكبر خصم هو اللي بيتطبق.</p></div>'
+      + (L.length ? '<div class="pmgrid">' + L.map(card).join('') + '</div>' : '<div class="panel empty">مفيش عروض لسه.</div>');
+  }
+  function ofrRead() {
+    document.querySelectorAll('.ofc').forEach((el) => {
+      const o = B.ofr.offers[+el.dataset.oi]; if (!o) return; const v = (k) => el.querySelector('[data-o="' + k + '"]');
+      o.name = v('name').value.trim(); o.text = v('text').value.trim(); o.pct = +v('pct').value || 0; o.on = v('on').checked; o.from = fromLocal(v('from').value); o.to = fromLocal(v('to').value);
+      o.countries = [...el.querySelectorAll('[data-oc]:checked')].map((x) => x.dataset.oc); if (o.countries.indexOf('*') >= 0) o.countries = ['*'];
+      const pl = [...el.querySelectorAll('[data-op]:checked')].map((x) => x.dataset.op), dr = [...el.querySelectorAll('[data-od]:checked')].map((x) => +x.dataset.od);
+      o.plans = pl.length === 3 ? [] : pl; o.durs = dr.length === 4 ? [] : dr; o._np = !pl.length; o._nd = !dr.length;
+    });
+  }
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-ob]'); if (!b || !Z() || !B.ofr) return; const z = Z(), k = b.dataset.ob;
+    try {
+      ofrRead();
+      if (k === 'new') { const P = PRESETS.find((p) => p[0] === b.dataset.v); B.ofr.offers.unshift(Object.assign({ id: '', pct: 20, plans: [], durs: [], on: false }, P[2]())); z.render(); z.toast('اتضاف العرض. راجع الخصم والتواريخ وفعّله واحفظ'); return; }
+      if (k === 'del') { const o = B.ofr.offers[+b.dataset.v]; if (!confirm('تمسح «' + (o.name || 'العرض') + '»؟')) return; B.ofr.offers.splice(+b.dataset.v, 1); }
+      if (k === 'save') for (const o of B.ofr.offers) { if (o._np) return z.toast('اختار باقة واحدة على الأقل في «' + (o.name || 'العرض') + '»'); if (o._nd) return z.toast('اختار مدة واحدة على الأقل في «' + (o.name || 'العرض') + '»'); }
+      const j = await z.api('PUT', '/api/billing/offers', { offers: B.ofr.offers }); B.ofr.offers = j.offers; z.toast(k === 'del' ? 'اتمسح العرض' : 'اتحفظت العروض'); z.render();
+    } catch (x) { z.toast(x.message || 'حصل خطأ'); }
+  });
   async function loadPays() { const z = Z(); if (!B.cat) { try { await loadCat(); } catch (e) { } } B.pays = await z.api('GET', '/api/billing/payments?st=' + (B.pst || 'review')); }
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-b="pst"],[data-b="rcpt"],[data-b="approve"],[data-b="reject"],[data-b="rcx"]'); if (!b || !Z()) return; const z = Z(), k = b.dataset.b, id = b.dataset.v;
@@ -164,6 +218,7 @@
   window.ZCP = Object.assign(window.ZCP || {}, {
     plans: { page: plansPage, load: async () => { if (!B.cat) await loadCat(); } },
     pm: { page: pmPage, load: async () => { if (!B.pm) B.pm = await Z().api('GET', '/api/billing/methods'); } },
+    ofr: { page: ofrPage, load: async () => { B.ofr = await Z().api('GET', '/api/billing/offers'); } },
     pays: { page: paysPage, load: async () => { B.pst = B.pst || 'review'; await loadPays(); } }
   });
 })();

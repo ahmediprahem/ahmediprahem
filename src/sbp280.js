@@ -38,7 +38,7 @@ function sbpPage() {
   return '<div class="sbp"><h3>' + IC('card') + ' اشتراكي</h3>'
     + (C.preview ? '<p class="sbpnote">معاينة: الأسعار دي لسه مش ظاهرة لباقي الأخصائيين.</p>' : '')
     + sbpNow(left) + sbpCo()
-    + '<div class="zpw"><div class="zpc-bar">' + Z.durBar(C, m, 'data-a="sbpDur"') + Z.curBar(C, 'data-a="sbpCur"') + '</div>'
+    + '<div class="zpw">' + (Z.offer ? Z.offer(C) : '') + '<div class="zpc-bar">' + Z.durBar(C, m, 'data-a="sbpDur"') + Z.curBar(C, 'data-a="sbpCur"') + '</div>'
     + '<div class="zpc-g sbpg">' + cards + '</div>' + Z.trust(C) + Z.contact() + '</div>'
     + (ad ? '<section class="sbps"><h4>إضافات</h4><ul class="sbpad">' + ad + '</ul></section>' : '')
     + sbpHist() + '<section class="sbps"><h4>وسائل الدفع في بلدك</h4>' + (me ? '<ul class="sbpm">' + me + '</ul>' : '<p class="small">وسائل الدفع هتتعلن قريباً.</p>') + '</section>'

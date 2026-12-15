@@ -113,6 +113,22 @@ export function catDiff(a, b) {
   return out;
 }
 // ---- الترحيل: مرة واحدة، ويتسجل في mig (ونسخة الكتالوج الأولى live، والإظهار مقفول)
+// 3.10 العروض الخاصة: مناسبة (اليوم الوطني مثلاً) بخصم ٪ لمدة محددة، على بلاد وباقات ومدد يختارها المالك. بتتحفظ في billing_kv.offers
+// وخادم الأخصائيين بيطبّقها هو على الأسعار المعروضة وعلى طلب الدفع. الأسعار الأصلية في الكتالوج مابتتغيّرش.
+export function cleanOffers(L) {
+  const T = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, n), I = (v) => Math.floor(+v || 0);
+  return (Array.isArray(L) ? L : []).slice(0, 20).map((o) => {
+    o = o || {}; const from = I(o.from), to = I(o.to), pct = I(o.pct);
+    let cs = (Array.isArray(o.countries) ? o.countries : []).map((c) => String(c || '').trim().toUpperCase()).filter((c) => c === '*' || /^[A-Z]{2}$/.test(c)); if (cs.indexOf('*') >= 0) cs = ['*'];
+    return { id: /^o_[a-z0-9]{6,16}$/.test(o.id) ? o.id : 'o_' + Math.random().toString(36).slice(2, 12), name: T(o.name, 60), text: T(o.text, 140), pct, from, to, countries: Array.from(new Set(cs)).slice(0, 30),
+      plans: (Array.isArray(o.plans) ? o.plans : []).filter((x) => PLAN_IDS.indexOf(x) >= 0 && x !== 'free'), durs: (Array.isArray(o.durs) ? o.durs : []).map(Number).filter((x) => DURS.indexOf(x) >= 0), on: !!o.on };
+  });
+}
+export function offerErr(o) {
+  if (!o.name) return 'اكتب اسم العرض'; if (!(o.pct >= 1 && o.pct <= 90)) return 'الخصم لازم يكون من 1٪ لـ 90٪ (' + o.name + ')';
+  if (!(o.from > 1.7e9 && o.to > o.from)) return 'تاريخ النهاية لازم يكون بعد البداية (' + o.name + ')'; if (o.to - o.from > 120 * 86400) return 'أقصى مدة للعرض 120 يوم (' + o.name + ')';
+  if (!o.countries.length) return 'اختار بلد واحد على الأقل (' + o.name + ')'; return '';
+}
 export async function billInit(db) {
   await db.prepare('CREATE TABLE IF NOT EXISTS mig (id INTEGER PRIMARY KEY, name TEXT, ts INTEGER)').run();
   const done = await db.prepare('SELECT id FROM mig WHERE id = 1').first(); if (done) return billInit2(db);
@@ -193,6 +209,14 @@ export async function billingApi(ctx) {
   if (p === '/api/billing/preview' && method === 'POST') {      // بريد اللي يشوفوا الصفحة قبل الإظهار (تجربة المالك)
     const L = (Array.isArray(J.emails) ? J.emails : []).map((e) => String(e || '').trim().toLowerCase()).filter((e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/.test(e)).slice(0, 10);
     await setKv('preview', JSON.stringify(L)); await audit(db, me.email, 'billing.preview', L.length + ' بريد'); return json({ ok: true, preview: L });
+  }
+  if (p === '/api/billing/offers' && method === 'GET') { let L = []; try { L = JSON.parse((await kv('offers')) || '[]'); } catch (e) { L = []; } return json({ ok: true, offers: cleanOffers(L), now: now() }); }
+  if (p === '/api/billing/offers' && method === 'PUT') {
+    const L = cleanOffers(J.offers); for (const o of L) { const e = offerErr(o); if (e) return err(400, 'offer', e); }
+    let old = []; try { old = JSON.parse((await kv('offers')) || '[]'); } catch (e) { old = []; }
+    await setKv('offers', JSON.stringify(L)); const ids = old.map((o) => o.id);
+    const t = L.map((o) => (ids.indexOf(o.id) < 0 ? 'جديد: ' : '') + o.name + ' ' + o.pct + '٪ ' + (o.on ? 'مفعّل' : 'موقوف')).concat(old.filter((o) => !L.some((x) => x.id === o.id)).map((o) => 'اتمسح: ' + o.name));
+    await audit(db, me.email, 'billing.offers', t.slice(0, 8).join(' · ') || 'مفيش عروض'); return json({ ok: true, offers: L });
   }
   if (p === '/api/billing/methods' && method === 'GET') {
     const rows = ((await db.prepare('SELECT * FROM pay_methods ORDER BY ord, id').all()).results || []).map((r) => { const m = methodOut(r, env); m.ready = methodReady(m); return m; });

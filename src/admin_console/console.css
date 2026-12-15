@@ -280,3 +280,6 @@ main:focus{outline:none}
 .rvActions{margin-inline-start:auto}
 .rvActions button{min-height:44px}
 @media(max-width:600px){.rvHero{font-size:12px}.rvRow{display:grid;grid-template-columns:minmax(0,1fr)}.rvActions{margin:0}.rvActions button{flex:auto}}
+
+/* 3.10 العروض الخاصة */
+.ofs{border:1px solid var(--line2);border-radius:12px;padding:8px 12px 10px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 14px}.ofs legend{font-size:13px;color:var(--mut);padding:0 6px}.ochk{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:36px;cursor:pointer}.obtns{display:flex;flex-wrap:wrap;gap:8px}

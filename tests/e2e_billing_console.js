@@ -40,7 +40,17 @@ const SHOT = process.env.SHOT || ''; let n = 0; const ok = (m) => { n++; console
   await p.click('[data-pm="vfcash"] .sw'); await p.waitForTimeout(600); assert(await p.isChecked('[data-pmt="vfcash"]')); assert(!/مفيش ولا وسيلة دفع شغالة لـ: EG/.test(await p.textContent('main')));
   if (SHOT) await p.screenshot({ path: SHOT + '/c_pm_1440.png', fullPage: false });
   ok('«وسائل الدفع»: الـ8 ظاهرين بتحذير «مفيش وسيلة شغالة»، فودافون كاش مابتشتغلش غير بعد رقم المحفظة (معاينة زي الأخصائي)، والبوابة مقفولة ومن غير خانة مفتاح');
-  if (SHOT) { await p.setViewportSize({ width: 390, height: 844 }); await p.goto(U + '#/plans'); await p.waitForSelector('.ptbl'); await p.screenshot({ path: SHOT + '/c_plans_390.png', fullPage: false }); await p.goto(U + '#/pm'); await p.waitForSelector('.pmcard'); await p.screenshot({ path: SHOT + '/c_pm_390.png', fullPage: false });
+  // 3.10 العروض الخاصة: قالب «اليوم الوطني السعودي» ← خصم وتفعيل ← احفظ، ومتسجّل على الخادم
+  await p.goto(U + '#/ofr'); await p.waitForSelector('[data-ob="new"]'); assert(/مفيش عروض لسه/.test(await p.textContent('main')));
+  await p.click('[data-ob="new"][data-v="sa_nd"]'); await p.waitForSelector('.ofc'); assert.strictEqual(await p.inputValue('.ofc [data-o="name"]'), 'عرض اليوم الوطني');
+  assert(await p.isChecked('.ofc [data-oc="SA"]') && !(await p.isChecked('.ofc [data-oc="EG"]'))); assert(/-09-23T/.test(await p.inputValue('.ofc [data-o="from"]')));
+  await p.fill('.ofc [data-o="pct"]', '25'); await p.click('.ofc label.sw'); await p.uncheck('.ofc [data-od="1"]'); await p.click('.ofc [data-ob="save"]'); await p.waitForFunction(() => /اتحفظت العروض/.test(document.body.textContent));
+  let OF = (await (await W.default.fetch(new Request('http://127.0.0.1/api/billing/offers'), env)).json()).offers; assert.strictEqual(OF.length, 1); assert.deepStrictEqual([OF[0].pct, OF[0].on, OF[0].countries, OF[0].durs, OF[0].plans], [25, true, ['SA'], [3, 6, 12], []]);
+  await p.fill('.ofc [data-o="pct"]', '95'); await p.click('.ofc [data-ob="save"]'); await p.waitForFunction(() => /من 1٪ لـ 90٪/.test(document.body.textContent)); assert.strictEqual((await (await W.default.fetch(new Request('http://127.0.0.1/api/billing/offers'), env)).json()).offers[0].pct, 25, 'الغلط مااتحفظش');
+  if (SHOT) await p.screenshot({ path: SHOT + '/c_offers_1440.png' });
+  await p.click('.ofc [data-ob="del"]'); await p.waitForFunction(() => /اتمسح العرض/.test(document.body.textContent)); assert.strictEqual((await (await W.default.fetch(new Request('http://127.0.0.1/api/billing/offers'), env)).json()).offers.length, 0);
+  ok('«العروض الخاصة»: قالب اليوم الوطني (السعودية، 23 سبتمبر)، الخصم والمدد بتتحفظ، 95٪ مرفوضة برسالة، والمسح بتأكيد');
+  if (SHOT) { await p.setViewportSize({ width: 390, height: 844 }); await p.goto(U + '#/plans'); await p.waitForSelector('.ptbl'); await p.screenshot({ path: SHOT + '/c_plans_390.png', fullPage: false }); await p.goto(U + '#/ofr'); await p.waitForSelector('[data-ob="new"]'); await p.click('[data-ob="new"][data-v="sa_nd"]'); await p.screenshot({ path: SHOT + '/c_offers_390.png' }); await p.goto(U + '#/pm'); await p.waitForSelector('.pmcard'); await p.screenshot({ path: SHOT + '/c_pm_390.png', fullPage: false });
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= 392), 'مفيش سكرول أفقي على الموبايل'); }
   assert.deepStrictEqual(errs, []); await b.close(); srv.close(); console.log('\nنجح ' + n + ' اختبارات');
 })().catch((e) => { console.log('✘', String(e && e.stack || e).slice(0, 1500)); process.exit(1); });

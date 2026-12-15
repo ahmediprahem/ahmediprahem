@@ -12,11 +12,11 @@ const CAT = (cur) => {
     addons: [], methods: cur === 'EGP' ? [{ id: 'vfcash', kind: 'wallet', label: 'فودافون كاش', eta: '' }, { id: 'ip', kind: 'instapay', label: 'InstaPay', eta: '' }] : [] };
 };
 (async () => {
-  let hidden = false; const asked = []; const b = await chromium.launch();
+  let hidden = false, OFR = false; const asked = []; const b = await chromium.launch();
   const run = async (nm, o, deep) => {
     const ctx = await b.newContext(o), p = await ctx.newPage(); p.on('pageerror', (e) => { if (!/gis is not defined/.test(String(e))) errs.push(nm + ': ' + e); });      // gis = سكربت دخول جوجل اللي الشبكة هنا بتمنعه، مش من كودنا
     await ctx.route('**/api/billing/public*', (r) => { const u = new URL(r.request().url());
-      { asked.push(u.search + '|' + (r.request().headers().cookie || '')); return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hidden ? { ok: true, hidden: true } : CAT(u.searchParams.get('cur') || 'EGP')) }); }
+      { asked.push(u.search + '|' + (r.request().headers().cookie || '')); return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hidden ? { ok: true, hidden: true } : OFR ? OFR() : CAT(u.searchParams.get('cur') || 'EGP')) }); }
     });
     await p.goto(B + '/' + (deep ? '#/pricing' : '')); await p.waitForSelector('#gate #gcard', { state: 'visible' }); return { ctx, p };
   };
@@ -50,5 +50,23 @@ const CAT = (cur) => {
   await ctx.close();
   hidden = true; ({ ctx, p } = await run('مخفي', { viewport: { width: 1280, height: 800 } }, true)); await p.waitForFunction(() => /هتتعلن قريباً/.test((document.querySelector('#zpp') || {}).textContent || ''));
   assert.strictEqual(await p.locator('#zpp .zpc-c').count(), 0); assert(/zenhapro@gmail\.com/.test(await p.textContent('#zpp')), 'البريد ظاهر حتى قبل نشر الأسعار'); ok('لو الأسعار مش منشورة: «الأسعار هتتعلن قريباً» من غير أي باقة'); await ctx.close();
+  // 3.10: الجزء الواضح تحت بطاقة الدخول، والعرض الخاص (اليوم الوطني) بشريطه والسعر القديم مشطوب
+  await ctx.close(); hidden = false;
+  ({ ctx, p } = await run('دخول', { viewport: { width: 1366, height: 860 } })); await p.waitForSelector('#zppcta', { state: 'visible' });
+  const cg = await p.evaluate(() => { const a = document.querySelector('#zppcta').getBoundingClientRect(), c = document.querySelector('#gcard').getBoundingClientRect(); return { below: a.top >= c.bottom - 1, w: Math.abs(a.width - c.width) < 2, h: a.height }; });
+  assert(cg.below && cg.w && cg.h >= 56, JSON.stringify(cg)); await p.waitForFunction(() => /تجربة 14 يوم/.test(document.querySelector('#zppcs').textContent));
+  if (SHOT) await p.screenshot({ path: SHOT + '/cta_login_1366.png' }); await p.click('#zppcta'); await p.waitForSelector('#zpp .zpc-c'); ok('تحت بطاقة الدخول جزء واضح «الباقات والأسعار» بنفس عرضها بيفتح الصفحة');
+  await ctx.close();
+  OFR = () => { const C = CAT('SAR'); C.cur = 'SAR'; C.curs = ['SAR']; C.country = 'SA'; C.offer = { name: 'عرض اليوم الوطني', text: 'بمناسبة اليوم الوطني السعودي', pct: 20, to: Math.floor(Date.now() / 1000) + 3 * 86400 + 600, plans: [], durs: [] };
+    C.plans.forEach((pl) => { if (pl.buy && Object.keys(pl.price).length) { pl.was = Object.assign({}, pl.price); Object.keys(pl.price).forEach((k) => { pl.price[k] = Math.round(pl.price[k] * 0.8); }); } }); return C; };
+  ({ ctx, p } = await run('عرض', { ...devices['iPhone 13'] })); await p.waitForFunction(() => document.querySelector('#zppcta.of'));
+  assert(/عرض اليوم الوطني: خصم 20٪/.test(await p.textContent('#zppcta'))); if (SHOT) await p.screenshot({ path: SHOT + '/cta_offer_390.png' });
+  await p.click('#zppcta'); await p.waitForSelector('#zpp .zpc-of'); const of = await p.textContent('#zpp .zpc-of'); assert(/عرض اليوم الوطني/.test(of) && /20٪/.test(of) && /باقي 3 أيام/.test(of), of);
+  const pc = await p.textContent('#zpp .zpc-c[data-plan="pro"]'); assert(/166/.test(pc) && /بدل 1,990/.test(pc) && /خصم 20٪/.test(pc), pc); assert.strictEqual(await p.locator('#zpp .zpc-c[data-plan="pro"] .zpc-was s').count(), 1);
+  assert.strictEqual(await p.locator('#zpp .zpc-cur').count(), 0, 'مفيش اختيار عملة'); assert(await p.evaluate(() => document.getElementById('zpp').scrollWidth <= innerWidth + 1));
+  if (SHOT) { await p.evaluate(() => document.querySelector('#zpp .zpc-of').scrollIntoView({ block: 'start' })); await p.screenshot({ path: SHOT + '/offer_390.png' }); }
+  ok('العرض الخاص: الجزء اللي تحت الدخول بيتلوّن ويكتب العرض، وشريط فوق الباقات (الخصم والمدة الباقية)، والسعر القديم مشطوب، ومن غير اختيار عملة');
+  await ctx.close(); ({ ctx, p } = await run('عرض كمبيوتر', { viewport: { width: 1366, height: 860 } }, true)); await p.waitForSelector('#zpp .zpc-of'); if (SHOT) { await p.evaluate(() => document.querySelector('#zpp .zpc-of').scrollIntoView({ block: 'start' })); await p.screenshot({ path: SHOT + '/offer_1366.png' }); }
+  await ctx.close();
   assert.deepStrictEqual(errs, []); await b.close(); console.log('\nنجح ' + n + ' اختبارات');
 })().catch((e) => { console.error('✘', e); process.exit(1); });
