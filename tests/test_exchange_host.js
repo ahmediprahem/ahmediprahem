@@ -12,7 +12,7 @@ async function scenario(test){
  let c={code:'Cdemo',age:32,sex:'ذكر',weight:80,height:175,name:'private-test',goal:D.settings.goals[2][0],activity:D.settings.activity[2][0],meals:5};
  c.plan=E.eqvPlan({...c},D);const original=JSON.stringify(c.plan);
  let callback,frame,err,closed=false,actions=[];
- const doc={querySelectorAll:()=>[],createElement:tag=>tag==='dialog'?{style:{},setAttribute(){},addEventListener(){},appendChild(){},showModal(){},close(){closed=true},remove(){}}:(frame={style:{},setAttribute(){},contentWindow:{postMessage(r){err=r.message}}}),body:{appendChild(){}}};
+ const doc={querySelectorAll:()=>[],createElement:tag=>tag==='dialog'?{style:{},setAttribute(){},addEventListener(){},appendChild(){},showModal(){},close(){closed=true},remove(){}}:(frame={style:{},setAttribute(){},contentWindow:{postMessage(r){err=r.message}}}),body:{appendChild(){},classList:{contains:c=>false}}};      // 3.09: zsShow يسأل عن ns-session (جلسة كوفي)
  let ctx={document:doc,E,D,TextDecoder,atob,saveT:0,saveC:null,saveQ:Promise.resolve(),S:{page:1},A:{hxSendPlan:()=>actions.push('send')},cur:()=>c,ec:structuredClone,genOf:()=>({rev:1}),f246Stale:()=>false,planOf:()=>({src:'engine'}),confirm:()=>true,main(){},toast(){},f246Pages:()=>'<section/>',window:{addEventListener:(n,fn)=>callback=fn,removeEventListener(){}},
  arSave:async()=>{actions.push('archive');return test!=='archive-fail'},dbPut:async(t,v)=>{assert.equal(t,'clients');actions.push('write');if(test==='db-fail')throw Error('disk');assert(v.plan.exchangeEdited)}};
  vm.runInNewContext(bundle,ctx);

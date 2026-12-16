@@ -3,7 +3,7 @@ const vm=require('node:vm'),assert=require('node:assert/strict'),fs=require('nod
 const E=require('../src/engine'),D=require('../src/data.json'),ZenExchange=require('../src/exchange/model')
 const c={name:'test-only',age:32,sex:'ذكر',weight:80,height:175,goal:D.settings.goals[2][0],activity:D.settings.activity[2][0],meals:5,gen:{rev:1}}
 let listener,frame,reply,record,closed=false
-const doc={querySelectorAll:()=>[],body:{appendChild(){}},createElement(tag){
+const doc={querySelectorAll:()=>[],body:{appendChild(){},classList:{contains:c=>false}},      /* 3.09: zsShow يسأل عن ns-session */createElement(tag){
  return tag==='dialog'?{style:{},setAttribute(){},addEventListener(){},appendChild(){},showModal(){},close(){closed=true},remove(){}}:(frame={style:{},setAttribute(){},contentWindow:{postMessage(x){reply=x}}})
 }}
 let requests=[]
