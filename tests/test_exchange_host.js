@@ -5,7 +5,8 @@ const bundle=cp.execFileSync('python3',['-c',`import pathlib
 p=pathlib.Path("build_web.py").resolve()
 src=p.read_text(encoding='utf-8')
 scope={"__file__":str(p)}
-exec(src.split("def build(mode, tpl):")[0],scope)
+import contextlib,io
+with contextlib.redirect_stdout(io.StringIO()): exec(src.split("def build(mode, tpl):")[0],scope)
 print(scope['dw'](scope['exchange_js']()))`],{cwd:path.join(__dirname,'..'),encoding:'utf8'});
 async function scenario(test){
  let c={code:'Cdemo',age:32,sex:'ذكر',weight:80,height:175,name:'private-test',goal:D.settings.goals[2][0],activity:D.settings.activity[2][0],meals:5};
