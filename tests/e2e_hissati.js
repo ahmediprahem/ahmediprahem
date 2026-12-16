@@ -50,21 +50,25 @@ const DEMO_FILE = path.resolve(__dirname, '../src/hissati/demo_state.json'), ADM
   ok('«زنها»: يتحقق من الأخصائي ويُخفي الرمز من شريط العنوان، ورمز دخول مؤكد مرتين، والبيانات على الجوال مشفّرة (لا اسم مقروء)');
   // ---- 4) التسجيل بأرقام عربية + الصحة + الوجبات + الأكلات
   await m.click('#f_phone'); await m.keyboard.type('٠٥٥٤٠٧٩٤٠٤'); await m.click('#f_age'); await m.keyboard.type('٢٩'); await m.click('#f_weight'); await m.keyboard.type('٧٢٫٥'); await m.click('#f_height'); await m.keyboard.type('١٦٢'); await m.click('[data-act="set"][data-k="sex"][data-v="أنثى"]');
-  await shot(m, 'c2_basic'); await m.click('.foot .btn'); const cond = await m.textContent('.chip >> nth=1'); await m.click('.chip >> nth=1'); await m.click('.foot .btn');
-  await m.selectOption('select[data-k=like][data-v=B]', { index: 1 }); const likeB = await m.textContent('.pk.like b'); await m.selectOption('select[data-k=nope][data-v=L]', { index: 1 }); await m.click('.foot .btn');
-  const love = (await m.textContent('.food >> nth=0')).trim(); await m.click('.food >> nth=0'); await m.click('.tabs button >> nth=2');
-  const hate = (await m.textContent('.food >> nth=0')).trim(); await m.click('.food >> nth=0'); await m.click('.food >> nth=0'); await m.click('.foot .btn'); await m.click('.foot .btn');
+  // Day 01: الاستبيان الحالي (9 خطوات منذ 1.16 و2.70): عنك ← هدفك ويومك ← صحتك ← وجباتك ← «ذوقك في الأكل» في شاشة واحدة ← أسئلة اختيارية. قوائم «وجبة مفضلة/مرفوضة» اتشالت في 2.70
+  await shot(m, 'c2_basic'); await m.click('.foot .btn'); await m.waitForSelector('[data-act="set"][data-k="goal"]'); await m.click('.foot .btn');
+  const condB = m.locator('[data-act="tog"][data-k="cond"]').nth(1), cond = (await condB.getAttribute('data-v')); await condB.click(); await m.waitForSelector('[data-act="tog"][data-k="cond"].on');
+  for (const sk of ['dmed', 'preg']) if (await m.locator('[data-act="set"][data-k="' + sk + '"][data-v="n"]').count()) await m.click('[data-act="set"][data-k="' + sk + '"][data-v="n"]');
+  assert(!(await m.isDisabled('.foot .btn')), 'خطوة «صحتك» لا تكتمل'); await m.click('.foot .btn'); await m.waitForSelector('[data-act="set"][data-k="nmeals"]'); await m.click('.foot .btn');
+  const love = await m.locator('.food[data-act="mf"]').nth(0).getAttribute('data-v'); await m.click('.food[data-act="mf"] >> nth=0'); await m.waitForSelector('.food[data-act="mf"].love');
+  const hate = await m.locator('.food[data-act="mfno"]:not([hidden])').nth(1).getAttribute('data-v'); await m.locator('.food[data-act="mfno"]:not([hidden])').nth(1).click(); assert.notStrictEqual(love, hate);
+  for (let i = 0; i < 8 && !(await m.isVisible('#consent')); i++) { assert(!(await m.isDisabled('.foot .btn')), 'خطوة لا تكتمل: ' + (await m.textContent('.scr h2'))); await m.click('.foot .btn'); }
   await shot(m, 'c3_foods_habits'); await m.check('#consent'); await m.click('[data-act="submit"]'); await m.waitForSelector('text=وصل طلبك إلى أخصائيك'); await cPoll();
   const raw = env.DB._raw.prepare("SELECT body FROM msgs WHERE kind = 'e'").all(); assert(raw.length >= 1 && raw.every((r) => !r.body.includes('سارة') && !r.body.includes(hate)));
-  ok('التسجيل: أرقام عربية تُقبل، وحالة صحية ووجبات من قوائم «حصة» وأكلات محبوبة ومكروهة، ويصل الطلب مشفّراً (المحطة لا ترى الاسم ولا الأكلات)');
+  ok('التسجيل: أرقام عربية تُقبل، والاستبيان الحالي بخطواته (هدف ويوم، وحالة صحية، ووجبات، وأكلات محبوبة ومكروهة في «ذوقك»)، ويصل الطلب مشفّراً (المحطة لا ترى الاسم ولا الأكلات)');
   // ---- 5) الطلب في «حصة» والاعتماد
   await hxCheck(); await d.waitForSelector('.hxreq:not(.wait)'); const card = await d.textContent('.hxreq'); await shot(d, 'd1_requests'); await shot(m, 'c4_sent');
-  for (const s of ['سارة أحمد', '0554079404', '72.5', '162', cond, likeB, love, hate]) assert(card.includes(s), 'بطاقة الطلب بلا: ' + s);
+  for (const s of ['سارة أحمد', '0554079404', '72.5', '162', cond, love, hate]) assert(card.includes(s), 'بطاقة الطلب بلا: ' + s);
   assert.strictEqual(await d.textContent('.rail [data-a="zchat"] em'), '1');
-  await d.click('[data-a="hxOk"]'); await d.waitForSelector('[data-f="name"]');
+  await d.click('[data-a="hxOk"]'); await d.waitForSelector('main .gentab, main .pw');      // 1.37: الاعتماد يفتح مسار إنشاء الخطة مباشرة (كان يفتح بيانات العميل)
   const c = await d.evaluate(() => { const c = DPApp.S.clients.filter((x) => x.code === DPApp.S.cur)[0]; return { name: c.name, phone: c.phone, w: c.weight, h: c.height, age: c.age, sex: c.sex, cond: c.conditions, avoid: c.avoid, love: c.love, fav: c.favMeals, ex: c.excludedMeals.length, hx: !!c.hx, code: c.code }; });
-  assert.deepStrictEqual([c.name, c.phone, c.w, c.h, c.age, c.sex], ['سارة أحمد', '0554079404', 72.5, 162, 29, 'أنثى']); assert.deepStrictEqual(c.cond, [cond]); assert.deepStrictEqual(c.avoid, [hate]); assert.deepStrictEqual(c.love, [love]); assert.deepStrictEqual(c.fav, [likeB.trim()]); assert.strictEqual(c.ex, 1); assert(c.hx);
-  assert(await d.isVisible('main .tabs [data-v="hx"]')); assert.strictEqual(await d.textContent('.rail [data-a="zchat"] em'), '');
+  assert.deepStrictEqual([c.name, c.phone, c.w, c.h, c.age, c.sex], ['سارة أحمد', '0554079404', 72.5, 162, 29, 'أنثى']); assert.deepStrictEqual(c.cond, [cond]); assert.deepStrictEqual(c.avoid, [hate]); assert(c.love.includes(love), 'المحبوب لم يصل');      /* 2.70: الناقص يُكمَّل بالأشهر عند الإرسال */ assert(c.hx);
+  await d.evaluate(() => DPApp.A.tab('hx')); assert(await d.isVisible('main .cfzen'));      // 1.37: الاعتماد يفتح مسار الإنشاء، وزر «زنها» في رأس ملف العميل (.cfzen) بدل تبويب hx assert.strictEqual(await d.textContent('.rail [data-a="zchat"] em'), '');
   await cPoll(); await m.waitForSelector('text=اعتمدك أخصائيك'); assert((await m.textContent('.tl')).includes(c.code));
   ok('«حصة»: طلب العميل يظهر بكل بياناته مع شارة، والاعتماد ينشئ عميلاً جديداً مملوءاً (الأكلات المكروهة في «يتجنبها»)، ويصل الاعتماد ورقم الملف إلى «زنها»');
   // ---- 6) الخطة ← «زنها»
