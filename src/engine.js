@@ -208,9 +208,19 @@ E.ctx = function (client, D) {
     return [frac(q), q >= 2 ? (plur || sing) : (sing || plur)];
   };
   E.fmtQty = function (q, unit, step) { return E.qtyShow(E.qtyNum(q, unit, step), unit)[0]; };
+  // Day 02 (عرض فقط): لا تتكرر الوحدة في اسم الصنف — «2 بيضات بيضة كاملة» ← «2 بيضات كاملة»، «1 موزة موز» ← «1 موزة»، «3 بياضات بياض بيض» ← «3 بياض بيض».
+  // الكمية sh[0] والحساب (qtyNum/lineMacros) لا يتغيران؛ يتغير ترتيب الكلمات المعروضة فقط.
+  var unitRoot = function (w) { return String(w || '').replace(/^ال/, '').replace(/(ات|ة)$/, ''); };
+  E.unitJoin = function (q, unit, sing, plur, name) {
+    var nm = String(name || '').replace(/\s+/g, ' ').trim(), w = nm.split(' '), w1 = w[0], rest = w.slice(1).join(' ');
+    if (!unit || unit === 'جم' || unit === 'مل' || !w1) return (q + ' ' + unit + ' ' + nm).replace(/\s+/g, ' ').trim();
+    if (w1 === sing || w1 === plur || w1 === unit) return (q + ' ' + unit + ' ' + rest).replace(/\s+/g, ' ').trim();      // الاسم يبدأ بالوحدة نفسها: نعرضها مرة بصيغة العدد
+    var r1 = unitRoot(w1); if (r1.length >= 2 && (r1 === unitRoot(sing) || r1 === unitRoot(plur))) return (w.length === 1 ? q + ' ' + unit : q + ' ' + nm).replace(/\s+/g, ' ').trim();      // نفس الجذر (موز/موزة، بيض/بيضة)
+    return (q + ' ' + unit + ' ' + nm).replace(/\s+/g, ' ').trim();
+  };
   E.lineText = function (f, e, al) {                      // al: أسماء مستعارة للأصناف (اسم العرض للعميل)
     var qn = E.qtyNum(f.upe * e, f.us, f.st), sh = E.qtyShow(qn, f.us, f.us, f.up);
-    return (sh[0] + ' ' + sh[1] + ' ' + ((al && al[f.n]) || f.dn || f.n)).replace(/\s+/g, ' ').trim();      // dn: اسم عرض مختصر (قرار المالك)
+    return E.unitJoin(sh[0], sh[1], f.us, f.up, (al && al[f.n]) || f.dn || f.n);      // dn: اسم عرض مختصر (قرار المالك)
   };
   E.lineMacros = function (f, e) { var qn = E.qtyNum(f.upe * e, f.us, f.st), k = f.units ? qn / f.units : 0; return f.mac.map(function (x) { return x * k; }); };
   var LEAFY = /^(جرجير|خس|سبانخ نيئة|بقدونس)$/, GARNISH = /^(بصل|بصل أخضر|بقدونس|فجل|كرفس|نعناع|كزبرة|ثوم)$/;
