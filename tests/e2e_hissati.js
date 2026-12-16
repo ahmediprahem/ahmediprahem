@@ -68,7 +68,7 @@ const DEMO_FILE = path.resolve(__dirname, '../src/hissati/demo_state.json'), ADM
   await d.click('[data-a="hxOk"]'); await d.waitForSelector('main .gentab, main .pw');      // 1.37: الاعتماد يفتح مسار إنشاء الخطة مباشرة (كان يفتح بيانات العميل)
   const c = await d.evaluate(() => { const c = DPApp.S.clients.filter((x) => x.code === DPApp.S.cur)[0]; return { name: c.name, phone: c.phone, w: c.weight, h: c.height, age: c.age, sex: c.sex, cond: c.conditions, avoid: c.avoid, love: c.love, fav: c.favMeals, ex: c.excludedMeals.length, hx: !!c.hx, code: c.code }; });
   assert.deepStrictEqual([c.name, c.phone, c.w, c.h, c.age, c.sex], ['سارة أحمد', '0554079404', 72.5, 162, 29, 'أنثى']); assert.deepStrictEqual(c.cond, [cond]); assert.deepStrictEqual(c.avoid, [hate]); assert(c.love.includes(love), 'المحبوب لم يصل');      /* 2.70: الناقص يُكمَّل بالأشهر عند الإرسال */ assert(c.hx);
-  await d.evaluate(() => DPApp.A.tab('hx')); assert(await d.isVisible('main .cfzen'));      // 1.37: الاعتماد يفتح مسار الإنشاء، وزر «زنها» في رأس ملف العميل (.cfzen) بدل تبويب hx assert.strictEqual(await d.textContent('.rail [data-a="zchat"] em'), '');
+  await d.evaluate(() => DPApp.A.tab('hx')); assert(await d.isVisible('main .cfzen'));      /* 1.37: الاعتماد يفتح مسار الإنشاء، وزر «زنها» في رأس ملف العميل (.cfzen) بدل تبويب hx */ assert.strictEqual(await d.textContent('.rail [data-a="zchat"] em'), '');
   await cPoll(); await m.waitForSelector('text=اعتمدك أخصائيك'); assert((await m.textContent('.tl')).includes(c.code));
   ok('«حصة»: طلب العميل يظهر بكل بياناته مع شارة، والاعتماد ينشئ عميلاً جديداً مملوءاً (الأكلات المكروهة في «يتجنبها»)، ويصل الاعتماد ورقم الملف إلى «زنها»');
   // ---- 6) الخطة ← «زنها»
