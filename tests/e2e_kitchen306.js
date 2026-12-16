@@ -1,6 +1,7 @@
 // 3.06: «مطبخ الورقة» V8.1 + عارض 3D V8.2 في التطبيق الحقيقي (المعاينة/المحلي = شغّال). يحتاج سيرفر محلي (tests/nc-session/setup.sh) على 127.0.0.1:8798
-const {chromium}=require('playwright'),path=require('path'),ck=require(path.resolve(process.argv[2]||'.','cookie.js')),B='http://127.0.0.1:8798',out=[],ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' → '+x:''));
-(async()=>{const b=await chromium.launch();
+// Day 02: لو مفيش خادم محلي على 8798 الاختبار بيجهّزه بنفسه (tests/_local_site.js)، وcookie.js من tests/nc-video لو ماتحددش مجلد
+const {chromium}=require('playwright'),path=require('path'),ck=require(process.argv[2]?path.resolve(process.argv[2],'cookie.js'):path.join(__dirname,'nc-video','cookie.js')),B='http://127.0.0.1:8798',out=[],ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' → '+x:''));
+(async()=>{const site=await require('./_local_site.js')(B),b=await chromium.launch();
 for(const [nm,vp] of [['كمبيوتر',{width:1366,height:900}],['موبايل',{width:390,height:844}]]){
  const c=await b.newContext({viewport:vp});await c.addCookies(ck('host@x.com').split('; ').map(kv=>{const i=kv.indexOf('=');return {name:kv.slice(0,i),value:kv.slice(i+1),url:B}}));
  const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
@@ -30,4 +31,5 @@ for(const [nm,vp] of [['كمبيوتر',{width:1366,height:900}],['موبايل'
  ok(nm+': العارض مابيطلبش أي حاجة من النت ومفيش أخطاء',!net.length&&!verr.length,JSON.stringify(net.concat(verr)).slice(0,200));
  ok(nm+': مفيش أخطاء في التطبيق',!errs.length,JSON.stringify(errs).slice(0,300));
  await c.close();}
-console.log(out.join('\n'));console.log(out.some(x=>x.startsWith('FAIL'))?'SOME FAIL':'ALL PASS');await b.close();})().catch(e=>{console.error(e);process.exit(1)});
+const bad=out.filter(x=>x.startsWith('FAIL'));console.log(out.join('\n'));console.log(bad.length?'✘ SOME FAIL':'ALL PASS');await b.close();await site.stop();
+ if(bad.length)process.exit(1);else console.log('نجح '+out.length+' فحوص (3.06 مطبخ الورقة)');})().catch(e=>{console.error('✘',e);process.exit(1)});      /* Day 02: FAIL كان بيخرج 0 فـrun_all كان بيعدّه ناجح */
