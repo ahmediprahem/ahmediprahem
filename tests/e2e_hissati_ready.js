@@ -51,7 +51,10 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); }, errs = [];
   // ---- 2) «حصة»: الاعتماد ثم اختيار العميل ثم الإرسال
   await hxCheck(); await d.waitForSelector('.hxreq:not(.wait)'); const rq = await d.textContent('.hxreq .hxqz'); assert(/اختار من البنك/.test(rq) && /اللو كارب/.test(rq) && /اختر خطة جاهزة/.test(rq), rq);
   ok('«طلبات زنها»: بطاقة الطلب تعرض اختيار العميل من البنك وما يفعله الأخصائي بعد الاعتماد');
-  await d.click('[data-a="hxOk"]'); await d.waitForSelector('.rdqn'); const note = await d.textContent('.rdqn'); assert(/أجاب العميل على أسئلة الاختيار/.test(note) && /اللو كارب/.test(note), note);
+  await d.click('[data-a="hxOk"]'); await d.waitForSelector('main .gentab');      // Day 02: منذ 1.37 الاعتماد يفتح «توليد الخطة»، والملاحظة في خطوة «② النظام والشكل»
+  // منذ 2.48 «② النظام والشكل» لا يفتح قبل اعتماد «① الاحتياج» صراحةً: نختار كالأخصائي ثم نضغط زر الاعتماد الحقيقي
+  await require('./need48_helper')(d, 'goal', 3); await require('./need48_helper')(d, 'activity', 3);
+  await d.evaluate(() => DPApp.A.genOpen(1)); await d.click('main [data-a="f248Ok"]'); await d.waitForSelector('main .gensetup .rdqn'); assert.strictEqual(await d.locator('main .gensetup [data-a="genBank"]').count(), 1, 'زر «اعرض اختيار العميل» تحت الملاحظة'); const note = await d.textContent('.rdqn'); assert(/أجاب العميل على أسئلة الاختيار/.test(note) && /اللو كارب/.test(note), note);
   const q = await d.evaluate(() => DPApp.S.clients.find((x) => x.code === DPApp.S.cur).hx.quiz); assert.strictEqual(q.pick, pickId); assert.deepStrictEqual(q.ans.cond, ['ir']); assert.strictEqual(q.ans.style, 'lowcarb'); assert.strictEqual(q.top.length, 3);
   ok('عند الاعتماد: إجابات العميل واختياره تنتقل لملفه، وتظهر ملاحظة فوق زرّي التوليد');
   await d.evaluate(() => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); if (c && c.kind !== 'athlete') { c.goal = c.goal || DATA.settings.goals[2][0]; c.activity = c.activity || DATA.settings.activity[2][0]; } if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }).then(() => d.evaluate(() => DPApp.A.genBank())); await d.waitForSelector('.rdbank'); assert.strictEqual(await d.inputValue('[data-rdq="style"]'), 'lowcarb'); assert(/اللو كارب/.test(await d.textContent('.rdopt.best')));
