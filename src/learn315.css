@@ -1,0 +1,38 @@
+/* 3.15 «🎓 شروحات زنها» — هوية زنها */
+.zlpage,.zlhome{--zl-ink:var(--zd-ink,#16324A);--zl-mut:var(--zd-mut,#7B8C9B);--zl-teal:var(--zd-teal,#12A88E);--zl-deep:var(--zd-deep,#0E7F72);--zl-mint:var(--zd-mint,#4FE3A4);--zl-tint:var(--zd-tint,#E4F7F0);--zl-line:var(--zd-line,#E3EBEF);--zl-card:var(--zd-card,#fff);--zl-r:var(--zd-r,18px)}
+.zltop h2{margin:0 0 4px;font-family:var(--zd-head,inherit);color:var(--zl-ink);display:flex;align-items:center;gap:10px}
+.zllogo{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--zl-mint),var(--zl-teal));font-size:20px;box-shadow:0 4px 12px rgba(18,168,142,.3)}
+.zlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:16px}
+.zlcard{background:var(--zl-card);border:1px solid var(--zl-line);border-radius:var(--zl-r);overflow:hidden;box-shadow:var(--zd-sh,0 6px 20px rgba(22,50,74,.08))}
+.zlcard.on{grid-column:1/-1;max-width:960px}
+.zlmedia{position:relative;aspect-ratio:16/9;background:#0b1a2a}
+.zlmedia iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+html main .zlpage button.zlplay.zlplay{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;inset:0;display:block}
+.zlplay img,.zlht img{width:100%;height:100%;object-fit:cover;display:block}
+.zlbtn{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#06302A;background:linear-gradient(135deg,var(--zl-mint),var(--zl-teal));box-shadow:0 8px 24px rgba(0,0,0,.3);padding-inline-start:4px}
+.zlplay:focus-visible{outline:3px solid var(--zl-mint);outline-offset:-3px}
+.zlbody{padding:14px 16px 16px}
+.zltag{display:inline-block;font-size:12px;font-weight:700;color:var(--zl-deep);background:var(--zl-tint);padding:2px 10px;border-radius:999px}
+.zlbody h3{margin:8px 0 4px;font-family:var(--zd-head,inherit);color:var(--zl-ink);font-size:18px}
+.zlbody p{margin:0;color:var(--zl-mut);line-height:1.8}
+html main .zlhome button.zlhb.zlhb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;width:100%;padding:4px;border-radius:14px}
+.zlhb:hover{background:var(--zl-tint)}
+.zlht{position:relative;flex:0 0 112px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0b1a2a}
+.zlht .zlbtn{width:34px;height:34px;font-size:13px}
+.zlhx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.zlhx b{color:var(--zl-ink);font-size:14.5px}
+.zlhx small{color:var(--zl-deep);font-size:12.5px}
+.zlhome{border:1px solid rgba(18,168,142,.35)!important;background:linear-gradient(160deg,var(--zl-tint),var(--zl-card) 70%)!important}
+@media (max-width:640px){.zlgrid{grid-template-columns:1fr}.zlbtn{width:54px;height:54px}}
+.zlhome{margin:12px 0!important;padding:12px 14px!important;border-radius:var(--zl-r)!important}
+.zlhome .zhh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.zlhome .zhh h3{margin:0;font-size:15px;color:var(--zl-ink)}
+@media (min-width:900px){.zlht{flex-basis:150px}.zlhx b{font-size:16px}}
+.zlposter{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:16px 18px;background:radial-gradient(120% 90% at 100% 0%,rgba(79,227,164,.35),transparent 55%),linear-gradient(140deg,#16324A,#0E4F5C 60%,#0E7F72);color:#fff;text-align:start}
+.zlposter b{font-family:var(--zd-head,inherit);font-size:22px;line-height:1.35;max-width:70%}
+.zlpt{align-self:flex-start;font-size:12px;font-weight:700;color:#06302A;background:var(--zl-mint);padding:2px 10px;border-radius:999px}
+.zlpz{font-size:12px;color:var(--zl-mint);opacity:.9}
+.zlht .zlposter{padding:6px 8px;gap:0}.zlht .zlposter b,.zlht .zlpt{display:none}.zlht .zlpz{font-size:10px}
+@media (max-width:640px){.zlposter b{font-size:18px;max-width:80%}}
+.zlmedia .zlbtn{inset:auto;inset-inline-end:18px;bottom:18px;margin:0}
+.zlmedia .zlposter b{max-width:calc(100% - 90px)}
