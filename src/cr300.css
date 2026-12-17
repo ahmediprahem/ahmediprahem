@@ -22,3 +22,15 @@
 .cr300 .cr300ref a{color:#075a52;font-weight:bold;padding:6px 0;text-decoration:underline}
 .cr300 .cr300ref small{overflow-wrap:anywhere;max-width:100%}
 .cr300 .cr300sources .cr300label{margin-top:14px}
+
+.cr300 .cr300links{padding:7px 0;margin-top:10px;border-top:1px solid #e1eaea}
+.cr300 .cr300links button,.cr300 .cr300filters button{font-size:13px;margin:2px 0 2px 5px;padding:6px 9px;max-width:calc(100% - 5px)}
+.cr300 .cr300filters{margin-bottom:7px}
+
+.cr300 .cr300supp{padding:10px 13px;border:1px solid #b9d7d2;border-radius:12px;margin:10px 0;background:#f1f9f7}
+.cr300 .cr300supp summary{color:#075c51}
+.cr300 .cr300suppcard{padding:12px;background:white;border-radius:10px;margin:8px 0;border:1px solid #d6e7e3}
+.cr300 .cr300suppcard h4{font-size:16px;color:var(--ink);margin:7px 0}
+.cr300 .cr300suppcard>small:first-child{color:#7b4404;background:#fff3df;padding:4px 8px;border-radius:6px}
+.cr300 .cr300suppcard a{color:#05665c;text-decoration:underline}
+.cr300 .cr300suppcard p{margin:6px 0}

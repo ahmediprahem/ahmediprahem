@@ -1,5 +1,5 @@
-// اعتمده المالك 2026-12-17 (CR300_REF_OK = true و reviewed = true لكل البطاقات). أي تعديل في محتوى بطاقة يرجّع reviewed = false لحد المراجعة.
-var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
+// V5 اعتمده المالك 2026-12-17 (CR300_REF_OK = true و reviewed = true لكل الـ100 بطاقة). أي تعديل في محتوى بطاقة يرجّع reviewed = false لحد المراجعة.
+var CR300_REF_OK = true, CR300_VER="5.0-draft",cr300DB=[
  {
   "id": "ob",
   "title": "السمنة",
@@ -9,7 +9,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    0,
    57,
    53,
-   54
+   54,
+   326,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 610",
   "labs": [
@@ -117,8 +120,28 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    "calculation": [
     53,
     54
+   ],
+   "supplements": [
+    326,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "خلطات التنحيف وحوارق الدهون",
+    "en": "Weight loss supplements",
+    "kind": "avoid",
+    "use": "لا تعتمد الخلطات التجارية كوسيلة مضمونة لإنقاص الوزن.",
+    "safety": "قد تتضمن منبهات أو مكونات غير معلنة وتسبب آثارًا خطرة. لا تجمعها مع علاجات الوزن.",
+    "monitor": "راجع الخفقان والضغط والمنتجات مع الفريق.",
+    "refs": [
+     326,
+     349
+    ],
+    "caution": "none"
+   }
+  ]
  },
  {
   "id": "ir",
@@ -128,7 +151,11 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    1,
    58,
    53,
-   54
+   54,
+   320,
+   323,
+   349,
+   342
   ],
   "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 519",
   "labs": [
@@ -235,8 +262,29 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    "calculation": [
     53,
     54
+   ],
+   "supplements": [
+    320,
+    323,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "القرفة المركّزة",
+    "en": "Cinnamon cassia",
+    "kind": "weak",
+    "use": "لا تكفي الأدلة لتوصية روتينية بمكمل القرفة لضبط السكر. استخدمها كتابل إذا ناسبت الطعام.",
+    "safety": "منتجات الكاسيا قد تحتوي على الكومارين. الحذر من الاستعمال المطول خصوصًا مع أمراض الكبد. لا تغيّر أدوية السكر.",
+    "monitor": "راجع القراءات والعلاج الموصوف.",
+    "refs": [
+     320,
+     323
+    ],
+    "caution": "liver"
+   }
+  ]
  },
  {
   "id": "pre",
@@ -246,7 +294,11 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    1,
    59,
    53,
-   54
+   54,
+   320,
+   323,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 631",
   "labs": [
@@ -353,8 +405,42 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    "calculation": [
     53,
     54
+   ],
+   "supplements": [
+    320,
+    323,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "القرفة المركّزة",
+    "en": "Cinnamon cassia",
+    "kind": "weak",
+    "use": "لا تكفي الأدلة لتوصية روتينية بمكمل القرفة لضبط السكر. استخدمها كتابل إذا ناسبت الطعام.",
+    "safety": "منتجات الكاسيا قد تحتوي على الكومارين. الحذر من الاستعمال المطول خصوصًا مع أمراض الكبد. لا تغيّر أدوية السكر.",
+    "monitor": "راجع القراءات والعلاج الموصوف.",
+    "refs": [
+     320,
+     323
+    ],
+    "caution": "liver"
+   },
+   {
+    "name": "البربرين",
+    "en": "Berberine",
+    "kind": "weak",
+    "use": "توجد نتائج أولية متباينة ولا يُدمج تلقائيًا بخطة السكري.",
+    "safety": "له تداخلات دوائية وآثار هضمية. يُتجنب في الحمل والرضاعة ولا يضاف لعلاج السكر دون الطبيب.",
+    "monitor": "اعرض الوصفة كاملة على الصيدلي.",
+    "refs": [
+     320,
+     349
+    ],
+    "caution": "glucose"
+   }
+  ]
  },
  {
   "id": "t2",
@@ -367,7 +453,11 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    60,
    55,
    53,
-   54
+   54,
+   320,
+   323,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 633",
   "labs": [
@@ -479,9 +569,43 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    "calculation": [
     53,
     54
+   ],
+   "supplements": [
+    320,
+    323,
+    349,
+    342
    ]
   },
-  "sourceNote": "عدّ الكربوهيدرات · CDC. الوقاية من الهبوط · NIDDK. الهبوط الشديد · ADA. هدف 1800 سعرة افتراضي."
+  "sourceNote": "عدّ الكربوهيدرات · CDC. الوقاية من الهبوط · NIDDK. الهبوط الشديد · ADA. هدف 1800 سعرة افتراضي.",
+  "supplements": [
+   {
+    "name": "القرفة المركّزة",
+    "en": "Cinnamon cassia",
+    "kind": "weak",
+    "use": "لا تكفي الأدلة لتوصية روتينية بمكمل القرفة لضبط السكر. استخدمها كتابل إذا ناسبت الطعام.",
+    "safety": "منتجات الكاسيا قد تحتوي على الكومارين. الحذر من الاستعمال المطول خصوصًا مع أمراض الكبد. لا تغيّر أدوية السكر.",
+    "monitor": "راجع القراءات والعلاج الموصوف.",
+    "refs": [
+     320,
+     323
+    ],
+    "caution": "liver"
+   },
+   {
+    "name": "البربرين",
+    "en": "Berberine",
+    "kind": "weak",
+    "use": "توجد نتائج أولية متباينة ولا يُدمج تلقائيًا بخطة السكري.",
+    "safety": "له تداخلات دوائية وآثار هضمية. يُتجنب في الحمل والرضاعة ولا يضاف لعلاج السكر دون الطبيب.",
+    "monitor": "اعرض الوصفة كاملة على الصيدلي.",
+    "refs": [
+     320,
+     349
+    ],
+    "caution": "glucose"
+   }
+  ]
  },
  {
   "id": "pcos",
@@ -492,7 +616,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    3,
    61,
    53,
-   54
+   54,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 604",
   "labs": [
@@ -601,8 +727,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    "calculation": [
     53,
     54
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "thy",
@@ -612,7 +743,11 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    161,
    4,
    62,
-   53
+   53,
+   308,
+   309,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 644",
   "labs": [
@@ -719,8 +854,40 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    308,
+    309,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "السيلينيوم",
+    "en": "Selenium",
+    "kind": "weak",
+    "use": "يُعالج النقص المثبت طبيًا، ولا تُستخدم مكملاته تلقائيًا لخمول الغدة.",
+    "safety": "احصر الجرعات المتكررة وتجنب اعتبار جوز البرازيل وحدة جرعة ثابتة.",
+    "monitor": "راجع الأعراض والحاجة قبل الاستمرار.",
+    "refs": [
+     308
+    ],
+    "caution": "none"
+   },
+   {
+    "name": "اليود ومكملات الطحالب",
+    "en": "Iodine kelp",
+    "kind": "special",
+    "use": "ناقش التعويض فقط بعد تقييم المصادر وحالة الغدة. تركيز اليود في الطحالب متغير.",
+    "safety": "الزيادة قد تفاقم اضطراب الغدة. راجع أدوية الغدة قبل أي إضافة.",
+    "monitor": "تابع وظائف الغدة بتوجيه المعالج.",
+    "refs": [
+     309
+    ],
+    "caution": "thyroid"
+   }
+  ]
  },
  {
   "id": "bp",
@@ -732,7 +899,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    31,
    63,
    53,
-   54
+   54,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 662",
   "labs": [
@@ -842,8 +1011,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    "calculation": [
     53,
     54
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "ldl",
@@ -854,7 +1028,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    31,
    64,
    53,
-   54
+   54,
+   358,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 671",
   "labs": [
@@ -964,8 +1141,27 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    "calculation": [
     53,
     54
+   ],
+   "supplements": [
+    358,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "أرز الخميرة الحمراء",
+    "en": "Red yeast rice",
+    "kind": "avoid",
+    "use": "تختلف كمية المادة الفعالة بين المنتجات. لا يُستبدل علاج الدهون بمنتج تجاري.",
+    "safety": "قد يكرر مفعول الستاتين ومخاطره العضلية والكبدية وله تداخلات دوائية.",
+    "monitor": "راجع أي آلام عضلية جديدة مع الطبيب.",
+    "refs": [
+     358
+    ],
+    "caution": "statin"
+   }
+  ]
  },
  {
   "id": "tg",
@@ -975,7 +1171,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    7,
    30,
    65,
-   53
+   53,
+   317,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 672",
   "labs": [
@@ -1083,8 +1282,27 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    317,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "أوميغا ٣ الدوائية",
+    "en": "Prescription omega 3 fish oil",
+    "kind": "special",
+    "use": "قد يختار الطبيب مستحضرًا دوائيًا لارتفاع الدهون الثلاثية وفق الشدة. زيت السمك التجاري لا يعادل الوصفة.",
+    "safety": "راجع مضادات التخثر وتاريخ اضطراب النظم ومصدر المنتج عند الحساسية.",
+    "monitor": "راجع الدهون الثلاثية والتحمل مع الطبيب.",
+    "refs": [
+     317
+    ],
+    "caution": "blood"
+   }
+  ]
  },
  {
   "id": "liver",
@@ -1095,7 +1313,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    8,
    32,
    66,
-   53
+   53,
+   351,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 467",
   "labs": [
@@ -1205,8 +1426,27 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    351,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "شوك الحليب والسليمارين",
+    "en": "Milk thistle silymarin",
+    "kind": "weak",
+    "use": "نتائج أمراض الكبد غير حاسمة. لا تسوّق المنتج لتنظيف الكبد أو عكس التليف.",
+    "safety": "راجع الحساسية والتداخلات وجودة المستحضر مع طبيب الكبد.",
+    "monitor": "تابع تقييم الكبد وعوامل الخطورة دون تأخير.",
+    "refs": [
+     351
+    ],
+    "caution": "liver"
+   }
+  ]
  },
  {
   "id": "ibs",
@@ -1216,7 +1456,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    23,
    28,
    67,
-   53
+   53,
+   318,
+   345,
+   343,
+   344,
+   349,
+   342
   ],
   "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 694",
   "labs": [],
@@ -1320,8 +1566,44 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    318,
+    345,
+    343,
+    344,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "زيت النعناع المغلّف معويًا",
+    "en": "Peppermint oil",
+    "kind": "trial",
+    "use": "قد يخفف بعض أعراض القولون العصبي لدى بالغين بعد تأكيد التشخيص. الدليل محدود ويخص مستحضرات محددة.",
+    "safety": "قد يزيد الحرقة. راجع الارتجاع والحصوات المرارية وأمراض الكبد قبل مناقشته. لا تتناول الزيت العطري المركز مباشرة.",
+    "monitor": "راقب الألم والحرقة وأوقف التجربة عند التفاقم.",
+    "refs": [
+     318,
+     345
+    ],
+    "caution": "reflux"
+   },
+   {
+    "name": "قشور السيليوم أو الإسباغولا",
+    "en": "Psyllium ispaghula",
+    "kind": "trial",
+    "use": "ألياف ذائبة يمكن مناقشتها للإمساك، ومنها الإمساك المصاحب للقولون عند الملاءمة. قوة الدليل محدودة.",
+    "safety": "تحتاج سائلًا كافيًا وفق النشرة. لا تستخدمها مع صعوبة البلع أو اشتباه انسداد. راجع تقييد السوائل والفاصل عن الأدوية مع الصيدلي.",
+    "monitor": "راجع قوام البراز والانتفاخ. صعوبة البلع أو التنفس بعده طارئة.",
+    "refs": [
+     343,
+     344
+    ],
+    "caution": "swallow"
+   }
+  ]
  },
  {
   "id": "gerd",
@@ -1332,7 +1614,11 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    27,
    31,
    68,
-   53
+   53,
+   318,
+   345,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 535",
   "labs": [],
@@ -1437,9 +1723,30 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    318,
+    345,
+    349,
+    342
    ]
   },
-  "sourceNote": "توقيت الوجبة قبل الاستلقاء عند الأعراض الليلية · NIDDK، قسم توقيت الوجبات."
+  "sourceNote": "توقيت الوجبة قبل الاستلقاء عند الأعراض الليلية · NIDDK، قسم توقيت الوجبات.",
+  "supplements": [
+   {
+    "name": "زيت النعناع",
+    "en": "Peppermint oil",
+    "kind": "avoid",
+    "use": "لا تقترحه لتحسين الارتجاع؛ قد يزيد الحرقة حتى عند استخدامه لسبب آخر.",
+    "safety": "راجع الارتجاع قبل منتجات القولون المحتوية على زيت النعناع.",
+    "monitor": "اتبع تقييم الارتجاع وتوقيت الوجبات.",
+    "refs": [
+     318,
+     345
+    ],
+    "caution": "reflux"
+   }
+  ]
  },
  {
   "id": "const",
@@ -1449,7 +1756,11 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    11,
    28,
    69,
-   53
+   53,
+   343,
+   344,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 543",
   "labs": [],
@@ -1553,8 +1864,29 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    343,
+    344,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "قشور السيليوم أو الإسباغولا",
+    "en": "Psyllium ispaghula",
+    "kind": "trial",
+    "use": "ألياف ذائبة يمكن مناقشتها للإمساك، ومنها الإمساك المصاحب للقولون عند الملاءمة. قوة الدليل محدودة.",
+    "safety": "تحتاج سائلًا كافيًا وفق النشرة. لا تستخدمها مع صعوبة البلع أو اشتباه انسداد. راجع تقييد السوائل والفاصل عن الأدوية مع الصيدلي.",
+    "monitor": "راجع قوام البراز والانتفاخ. صعوبة البلع أو التنفس بعده طارئة.",
+    "refs": [
+     343,
+     344
+    ],
+    "caution": "swallow"
+   }
+  ]
  },
  {
   "id": "lac",
@@ -1564,7 +1896,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    12,
    29,
    70,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 561",
   "labs": [
@@ -1670,8 +2004,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "cel",
@@ -1681,7 +2020,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    13,
    21,
    71,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 684",
   "labs": [
@@ -1789,8 +2130,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "ckd",
@@ -1799,7 +2145,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    14,
    72,
-   53
+   53,
+   348,
+   349,
+   342
   ],
   "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 735, 737",
   "labs": [
@@ -1908,9 +2257,28 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    348,
+    349,
+    342
    ]
   },
-  "sourceNote": "البروتين للبالغين في المراحل 3–5 دون غسيل · KDIGO 2024، التوصية 3.3.1.1، الصفحة المطبوعة S157."
+  "sourceNote": "البروتين للبالغين في المراحل 3–5 دون غسيل · KDIGO 2024، التوصية 3.3.1.1، الصفحة المطبوعة S157.",
+  "supplements": [
+   {
+    "name": "شاي تنظيف الكلى ومخاليط الأعشاب",
+    "en": "Kidney detox tea",
+    "kind": "avoid",
+    "use": "لا يُعتمد لتنقية الكلى أو الاستغناء عن العلاج أو الغسيل.",
+    "safety": "قد تختلف المعادن والمكونات وتتداخل مع العلاج. راجع أي مكمل مع فريق الكلى.",
+    "monitor": "احضر العبوة وخطة السوائل إلى المراجعة.",
+    "refs": [
+     348
+    ],
+    "caution": "renal"
+   }
+  ]
  },
  {
   "id": "stone",
@@ -1920,7 +2288,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    22,
    26,
    73,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 757",
   "labs": [
@@ -2028,8 +2398,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "gout",
@@ -2039,7 +2414,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    153,
    16,
    74,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 593",
   "labs": [
@@ -2146,8 +2523,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "iron",
@@ -2157,7 +2539,11 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    17,
    24,
    75,
-   53
+   53,
+   314,
+   334,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 657",
   "labs": [
@@ -2266,8 +2652,29 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    314,
+    334,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "الحديد",
+    "en": "Iron ferrous sulfate",
+    "kind": "replace",
+    "use": "عالج النقص وفق قرار الطبيب. في تململ الساقين تُراجع حالة الحديد قبل أي إضافة.",
+    "safety": "راجع الفيريتين وتشبع الترانسفيرين والالتهاب وزيادة الحديد، وتوقيت ليفوثيروكسين والشاي عند استخدام كبريتات الحديد.",
+    "monitor": "راجع التحمل والتحاليل وفق الموعد الطبي.",
+    "refs": [
+     314,
+     334
+    ],
+    "caution": "iron"
+   }
+  ]
  },
  {
   "id": "vd",
@@ -2276,7 +2683,11 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    18,
    76,
-   53
+   53,
+   313,
+   353,
+   349,
+   342
   ],
   "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 133",
   "labs": [
@@ -2383,8 +2794,29 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    313,
+    353,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "فيتامين د",
+    "en": "Vitamin D",
+    "kind": "replace",
+    "use": "عند الحاجة المثبتة أو توصية وقائية مناسبة يُراجع إجمالي الجرعات مع الفريق.",
+    "safety": "انتبه للتكرار بين جرعة أسبوعية ومنتج يومي، وأمراض الكلى وارتفاع الكالسيوم ومدرات الثيازيد.",
+    "monitor": "راجع التحليل والوحدة والكالسيوم حسب الخطة.",
+    "refs": [
+     313,
+     353
+    ],
+    "caution": "renal"
+   }
+  ]
  },
  {
   "id": "t1",
@@ -2396,7 +2828,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    19,
    25,
    77,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 609",
   "labs": [
@@ -2505,8 +2939,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "gp",
@@ -2516,7 +2955,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    34,
    19,
    78,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 545",
   "labs": [
@@ -2637,8 +3078,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "dump",
@@ -2648,7 +3094,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    35,
    19,
    79,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 543",
   "labs": [
@@ -2768,8 +3216,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "uc",
@@ -2780,7 +3233,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    36,
    37,
    80,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 510",
   "labs": [
@@ -2889,8 +3344,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "crohn",
@@ -2901,7 +3361,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    37,
    36,
    81,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 508",
   "labs": [
@@ -3018,8 +3480,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "div",
@@ -3028,7 +3495,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    38,
    82,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 549",
   "labs": [],
@@ -3131,8 +3600,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "gall",
@@ -3141,7 +3615,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    39,
    83,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 599",
   "labs": [
@@ -3247,8 +3723,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "epi",
@@ -3257,7 +3738,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    40,
    84,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 707",
   "labs": [
@@ -3369,8 +3852,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "ulcer",
@@ -3379,7 +3867,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    41,
    85,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 538",
   "labs": [
@@ -3492,8 +3982,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "bone",
@@ -3503,7 +3998,12 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    42,
    18,
    86,
-   53
+   53,
+   312,
+   313,
+   353,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 482",
   "labs": [
@@ -3610,8 +4110,42 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    312,
+    313,
+    353,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "الكالسيوم",
+    "en": "Calcium",
+    "kind": "replace",
+    "use": "قد يُستكمل العجز عن الهدف الفردي بعد حساب الغذاء والمنتجات المدعمة.",
+    "safety": "راجع الحصوات ووظيفة الكلى والفاصل عن ليفوثيروكسين والحديد حسب المستحضر.",
+    "monitor": "أعد جمع الكالسيوم من الغذاء وكل المكملات.",
+    "refs": [
+     312
+    ],
+    "caution": "thyroid"
+   },
+   {
+    "name": "فيتامين د",
+    "en": "Vitamin D",
+    "kind": "replace",
+    "use": "عند الحاجة المثبتة أو توصية وقائية مناسبة يُراجع إجمالي الجرعات مع الفريق.",
+    "safety": "انتبه للتكرار بين جرعة أسبوعية ومنتج يومي، وأمراض الكلى وارتفاع الكالسيوم ومدرات الثيازيد.",
+    "monitor": "راجع التحليل والوحدة والكالسيوم حسب الخطة.",
+    "refs": [
+     313,
+     353
+    ],
+    "caution": "renal"
+   }
+  ]
  },
  {
   "id": "b12",
@@ -3620,7 +4154,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    43,
    87,
-   53
+   53,
+   337,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 663",
   "labs": [
@@ -3728,8 +4265,27 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    337,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "فيتامين ب١٢",
+    "en": "Vitamin B12 cobalamin",
+    "kind": "replace",
+    "use": "للنباتي الصرف حدّد مصدرًا موثوقًا من غذاء مدعم أو مكمل. بعد الجراحة أو عند النقص يحدد الفريق طريق التعويض.",
+    "safety": "لا تعتمد على جرعة غذائية لعلاج سوء الامتصاص أو الأعراض العصبية.",
+    "monitor": "راجع المدخول والأعراض والفحوص.",
+    "refs": [
+     337
+    ],
+    "caution": "none"
+   }
+  ]
  },
  {
   "id": "fol",
@@ -3738,7 +4294,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    44,
    88,
-   53
+   53,
+   363,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 661",
   "labs": [
@@ -3846,8 +4405,27 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    363,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "حمض الفوليك",
+    "en": "Folic acid",
+    "kind": "replace",
+    "use": "يُستخدم لتصحيح نقص الفولات وفق تشخيص وخطة علاج.",
+    "safety": "افحص ب١٢ وأعراض الأعصاب قبل البدء منفردًا. راجع الميثوتركسات وجدول الوصفة.",
+    "monitor": "راجع صورة الدم ومؤشرات النقص.",
+    "refs": [
+     363
+    ],
+    "caution": "none"
+   }
+  ]
  },
  {
   "id": "hyper",
@@ -3856,7 +4434,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    45,
    89,
-   53
+   53,
+   309,
+   349,
+   342
   ],
   "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 649",
   "labs": [
@@ -3963,8 +4544,27 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    309,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "اليود ومكملات الطحالب",
+    "en": "Iodine kelp",
+    "kind": "special",
+    "use": "ناقش التعويض فقط بعد تقييم المصادر وحالة الغدة. تركيز اليود في الطحالب متغير.",
+    "safety": "الزيادة قد تفاقم اضطراب الغدة. راجع أدوية الغدة قبل أي إضافة.",
+    "monitor": "تابع وظائف الغدة بتوجيه المعالج.",
+    "refs": [
+     309
+    ],
+    "caution": "thyroid"
+   }
+  ]
  },
  {
   "id": "hf",
@@ -3974,7 +4574,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    46,
    5,
    90,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 674",
   "labs": [
@@ -4082,8 +4684,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "cad",
@@ -4093,7 +4700,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    47,
    31,
    91,
-   53
+   53,
+   358,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 665",
   "labs": [
@@ -4201,8 +4811,27 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    358,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "أرز الخميرة الحمراء",
+    "en": "Red yeast rice",
+    "kind": "avoid",
+    "use": "تختلف كمية المادة الفعالة بين المنتجات. لا يُستبدل علاج الدهون بمنتج تجاري.",
+    "safety": "قد يكرر مفعول الستاتين ومخاطره العضلية والكبدية وله تداخلات دوائية.",
+    "monitor": "راجع أي آلام عضلية جديدة مع الطبيب.",
+    "refs": [
+     358
+    ],
+    "caution": "statin"
+   }
+  ]
  },
  {
   "id": "hd",
@@ -4212,7 +4841,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    48,
    92,
    72,
-   53
+   53,
+   348,
+   349,
+   342
   ],
   "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 751",
   "labs": [
@@ -4321,8 +4953,27 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    348,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "شاي تنظيف الكلى ومخاليط الأعشاب",
+    "en": "Kidney detox tea",
+    "kind": "avoid",
+    "use": "لا يُعتمد لتنقية الكلى أو الاستغناء عن العلاج أو الغسيل.",
+    "safety": "قد تختلف المعادن والمكونات وتتداخل مع العلاج. راجع أي مكمل مع فريق الكلى.",
+    "monitor": "احضر العبوة وخطة السوائل إلى المراجعة.",
+    "refs": [
+     348
+    ],
+    "caution": "renal"
+   }
+  ]
  },
  {
   "id": "cir",
@@ -4332,7 +4983,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    49,
    32,
    93,
-   53
+   53,
+   351,
+   349,
+   342
   ],
   "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 720",
   "labs": [
@@ -4454,8 +5108,27 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    351,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "شوك الحليب والسليمارين",
+    "en": "Milk thistle silymarin",
+    "kind": "weak",
+    "use": "نتائج أمراض الكبد غير حاسمة. لا تسوّق المنتج لتنظيف الكبد أو عكس التليف.",
+    "safety": "راجع الحساسية والتداخلات وجودة المستحضر مع طبيب الكبد.",
+    "monitor": "تابع تقييم الكبد وعوامل الخطورة دون تأخير.",
+    "refs": [
+     351
+    ],
+    "caution": "liver"
+   }
+  ]
  },
  {
   "id": "sw",
@@ -4463,7 +5136,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "aliases": "dysphagia صعوبة البلع",
   "refs": [
    50,
-   94
+   94,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 438",
   "labs": [],
@@ -4528,8 +5203,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    "clinical": [
     50
    ],
-   "calculation": []
-  }
+   "calculation": [],
+   "supplements": [
+    349,
+    342
+   ]
+  },
+  "supplements": []
  },
  {
   "id": "mal",
@@ -4538,7 +5218,11 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    155,
    51,
-   95
+   95,
+   360,
+   350,
+   349,
+   342
   ],
   "book": "Manual of Dietetic Practice · 7th ed. · PDF 387",
   "labs": [
@@ -4608,9 +5292,30 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
     155,
     51
    ],
-   "calculation": []
+   "calculation": [],
+   "supplements": [
+    360,
+    350,
+    349,
+    342
+   ]
   },
-  "sourceNote": "معيار فقد الوزن · NICE CG32، البند 1.4.6، الإطار 1. يلزم تقييم بقية المعايير."
+  "sourceNote": "معيار فقد الوزن · NICE CG32، البند 1.4.6، الإطار 1. يلزم تقييم بقية المعايير.",
+  "supplements": [
+   {
+    "name": "الثيامين ب١",
+    "en": "Thiamine B1",
+    "kind": "special",
+    "use": "جزء من تدبير نقص الثيامين وخطر إعادة التغذية حسب بروتوكول الفريق.",
+    "safety": "الاشتباه العصبي الحاد أو القيء بعد الجراحة يستلزم رعاية عاجلة، وقد لا يكفي التعويض الفموي.",
+    "monitor": "راجع طريق الإعطاء والمعادن مع الفريق.",
+    "refs": [
+     360,
+     350
+    ],
+    "caution": "none"
+   }
+  ]
  },
  {
   "id": "milk",
@@ -4621,7 +5326,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    56,
    29,
    96,
-   53
+   53,
+   349,
+   342
   ],
   "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 853",
   "labs": [
@@ -4728,8 +5435,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "sg",
@@ -4778,7 +5490,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    100,
    101,
-   140
+   140,
+   349,
+   342
   ],
   "causeRef": 101,
   "level": "تثقيف مؤسسي",
@@ -4809,8 +5523,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
     100,
     140
    ],
-   "calculation": []
-  }
+   "calculation": [],
+   "supplements": [
+    349,
+    342
+   ]
+  },
+  "supplements": []
  },
  {
   "id": "rygb",
@@ -4862,7 +5581,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    103,
    101,
    140,
-   35
+   35,
+   337,
+   349,
+   342
   ],
   "causeRef": 103,
   "level": "تثقيف مؤسسي",
@@ -4895,8 +5617,27 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
     140,
     35
    ],
-   "calculation": []
-  }
+   "calculation": [],
+   "supplements": [
+    337,
+    349,
+    342
+   ]
+  },
+  "supplements": [
+   {
+    "name": "فيتامين ب١٢",
+    "en": "Vitamin B12 cobalamin",
+    "kind": "replace",
+    "use": "للنباتي الصرف حدّد مصدرًا موثوقًا من غذاء مدعم أو مكمل. بعد الجراحة أو عند النقص يحدد الفريق طريق التعويض.",
+    "safety": "لا تعتمد على جرعة غذائية لعلاج سوء الامتصاص أو الأعراض العصبية.",
+    "monitor": "راجع المدخول والأعراض والفحوص.",
+    "refs": [
+     337
+    ],
+    "caution": "none"
+   }
+  ]
  },
  {
   "id": "sarc",
@@ -4944,7 +5685,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    160,
    104,
    105,
-   53
+   53,
+   349,
+   342
   ],
   "causeRef": 105,
   "level": "إرشاد مهني",
@@ -5006,8 +5749,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "osa",
@@ -5050,7 +5798,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "education": "استمر على علاج النوم الموصوف حتى لو نزل وزنك.",
   "refs": [
    107,
-   53
+   53,
+   349,
+   342
   ],
   "causeRef": 107,
   "level": "تثقيف مؤسسي",
@@ -5118,8 +5868,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "mets",
@@ -5169,7 +5924,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    108,
    109,
    31,
-   53
+   53,
+   349,
+   342
   ],
   "causeRef": 109,
   "level": "تثقيف مؤسسي",
@@ -5238,8 +5995,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "fh",
@@ -5289,7 +6051,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    110,
    111,
    31,
-   53
+   53,
+   358,
+   349,
+   342
   ],
   "causeRef": 111,
   "level": "إرشاد مهني",
@@ -5359,8 +6124,27 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    358,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "أرز الخميرة الحمراء",
+    "en": "Red yeast rice",
+    "kind": "avoid",
+    "use": "تختلف كمية المادة الفعالة بين المنتجات. لا يُستبدل علاج الدهون بمنتج تجاري.",
+    "safety": "قد يكرر مفعول الستاتين ومخاطره العضلية والكبدية وله تداخلات دوائية.",
+    "monitor": "راجع أي آلام عضلية جديدة مع الطبيب.",
+    "refs": [
+     358
+    ],
+    "caution": "statin"
+   }
+  ]
  },
  {
   "id": "meno",
@@ -5407,7 +6191,11 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    112,
    113,
-   53
+   53,
+   328,
+   312,
+   349,
+   342
   ],
   "causeRef": 113,
   "level": "تثقيف مؤسسي",
@@ -5475,8 +6263,40 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    328,
+    312,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "الكوهوش الأسود",
+    "en": "Black cohosh",
+    "kind": "weak",
+    "use": "قد تختلف استجابة الهبات بين المستحضرات. لا توصية تلقائية.",
+    "safety": "تقارير نادرة عن أذى الكبد وسلامته غير محسومة مع الأورام الحساسة للهرمونات. راجع الطبيب.",
+    "monitor": "أوقف المنتج واطلب تقييمًا عند اصفرار الجلد أو البول الداكن.",
+    "refs": [
+     328
+    ],
+    "caution": "liver"
+   },
+   {
+    "name": "الكالسيوم",
+    "en": "Calcium",
+    "kind": "replace",
+    "use": "قد يُستكمل العجز عن الهدف الفردي بعد حساب الغذاء والمنتجات المدعمة.",
+    "safety": "راجع الحصوات ووظيفة الكلى والفاصل عن ليفوثيروكسين والحديد حسب المستحضر.",
+    "monitor": "أعد جمع الكالسيوم من الغذاء وكل المكملات.",
+    "refs": [
+     312
+    ],
+    "caution": "thyroid"
+   }
+  ]
  },
  {
   "id": "ra",
@@ -5524,7 +6344,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    114,
    115,
-   53
+   53,
+   349,
+   342
   ],
   "causeRef": 115,
   "level": "تثقيف مؤسسي",
@@ -5592,8 +6414,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "copd",
@@ -5641,7 +6468,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    116,
    117,
    50,
-   53
+   53,
+   349,
+   342
   ],
   "causeRef": 117,
   "level": "تثقيف مؤسسي",
@@ -5718,8 +6547,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "pd",
@@ -5765,7 +6599,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    118,
    119,
    50,
-   53
+   53,
+   349,
+   342
   ],
   "causeRef": 119,
   "level": "إرشاد مهني",
@@ -5835,9 +6671,14 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
   },
-  "sourceNote": "توقيت البروتين والدواء · إرشادات باركنسون، قسم التغذية. راجع مستحضر المريض مع الفريق."
+  "sourceNote": "توقيت البروتين والدواء · إرشادات باركنسون، قسم التغذية. راجع مستحضر المريض مع الفريق.",
+  "supplements": []
  },
  {
   "id": "ms",
@@ -5886,7 +6727,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    120,
    121,
    50,
-   53
+   53,
+   349,
+   342
   ],
   "causeRef": 121,
   "level": "تثقيف مؤسسي",
@@ -5956,8 +6799,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "dem",
@@ -6002,7 +6850,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    122,
    123,
    50,
-   53
+   53,
+   349,
+   342
   ],
   "causeRef": 123,
   "level": "تثقيف مؤسسي",
@@ -6071,8 +6921,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "ileo",
@@ -6120,7 +6975,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    124,
    125,
-   141
+   141,
+   349,
+   342
   ],
   "causeRef": 125,
   "level": "تثقيف مؤسسي",
@@ -6151,8 +7008,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
     124,
     141
    ],
-   "calculation": []
-  }
+   "calculation": [],
+   "supplements": [
+    349,
+    342
+   ]
+  },
+  "supplements": []
  },
  {
   "id": "colo",
@@ -6196,7 +7058,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "refs": [
    126,
    127,
-   53
+   53,
+   349,
+   342
   ],
   "causeRef": 127,
   "level": "تثقيف مؤسسي",
@@ -6264,8 +7128,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "sbs",
@@ -6313,7 +7182,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "education": "احسب السوائل من كل المصادر ولا تغيّر الدعم الوريدي بنفسك.",
   "refs": [
    128,
-   129
+   129,
+   349,
+   342
   ],
   "causeRef": 129,
   "level": "تثقيف مؤسسي",
@@ -6343,8 +7214,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    "clinical": [
     128
    ],
-   "calculation": []
-  }
+   "calculation": [],
+   "supplements": [
+    349,
+    342
+   ]
+  },
+  "supplements": []
  },
  {
   "id": "cp",
@@ -6392,7 +7268,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    130,
    131,
    40,
-   53
+   53,
+   349,
+   342
   ],
   "causeRef": 131,
   "level": "تثقيف مؤسسي",
@@ -6461,8 +7339,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "gas",
@@ -6511,7 +7394,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    132,
    133,
    41,
-   53
+   53,
+   349,
+   342
   ],
   "causeRef": 133,
   "level": "تثقيف مؤسسي",
@@ -6587,8 +7472,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "hernia",
@@ -6633,7 +7523,11 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    135,
    10,
    31,
-   53
+   53,
+   318,
+   345,
+   349,
+   342
   ],
   "causeRef": 135,
   "level": "تثقيف مؤسسي",
@@ -6703,8 +7597,29 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    318,
+    345,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "زيت النعناع",
+    "en": "Peppermint oil",
+    "kind": "avoid",
+    "use": "لا تقترحه لتحسين الارتجاع؛ قد يزيد الحرقة حتى عند استخدامه لسبب آخر.",
+    "safety": "راجع الارتجاع قبل منتجات القولون المحتوية على زيت النعناع.",
+    "monitor": "اتبع تقييم الارتجاع وتوقيت الوجبات.",
+    "refs": [
+     318,
+     345
+    ],
+    "caution": "reflux"
+   }
+  ]
  },
  {
   "id": "hh",
@@ -6753,7 +7668,9 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    136,
    137,
    144,
-   53
+   53,
+   349,
+   342
   ],
   "causeRef": 137,
   "level": "تثقيف مؤسسي",
@@ -6822,8 +7739,13 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    349,
+    342
    ]
-  }
+  },
+  "supplements": []
  },
  {
   "id": "capd",
@@ -6873,7 +7795,10 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    138,
    139,
    72,
-   53
+   53,
+   348,
+   349,
+   342
   ],
   "causeRef": 139,
   "level": "تثقيف مؤسسي",
@@ -6942,8 +7867,5698 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
    ],
    "calculation": [
     53
+   ],
+   "supplements": [
+    348,
+    349,
+    342
    ]
-  }
+  },
+  "supplements": [
+   {
+    "name": "شاي تنظيف الكلى ومخاليط الأعشاب",
+    "en": "Kidney detox tea",
+    "kind": "avoid",
+    "use": "لا يُعتمد لتنقية الكلى أو الاستغناء عن العلاج أو الغسيل.",
+    "safety": "قد تختلف المعادن والمكونات وتتداخل مع العلاج. راجع أي مكمل مع فريق الكلى.",
+    "monitor": "احضر العبوة وخطة السوائل إلى المراجعة.",
+    "refs": [
+     348
+    ],
+    "caution": "renal"
+   }
+  ]
+ },
+ {
+  "id": "hnca",
+  "title": "أورام الرأس والرقبة",
+  "titleEn": "Head and Neck Cancers",
+  "aliases": "HNC سرطان الفم الحلق الحنجرة أورام سرطان oncology cancer علاج الأورام",
+  "book": "Manual of Dietetic Practice · 7th ed. · PDF 846",
+  "definition": "أورام قد تؤثر في المضغ والبلع والكلام، حسب موضعها وعلاجها.",
+  "causes": "التبغ والكحول من عوامل الخطر، وبعض أورام البلعوم الفموي ترتبط بفيروس الورم الحليمي. الإشعاع قد يزيد جفاف الفم.",
+  "focus": "حدّد أمان البلع والألم قبل محاولة رفع الطاقة بالفم.",
+  "labs": [],
+  "questions": [
+   "أين الورم؟",
+   "ما خطة العلاج؟",
+   "هل تسعل عند الشرب؟",
+   "هل يؤلمك البلع؟",
+   "كم من الوجبة تستطيع إكماله؟"
+  ],
+  "actions": [
+   "راجع قرار مختص البلع",
+   "افحص أثر ألم الفم",
+   "راجع الوزن والمدخول",
+   "زد كثافة القوام المسموح إن أمكن",
+   "نسّق دعمًا بديلًا عند عدم الكفاية"
+  ],
+  "egypt": "بطاطس مهروسة إذا طابقت القوام الموصوف",
+  "saudi": "مهلبية مبسترة إذا أجازها المختص",
+  "avoid": [
+   "تجربة الماء عشوائيًا",
+   "تثخين تلقائي",
+   "انتظار هزال واضح"
+  ],
+  "track": [
+   "أمان البلع",
+   "ألم الفم",
+   "نسبة المدخول"
+  ],
+  "medication": "نسّق طريقة تناول المسكنات مع الفريق إن صعب البلع.",
+  "urgent": "عدم القدرة على بلع اللعاب أو ضيق النفس يستلزم الطوارئ.",
+  "education": "التزم بالقوام الموصوف واتصل بفريقك إذا زاد السعال عند الأكل.",
+  "refs": [
+   237,
+   201,
+   229,
+   241,
+   200,
+   221,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 237,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا تغيّر الصوت بعد الشرب؟",
+    "then": "أوقف تجارب القوام واطلب تقييم البلع."
+   },
+   {
+    "when": "إذا كان البلع آمنًا لكن الألم يعيق الأكل؟",
+    "then": "نسّق علاج الألم وتدعيم القوام."
+   }
+  ],
+  "caseStudy": {
+   "profile": "مريض أثناء الإشعاع يسعل مع الشرب ولم يُقيّم بلعه، وأكمل نصف أربع وجبات متساوية.",
+   "calculation": "المتناول يعادل وجبتين من أربع، أي 50٪. لا يثبت السجل أمان الطريق الفموي.",
+   "plan": "اطلب تقييمًا عاجلًا ومسارًا آمنًا للسوائل والتغذية من الفريق.",
+   "followUp": "تأكد في نفس اليوم من وصول الإحالة وتوثيق الطريق المسموح.",
+   "macros": null
+  },
+  "sourceMap": {
+   "background": [
+    237
+   ],
+   "clinical": [
+    201,
+    229,
+    241,
+    200,
+    221
+   ],
+   "calculation": [],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "sw",
+   "sore",
+   "dry"
+  ],
+  "category": "oncology",
+  "distributionNote": "انتظر تحديد أمان البلع وطريق التغذية مع الفريق.",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "esoca",
+  "title": "سرطان المريء",
+  "titleEn": "Esophageal Cancer",
+  "aliases": "oesophageal cancer مريء أورام سرطان oncology cancer علاج الأورام",
+  "book": "Manual of Dietetic Practice · 7th ed. · PDF 859",
+  "definition": "ورم في قناة نقل الطعام قد يضيّق مرور الطعام والسوائل.",
+  "causes": "تختلف عوامل الخطر حسب النوع، وقد يرتبط بعضها بالتدخين أو الارتجاع المزمن. التضيق قد يسبب عسر بلع متزايدًا.",
+  "focus": "اسأل عن تطور صعوبة البلع من الصلب إلى السوائل.",
+  "labs": [],
+  "questions": [
+   "هل يعلق الطعام؟",
+   "هل تمر السوائل؟",
+   "هل تستطيع بلع اللعاب؟",
+   "هل لديك دعامة؟",
+   "ما تعليمات الفريق؟"
+  ],
+  "actions": [
+   "حدّد شدة التعثر",
+   "راجع تعليمات الدعامة أو الجراحة",
+   "نسّق التقييم العاجل عند التدهور",
+   "وثق الفاقد من الوزن",
+   "اتفق على طريق التغذية"
+  ],
+  "egypt": "كوسة مهروسة عند اعتماد القوام",
+  "saudi": "عصيدة ناعمة إذا سمح الفريق",
+  "avoid": [
+   "دفع الطعام بالماء قسرًا",
+   "تجاهل انسداد متزايد",
+   "تطبيق قوام موحد"
+  ],
+  "track": [
+   "مرور السوائل",
+   "الوزن",
+   "تحقيق الهدف"
+  ],
+  "medication": "اسأل الصيدلي عن بدائل الأقراص الكبيرة دون سحق ذاتي.",
+  "urgent": "تعذّر بلع اللعاب أو انحشار الطعام المستمر يستدعي الطوارئ.",
+  "education": "لو الأكل بقى يعلق أكتر تواصل فورًا مع الفريق وما تحاولش تدفعه بالقوة.",
+  "refs": [
+   235,
+   202,
+   227,
+   247,
+   200,
+   221,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 235,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا تعذر مرور اللعاب؟",
+    "then": "وجّه للطوارئ."
+   },
+   {
+    "when": "إذا أُجيز القوام الفموي؟",
+    "then": "طابق الطعام مع تعليمات الفريق."
+   }
+  ],
+  "caseStudy": {
+   "profile": "شخص نقص وزنه من 75 إلى 69 كجم خلال شهرين وبدأ يتعثر مع السوائل.",
+   "calculation": "الفقد 6 ÷ 75 × 100 = 8٪. تدهور البلع أولوية مستقلة عن النسبة.",
+   "plan": "أحل لتقييم عاجل للمريء ومسار الإماهة قبل تصميم الوجبات.",
+   "followUp": "تحقق من خطة التدخل والطريق الآمن وإعادة تقييم الوزن.",
+   "macros": null
+  },
+  "sourceMap": {
+   "background": [
+    235
+   ],
+   "clinical": [
+    202,
+    227,
+    247,
+    200,
+    221
+   ],
+   "calculation": [],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "sw",
+   "early",
+   "loss"
+  ],
+  "category": "oncology",
+  "distributionNote": "تحديد مرور الطعام وأمان البلع يسبق التوزيع.",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "stca",
+  "title": "سرطان المعدة بعد الاستئصال",
+  "titleEn": "Gastric Cancer After Gastrectomy",
+  "aliases": "gastrectomy استئصال المعدة أورام سرطان oncology cancer علاج الأورام",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 770",
+  "definition": "إزالة جزء من المعدة أو كلها لعلاج الورم تقلل سعة الطعام وتغير الامتصاص.",
+  "causes": "جرثومة المعدة من عوامل خطر بعض الأورام. بعد الجراحة قد يحدث شبع مبكر أو إغراق أو نقص ب١٢ والحديد.",
+  "focus": "حدّد نوع الاستئصال ومرحلة القوام وجدول متابعة المغذيات.",
+  "labs": [
+   "b12",
+   "hb",
+   "ferritin"
+  ],
+  "questions": [
+   "هل الاستئصال كلي؟",
+   "ما القوام المسموح؟",
+   "متى يبدأ الامتلاء؟",
+   "هل تحدث دوخة بعد الأكل؟",
+   "ما خطة ب١٢؟"
+  ],
+  "actions": [
+   "راجع توجيه الجراح",
+   "وزع كميات صغيرة",
+   "راقب ارتباط السوائل بالأعراض",
+   "راجع مصادر البروتين",
+   "نسّق متابعة النواقص"
+  ],
+  "egypt": "بيض لين حسب المرحلة",
+  "saudi": "زبادي سادة مبستر عند تحمله",
+  "avoid": [
+   "فرض وجبة كبيرة",
+   "إهمال ب١٢ بعد الاستئصال الكلي",
+   "تجاهل دوخة ما بعد الأكل"
+  ],
+  "track": [
+   "عدد الوجبات المحتملة",
+   "الوزن",
+   "الحديد وب١٢"
+  ],
+  "medication": "راجِع التعويض الموصوف بعد الجراحة مع الفريق.",
+  "urgent": "قيء مستمر أو ألم شديد جديد بعد الجراحة يستدعي تقييمًا عاجلًا.",
+  "education": "قسّم الطعام حسب تعليمات الجراح وسجّل الدوخة وتوقيتها.",
+  "refs": [
+   236,
+   203,
+   35,
+   200,
+   221,
+   53,
+   337,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 236,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا ظهرت دوخة بعد مشروب محلى؟",
+    "then": "راجع احتمال الإغراق مع الفريق."
+   },
+   {
+    "when": "إذا لم يتمكن من إتمام الحصة؟",
+    "then": "راجع الكثافة والدعم المتخصص."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغ مستقر أجاز فريقه الطعام العادي وحدّد 1800 سعرة و90 جم بروتين، يتعب مع ثلاث وجبات.",
+   "calculation": "التقسيم على ست فرص متساوية يعطي 300 سعرة و15 جم بروتين لكل فرصة في المثال.",
+   "plan": "خفف الحجم ووزع المدخول على ست فرص مع متابعة المكملات.",
+   "followUp": "قارن المدخول والامتلاء بعد أيام وراجع الفحوص مع الجراح.",
+   "macros": {
+    "grams": [
+     198,
+     90,
+     72
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "وجبة 1",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 2",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 3",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 4",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 5",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 6",
+      33,
+      15,
+      12,
+      300
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    236
+   ],
+   "clinical": [
+    203,
+    35,
+    200,
+    221
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    337,
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "dump",
+   "b12",
+   "iron",
+   "early"
+  ],
+  "category": "oncology",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "فيتامين ب١٢",
+    "en": "Vitamin B12 cobalamin",
+    "kind": "replace",
+    "use": "للنباتي الصرف حدّد مصدرًا موثوقًا من غذاء مدعم أو مكمل. بعد الجراحة أو عند النقص يحدد الفريق طريق التعويض.",
+    "safety": "لا تعتمد على جرعة غذائية لعلاج سوء الامتصاص أو الأعراض العصبية.",
+    "monitor": "راجع المدخول والأعراض والفحوص.",
+    "refs": [
+     337
+    ],
+    "caution": "none"
+   },
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "panca",
+  "title": "سرطان البنكرياس",
+  "titleEn": "Pancreatic Cancer",
+  "aliases": "ورم البنكرياس pancreas أورام سرطان oncology cancer علاج الأورام",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 770",
+  "definition": "ورم بالبنكرياس قد يعيق وصول الإنزيمات الهاضمة ويرتبط بتغير ضبط السكر.",
+  "causes": "قد تسهم عوامل وراثية والتدخين في الخطر. الانسداد أو الجراحة قد يسببان سوء هضم.",
+  "focus": "افحص البراز الدهني وفقد الوزن قبل خفض الدهون.",
+  "labs": [
+   "hba1c",
+   "fbg"
+  ],
+  "questions": [
+   "كيف تغيّر الوزن؟",
+   "هل البراز زيتي؟",
+   "هل وُصفت إنزيمات؟",
+   "متى تؤخذ؟",
+   "هل تغير السكر؟"
+  ],
+  "actions": [
+   "احصر الوجبات والسناك",
+   "راجع وصفة الإنزيمات",
+   "راجع الطاقة الفعلية",
+   "نسّق تقييم السكر",
+   "راجع استمرار سوء الامتصاص"
+  ],
+  "egypt": "ساندويتش بيض مطهو جيدًا",
+  "saudi": "أرز ودجاج طري مع العلاج الموصوف",
+  "avoid": [
+   "منع الدهون تلقائيًا",
+   "تحديد جرعات إنزيمات من الوجبة وحدها",
+   "إغفال السناك"
+  ],
+  "track": [
+   "البراز",
+   "الوزن",
+   "القراءات"
+  ],
+  "medication": "راجع استخدام الإنزيمات مع كل مناسبة أكل تنص عليها الوصفة.",
+  "urgent": "يرقان جديد مع حمى أو ألم شديد يستدعي الطوارئ.",
+  "education": "دوّن الأكل وتوقيت الإنزيم وأي براز دهني.",
+  "refs": [
+   238,
+   204,
+   225,
+   200,
+   221,
+   40,
+   53,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 238,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا استمر البراز الدهني رغم الالتزام؟",
+    "then": "اطلب مراجعة العلاج."
+   },
+   {
+    "when": "إذا تغير السكر؟",
+    "then": "نسّق مع فريق السكري."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغ مستقر لديه وصفة إنزيمات لخمس مناسبات ويستخدمها مع ثلاث فقط.",
+   "calculation": "التغطية 3 من 5 = 60٪ من المناسبات الموصوفة. لا تحدد الجرعة بهذا الحساب.",
+   "plan": "اربط التذكير بالسناكين وراجع تعليمات الصيدلي.",
+   "followUp": "راجع عدد المناسبات المغطاة وشكل البراز ومسار الوزن.",
+   "macros": {
+    "grams": [
+     240,
+     98,
+     72
+    ],
+    "kcal": 2000,
+    "rows": [
+     [
+      "فطور",
+      50,
+      20,
+      14,
+      406
+     ],
+     [
+      "خفيفة",
+      30,
+      12,
+      9,
+      249
+     ],
+     [
+      "غداء",
+      70,
+      28,
+      21,
+      581
+     ],
+     [
+      "خفيفة",
+      30,
+      12,
+      9,
+      249
+     ],
+     [
+      "عشاء",
+      60,
+      26,
+      19,
+      515
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    238
+   ],
+   "clinical": [
+    204,
+    225,
+    200,
+    221,
+    40
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "epi",
+   "t2",
+   "cache"
+  ],
+  "category": "oncology",
+  "sourceNote": "راجع دليل MSK لتعويض إنزيمات البنكرياس. المثال يحسب تغطية الوصفة فقط.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "colca",
+  "title": "سرطان القولون بعد الجراحة",
+  "titleEn": "Colon Cancer After Surgery",
+  "aliases": "استئصال القولون colon resection أورام سرطان oncology cancer علاج الأورام",
+  "book": "Manual of Dietetic Practice · 7th ed. · PDF 859",
+  "definition": "قد يغير استئصال جزء من القولون نمط الإخراج وتحمل الطعام.",
+  "causes": "نوع الجراحة والجزء المتبقي ووجود فغرة عوامل تحدد الأعراض والتدرج الغذائي.",
+  "focus": "راجع موضع الاستئصال ووجود فغرة قبل زيادة الألياف.",
+  "labs": [
+   "k",
+   "creat"
+  ],
+  "questions": [
+   "ما الجزء المستأصل؟",
+   "هل لديك فغرة؟",
+   "ما مرحلة الطعام؟",
+   "ما عدد مرات الإخراج؟",
+   "هل يوجد انتفاخ مؤلم؟"
+  ],
+  "actions": [
+   "راجع مرحلة التعافي",
+   "فرّق بين نوعي الفغرة",
+   "سجل الإخراج والبول",
+   "أعد الأصناف تدريجيًا عند السماح",
+   "راجع الدعم عند نقص المدخول"
+  ],
+  "egypt": "أرز مع كوسة مطهوة عند السماح",
+  "saudi": "بطاطس مقشرة مع دجاج مناسب",
+  "avoid": [
+   "منع الألياف للأبد",
+   "تجاهل الجفاف",
+   "مساواة الفغرتين"
+  ],
+  "track": [
+   "نمط البراز",
+   "الترطيب",
+   "تحمل الأصناف"
+  ],
+  "medication": "راجع استعمال مضادات الإسهال مع الجراح قبل البدء.",
+  "urgent": "ألم وانتفاخ مع قيء وتوقف الغازات يستدعي الطوارئ.",
+  "education": "دوّن عدد مرات الإخراج واتبع مرحلة الطعام اللي حددها الجراح.",
+  "refs": [
+   230,
+   205,
+   217,
+   222,
+   200,
+   221,
+   53,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 230,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا ظهرت علامة انسداد؟",
+    "then": "أوقف التجربة وأحل فورًا."
+   },
+   {
+    "when": "إذا زادت الليونة مع صنف؟",
+    "then": "راجع حجم الحصة مع الفريق."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميل مستقر بلا فغرة أجاز له الجرّاح توسيع الطعام بعد التعافي، يستبعد ستة أصناف.",
+   "calculation": "تحمل صنفين أعاد ثلث القائمة؛ بقيت أربعة أصناف للمراجعة التدريجية.",
+   "plan": "أعد صنفًا واحدًا كل مرة مع تثبيت الوجبة الأساسية.",
+   "followUp": "راجع القوام والإخراج وعدد الأصناف المستعادة.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    230
+   ],
+   "clinical": [
+    205,
+    217,
+    222,
+    200,
+    221
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "colo",
+   "ileo",
+   "diar"
+  ],
+  "category": "oncology",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "brca",
+  "title": "سرطان الثدي وتغير الوزن",
+  "titleEn": "Breast Cancer and Weight Changes",
+  "aliases": "breast cancer أورام الثدي أورام سرطان oncology cancer علاج الأورام",
+  "book": "Manual of Dietetic Practice · 7th ed. · PDF 867",
+  "definition": "قد يتغير الوزن وتركيب الجسم خلال العلاج أو بعده.",
+  "causes": "تؤثر عوامل وراثية وهرمونية في خطر الورم، وقد تغيّر العلاجات والنشاط واحتباس السوائل الوزن.",
+  "focus": "ميّزي بين تغيّر السوائل والدهون وفقد الكتلة العضلية قبل وضع هدف وزن.",
+  "labs": [
+   "vitd"
+  ],
+  "questions": [
+   "ما مرحلة العلاج؟",
+   "هل التغير سريع؟",
+   "هل يوجد تورم؟",
+   "كيف تغيرت القوة؟",
+   "ما هدفك بعد العلاج؟"
+  ],
+  "actions": [
+   "حدّدي مرحلة الرعاية",
+   "راجعي الوذمة",
+   "احمي كفاية المدخول",
+   "اختاري عادة مستدامة",
+   "نسّقي نشاط قوة آمنًا"
+  ],
+  "egypt": "فول وخبز وسلطة مغسولة",
+  "saudi": "سمك مطهو مع أرز وخضار",
+  "avoid": [
+   "تخسيس تلقائي أثناء العلاج",
+   "تفسير التورم كدهون",
+   "مكملات واعدة بالشفاء"
+  ],
+  "track": [
+   "اتجاه الوزن",
+   "القوة",
+   "التورم"
+  ],
+  "medication": "راجعي تأثير العلاج الهرموني وصحة العظام مع الفريق.",
+  "urgent": "تورم سريع مع ضيق نفس يستدعي الطوارئ.",
+  "education": "بلّغي عن التورم المفاجئ وركّزي على قوتك مع الوزن.",
+  "refs": [
+   231,
+   206,
+   226,
+   234,
+   200,
+   221,
+   53,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 231,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا ظهر تورم؟",
+    "then": "راجعي الفريق قبل خفض الأكل."
+   },
+   {
+    "when": "إذا ضعفت القوة؟",
+    "then": "قيّمي العضلات والمدخول."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميلة أنهت العلاج النشط ومستقرة دون وذمة، وتريد تنظيم مشروباتها اليومية.",
+   "calculation": "استبدال أربع عبوات أسبوعيًا، كل منها 120 سعرة، يوفر 480 سعرة قبل أي تعويض.",
+   "plan": "استبدلي المشروب أيام العمل واحتفظي بوجبات متوازنة.",
+   "followUp": "راجعي الطاقة والقوة والعادة بعد أسبوعين.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    231
+   ],
+   "clinical": [
+    206,
+    226,
+    234,
+    200,
+    221
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "meno",
+   "bone",
+   "sarc"
+  ],
+  "category": "oncology",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "prca",
+  "title": "سرطان البروستاتا والعلاج الهرموني",
+  "titleEn": "Prostate Cancer and Androgen Deprivation Therapy",
+  "aliases": "ADT بروستاتا أورام سرطان oncology cancer علاج الأورام",
+  "book": "Manual of Dietetic Practice · 7th ed. · PDF 889",
+  "definition": "خفض الأندروجينات لعلاج سرطان البروستاتا قد يؤثر على العضلات والعظام والتمثيل الغذائي.",
+  "causes": "انخفاض التستوستيرون المرتبط بالعلاج قد يغيّر تركيب الجسم ويزيد خطر ضعف العظام.",
+  "focus": "راجع القوة والعظام والمؤشرات الأيضية إلى جانب الوزن.",
+  "labs": [
+   "vitd",
+   "ldl",
+   "hba1c"
+  ],
+  "questions": [
+   "متى بدأ العلاج؟",
+   "هل حدث سقوط؟",
+   "هل صعب النهوض؟",
+   "ما مصادر الكالسيوم؟",
+   "هل توجد إصابة عظمية؟"
+  ],
+  "actions": [
+   "راجع الوزن والخصر",
+   "قيّم البروتين",
+   "احصر الكالسيوم",
+   "نسّق فحص العظام",
+   "أحل لنشاط مناسب بعد التصريح"
+  ],
+  "egypt": "لبن مبستر وشوفان",
+  "saudi": "زبادي مدعم حسب الملصق",
+  "avoid": [
+   "مكملات تلقائية",
+   "تمارين مقاومة دون تقييم العظام",
+   "إهمال السكر"
+  ],
+  "track": [
+   "القوة",
+   "الخصر",
+   "متابعة العظام"
+  ],
+  "medication": "راجع مكملات العظام مع المعالج لتجنب التكرار.",
+  "urgent": "ألم ظهر جديد شديد مع ضعف الساقين أو فقد التحكم بالمثانة يستدعي الطوارئ.",
+  "education": "اسأل فريقك عن تقييم العظام قبل بدء تمارين جديدة.",
+  "refs": [
+   207,
+   226,
+   206,
+   243,
+   200,
+   221,
+   53,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 207,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا وُجدت حصوات؟",
+    "then": "راجع أي مكمل مع الطبيب."
+   },
+   {
+    "when": "إذا ظهر ألم عظمي؟",
+    "then": "اطلب تقييمًا قبل النشاط."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميل مستقر حدد فريقه هدف كالسيوم 1000 ملجم وبلغ المدخول 750.",
+   "calculation": "الفجوة 250 ملجم. مصدر غذائي مناسب بهذا المقدار يغطيها إن لم يستبدل مصدرًا آخر.",
+   "plan": "اختر منتجًا مناسبًا بناء على الملصق واعرض خطة النشاط على الفريق.",
+   "followUp": "راجع إجمالي الكالسيوم والقوة ومتابعة المؤشرات الأيضية.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    207
+   ],
+   "clinical": [
+    226,
+    206,
+    243,
+    200,
+    221
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "bone",
+   "sarc",
+   "mets"
+  ],
+  "category": "oncology",
+  "sourceNote": "NCI للعلاج الهرموني، ومرجع NHS لأعراض انضغاط الحبل الشوكي.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "lungca",
+  "title": "سرطان الرئة وضيق النفس مع الطعام",
+  "titleEn": "Lung Cancer and Breathlessness at Meals",
+  "aliases": "lung cancer سرطان الرئة أورام سرطان oncology cancer علاج الأورام",
+  "book": "Manual of Dietetic Practice · 7th ed. · PDF 875",
+  "definition": "قد يحد ضيق النفس والتعب من إتمام الوجبة لدى المصابين بأورام الرئة.",
+  "causes": "التدخين عامل خطر رئيسي، وقد تتداخل آثار الورم والعلاج وحالات الرئة الأخرى في الأعراض.",
+  "focus": "ميّز التدهور التنفسي الجديد أولًا ثم اختر وقتًا مناسبًا للوجبة.",
+  "labs": [],
+  "questions": [
+   "هل ضيق النفس جديد؟",
+   "هل يحدث في الراحة؟",
+   "هل تسعل مع الأكل؟",
+   "متى يكون النفس أفضل؟",
+   "كم من الوجبة تكمل؟"
+  ],
+  "actions": [
+   "أحل عند التدهور",
+   "تحقق من البلع",
+   "خطّط للراحة قبل الطعام",
+   "قسّم الوجبات",
+   "اختر طعامًا سهل المضغ إن كان آمنًا"
+  ],
+  "egypt": "بيض مطهو جيدًا بكمية صغيرة",
+  "saudi": "لبن مبستر مدعم عند التحمل",
+  "avoid": [
+   "الأكل أثناء ضيق شديد",
+   "إجبار على طبق كبير",
+   "إغفال سعال البلع"
+  ],
+  "track": [
+   "التنفس",
+   "إكمال الوجبة",
+   "الوزن"
+  ],
+  "medication": "لا تغيّر الأكسجين أو العلاج التنفسي لتنظيم الوجبة دون الفريق.",
+  "urgent": "ضيق نفس شديد أو مفاجئ أو ألم صدر يستلزم الإسعاف.",
+  "education": "خذ استراحة قبل الطعام وبلّغ الفريق عن أي تغير بالنفس.",
+  "refs": [
+   208,
+   227,
+   220,
+   244,
+   200,
+   221,
+   53,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 208,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا جدّ ضيق بالراحة؟",
+    "then": "أحل للطوارئ عند الشدة."
+   },
+   {
+    "when": "إذا ظهر سعال عند الشرب؟",
+    "then": "اطلب تقييم البلع."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميل مستقر بعد فحص التنفس والبلع، لا يكمل وجبة 600 سعرة.",
+   "calculation": "قسّم كل وجبة من ثلاث إلى حصتين من 300 سعرة، فتتوزع 1800 على ست فرص.",
+   "plan": "جدول حصصًا صغيرة وقت الراحة مع مساعدة في التحضير.",
+   "followUp": "راجع ما أكمله فعليًا وأي تدهور في التنفس.",
+   "macros": {
+    "grams": [
+     198,
+     90,
+     72
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "وجبة 1",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 2",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 3",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 4",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 5",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 6",
+      33,
+      15,
+      12,
+      300
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    208
+   ],
+   "clinical": [
+    227,
+    220,
+    244,
+    200,
+    221
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "copd",
+   "sw",
+   "fatigue"
+  ],
+  "category": "oncology",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "ovca",
+  "title": "سرطان المبيض والشبع المبكر",
+  "titleEn": "Ovarian Cancer and Early Satiety",
+  "aliases": "ovarian cancer سرطان المبايض أورام سرطان oncology cancer علاج الأورام",
+  "book": "Manual of Dietetic Practice · 7th ed. · PDF 883",
+  "definition": "قد يترافق ورم المبيض مع انتفاخ وامتلاء سريع أو استسقاء.",
+  "causes": "بعض الطفرات الموروثة تزيد الخطر، وقد تحد السوائل البطنية من سعة الوجبة وتخفي فقد الأنسجة.",
+  "focus": "راجعي الاستسقاء وعلامات الانسداد قبل تفسير الوزن أو زيادة الألياف.",
+  "labs": [],
+  "questions": [
+   "هل زاد محيط البطن؟",
+   "هل يوجد قيء؟",
+   "هل تمر الغازات؟",
+   "كم تأكلين؟",
+   "متى قيس الوزن بالنسبة لتصريف السوائل؟"
+  ],
+  "actions": [
+   "تحققي من علامات الانسداد",
+   "وثقي سياق الوزن",
+   "قدّري الكمية الفعلية",
+   "راجعي أمان الوجبات الصغيرة",
+   "نسّقي علاج الأعراض"
+  ],
+  "egypt": "مهلبية مبسترة عند السماح",
+  "saudi": "وجبة صغيرة من بيض مطهو جيدًا",
+  "avoid": [
+   "افتراض أن زيادة الوزن تحسن",
+   "زيادة الألياف مع اشتباه انسداد",
+   "فرض قيد سوائل ذاتيًا"
+  ],
+  "track": [
+   "المدخول",
+   "الانتفاخ",
+   "سياق الوزن"
+  ],
+  "medication": "راجعي المدرات وأدوية الغثيان مع الفريق.",
+  "urgent": "قيء مع انتفاخ متزايد وألم أو توقف الغازات يستدعي الطوارئ.",
+  "education": "سجّلي انتفاخ البطن والوجبات وموعد أي تصريف للسوائل.",
+  "refs": [
+   209,
+   234,
+   222,
+   206,
+   245,
+   200,
+   221,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 209,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا توقف خروج الغازات مع قيء؟",
+    "then": "أحِيلي للطوارئ."
+   },
+   {
+    "when": "إذا استبعد الفريق الانسداد؟",
+    "then": "ناقشي فرصًا صغيرة كثيفة الطاقة."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميلة زاد وزنها من 62 إلى 65 كجم مع استسقاء متزايد ومدخول أقل من المعتاد.",
+   "calculation": "الفرق 3 كجم، ولا يمكن نسبته إلى اكتساب أنسجة أو استخدامه لحساب احتياج جديد.",
+   "plan": "أحِيلي لتقييم الاستسقاء وتحديد الوزن المرجعي والطريق الآمن.",
+   "followUp": "أعيدي تقييم المدخول والوزن في ظروف سوائل متقاربة.",
+   "macros": null
+  },
+  "sourceMap": {
+   "background": [
+    209
+   ],
+   "clinical": [
+    234,
+    222,
+    206,
+    245,
+    200,
+    221
+   ],
+   "calculation": [],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "early",
+   "cache"
+  ],
+  "category": "oncology",
+  "distributionNote": "يُؤجل الجدول حتى استبعاد الانسداد واعتماد الوزن المرجعي.",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "hsct",
+  "title": "التغذية بعد زرع الخلايا الجذعية الدموية",
+  "titleEn": "Nutrition After Hematopoietic Stem Cell Transplant",
+  "aliases": "HSCT زرع نخاع bone marrow transplant أورام سرطان oncology cancer علاج الأورام",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 770",
+  "definition": "تعيد الزراعة تكوين خلايا الدم، وخلال التعافي قد تتأثر المناعة وبطانة الجهاز الهضمي.",
+  "causes": "العلاج التحضيري وتثبيط المناعة قد يزيدان العدوى ومشكلات الفم والأمعاء.",
+  "focus": "اعتمد تعليمات مركز الزراعة وحدود التواصل العاجل قبل مراجعة قائمة الطعام.",
+  "labs": [],
+  "questions": [
+   "ما نوع الزرع وتاريخه؟",
+   "ما تعليمات المركز؟",
+   "هل توجد حمى؟",
+   "هل ظهر إسهال جديد؟",
+   "من يحضّر الطعام؟"
+  ],
+  "actions": [
+   "تحقق من مسار الاتصال",
+   "راجع الطهي والتبريد",
+   "استخدم منتجات مبسترة",
+   "راجع التهابات الفم",
+   "أبلغ الفريق عن تغير الأعراض"
+  ],
+  "egypt": "بيض كامل الطهي وفق المركز",
+  "saudi": "لبن مبستر إذا أجازه المركز",
+  "avoid": [
+   "تعميم قائمة منع",
+   "طعام نيئ عالي الخطورة",
+   "تأخير الإبلاغ عن الحمى"
+  ],
+  "track": [
+   "الحرارة",
+   "الإخراج",
+   "المدخول"
+  ],
+  "medication": "راجع تداخلات أدوية الزرع مع الطعام والمكملات لدى صيدلي الزراعة.",
+  "urgent": "حمى أو قشعريرة أو إسهال جديد بعد الزرع يستدعي الاتصال الفوري بالمركز.",
+  "education": "احتفظ برقم مركز الزراعة واتصل فورًا عند الحمى أو الإسهال الجديد.",
+  "refs": [
+   210,
+   219,
+   223,
+   217,
+   200,
+   221,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 210,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا حدثت حمى؟",
+    "then": "اتصل بالمركز فورًا واتبع مسار الطوارئ."
+   },
+   {
+    "when": "إذا سمح الفريق بالأكل؟",
+    "then": "راجع سلامة التحضير والمصادر."
+   }
+  ],
+  "caseStudy": {
+   "profile": "مريض بعد الزرع لديه إسهال جديد وتناول وجبة واحدة من ثلاث متساوية.",
+   "calculation": "تناول نحو الثلث، لكن الاتصال بالمركز يسبق تعويض الفجوة أو تغيير الألياف.",
+   "plan": "أبلغ مركز الزراعة الآن، ولا تعتمد نظامًا منزليًا للإسهال قبل التقييم.",
+   "followUp": "وثّق استجابة المركز والطريق المعتمد للسوائل والغذاء.",
+   "macros": null
+  },
+  "sourceMap": {
+   "background": [
+    210
+   ],
+   "clinical": [
+    219,
+    223,
+    217,
+    200,
+    221
+   ],
+   "calculation": [],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "neutro",
+   "sore",
+   "diar"
+  ],
+  "category": "oncology",
+  "distributionNote": "تُراجع المرحلة والأعراض الجديدة مع مركز الزرع قبل التوزيع.",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "loss",
+  "title": "فقدان الشهية أثناء علاج الأورام",
+  "titleEn": "Cancer-Related Appetite Loss",
+  "aliases": "قلة الشهية anorexia أورام سرطان oncology cancer أعراض العلاج",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 768",
+  "definition": "تراجع الرغبة في الطعام بما قد يقلل المدخول والوزن.",
+  "causes": "قد يسهم المرض أو الألم أو الغثيان أو تغير المذاق أو المزاج أو الأدوية.",
+  "focus": "حدّد العائق القابل للعلاج ووقت أفضل شهية قبل زيادة حجم الطعام.",
+  "labs": [],
+  "questions": [
+   "متى تتحسن الشهية؟",
+   "ما أكثر ما يمنعك من الأكل؟",
+   "هل تغير وزنك؟",
+   "هل توجد آلام بالفم؟",
+   "من يجهز الطعام؟"
+  ],
+  "actions": [
+   "سجّل المدخول",
+   "اختر وقت الشهية الأفضل",
+   "قلل حجم الحصة",
+   "زد كثافتها حسب التحمل",
+   "اطلب تقييمًا عند استمرار النقص"
+  ],
+  "egypt": "زبادي مبستر مدعم عند التحمل",
+  "saudi": "بيض مطهو مع خبز مناسب",
+  "avoid": [
+   "انتظار الجوع فقط",
+   "إجبار المريض",
+   "تجاهل مدة نقص الأكل"
+  ],
+  "track": [
+   "فرص الطعام المكتملة",
+   "مسار الوزن",
+   "شدة العائق"
+  ],
+  "medication": "لا تبدأ فاتح شهية دون تقييم طبي.",
+  "urgent": "تعذر الشرب أو تدهور سريع بالمدخول يستلزم تواصلًا عاجلًا مع الفريق.",
+  "education": "استغل وقت الشهية الأفضل وابدأ بكمية صغيرة من أكلك المفضل.",
+  "refs": [
+   212,
+   211,
+   206,
+   251,
+   221,
+   200,
+   51,
+   53,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 212,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا استمر ألم الفم؟",
+    "then": "نسّق علاجه قبل زيادة الحصة."
+   },
+   {
+    "when": "إذا كان المدخول ضئيلًا لفترة طويلة؟",
+    "then": "قيّم خطر إعادة التغذية أولًا."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغ مستقر وزنه المرجعي 70 كجم، دون قيود كلوية أو سوائل أو خطر إعادة تغذية، وفريقه اختار 1900 سعرة و84 جم بروتين.",
+   "calculation": "عند تعذر القياس المباشر، تقدير 25 إلى 30 سعرة لكل كجم يعطي 1750 إلى 2100. اختيار 1.2 جم بروتين لكل كجم يعطي 84 جم في هذا المثال فقط.",
+   "plan": "وزّع الهدف على خمس فرص وقرّب الوجبة الأساسية من وقت الشهية الأفضل.",
+   "followUp": "راجع الكمية المتناولة خلال أيام وعدّل مع الفريق حسب الوزن والتحمل.",
+   "macros": {
+    "grams": [
+     229,
+     84,
+     72
+    ],
+    "kcal": 1900,
+    "rows": [
+     [
+      "فطور",
+      57,
+      21,
+      18,
+      474
+     ],
+     [
+      "خفيفة",
+      30,
+      11,
+      9,
+      245
+     ],
+     [
+      "غداء",
+      65,
+      24,
+      20,
+      536
+     ],
+     [
+      "خفيفة",
+      25,
+      9,
+      8,
+      208
+     ],
+     [
+      "عشاء",
+      52,
+      19,
+      17,
+      437
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    212
+   ],
+   "clinical": [
+    211,
+    206,
+    251,
+    221,
+    200,
+    51
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "early",
+   "cache",
+   "taste"
+  ],
+  "category": "oncology",
+  "sourceNote": "ESPEN 2021 · التوصيتان 3 و4 بصفحة PDF 2. تقدير الطاقة عند عدم القياس وتخصيص البروتين. أرقام الجدول افتراضية وليست وصفة عامة.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "early",
+  "title": "الشبع المبكر أثناء علاج الأورام",
+  "titleEn": "Early Satiety During Cancer Treatment",
+  "aliases": "امتلاء سريع أورام سرطان oncology cancer أعراض العلاج",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 769",
+  "definition": "الشعور بالامتلاء بعد كمية أقل من المعتاد حتى مع وجود الرغبة في الأكل.",
+  "causes": "قد ينتج عن ضغط الاستسقاء أو بطء إفراغ المعدة أو جراحة سابقة أو إمساك.",
+  "focus": "استبعد علامات الانسداد وراجع حجم الوجبة وتوقيت الشرب.",
+  "labs": [],
+  "questions": [
+   "متى بدأ الامتلاء؟",
+   "كم لقمة تشبعك؟",
+   "هل يوجد انتفاخ أو قيء؟",
+   "هل تمر الغازات؟",
+   "كم تشرب مع الوجبة؟"
+  ],
+  "actions": [
+   "راجع سبب الامتلاء",
+   "وزّع فرصًا صغيرة",
+   "قدّم الطعام الأعلى قيمة أولًا",
+   "جرّب نقل بعض السوائل بين الوجبات دون تقليل الهدف",
+   "راقب الكفاية"
+  ],
+  "egypt": "أومليت مطهو جيدًا بحجم صغير",
+  "saudi": "زبادي مبستر كثيف إذا ناسب الحالة",
+  "avoid": [
+   "سلطة ضخمة أولًا",
+   "خفض السوائل الكلية",
+   "تجاهل الإمساك"
+  ],
+  "track": [
+   "حجم الوجبة المحتمل",
+   "الوزن",
+   "الانتفاخ"
+  ],
+  "medication": "راجع الأدوية المبطئة لإفراغ المعدة مع الطبيب.",
+  "urgent": "انتفاخ مؤلم مع قيء وتوقف الغازات يستلزم الطوارئ.",
+  "education": "بدل ما تكبر الطبق جرّب حصص أصغر على فترات.",
+  "refs": [
+   212,
+   251,
+   245,
+   222,
+   200,
+   221,
+   53,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 212,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا صاحب الامتلاء إمساك؟",
+    "then": "راجع السبب وخطة العلاج."
+   },
+   {
+    "when": "إذا زاد البطن سريعًا؟",
+    "then": "اطلب تقييم السوائل."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغ مستقر بعد استبعاد الانسداد يكمل 300 سعرة في المرة وهدفه 1800.",
+   "calculation": "ثلاث فرص تعطي 900 سعرة فقط، وست فرص بنفس المقدار تعطي 1800 إذا أتمّها.",
+   "plan": "قسّم الأكل على ست مرات واختبر نقل بعض الشراب بين الوجبات.",
+   "followUp": "راجع المدخول الفعلي والانتفاخ خلال أيام.",
+   "macros": {
+    "grams": [
+     198,
+     90,
+     72
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "وجبة 1",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 2",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 3",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 4",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 5",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 6",
+      33,
+      15,
+      12,
+      300
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    212
+   ],
+   "clinical": [
+    251,
+    245,
+    222,
+    200,
+    221
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "ovca",
+   "gp",
+   "loss"
+  ],
+  "category": "oncology",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "cinv",
+  "title": "الغثيان والقيء المرتبطان بالعلاج الكيميائي",
+  "titleEn": "Chemotherapy-Induced Nausea and Vomiting",
+  "aliases": "CINV ترجيع غثيان كيماوي أورام سرطان oncology cancer أعراض العلاج",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 766",
+  "definition": "غثيان أو قيء قد يظهر مع العلاج الكيميائي أو بعده وقد يعيق الترطيب.",
+  "causes": "يختلف باختلاف العلاج والتوقيت والاستجابة الفردية. قد تسهم أسباب أخرى مثل الإمساك أو الانسداد.",
+  "focus": "حدّد قدرة المريض على الاحتفاظ بالسوائل وراجع جدول مضادات الغثيان.",
+  "labs": [
+   "k",
+   "creat"
+  ],
+  "questions": [
+   "متى كانت الجلسة؟",
+   "كم مرة حدث القيء؟",
+   "هل تحتفظ بالسوائل؟",
+   "هل قلّ البول؟",
+   "هل أخذت الدواء كما وُصف؟"
+  ],
+  "actions": [
+   "راجع علامات الجفاف",
+   "سجّل توقيت الأعراض",
+   "اتصل بالفريق عند فشل العلاج",
+   "جرّب طعامًا قليل الرائحة بعد الاستقرار",
+   "راجع العودة التدريجية للمدخول"
+  ],
+  "egypt": "بقْسماط سادة عند تحسن الغثيان وأمان البلع",
+  "saudi": "أرز بسيط بعد السماح",
+  "avoid": [
+   "إجبار الطعام أثناء القيء",
+   "تعديل الدواء ذاتيًا",
+   "نسب القيء كله للجلسة"
+  ],
+  "track": [
+   "عدد مرات القيء",
+   "تحمل الشرب",
+   "كمية البول"
+  ],
+  "medication": "راجع توقيت مضاد الغثيان مع فريق الأورام ولا تكرر جرعة تلقائيًا بعد القيء.",
+  "urgent": "قيء متكرر مع عدم الاحتفاظ بالسوائل أو قلة البول يتطلب تقييمًا عاجلًا.",
+  "education": "اتصل بفريقك لو مش قادر تحتفظ بالشراب أو الدواء.",
+  "refs": [
+   239,
+   224,
+   250,
+   222,
+   200,
+   221,
+   322,
+   325,
+   324,
+   349,
+   342
+  ],
+  "causeRef": 239,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا تعذّر الاحتفاظ بالدواء؟",
+    "then": "اسأل الفريق فورًا عن التدبير."
+   },
+   {
+    "when": "إذا سمح الفريق بالشرب بعد التحسن؟",
+    "then": "ابدأ برشفات صغيرة حسب تعليماته."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميل بعد الجلسة حاول الشرب أربع مرات وتقيأ في كل مرة ويلاحظ قلة البول.",
+   "calculation": "صفر من أربع محاولات ناجحة. الأولوية لتقييم الإماهة دون انتظار نهاية اليوم.",
+   "plan": "تواصل فورًا مع فريق الأورام واطلب تقييمًا عاجلًا للسوائل والأدوية.",
+   "followUp": "أكّد الاستجابة الطبية ثم راجع القدرة على الاحتفاظ بالشراب.",
+   "macros": null
+  },
+  "sourceMap": {
+   "background": [
+    239
+   ],
+   "clinical": [
+    224,
+    250,
+    222,
+    200,
+    221
+   ],
+   "calculation": [],
+   "supplements": [
+    322,
+    325,
+    324,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "early",
+   "loss",
+   "dry"
+  ],
+  "category": "oncology",
+  "distributionNote": "أجّل توزيع الطعام حتى معالجة القيء وتأكيد الإماهة.",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "الزنجبيل المركز",
+    "en": "Ginger",
+    "kind": "weak",
+    "use": "إضافته لمضادات الغثيان أثناء العلاج الكيميائي ذات فائدة غير مؤكدة. لا يعالج الجفاف.",
+    "safety": "استشر صيدلي الأورام قبل أي مستخلص. لا تؤجل علاج القيء أو تغيّر العلاج الموصوف.",
+    "monitor": "سجل القيء وتحمل السوائل واتصل بالفريق عند تعذر الشرب.",
+    "refs": [
+     322,
+     325
+    ],
+    "caution": "cancer"
+   },
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "sore",
+  "title": "التهاب الغشاء المخاطي للفم",
+  "titleEn": "Oral Mucositis",
+  "aliases": "تقرحات الفم تقرحات العلاج أورام سرطان oncology cancer أعراض العلاج",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 767",
+  "definition": "التهاب مؤلم ببطانة الفم قد يسبب تقرحات وصعوبة في الأكل.",
+  "causes": "قد تؤذي بعض العلاجات الكيميائية وإشعاعات الرأس والرقبة الخلايا المبطنة للفم. العدوى تحتاج تقييمًا منفصلًا.",
+  "focus": "اسأل عن ألم الشرب والبلع والحمى قبل اختيار القوام.",
+  "labs": [],
+  "questions": [
+   "هل توجد حرارة؟",
+   "هل تستطيع شرب الماء؟",
+   "هل توجد تقرحات أو بقع؟",
+   "ما القوام المؤلم؟",
+   "ما خطة العناية بالفم؟"
+  ],
+  "actions": [
+   "تحقق من أمان البلع",
+   "نسّق تسكين الألم",
+   "اختر طعامًا طريًا رطبًا",
+   "تجنب الحامض والحار والخشن المؤلم",
+   "تابع الترطيب والمدخول"
+  ],
+  "egypt": "مهروس بطاطس ناعم فاتر",
+  "saudi": "مهلبية مبسترة باردة إذا احتملت",
+  "avoid": [
+   "اقتراح الليمون للجميع",
+   "غسول مهيج",
+   "تجاهل الحمى"
+  ],
+  "track": [
+   "ألم الفم",
+   "قدرة الشرب",
+   "المدخول"
+  ],
+  "medication": "راجع توقيت مسكن الفم الموصوف واحتياطات البلع مع الفريق.",
+  "urgent": "حمى أثناء العلاج أو تعذر شرب السوائل يستلزم التواصل الفوري مع فريق الأورام.",
+  "education": "اختار أكل ناعم وفاتر وبلّغ الفريق عن أي ألم يمنعك من الشرب.",
+  "refs": [
+   229,
+   214,
+   241,
+   219,
+   212,
+   200,
+   221,
+   53,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 229,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا كان البارد مؤلمًا؟",
+    "then": "جرّب حرارة الغرفة ضمن سلامة الحفظ."
+   },
+   {
+    "when": "إذا ظهر سعال مع الشرب؟",
+    "then": "اطلب تقييم البلع."
+   }
+  ],
+  "caseStudy": {
+   "profile": "مريض مستقر بلعه آمن، يأكل نصف 3 وجبات متساوية بسبب الخشونة دون حمى أو جفاف.",
+   "calculation": "إذا كان المعروض 1800 فالمتناول قرابة 900 سعرة، ويلزم تقييم سريع للكفاية ومدة النقص.",
+   "plan": "بعد تقييم الفريق استبدل الخشن بقوام رطب ووزّع الطعام على ست فرص.",
+   "followUp": "راجع شدة الألم ونسبة المدخول في اليوم التالي واطلب دعمًا إذا استمر النقص.",
+   "macros": {
+    "grams": [
+     198,
+     90,
+     72
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "وجبة 1",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 2",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 3",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 4",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 5",
+      33,
+      15,
+      12,
+      300
+     ],
+     [
+      "وجبة 6",
+      33,
+      15,
+      12,
+      300
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    229
+   ],
+   "clinical": [
+    214,
+    241,
+    219,
+    212,
+    200,
+    221
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "sw",
+   "dry",
+   "neutro"
+  ],
+  "category": "oncology",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "dry",
+  "title": "جفاف الفم المرتبط بعلاج الأورام",
+  "titleEn": "Cancer Treatment-Related Xerostomia",
+  "aliases": "نقص اللعاب جفاف الفم أورام سرطان oncology cancer أعراض العلاج",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 768",
+  "definition": "نقص اللعاب أو الإحساس بالجفاف يعرقل المضغ وتكوين اللقمة.",
+  "causes": "إشعاع الرأس والرقبة وبعض الأدوية والجفاف قد تقلل تدفق اللعاب.",
+  "focus": "ميّز جفاف الفم من مشكلة بلع أو جفاف عام.",
+  "labs": [],
+  "questions": [
+   "هل الجفاف طوال اليوم؟",
+   "هل يلتصق الخبز؟",
+   "هل تسعل مع الشرب؟",
+   "هل توجد قرح؟",
+   "هل لديك تقييد سوائل؟"
+  ],
+  "actions": [
+   "راجع العناية بالفم",
+   "رطّب الطعام بقوام آمن",
+   "اختر لقيمات صغيرة",
+   "خطّط لرشفات إذا سمح البلع والسوائل",
+   "راجع الأسنان واللعاب مع الفريق"
+  ],
+  "egypt": "أرز طري بصلصة مناسبة",
+  "saudi": "دجاج طري مع صوص ملائم للقوام",
+  "avoid": [
+   "إجبار شرب الماء مع عسر البلع",
+   "حلويات سكرية متكررة",
+   "حمضيات مع القروح"
+  ],
+  "track": [
+   "القدرة على المضغ",
+   "جفاف الفم",
+   "ألم الأسنان"
+  ],
+  "medication": "اسأل عن أدوية تسبب الجفاف وبدائل اللعاب مع الفريق.",
+  "urgent": "تعذر بلع اللعاب أو صعوبة التنفس يستدعي الطوارئ.",
+  "education": "رطّب الأكل بالقوام المسموح واهتم بنظافة فمك.",
+  "refs": [
+   229,
+   241,
+   212,
+   250,
+   200,
+   221,
+   53,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 229,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا كان هناك حد للسوائل؟",
+    "then": "احسب السوائل المضافة مع الفريق."
+   },
+   {
+    "when": "إذا ظهرت تقرحات؟",
+    "then": "تجنب المهيجات وراجع الفريق."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميل آمن البلع يترك نصف وجبة 400 سعرة بسبب جفاف الخبز.",
+   "calculation": "كان يتناول 200 سعرة. إكمال ثلاثة أرباع وجبة مماثلة رطبة يعني 300، بزيادة 100.",
+   "plan": "اختبر وجبة رطبة مساوية في الطاقة وقارن القدرة على الإكمال.",
+   "followUp": "سجّل الكمية وألم الفم وراجع المتابعة السنية.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    229
+   ],
+   "clinical": [
+    241,
+    212,
+    250,
+    200,
+    221
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "sore",
+   "sw",
+   "taste"
+  ],
+  "category": "oncology",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "taste",
+  "title": "تغيّر التذوق والشم أثناء العلاج",
+  "titleEn": "Taste and Smell Changes During Cancer Treatment",
+  "aliases": "Dysgeusia طعم معدني تغير المذاق أورام سرطان oncology cancer أعراض العلاج",
+  "book": "Manual of Dietetic Practice · 7th ed. · PDF 885",
+  "definition": "تغيّر المذاق أو الروائح قد يجعل الأطعمة المعتادة منفّرة أو معدنية الطعم.",
+  "causes": "قد يؤثر العلاج في براعم التذوق واللعاب والفم، وتزيد بعض روائح الطهي الغثيان.",
+  "focus": "حدّد الطعم أو الرائحة المزعجة واستبدل المصدر بما يحفظ قيمته الغذائية.",
+  "labs": [],
+  "questions": [
+   "هل الطعم معدني؟",
+   "هل المشكلة مع الروائح؟",
+   "هل توجد قروح؟",
+   "ما البروتين المقبول؟",
+   "هل تغير الوزن؟"
+  ],
+  "actions": [
+   "راجع صحة الفم",
+   "جرّب أدوات غير معدنية آمنة",
+   "استخدم بديل بروتين محتملًا",
+   "جرّب طعامًا باردًا محفوظًا بأمان",
+   "اختبر نكهة واحدة دون تهييج"
+  ],
+  "egypt": "بيض كامل الطهي بدل لحم منفّر",
+  "saudi": "زبادي مبستر مع شوفان حسب التحمل",
+  "avoid": [
+   "إجبار الطعام المفضل وقت الغثيان",
+   "إضافة ملح بلا حساب",
+   "ليمون مع تقرحات"
+  ],
+  "track": [
+   "أصناف البروتين المقبولة",
+   "المدخول",
+   "المذاق"
+  ],
+  "medication": "راجع تغير التذوق مع الفريق قبل أي مكمل زنك.",
+  "urgent": "تدهور المدخول أو عجز الشرب يستلزم مراجعة الفريق سريعًا.",
+  "education": "لو طعم اللحمة اتغيّر جرّب بديل بروتين يناسبك مؤقتًا.",
+  "refs": [
+   216,
+   229,
+   251,
+   241,
+   200,
+   221,
+   53,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 216,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا كانت الروائح سبب النفور؟",
+    "then": "راجع التهوية والطعام البارد الآمن."
+   },
+   {
+    "when": "إذا ظهرت آلام فم؟",
+    "then": "راجع التقرحات قبل اختبار نكهات قوية."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميل مستقر ترك طعامًا كان يوفر 20 جم بروتين، وقبل بديلًا يوفر 12 جم.",
+   "calculation": "الفجوة 8 جم بروتين. أكملها بمنتج مناسب موثق بالملصق.",
+   "plan": "استبدل المصدر المنفّر واختر حصة ثانية تغطي الفجوة دون تكرار إجمالي الطاقة.",
+   "followUp": "راجع المدخول وتقبّل البدائل بعد عدة أيام.",
+   "macros": {
+    "grams": [
+     240,
+     98,
+     72
+    ],
+    "kcal": 2000,
+    "rows": [
+     [
+      "فطور",
+      50,
+      20,
+      14,
+      406
+     ],
+     [
+      "خفيفة",
+      30,
+      12,
+      9,
+      249
+     ],
+     [
+      "غداء",
+      70,
+      28,
+      21,
+      581
+     ],
+     [
+      "خفيفة",
+      30,
+      12,
+      9,
+      249
+     ],
+     [
+      "عشاء",
+      60,
+      26,
+      19,
+      515
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    216
+   ],
+   "clinical": [
+    229,
+    251,
+    241,
+    200,
+    221
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "loss",
+   "sore",
+   "dry"
+  ],
+  "category": "oncology",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "diar",
+  "title": "الإسهال المصاحب لعلاج الأورام",
+  "titleEn": "Cancer Treatment-Related Diarrhea",
+  "aliases": "إسهال العلاج المناعي الكيماوي أورام سرطان oncology cancer أعراض العلاج",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 765",
+  "definition": "زيادة سيولة البراز أو تكراره عن المعتاد أثناء العلاج وقد تسبب فقد السوائل والأملاح.",
+  "causes": "قد يرتبط بالعلاج الكيميائي أو الإشعاع أو التهاب القولون المناعي أو عدوى.",
+  "focus": "حدّد العلاج والتغير عن خط الأساس واتصل بالفريق مبكرًا خصوصًا مع العلاج المناعي.",
+  "labs": [
+   "k",
+   "mg",
+   "creat"
+  ],
+  "questions": [
+   "ما العلاج الحالي؟",
+   "كم مرة عادة واليوم؟",
+   "هل يوجد دم أو حرارة؟",
+   "هل قلّ البول؟",
+   "هل يوجد ألم شديد؟"
+  ],
+  "actions": [
+   "أبلغ الفريق بالتغير",
+   "راجع الجفاف",
+   "نسّق الإماهة الملائمة",
+   "عدّل الألياف مؤقتًا بعد التقييم",
+   "أعد التنوع مع التحسن"
+  ],
+  "egypt": "أرز أبيض عند السماح",
+  "saudi": "بطاطس مقشرة مطهية عند السماح",
+  "avoid": [
+   "افتراض أنه طعام فقط",
+   "مضاد إسهال دون مراجعة",
+   "وصفة سوائل واحدة لكل مريض"
+  ],
+  "track": [
+   "الزيادة عن المعتاد",
+   "الحرارة",
+   "البول"
+  ],
+  "medication": "لا تبدأ مضاد إسهال أو بروبيوتك من نفسك، خصوصًا أثناء العلاج المناعي.",
+  "urgent": "إسهال جديد على علاج مناعي يستوجب إبلاغ الفريق فورًا. الدم أو الألم الشديد أو الجفاف يستدعي تقييمًا عاجلًا.",
+  "education": "بلّغ فريق العلاج عن أي زيادة جديدة في عدد مرات الإخراج.",
+  "refs": [
+   217,
+   219,
+   222,
+   212,
+   200,
+   221,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 217,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا ظهر دم أو ألم شديد؟",
+    "then": "اطلب تقييمًا عاجلًا."
+   },
+   {
+    "when": "إذا كانت السوائل مقيدة؟",
+    "then": "نسّق الإماهة مع الفريق مباشرة."
+   }
+  ],
+  "caseStudy": {
+   "profile": "مريضة على علاج مناعي ارتفع التبرز من مرة إلى خمس مرات خلال يوم.",
+   "calculation": "الفرق أربع مرات فوق المعتاد. لا يُحدّد العلاج من العدد وحده.",
+   "plan": "اتصل بفريق الأورام الآن لتقييم التهاب القولون وأسباب أخرى قبل تعديل الطعام.",
+   "followUp": "وثّق الاستجابة وتابع الإخراج والبول حسب تعليمات الفريق.",
+   "macros": null
+  },
+  "sourceMap": {
+   "background": [
+    217
+   ],
+   "clinical": [
+    219,
+    222,
+    212,
+    200,
+    221
+   ],
+   "calculation": [],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "ileo",
+   "hsct"
+  ],
+  "category": "oncology",
+  "distributionNote": "تقييم سبب الإسهال والإماهة على العلاج المناعي يسبق جدول الوجبات.",
+  "sourceNote": "NCI · Diarrhea and Cancer. راجع العلاج المناعي وأبلغ الفريق فورًا.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "cache",
+  "title": "الدنف المرتبط بالسرطان",
+  "titleEn": "Cancer Cachexia",
+  "aliases": "هزال السرطان فقد العضلات أورام سرطان oncology cancer أعراض العلاج",
+  "book": "Manual of Dietetic Practice · 7th ed. · PDF 843",
+  "definition": "متلازمة يفقد فيها المريض عضلات مع أو دون دهون، وقد لا تعكسها زيادة الطعام وحدها.",
+  "causes": "تسهم تغيرات التمثيل الغذائي والالتهاب المرتبطان بالمرض مع انخفاض المدخول والأعراض.",
+  "focus": "قيّم مسار العضلات والقوة والمدخول والهدف العلاجي مع الفريق.",
+  "labs": [],
+  "questions": [
+   "ما الوزن المعتاد وتاريخه؟",
+   "هل توجد وذمة؟",
+   "هل تغيرت القدرة على النهوض؟",
+   "كم تأكل؟",
+   "ما أكثر ما يهمك الآن؟"
+  ],
+  "actions": [
+   "سجّل الفقد وسياق السوائل",
+   "راجع الأعراض القابلة للعلاج",
+   "قيّم خطر إعادة التغذية",
+   "نسّق تدخلًا متعدد التخصصات",
+   "اتفق على هدف وظيفي واقعي"
+  ],
+  "egypt": "وجبة صغيرة مدعمة وفق تقييم الفريق",
+  "saudi": "لبن مبستر مدعم إذا سمح الفريق",
+  "avoid": [
+   "لوم المريض",
+   "وعد بعكس الدنف بالسعرات وحدها",
+   "رفع الطاقة فجأة بعد انقطاع"
+  ],
+  "track": [
+   "القوة",
+   "الراحة مع الأكل",
+   "الوزن مع السوائل"
+  ],
+  "medication": "راجع أدوية الشهية مع طبيب الأورام وفق الأهداف والمخاطر.",
+  "urgent": "تدهور سريع مع عجز الأكل أو الشرب يحتاج تقييمًا عاجلًا.",
+  "education": "بلّغنا عن تغيّر قوتك وشهيتك، والهدف نخفف عبء الأكل عليك.",
+  "refs": [
+   218,
+   221,
+   200,
+   51,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 218,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا وُجدت وذمة؟",
+    "then": "راجع الوزن المرجعي والفحص العضلي."
+   },
+   {
+    "when": "إذا كان المدخول شبه منعدم؟",
+    "then": "راجع خطر إعادة التغذية قبل الزيادة."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغ فقد من 80 إلى 72 كجم في ثلاثة أشهر مع ضعف وظيفي ومدخول ضئيل.",
+   "calculation": "الفقد 8 ÷ 80 × 100 = 10٪. هذه إشارة تقييم وليست تشخيصًا منفردًا للدنف.",
+   "plan": "اطلب تقييم التغذية والأعراض والأهداف مع فريق الأورام والتأهيل.",
+   "followUp": "راجع الوظيفة والمدخول والراحة، ولا تجعل الميزان المؤشر الوحيد.",
+   "macros": null
+  },
+  "sourceMap": {
+   "background": [
+    218
+   ],
+   "clinical": [
+    221,
+    200,
+    51
+   ],
+   "calculation": [],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "mal",
+   "sarc",
+   "loss"
+  ],
+  "category": "oncology",
+  "distributionNote": "الأهداف فردية حسب الاستقرار وخطر إعادة التغذية ورغبة المريض.",
+  "sourceNote": "NCI · Cachexia and Cancer. تقييم خطر إعادة التغذية في NICE CG32، الإطار 1.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "neutro",
+  "title": "نقص العدلات وسلامة الغذاء",
+  "titleEn": "Neutropenia and Food Safety",
+  "aliases": "ANC neutropenia نقص المناعة أورام سرطان oncology cancer أعراض العلاج",
+  "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 577",
+  "definition": "انخفاض العدلات، وهي خلايا دم بيضاء مهمة لمقاومة العدوى.",
+  "causes": "قد يثبط العلاج إنتاج الخلايا في نخاع العظم، وتزداد قابلية العدوى حسب الشدة والمدة.",
+  "focus": "اسأل عن الحرارة وأعراض العدوى قبل أي نقاش عن الطعام.",
+  "labs": [],
+  "questions": [
+   "ما درجة الحرارة؟",
+   "هل توجد قشعريرة؟",
+   "ما تعليمات مركزك؟",
+   "كيف يُحفظ الطعام؟",
+   "هل المنتجات مبسترة؟"
+  ],
+  "actions": [
+   "تحقق من خطة الطوارئ",
+   "اغسل اليدين والأسطح",
+   "افصل النيئ عن الجاهز",
+   "اطهُ جيدًا واستعمل منتجات مبسترة",
+   "برّد الطعام بأمان واتبع تعليمات المركز"
+  ],
+  "egypt": "بيض مكتمل الطهي من مطبخ آمن",
+  "saudi": "لبن مبستر محفوظ مبردًا",
+  "avoid": [
+   "تأخير الاتصال عند الحمى",
+   "بيض نيئ",
+   "منع شامل دون تعليمات المركز"
+  ],
+  "track": [
+   "الحرارة",
+   "علامات العدوى",
+   "سلامة التحضير"
+  ],
+  "medication": "لا تؤخر الاتصال لتجربة خافض حرارة قد يخفي العلامات.",
+  "urgent": "حرارة 38°م أو أكثر أثناء علاج السرطان تستدعي الاتصال الفوري بفريق الأورام، واتبع تعليمات المركز ولو كانت أشد تحفظًا.",
+  "education": "لو حرارتك وصلت 38 اتصل بفريقك فورًا، وما تستناش موعد الزيارة.",
+  "refs": [
+   219,
+   223,
+   212,
+   200,
+   221,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 219,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا تعذر الوصول للفريق؟",
+    "then": "اطلب رعاية طارئة وأخبرهم بالعلاج ونقص العدلات."
+   },
+   {
+    "when": "إذا ظهرت قشعريرة دون حمى؟",
+    "then": "أبلغ الفريق فورًا."
+   }
+  ],
+  "caseStudy": {
+   "profile": "مريض لديه نقص عدلات وحرارة 38.1°م بعد العلاج.",
+   "calculation": "38.1 تتجاوز عتبة الاتصال المذكورة. لا تنتظر تحليلًا جديدًا أو إعادة القياس لتطلب المساعدة.",
+   "plan": "فعّل مسار الطوارئ وخذ تعليمات الفريق قبل استكمال التقييم الغذائي.",
+   "followUp": "تأكد من الوصول للرعاية ثم أعد مراجعة سلامة الطعام بعد الاستقرار.",
+   "macros": null
+  },
+  "sourceMap": {
+   "background": [
+    219
+   ],
+   "clinical": [
+    223,
+    212,
+    200,
+    221
+   ],
+   "calculation": [],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "hsct",
+   "sore"
+  ],
+  "category": "oncology",
+  "distributionNote": "في مثال الحمى تكون الأولوية للرعاية العاجلة لا لتوزيع المغذيات.",
+  "sourceNote": "NCI · Infection and Neutropenia، قسم علامات العدوى. 38°م عتبة للاتصال العاجل وليست تشخيصًا مستقلًا.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "fatigue",
+  "title": "الإرهاق المرتبط بالسرطان والأكل",
+  "titleEn": "Cancer-Related Fatigue and Eating",
+  "aliases": "تعب العلاج إرهاق الأورام أورام سرطان oncology cancer أعراض العلاج",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 766",
+  "definition": "إرهاق مرتبط بالمرض أو علاجه يحد القدرة على التسوق والطهي وتناول الوجبات.",
+  "causes": "قد يسهم فقر الدم أو نقص المدخول أو اضطراب النوم والألم والعلاج نفسه.",
+  "focus": "فرّق بين نقص الشهية وعدم القدرة على التحضير وحدّد ساعة النشاط الأفضل.",
+  "labs": [
+   "hb",
+   "ferritin"
+  ],
+  "questions": [
+   "متى تستطيع التحضير؟",
+   "هل يتوفر طعام جاهز آمن؟",
+   "هل يوجد ضيق نفس؟",
+   "هل تغير الوزن؟",
+   "من يمكنه المساعدة؟"
+  ],
+  "actions": [
+   "راجع أسباب التعب طبيًا",
+   "خطط للطهي في وقت النشاط",
+   "قسّم التحضير",
+   "استخدم حصصًا محفوظة بأمان",
+   "نسّق المساندة المنزلية"
+  ],
+  "egypt": "شوربة عدس مطهوة ومقسمة عند التحمل",
+  "saudi": "عبوة زبادي مبستر وشوفان مناسب",
+  "avoid": [
+   "افتراض أن الإرهاق كسل",
+   "حديد دون تشخيص",
+   "خطة تعتمد على طبخ يومي مرهق"
+  ],
+  "track": [
+   "الوجبات الفائتة",
+   "القدرة على التحضير",
+   "المدخول"
+  ],
+  "medication": "راجع الأدوية المسببة للنعاس مع الطبيب دون تعديل ذاتي.",
+  "urgent": "إرهاق مفاجئ شديد مع إغماء أو ضيق نفس حاد يستلزم الطوارئ.",
+  "education": "جهّز وجبة في وقت نشاطك واطلب المساعدة في التسوق أو الطبخ.",
+  "refs": [
+   249,
+   251,
+   206,
+   200,
+   221,
+   53,
+   324,
+   325,
+   349,
+   342
+  ],
+  "causeRef": 249,
+  "level": "مراجع مؤسسية وإرشادات مهنية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا استمر التعب رغم توفر الطعام؟",
+    "then": "راجع الأسباب الطبية."
+   },
+   {
+    "when": "إذا لم تتوفر مساعدة؟",
+    "then": "اختر بدائل قليلة التحضير مع حفظ آمن."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميلة مستقرة تفوّت أربع وجبات عشاء أسبوعيًا لأنها تتعب مساءً.",
+   "calculation": "تجهيز ثلاث حصص مسبقًا يغطي 75٪ من العشاء الفائت إن أكلتها.",
+   "plan": "حضّر ثلاث حصص وقت النشاط وخطط لبديل بسيط للرابعة.",
+   "followUp": "راجع عدد الوجبات المكتملة وشدة الإرهاق في الأسبوع التالي.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    249
+   ],
+   "clinical": [
+    251,
+    206,
+    200,
+    221
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    324,
+    325,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "iron",
+   "loss",
+   "cache"
+  ],
+  "category": "oncology",
+  "sourceNote": "المصدر المتخصص مرتبط بالحالة. يُستخدم دليل ESPEN للسياق التغذوي العام، ولا يمثل اعتمادًا للمثال.",
+  "supplements": [
+   {
+    "name": "عشبة القديس يوحنا والمستخلصات المركزة",
+    "en": "St John’s wort",
+    "kind": "avoid",
+    "use": "لا تُضفها تلقائيًا أثناء علاج الأورام. قد تتداخل عشبة القديس يوحنا مع بعض أدوية السرطان.",
+    "safety": "اعرض جميع الأعشاب ومضادات الأكسدة المركزة على صيدلي الأورام قبل البدء أو الإيقاف.",
+    "monitor": "وثّق الاسم والتركيز وتاريخ بدء الاستخدام وقرار فريق الأورام.",
+    "refs": [
+     324,
+     325
+    ],
+    "caution": "cancer"
+   }
+  ]
+ },
+ {
+  "id": "mgdef",
+  "title": "نقص المغنيسيوم",
+  "titleEn": "Magnesium Deficiency",
+  "aliases": "نقص الماغنسيوم hypomagnesemia",
+  "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 189",
+  "definition": "انخفاض مخزون معدن يشارك في عمل الأعصاب والعضلات وتنظيم النبض.",
+  "causes": "قد يحدث مع فقد هضمي مزمن أو أدوية أو سوء امتصاص وقلة مدخول.",
+  "focus": "راجع الأعراض ووظائف الكلى قبل التعويض.",
+  "labs": [
+   "mg",
+   "k",
+   "ca",
+   "creat"
+  ],
+  "questions": [
+   "هل يوجد إسهال؟",
+   "هل لديك مرض كلوي؟",
+   "هل تتناول مدرًا؟",
+   "هل تستخدم علاج حموضة طويلًا؟",
+   "ما المكملات؟"
+  ],
+  "actions": [
+   "راجع نتيجة التحليل وسياقها",
+   "احصر الفاقد",
+   "راجع البوتاسيوم والكالسيوم مع الفريق",
+   "أدخل مصادر غذائية مناسبة",
+   "نسّق إعادة التقييم"
+  ],
+  "egypt": "فول بالطحينة حسب الخطة",
+  "saudi": "شوفان ولوز عند الملاءمة",
+  "avoid": [
+   "استنتاج النقص من شد عضلي",
+   "تجاهل الكلى",
+   "جمع الملينات والمكملات"
+  ],
+  "track": [
+   "الأعراض",
+   "الفقد الهضمي",
+   "التحليل"
+  ],
+  "medication": "راجع الفصل عن بعض المضادات الحيوية وأدوية العظام مع الصيدلي.",
+  "urgent": "الإغماء أو اختلاج أو اضطراب نبض حاد يستلزم الإسعاف.",
+  "education": "هات كل العبوات حتى الملين ومضاد الحموضة.",
+  "refs": [
+   300,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 300,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا قصرت الكلى؟",
+    "then": "لا تقترح تعويضًا ذاتيًا."
+   },
+   {
+    "when": "إذا ازداد الإسهال؟",
+    "then": "راجع المنتج والسبب طبيًا."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغ مستقر يستخدم منتجين يذكران 100 و150 ملجم مغنيسيوم عنصري يوميًا.",
+   "calculation": "المجموع 250 ملجم من المنتجين فقط، وليس جرعة موصى بها.",
+   "plan": "اعرض مجموع المنتجات على الصيدلي وراجع مصادر الغذاء.",
+   "followUp": "تابع التحمل والنتيجة حسب الفريق.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    300
+   ],
+   "clinical": [
+    300
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    300,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "ckd",
+   "diar"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "تعويض المغنيسيوم",
+    "en": "Magnesium",
+    "kind": "replace",
+    "use": "راجع الحاجة والشكل المناسب مع الطبيب بعد تحديد السبب ووظيفة الكلى.",
+    "safety": "قد تسبب مكملات فموية إسهالًا، ويزداد خطر التراكم مع قصور الكلى. راجع المضادات الحيوية والبيسفوسفونات.",
+    "monitor": "راجع التحمل والنتائج وكمية المغنيسيوم العنصري.",
+    "refs": [
+     300
+    ],
+    "caution": "renal"
+   }
+  ]
+ },
+ {
+  "id": "zndef",
+  "title": "نقص الزنك",
+  "titleEn": "Zinc Deficiency",
+  "aliases": "زنك خارصين",
+  "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 179",
+  "definition": "نقص عنصر مهم للمناعة والتذوق والتئام الأنسجة.",
+  "causes": "قد يرتبط بقلة المدخول أو سوء الامتصاص أو الإسهال، ويتأثر تحليل الزنك بالالتهاب.",
+  "focus": "فسّر التحليل مع الالتهاب والغذاء قبل ربطه بتغيّر التذوق.",
+  "labs": [
+   "zn",
+   "cu",
+   "crp"
+  ],
+  "questions": [
+   "متى أُخذ التحليل؟",
+   "هل توجد عدوى؟",
+   "هل يوجد إسهال مزمن؟",
+   "ما مصادر البروتين؟",
+   "ما جرعات الزنك الحالية؟"
+  ],
+  "actions": [
+   "راجع السياق السريري",
+   "احصر المصادر",
+   "تحقق من الامتصاص",
+   "نوّع البروتين",
+   "راجع خطر نقص النحاس"
+  ],
+  "egypt": "لحم مطهو أو عدس حسب الخطة",
+  "saudi": "دجاج وبقول مناسبة",
+  "avoid": [
+   "تشخيص بالتذوق فقط",
+   "استخدام مطوّل بلا مراجعة",
+   "تجاهل الالتهاب"
+  ],
+  "track": [
+   "المدخول",
+   "التذوق",
+   "تقييم النحاس عند اللزوم"
+  ],
+  "medication": "قد يتداخل مع بعض المضادات الحيوية، ومقادير مرتفعة طويلة قد تضعف امتصاص النحاس.",
+  "urgent": "ضعف عصبي جديد مع استعمال مكثف للزنك يستدعي تقييمًا سريعًا.",
+  "education": "اجمع الزنك من الفيتامين المتعدد وأقراص الاستحلاب.",
+  "refs": [
+   301,
+   53,
+   307,
+   349,
+   342
+  ],
+  "causeRef": 301,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا كان التحليل أثناء التهاب؟",
+    "then": "اطلب تفسيره في السياق."
+   },
+   {
+    "when": "إذا ظهرت أنيميا غير مفسرة؟",
+    "then": "راجع النحاس مع الطبيب."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميل يتناول متعددًا فيه 10 ملجم وقرصين يوميًا بكل منهما 15 ملجم.",
+   "calculation": "10 + 2 × 15 = 40 ملجم من المنتجات قبل الغذاء. راجع التكرار والمدة مع الفريق.",
+   "plan": "أوقف اقتراح أي إضافة جديدة وراجع ضرورة الجمع.",
+   "followUp": "تابع خطة الفريق والمدة والنتائج.",
+   "macros": {
+    "grams": [
+     230,
+     94,
+     56
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      60,
+      23,
+      14,
+      458
+     ],
+     [
+      "غداء",
+      80,
+      34,
+      20,
+      636
+     ],
+     [
+      "خفيفة",
+      30,
+      12,
+      8,
+      240
+     ],
+     [
+      "عشاء",
+      60,
+      25,
+      14,
+      466
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    301
+   ],
+   "clinical": [
+    301
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    301,
+    307,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "cudef",
+   "taste"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "الزنك",
+    "en": "Zinc",
+    "kind": "replace",
+    "use": "ناقش تعويض النقص بعد تقييم الالتهاب والامتصاص.",
+    "safety": "الاستعمال المفرط قد يؤدي لنقص النحاس ويتداخل مع بعض المضادات الحيوية.",
+    "monitor": "راجع المدة وحالة النحاس عند اللزوم.",
+    "refs": [
+     301,
+     307
+    ],
+    "caution": "zinc"
+   }
+  ]
+ },
+ {
+  "id": "b1def",
+  "title": "نقص الثيامين",
+  "titleEn": "Thiamine Deficiency",
+  "aliases": "Vitamin B1 ب١ بري بري فيرنيكه",
+  "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 147",
+  "definition": "نقص فيتامين ب١ قد يضر الجهاز العصبي والقلب واستقلاب الطاقة.",
+  "causes": "القيء المطوّل بعد جراحة السمنة وقلة الأكل الشديدة وسوء الامتصاص والكحول عوامل خطر.",
+  "focus": "ابحث فورًا عن الارتباك أو اختلال المشي أو أعراض العين مع نقص المدخول.",
+  "labs": [
+   "mg",
+   "phos",
+   "k"
+  ],
+  "questions": [
+   "كم يومًا قلّ الأكل؟",
+   "هل يوجد قيء متكرر؟",
+   "هل أجريت جراحة سمنة؟",
+   "هل تغيّر المشي أو النظر؟",
+   "هل تحتفظ بالمكمل؟"
+  ],
+  "actions": [
+   "راجع علامات الخطر أولًا",
+   "فعّل الإحالة عند الاشتباه الحاد",
+   "أبلغ الفريق بتاريخ الجراحة",
+   "راجع خطر إعادة التغذية",
+   "خطط للغذاء بعد الاستقرار"
+  ],
+  "egypt": "فول بعد السماح بالقوام",
+  "saudi": "حبوب مدعمة بعد الاستقرار",
+  "avoid": [
+   "انتظار التحليل مع أعراض عصبية",
+   "الاعتماد على الطعام وحده",
+   "رفع الطاقة بلا تقييم"
+  ],
+  "track": [
+   "التقييم العصبي",
+   "تحمل السوائل",
+   "خطة التعويض"
+  ],
+  "medication": "قد يلزم تعويض طبي غير فموي عند القيء أو الاشتباه العصبي الحاد.",
+  "urgent": "ارتباك أو اضطراب مشي أو حركة العين مع قيء وسوء مدخول يستدعي الطوارئ فورًا.",
+  "education": "لو ظهر اختلال مشي مع القيء اطلب الطوارئ فورًا.",
+  "refs": [
+   360,
+   350,
+   349,
+   342
+  ],
+  "causeRef": 360,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا تعذر بلع الدواء؟",
+    "then": "أبلغ الطوارئ فورًا."
+   },
+   {
+    "when": "إذا تحسن القيء وبقي الارتباك؟",
+    "then": "لا تؤجل الطوارئ."
+   }
+  ],
+  "caseStudy": {
+   "profile": "شخص بعد تكميم يتقيأ منذ عدة أيام وظهر عدم اتزان.",
+   "calculation": "لا تنتظر حساب الفجوة أو ظهور كل الأعراض. سجّل بداية القيء وعدم الاتزان وأحل فورًا.",
+   "plan": "أحِل فورًا مع تنبيه فريق الجراحة لخطر نقص الثيامين.",
+   "followUp": "تأكد من وصوله للرعاية وخطة استئناف التغذية.",
+   "macros": null
+  },
+  "sourceMap": {
+   "background": [
+    360
+   ],
+   "clinical": [
+    360,
+    350
+   ],
+   "calculation": [],
+   "supplements": [
+    360,
+    350,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "sg",
+   "rygb",
+   "mal"
+  ],
+  "category": "nutrition5",
+  "distributionNote": "الإحالة العاجلة وتقييم إعادة التغذية يسبقان الجدول.",
+  "supplements": [
+   {
+    "name": "الثيامين ب١",
+    "en": "Thiamine B1",
+    "kind": "special",
+    "use": "جزء من تدبير نقص الثيامين وخطر إعادة التغذية حسب بروتوكول الفريق.",
+    "safety": "الاشتباه العصبي الحاد أو القيء بعد الجراحة يستلزم رعاية عاجلة، وقد لا يكفي التعويض الفموي.",
+    "monitor": "راجع طريق الإعطاء والمعادن مع الفريق.",
+    "refs": [
+     360,
+     350
+    ],
+    "caution": "none"
+   }
+  ]
+ },
+ {
+  "id": "cdef",
+  "title": "نقص فيتامين ج والإسقربوط",
+  "titleEn": "Vitamin C Deficiency and Scurvy",
+  "aliases": "vitamin c سي اسقربوط",
+  "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 139",
+  "definition": "نقص شديد قد يضعف تكوين الكولاجين ويسبب نزف اللثة والكدمات.",
+  "causes": "قد يتبع حمية شديدة المحدودية تفتقر للخضار والفاكهة أو سوء امتصاص.",
+  "focus": "حدد أسباب غياب المصادر وأحِل للنزف غير المفسر.",
+  "labs": [
+   "hb",
+   "ferritin"
+  ],
+  "questions": [
+   "ما الفاكهة المتاحة؟",
+   "هل تأكل خضارًا؟",
+   "هل توجد كدمات؟",
+   "هل توجد صعوبة مضغ؟",
+   "هل لديك حصوات أو زيادة حديد؟"
+  ],
+  "actions": [
+   "راجع تنوع الغذاء",
+   "نسّق تقييم النزف",
+   "اختر مصدرًا محتملًا",
+   "راعِ القوام",
+   "راجع ضرورة التعويض"
+  ],
+  "egypt": "جوافة بالقوام المناسب",
+  "saudi": "فلفل حلو أو برتقال حسب التحمل",
+  "avoid": [
+   "تشخيص كل نزف كنقص",
+   "جرعات عالية عشوائية",
+   "إغفال قيود الكلى"
+  ],
+  "track": [
+   "تنوع المصادر",
+   "اللثة",
+   "الكدمات"
+  ],
+  "medication": "راجع الجرعات العالية مع الفريق عند زيادة الحديد أو خطر الحصوات.",
+  "urgent": "نزف غزير أو ضعف شديد مع إغماء يستدعي الطوارئ.",
+  "education": "اختار فاكهة أو خضار تقدر تاكلها بانتظام.",
+  "refs": [
+   303,
+   369,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 303,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا صعب المضغ؟",
+    "then": "اختر قوامًا مناسبًا."
+   },
+   {
+    "when": "إذا تكرر النزف؟",
+    "then": "اطلب تقييمًا طبيًا."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميل مستقر يتناول مصدرًا للفيتامين يومين في الأسبوع فقط.",
+   "calculation": "إضافة مصدر في ثلاثة أيام مختلفة ترفع التكرار إلى خمسة أيام ولا تثبت الكفاية.",
+   "plan": "أدخل الفاكهة مع الإفطار وراجع أسباب محدودية الأكل.",
+   "followUp": "راجع التنوع والأعراض بعد بدء خطة الفريق.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    303
+   ],
+   "clinical": [
+    303,
+    369
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    303,
+    369,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "iron",
+   "hh",
+   "stone"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "فيتامين ج",
+    "en": "Ascorbic acid",
+    "kind": "replace",
+    "use": "قد يلزم تعويض طبي للنقص المؤكد مع إعادة مصادر الغذاء.",
+    "safety": "راجع زيادة الحديد وأمراض الكلى وحصوات الأوكسالات قبل الجرعات العالية.",
+    "monitor": "تابع النزف والمدخول واستجابة العلاج.",
+    "refs": [
+     303,
+     369
+    ],
+    "caution": "ironload"
+   }
+  ]
+ },
+ {
+  "id": "adef",
+  "title": "نقص فيتامين أ",
+  "titleEn": "Vitamin A Deficiency",
+  "aliases": "vitamin A ريتينول عشى ليلي",
+  "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 127",
+  "definition": "نقص فيتامين ذائب في الدهون مهم للرؤية والمناعة.",
+  "causes": "قلة المدخول وسوء امتصاص الدهون وأمراض هضمية قد تزيد الخطر.",
+  "focus": "راجع أي تغيّر بالرؤية وحالة الامتصاص قبل اقتراح الريتينول.",
+  "labs": [],
+  "questions": [
+   "هل ضعف النظر ليلًا؟",
+   "هل يوجد جفاف عين؟",
+   "هل يوجد براز دهني؟",
+   "هل تستخدم مشتقات الريتينويد؟",
+   "هل الحمل ممكن؟"
+  ],
+  "actions": [
+   "نسّق تقييم العين",
+   "راجع الدهون والامتصاص",
+   "احصر المكملات",
+   "أدخل الخضار الملونة",
+   "راجع العلاج طبيًا"
+  ],
+  "egypt": "جزر مطهو مع وجبة مناسبة",
+  "saudi": "قرع مطهو مع قليل من الزيت حسب التحمل",
+  "avoid": [
+   "جرعات ريتينول تلقائية",
+   "اعتبار الجزر علاجًا لكل مشكلة بصرية",
+   "إغفال احتمال الحمل"
+  ],
+  "track": [
+   "الرؤية",
+   "مصادر الغذاء",
+   "الامتصاص"
+  ],
+  "medication": "لا تجمع فيتامين أ المسبق التكوين مع أدوية الريتينويد دون الطبيب.",
+  "urgent": "تدهور مفاجئ للرؤية يستلزم تقييمًا عاجلًا للعين.",
+  "education": "أي تغير في الرؤية يحتاج كشف وما تضيفش جرعات من نفسك.",
+  "refs": [
+   304,
+   359,
+   349,
+   342
+  ],
+  "causeRef": 304,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا وُجد احتمال حمل؟",
+    "then": "راجع الفريق قبل أي ريتينول."
+   },
+   {
+    "when": "إذا كان البراز دهنيًا؟",
+    "then": "اطلب تقييم سبب سوء الامتصاص."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغ لديه براز دهني ومشكلة جديدة بالرؤية الليلية.",
+   "calculation": "المعلومة الحاسمة هي ضعف الامتصاص مع عرض بصري، لا عدد حصص الجزر.",
+   "plan": "نسّق تقييم العيون والجهاز الهضمي قبل التعويض.",
+   "followUp": "راجع تشخيص العين وقرار الطبيب.",
+   "macros": null
+  },
+  "sourceMap": {
+   "background": [
+    304
+   ],
+   "clinical": [
+    304,
+    359
+   ],
+   "calculation": [],
+   "supplements": [
+    304,
+    359,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "epi",
+   "sbs"
+  ],
+  "category": "nutrition5",
+  "distributionNote": "تحديد سبب الأعراض والامتصاص يسبق اختيار التعويض.",
+  "supplements": [
+   {
+    "name": "فيتامين أ",
+    "en": "Retinol vitamin A",
+    "kind": "special",
+    "use": "يختار الفريق الصيغة وطريق التعويض بعد تقييم الامتصاص والعين.",
+    "safety": "الريتينول المرتفع خطر على الجنين. راجع الحمل والريتينويدات وأمراض الكبد.",
+    "monitor": "نسّق فحص العين دون تأخير.",
+    "refs": [
+     304,
+     359
+    ],
+    "caution": "liver"
+   }
+  ]
+ },
+ {
+  "id": "edef",
+  "title": "نقص فيتامين هـ",
+  "titleEn": "Vitamin E Deficiency",
+  "aliases": "vitamin E توكوفيرول",
+  "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 131",
+  "definition": "نقص فيتامين ذائب بالدهون قد يؤثر في الأعصاب والعضلات.",
+  "causes": "يرتبط غالبًا باضطرابات امتصاص الدهون ونادرًا بأسباب وراثية.",
+  "focus": "استوضح سوء الامتصاص ومضادات التخثر قبل أي جرعة إضافية.",
+  "labs": [],
+  "questions": [
+   "هل لديك مرض بنكرياسي؟",
+   "هل يتكرر البراز الدهني؟",
+   "هل تتناول مميعًا؟",
+   "هل يوجد ضعف توازن؟",
+   "هل تضيف مضادات أكسدة؟"
+  ],
+  "actions": [
+   "راجع الامتصاص",
+   "نسّق تفسير التحليل",
+   "احصر المنتجات",
+   "أدخل دهونًا محتملة",
+   "تابع الأعراض مع الفريق"
+  ],
+  "egypt": "طحينة مناسبة للحالة",
+  "saudi": "لوز أو زيت نباتي عند الملاءمة",
+  "avoid": [
+   "تعويض بلا تشخيص",
+   "إهمال النزف",
+   "حذف الدهون كلها"
+  ],
+  "track": [
+   "التوازن",
+   "تحمل الدهون",
+   "متابعة النقص"
+  ],
+  "medication": "المقادير الكبيرة قد تزيد النزف مع مضادات التخثر أو الصفائح.",
+  "urgent": "ضعف عصبي مفاجئ أو نزف شديد يستدعي الطوارئ.",
+  "education": "اعرض مكملات مضادات الأكسدة مع الأدوية على الصيدلي.",
+  "refs": [
+   305,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 305,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا كان يتناول وارفارين؟",
+    "then": "راجع الطبيب قبل أي تغيير."
+   },
+   {
+    "when": "إذا وُجد سوء امتصاص؟",
+    "then": "راجع المستحضر مع المتخصص."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغ مستقر يستخدم مكملًا منفصلًا ومتعددًا بمقداري 15 و10 ملجم من نفس الشكل يوميًا.",
+   "calculation": "المجموع 25 ملجم من المنتجات. لا تجمع الوحدات الدولية بالملجم دون تحويل صحيح.",
+   "plan": "راجع ضرورة التكرار مع الصيدلي وحافظ على الغذاء المناسب.",
+   "followUp": "تابع النزف والأعراض والنتائج.",
+   "macros": {
+    "grams": [
+     230,
+     94,
+     56
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      60,
+      23,
+      14,
+      458
+     ],
+     [
+      "غداء",
+      80,
+      34,
+      20,
+      636
+     ],
+     [
+      "خفيفة",
+      30,
+      12,
+      8,
+      240
+     ],
+     [
+      "عشاء",
+      60,
+      25,
+      14,
+      466
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    305
+   ],
+   "clinical": [
+    305
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    305,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "epi",
+   "sbs"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "فيتامين هـ",
+    "en": "Vitamin E",
+    "kind": "special",
+    "use": "التعويض عند النقص يعتمد على سبب سوء الامتصاص.",
+    "safety": "تجنب الجرعات الكبيرة خصوصًا مع مضادات التخثر أو الصفائح إلا بتوجيه طبي.",
+    "monitor": "راجع النزف والنتائج مع الفريق.",
+    "refs": [
+     305
+    ],
+    "caution": "blood"
+   }
+  ]
+ },
+ {
+  "id": "kdef",
+  "title": "نقص فيتامين ك",
+  "titleEn": "Vitamin K Deficiency",
+  "aliases": "vitamin K تخثر الدم",
+  "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 137",
+  "definition": "قد يؤدي نقصه إلى اضطراب تخثر الدم وزيادة النزف.",
+  "causes": "سوء امتصاص الدهون وبعض الأدوية قد يقللان توافره أو تأثيره.",
+  "focus": "تحقق من النزف والوارفارين قبل تغيير الخضار الورقية.",
+  "labs": [],
+  "questions": [
+   "هل يوجد نزف؟",
+   "هل تستخدم وارفارين؟",
+   "ما التغير في الورقيات؟",
+   "هل استُخدم مضاد حيوي مطولًا؟",
+   "هل يوجد سوء امتصاص؟"
+  ],
+  "actions": [
+   "أحل للنزف أولًا",
+   "راجع الأدوية",
+   "نسّق تفسير التخثر",
+   "حافظ على مدخول متسق عند الوارفارين",
+   "راجع النواقص مع الفريق"
+  ],
+  "egypt": "ملوخية بحصة متسقة إذا ناسبت الخطة",
+  "saudi": "سلطة ورقية بكمية ثابتة حسب الفريق",
+  "avoid": [
+   "منع الورقيات",
+   "تعديل الوارفارين",
+   "تعويض ذاتي عند النزف"
+  ],
+  "track": [
+   "النزف",
+   "ثبات المدخول",
+   "متابعة التخثر"
+  ],
+  "medication": "تغير فيتامين ك قد يغير أثر الوارفارين. راجع عيادة التخثر.",
+  "urgent": "نزف شديد أو قيء دموي يستدعي الطوارئ.",
+  "education": "ما تمنعش الورقيات فجأة وبلّغ عيادة التجلط عن أي تغيّر.",
+  "refs": [
+   306,
+   370,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 306,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا حدث نزف؟",
+    "then": "أحل حسب الشدة فورًا."
+   },
+   {
+    "when": "إذا تغيرت الحمية؟",
+    "then": "أبلغ عيادة التخثر."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميل على وارفارين خفّض الورقيات من خمس حصص أسبوعيًا إلى صفر ولا توجد علامات نزف.",
+   "calculation": "التغير خمس حصص كاملة، ولا يثبت نقص الفيتامين ولا يُستخدم لحساب جرعة الوارفارين.",
+   "plan": "اتفق مع العيادة على مستوى ثابت للمدخول وتوقيت المتابعة.",
+   "followUp": "راجع التزام الخطة ونتيجة التخثر مع المعالج.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    306
+   ],
+   "clinical": [
+    306,
+    370
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    306,
+    370,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "epi",
+   "sbs"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "فيتامين ك",
+    "en": "Vitamin K",
+    "kind": "special",
+    "use": "يقرره الطبيب حسب سبب النقص وتقييم النزف والتخثر.",
+    "safety": "لا تضف مكملًا أو تغيّر مدخول الورقيات فجأة مع الوارفارين.",
+    "monitor": "تابع عيادة التخثر حسب الإرشادات.",
+    "refs": [
+     306,
+     370
+    ],
+    "caution": "warfarin"
+   }
+  ]
+ },
+ {
+  "id": "cudef",
+  "title": "نقص النحاس",
+  "titleEn": "Copper Deficiency",
+  "aliases": "copper نحاس",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 664",
+  "definition": "نقص عنصر يؤثر في تكوين الدم والجهاز العصبي.",
+  "causes": "يزيد الخطر مع سوء الامتصاص وجراحات الجهاز الهضمي والإفراط في الزنك.",
+  "focus": "راجع كل مصادر الزنك عند أنيميا غير مفسرة مع أعراض عصبية.",
+  "labs": [
+   "cu",
+   "zn",
+   "hb"
+  ],
+  "questions": [
+   "هل أجريت تحويل مسار؟",
+   "كم منتج زنك تستخدم؟",
+   "هل يوجد تنميل؟",
+   "ما نتائج الدم؟",
+   "هل هناك سوء امتصاص؟"
+  ],
+  "actions": [
+   "راجع تاريخ الجراحة",
+   "احصر الزنك",
+   "نسّق تقييم النحاس",
+   "راجع النواقص الأخرى",
+   "تابع العلاج مع المختص"
+  ],
+  "egypt": "عدس وطحينة حسب التحمل",
+  "saudi": "مكسرات مناسبة للقوام",
+  "avoid": [
+   "افتراض نقص حديد دائمًا",
+   "استخدام نحاس تلقائيًا",
+   "إغفال الزنك"
+  ],
+  "track": [
+   "صورة الدم",
+   "الأعراض العصبية",
+   "حالة النحاس"
+  ],
+  "medication": "ارتفاع مدخول الزنك قد يعيق امتصاص النحاس.",
+  "urgent": "اضطراب مشي جديد مع تنميل متزايد يتطلب تقييمًا سريعًا.",
+  "education": "هات كل عبوات الزنك حتى المنتجات اللي بتاخدها وقت البرد.",
+  "refs": [
+   307,
+   301,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 307,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا ظهرت أعراض عصبية؟",
+    "then": "أحل سريعًا."
+   },
+   {
+    "when": "إذا لم يتناول زنكًا؟",
+    "then": "راجع الامتصاص والجراحة."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بعد تحويل مسار يستخدم العميل زنكًا في عبوتين 15 و30 ملجم يوميًا.",
+   "calculation": "الإجمالي 45 ملجم زنك يوميًا قبل الغذاء، ما يستدعي مراجعة السبب والمدة والنحاس.",
+   "plan": "أرسل سجل المكملات للفريق عبر العميل دون إضافة نحاس تلقائيًا.",
+   "followUp": "راجع تقييم النقص وخطة الجراحة.",
+   "macros": {
+    "grams": [
+     230,
+     94,
+     56
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      60,
+      23,
+      14,
+      458
+     ],
+     [
+      "غداء",
+      80,
+      34,
+      20,
+      636
+     ],
+     [
+      "خفيفة",
+      30,
+      12,
+      8,
+      240
+     ],
+     [
+      "عشاء",
+      60,
+      25,
+      14,
+      466
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    307
+   ],
+   "clinical": [
+    307,
+    301
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    307,
+    301,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "zndef",
+   "rygb"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "النحاس",
+    "en": "Copper",
+    "kind": "replace",
+    "use": "يقيّم الفريق التعويض عند نقص مثبت مع مراجعة الزنك وجراحات الامتصاص.",
+    "safety": "لا تضف النحاس تلقائيًا لمعادلة جرعات زنك زائدة.",
+    "monitor": "راجع الدم والأعراض العصبية.",
+    "refs": [
+     307,
+     301
+    ],
+    "caution": "zinc"
+   }
+  ]
+ },
+ {
+  "id": "sedef",
+  "title": "نقص السيلينيوم",
+  "titleEn": "Selenium Deficiency",
+  "aliases": "selenium سيلينيوم",
+  "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 187",
+  "definition": "انخفاض توافر عنصر يدخل في إنزيمات مضادة للأكسدة واستقلاب هرمونات الغدة.",
+  "causes": "قد يحدث مع مدخول شديد المحدودية أو سوء امتصاص أو احتياج لتغذية متخصصة.",
+  "focus": "فرّق بين نقص مثبت وتسويق مكمل لتحسين الغدة.",
+  "labs": [],
+  "questions": [
+   "ما سبب الاشتباه؟",
+   "ما المكملات؟",
+   "هل تعتمد على دعم تغذوي؟",
+   "هل يوجد سوء امتصاص؟",
+   "هل تتناول جوز البرازيل بكثرة؟"
+  ],
+  "actions": [
+   "راجع التحليل عند اللزوم",
+   "احصر المكملات",
+   "راجع تنوع الغذاء",
+   "تجنب جرعات محسوبة من المكسرات",
+   "نسّق التعويض"
+  ],
+  "egypt": "بيض أو سمك مطهو",
+  "saudi": "دجاج وحبوب حسب الخطة",
+  "avoid": [
+   "استخدامه روتينيًا للغدة",
+   "عد المكسرات كجرعة",
+   "خلط الملجم بالميكروجرام"
+  ],
+  "track": [
+   "المدخول",
+   "علامات الإفراط",
+   "متابعة المختص"
+  ],
+  "medication": "راجع تكراره في متعدد الفيتامينات ومنتجات الغدة.",
+  "urgent": "قيء شديد أو أعراض عصبية بعد جرعة كبيرة تستدعي رعاية عاجلة.",
+  "education": "راجع وحدة القياس على كل منتج قبل جمع الكميات.",
+  "refs": [
+   308,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 308,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا كان الهدف خمول الغدة فقط؟",
+    "then": "لا تفترض الحاجة."
+   },
+   {
+    "when": "إذا ظهرت هشاشة أظافر وتساقط شعر؟",
+    "then": "راجع احتمال الإفراط مع الطبيب."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميل يجمع 55 و100 ميكروجرام يوميًا من منتجين.",
+   "calculation": "المجموع 155 ميكروجرام من المكملات فقط. لا يشكل وصفة.",
+   "plan": "اعرض مجموع المنتجات وسبب الاستخدام على الفريق.",
+   "followUp": "تابع قرار الحاجة وتوقف التكرار غير المقصود.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    308
+   ],
+   "clinical": [
+    308
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    308,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "sbs",
+   "thy"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "السيلينيوم",
+    "en": "Selenium",
+    "kind": "weak",
+    "use": "يُعالج النقص المثبت طبيًا، ولا تُستخدم مكملاته تلقائيًا لخمول الغدة.",
+    "safety": "احصر الجرعات المتكررة وتجنب اعتبار جوز البرازيل وحدة جرعة ثابتة.",
+    "monitor": "راجع الأعراض والحاجة قبل الاستمرار.",
+    "refs": [
+     308
+    ],
+    "caution": "none"
+   }
+  ]
+ },
+ {
+  "id": "idef",
+  "title": "نقص اليود",
+  "titleEn": "Iodine Deficiency",
+  "aliases": "iodine يود",
+  "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 185",
+  "definition": "نقص المادة اللازمة لصنع هرمونات الغدة الدرقية.",
+  "causes": "يزيد الخطر عند غياب الملح المدعم والمصادر الغذائية المناسبة، خصوصًا في بعض الحميات المقيدة.",
+  "focus": "افحص نوع الملح ومصادر اليود دون زيادة الصوديوم.",
+  "labs": [
+   "tsh",
+   "ft4"
+  ],
+  "questions": [
+   "هل الملح مدعم باليود؟",
+   "هل تستبعد السمك والألبان؟",
+   "هل تستخدم طحالب؟",
+   "هل لديك مرض درقي؟",
+   "ما الفيتامينات المستخدمة؟"
+  ],
+  "actions": [
+   "اقرأ الملصق",
+   "راجع المصادر الأخرى",
+   "حافظ على حد الصوديوم",
+   "تجنب الطحالب المركزة",
+   "نسّق تقييم الغدة"
+  ],
+  "egypt": "استبدال الملح الحالي بمدعم ضمن نفس الحد",
+  "saudi": "لبن أو سمك حسب الملاءمة",
+  "avoid": [
+   "زيادة الملح",
+   "اعتبار كل ملح بحري مدعمًا",
+   "تقدير اليود من الطحالب"
+  ],
+  "track": [
+   "نوع الملح",
+   "المصادر",
+   "تقييم الغدة"
+  ],
+  "medication": "راجع مكمل اليود مع الطبيب عند علاج اضطراب الغدة.",
+  "urgent": "تورم بالرقبة مع صعوبة التنفس يستلزم الطوارئ.",
+  "education": "بدّل نوع الملح لو مناسب من غير ما تزود كميته.",
+  "refs": [
+   309,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 309,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا تعذر استخدام الملح؟",
+    "then": "راجع مصدرًا آخر."
+   },
+   {
+    "when": "إذا وُجد فرط نشاط؟",
+    "then": "استشر الطبيب قبل إضافة اليود."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميل يستخدم ملحًا غير مدعم ويخضع لتقييد الصوديوم.",
+   "calculation": "الزيادة المستهدفة في كمية الملح صفر. راجع محتوى اليود في النوع البديل.",
+   "plan": "راجع مصدرًا مدعمًا مناسبًا والتزام الصوديوم.",
+   "followUp": "أعد جرد المصادر وراجع التقييم الطبي.",
+   "macros": {
+    "grams": [
+     230,
+     94,
+     56
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      60,
+      23,
+      14,
+      458
+     ],
+     [
+      "غداء",
+      80,
+      34,
+      20,
+      636
+     ],
+     [
+      "خفيفة",
+      30,
+      12,
+      8,
+      240
+     ],
+     [
+      "عشاء",
+      60,
+      25,
+      14,
+      466
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    309
+   ],
+   "clinical": [
+    309
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    309,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "thy",
+   "hyper"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "اليود ومكملات الطحالب",
+    "en": "Iodine kelp",
+    "kind": "special",
+    "use": "ناقش التعويض فقط بعد تقييم المصادر وحالة الغدة. تركيز اليود في الطحالب متغير.",
+    "safety": "الزيادة قد تفاقم اضطراب الغدة. راجع أدوية الغدة قبل أي إضافة.",
+    "monitor": "تابع وظائف الغدة بتوجيه المعالج.",
+    "refs": [
+     309
+    ],
+    "caution": "thyroid"
+   }
+  ]
+ },
+ {
+  "id": "b6def",
+  "title": "نقص فيتامين ب6",
+  "titleEn": "Vitamin B6 Deficiency",
+  "aliases": "pyridoxine بيريدوكسين",
+  "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 155",
+  "definition": "نقص فيتامين يشارك في استقلاب الأحماض الأمينية ووظائف الدم والأعصاب.",
+  "causes": "قد يرتبط بأمراض الكلى أو سوء الامتصاص أو بعض الأدوية.",
+  "focus": "ميّز أعراض النقص من اعتلال الأعصاب بسبب الإفراط في المكملات.",
+  "labs": [
+   "hb",
+   "b12"
+  ],
+  "questions": [
+   "ما جرعات منتجات الأعصاب؟",
+   "هل لديك تنميل؟",
+   "هل يوجد مرض كلوي؟",
+   "ما الأدوية؟",
+   "ما بقية النواقص؟"
+  ],
+  "actions": [
+   "اجمع مصادر ب٦",
+   "راجع مدة الاستخدام",
+   "اطلب تقييم الأعراض",
+   "راجع البروتين المتاح",
+   "نسّق التعويض عند الحاجة"
+  ],
+  "egypt": "حمص مع وجبة مناسبة",
+  "saudi": "دجاج وبطاطس وفق الخطة",
+  "avoid": [
+   "زيادة الجرعة للتنميل",
+   "تجاهل تكرار المنتجات",
+   "إهمال الأدوية"
+  ],
+  "track": [
+   "التنميل",
+   "المجموع اليومي",
+   "التقييم العصبي"
+  ],
+  "medication": "راجع أدوية الصرع وأدوية السل مع الصيدلي قبل المكمل.",
+  "urgent": "تنميل متفاقم أو اختلال توازن يحتاج تقييمًا سريعًا.",
+  "education": "ما تزودش فيتامينات الأعصاب لمجرد وجود تنميل.",
+  "refs": [
+   310,
+   363,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 310,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا بدأ التنميل بعد المكمل؟",
+    "then": "راجع احتمال السمية."
+   },
+   {
+    "when": "إذا كان التعويض جزءًا من علاج طبي؟",
+    "then": "نسّق أي تعديل مع الواصف."
+   }
+  ],
+  "caseStudy": {
+   "profile": "يتناول شخص مع تنميل منتجين يوفران 10 و20 ملجم ب٦ يوميًا.",
+   "calculation": "المجموع 30 ملجم يوميًا قبل الغذاء. التكرار يستدعي تقييمًا ولا يثبت أن السبب نقص.",
+   "plan": "راجع التاريخ الدوائي والعبوات مع الطبيب دون تصعيد الجرعة.",
+   "followUp": "تابع الأعراض وخطة التقييم.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    310
+   ],
+   "clinical": [
+    310,
+    363
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    310,
+    363,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "b12",
+   "ckd"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "فيتامين ب٦",
+    "en": "Pyridoxine B6",
+    "kind": "replace",
+    "use": "يعالج النقص أو يُستخدم مع أدوية محددة وفق وصف الطبيب.",
+    "safety": "الإفراط المطول قد يسبب اعتلال أعصاب. اجمع كل منتجات الأعصاب أولًا.",
+    "monitor": "سجّل التنميل والجرعة الكلية ومدة الاستخدام.",
+    "refs": [
+     310,
+     363
+    ],
+    "caution": "none"
+   }
+  ]
+ },
+ {
+  "id": "b3def",
+  "title": "نقص النياسين والبلاجرا",
+  "titleEn": "Niacin Deficiency and Pellagra",
+  "aliases": "B3 niacin ب٣",
+  "book": "Oxford Handbook of Nutrition and Dietetics · 3rd ed. · PDF 143",
+  "definition": "نقص شديد في النياسين أو مادته الأولية قد يؤثر في الجلد والهضم والجهاز العصبي.",
+  "causes": "يظهر مع حرمان غذائي شديد أو سوء امتصاص أو اضطرابات الاستفادة من التريبتوفان.",
+  "focus": "اربط الطفح المعرّض للشمس والإسهال وتغير الإدراك بالتقييم الطبي.",
+  "labs": [],
+  "questions": [
+   "هل الغذاء شديد التقييد؟",
+   "متى بدأ الإسهال؟",
+   "هل الطفح بمناطق الشمس؟",
+   "هل تغيّر الإدراك؟",
+   "هل يوجد سوء امتصاص؟"
+  ],
+  "actions": [
+   "أحل عند الأعراض العصبية",
+   "راجع المدخول والبروتين",
+   "تحقق من النواقص المصاحبة",
+   "قيّم إعادة التغذية",
+   "نسّق التعويض الطبي"
+  ],
+  "egypt": "فول وبيض بعد السماح",
+  "saudi": "دجاج وأرز بعد الاستقرار",
+  "avoid": [
+   "علاج الطفح بالغذاء فقط",
+   "استخدام جرعات الدهون",
+   "إغفال الارتباك"
+  ],
+  "track": [
+   "الجلد",
+   "الإخراج",
+   "الحالة الذهنية"
+  ],
+  "medication": "النياسين بجرعات دوائية قد يؤثر في الكبد والسكر ويحتاج متابعة.",
+  "urgent": "ارتباك جديد مع إسهال أو جفاف يتطلب تقييمًا طارئًا.",
+  "education": "لو ظهرت لخبطة جديدة مع الإسهال اطلب رعاية عاجلة.",
+  "refs": [
+   311,
+   364,
+   349,
+   342
+  ],
+  "causeRef": 311,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا كان الإدراك متغيرًا؟",
+    "then": "أحل للطوارئ."
+   },
+   {
+    "when": "إذا استقر وسمح الفريق بالأكل؟",
+    "then": "راجع البروتين والمصادر المتنوعة."
+   }
+  ],
+  "caseStudy": {
+   "profile": "شخص محدود الغذاء لديه إسهال وطفح يزداد بالشمس وارتباك جديد.",
+   "calculation": "الأولوية لاضطراب الوعي، ولا يلزم انتظار تقدير النياسين الغذائي.",
+   "plan": "أحل دون تأخير مع سجل الغذاء والأدوية.",
+   "followUp": "تحقق من التشخيص وخطة التعويض واستئناف التغذية.",
+   "macros": null
+  },
+  "sourceMap": {
+   "background": [
+    311
+   ],
+   "clinical": [
+    311,
+    364
+   ],
+   "calculation": [],
+   "supplements": [
+    311,
+    364,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "mal",
+   "diar"
+  ],
+  "category": "nutrition5",
+  "distributionNote": "التقييم العاجل وتقدير خطر إعادة التغذية يسبقان المثال العددي.",
+  "supplements": [
+   {
+    "name": "النياسين ب٣",
+    "en": "Niacin",
+    "kind": "special",
+    "use": "البلاجرا تحتاج تقييمًا وعلاجًا طبيًا، ولا يُستبدل بمنتج تسويق الكوليسترول.",
+    "safety": "الجرعات الدوائية قد تؤثر على الكبد والسكر. لا تستخدمها ذاتيًا.",
+    "monitor": "تابع الأعراض والتقييم الكبدي والسكري عند اللزوم.",
+    "refs": [
+     311,
+     364
+    ],
+    "caution": "liver"
+   }
+  ]
+ },
+ {
+  "id": "mig",
+  "title": "الشقيقة والوقاية الغذائية",
+  "titleEn": "Migraine",
+  "aliases": "صداع نصفي شقيقة",
+  "book": "",
+  "definition": "نوبات صداع قد يصاحبها غثيان وحساسية للضوء أو الصوت.",
+  "causes": "تتداخل عوامل وراثية وعصبية، وقد تحفّز النوبات قلة النوم أو فوات الطعام لدى بعض الناس.",
+  "focus": "فرّق بين النمط المعتاد وعلامات الطوارئ ثم راجع انتظام الوجبات.",
+  "labs": [],
+  "questions": [
+   "متى بدأت النوبات؟",
+   "كم يوم صداع شهريًا؟",
+   "هل تتخطى وجبات؟",
+   "ما نمط الكافيين؟",
+   "كم يومًا تستخدم مسكنات؟"
+  ],
+  "actions": [
+   "راجع علامات الإنذار",
+   "سجّل الأكل والنوم",
+   "نظّم الوجبات",
+   "احرص على سوائل مناسبة",
+   "اختبر عاملًا متكررًا واحدًا"
+  ],
+  "egypt": "فطور بيض وخبز مناسب",
+  "saudi": "شوفان ولبن حسب التحمل",
+  "avoid": [
+   "منع أطعمة كثيرة",
+   "سحب الكافيين فجأة",
+   "استبدال العلاج بمكمل"
+  ],
+  "track": [
+   "أيام الصداع",
+   "توقيت الوجبات",
+   "أيام المسكنات"
+  ],
+  "medication": "راجع تكرار المسكنات وخطة الوقاية مع طبيب الأعصاب.",
+  "urgent": "صداع خاطف بالغ الشدة أو ضعف مفاجئ أو صعوبة كلام يستدعي الإسعاف.",
+  "education": "سجّل وقت الصداع والنوم والأكل من غير ما تمنع أصناف كثيرة.",
+  "refs": [
+   330,
+   347,
+   352,
+   53,
+   300,
+   349,
+   342
+  ],
+  "causeRef": 330,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا كان يفوّت الفطور؟",
+    "then": "جرّب وجبة محمولة منتظمة."
+   },
+   {
+    "when": "إذا كان الصداع مختلفًا فجأة؟",
+    "then": "اطلب تقييمًا عاجلًا."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغ لديه تشخيص مسبق سجّل ثمانية أيام صداع ثم ستة في شهر مماثل.",
+   "calculation": "انخفاض يومين من ثمانية يساوي 25٪ ولا يثبت سبب التحسن.",
+   "plan": "ثبّت وقت الأكل وسجّل الأعراض قبل مناقشة الوقاية مع الطبيب.",
+   "followUp": "قارن أيام الصداع وشدته واستخدام المسكنات شهريًا.",
+   "macros": {
+    "grams": [
+     230,
+     94,
+     56
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      60,
+      23,
+      14,
+      458
+     ],
+     [
+      "غداء",
+      80,
+      34,
+      20,
+      636
+     ],
+     [
+      "خفيفة",
+      30,
+      12,
+      8,
+      240
+     ],
+     [
+      "عشاء",
+      60,
+      25,
+      14,
+      466
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    330
+   ],
+   "clinical": [
+    330,
+    347,
+    352
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    347,
+    352,
+    300,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "mgdef"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "الريبوفلافين ب٢",
+    "en": "Riboflavin B2",
+    "kind": "trial",
+    "use": "قد يفيد في تقليل تكرار الشقيقة عند بعض البالغين. الدليل محدود ويخص الوقاية لا إسعاف النوبة.",
+    "safety": "راجع التشخيص والأدوية وتكرار الفيتامين في المنتجات. حدد مع طبيب الأعصاب مدة تجربة محددة.",
+    "monitor": "قارن أيام الصداع وشدته قبل التجربة وبعدها.",
+    "refs": [
+     347,
+     352
+    ],
+    "caution": "none"
+   },
+   {
+    "name": "المغنيسيوم للوقاية",
+    "en": "Magnesium",
+    "kind": "trial",
+    "use": "توجد أدلة محدودة للوقاية من الشقيقة. المقادير المدروسة قد تتجاوز حدود الاستخدام الذاتي.",
+    "safety": "يلزم إشراف طبي. راجع وظائف الكلى والإسهال والمضادات الحيوية وأدوية العظام.",
+    "monitor": "راقب عدد أيام الصداع والتحمل المعوي.",
+    "refs": [
+     347,
+     300
+    ],
+    "caution": "renal"
+   }
+  ]
+ },
+ {
+  "id": "ruti",
+  "title": "تكرار التهاب المسالك البولية لدى النساء",
+  "titleEn": "Recurrent Urinary Tract Infections in Women",
+  "aliases": "UTI التهاب البول المثانة",
+  "book": "",
+  "definition": "عودة عدوى المسالك في نوبات منفصلة وقد يصاحبها حرقة أو تكرار التبول.",
+  "causes": "غالبًا بكتيرية، وقد تتأثر بعوامل مثل انقطاع الطمث أو صعوبة تفريغ المثانة.",
+  "focus": "فرّقي بين نوبة حالية تحتاج علاجًا ومناقشة الوقاية لدى بالغة غير حامل.",
+  "labs": [],
+  "questions": [
+   "هل توجد أعراض الآن؟",
+   "هل توجد حمى أو ألم خاصرة؟",
+   "هل الحمل ممكن؟",
+   "كم نوبة أكدها الطبيب؟",
+   "هل تستخدمين وارفارين أو لديك حد سوائل؟"
+  ],
+  "actions": [
+   "استبعدي التدهور",
+   "راجعي التشخيص مع الطبيب",
+   "راجعي توزيع السوائل المسموح",
+   "ناقشي عدم حبس البول",
+   "راجعي خيارات الوقاية مع الفريق"
+  ],
+  "egypt": "قسّمي الماء المسموح مع الوجبات",
+  "saudi": "استخدمي عبوة قياس للسوائل إذا ناسبك",
+  "avoid": [
+   "علاج النوبة بعصير",
+   "فرض هدف سوائل ثابت",
+   "إهمال الحمل"
+  ],
+  "track": [
+   "النوبات المؤكدة",
+   "الأعراض الجديدة",
+   "الالتزام بالخطة"
+  ],
+  "medication": "الوارفارين يستدعي تجنب منتجات التوت البري وفق NHS.",
+  "urgent": "حمى أو قشعريرة مع ألم الخاصرة أو أعراض أثناء الحمل تحتاج تقييمًا عاجلًا.",
+  "education": "لو عندك حرقان جديد راجعي المعالج، وما تعتمديش على التوت لعلاج العدوى.",
+  "refs": [
+   331,
+   319,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 331,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا عادت الأعراض؟",
+    "then": "وجهيها لتقييم النوبة."
+   },
+   {
+    "when": "إذا كان لديها تقييد سوائل؟",
+    "then": "اتبعي حد الفريق."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغة غير حامل بلا أعراض حاليًا سجلت ثلاث نوبات مؤكدة في سنة وتستخدم وارفارين.",
+   "calculation": "القرار مبني على تاريخ النوبات والدواء. لا يُستخدم التوت البري مع الوارفارين.",
+   "plan": "راجعي تعليمات الوقاية الطبية ونظّمي المتاح من الماء دون إضافة التوت.",
+   "followUp": "سجّلي النوبات المؤكدة وأي أعراض جديدة.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    331
+   ],
+   "clinical": [
+    331,
+    319
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    319,
+    331,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "stone",
+   "ckd"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "التوت البري الأمريكي",
+    "en": "Cranberry",
+    "kind": "trial",
+    "use": "قد يقلل تكرار العدوى لدى بعض النساء غير الحوامل. تختلف المستحضرات والنتائج، ولا يعالج نوبة قائمة.",
+    "safety": "تجنبي منتجاته مع الوارفارين وفق NHS. راجعي السكر المضاف والمكونات وأي قيد سوائل.",
+    "monitor": "سجّلي النوبات المؤكدة وراجعي الطبيب عند ظهور أعراض.",
+    "refs": [
+     319,
+     331
+    ],
+    "caution": "warfarin"
+   }
+  ]
+ },
+ {
+  "id": "oa",
+  "title": "الفصال العظمي وخشونة المفاصل",
+  "titleEn": "Osteoarthritis",
+  "aliases": "OA خشونة الركبة",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 819",
+  "definition": "تغيرات تصيب مكونات المفصل وقد تسبب ألمًا وتيبسًا مع الحركة.",
+  "causes": "يسهم العمر والإصابات السابقة والحمل الميكانيكي على المفصل وعوامل أخرى.",
+  "focus": "حدد هدفًا وظيفيًا وراجع ملاءمة إدارة الوزن مع التمرين العلاجي.",
+  "labs": [],
+  "questions": [
+   "أي مفصل يؤلمك؟",
+   "هل الألم جديد أو مع حرارة؟",
+   "ما النشاط الممكن؟",
+   "هل أثر الألم على الطبخ؟",
+   "ما المسكنات والمكملات؟"
+  ],
+  "actions": [
+   "نسّق نشاطًا مناسبًا",
+   "راجع ملاءمة هدف الوزن",
+   "حافظ على البروتين المناسب",
+   "سهّل تحضير الطعام",
+   "تابع الأداء مع الألم"
+  ],
+  "egypt": "طبيخ خضار مجهز على حصص",
+  "saudi": "وجبة دجاج وخضار سهلة التحضير",
+  "avoid": [
+   "وعد بإعادة الغضروف",
+   "إلغاء الحركة دون توجيه",
+   "حمية قاسية مع ضعف عضلي"
+  ],
+  "track": [
+   "القدرة على المشي",
+   "القوة",
+   "الألم"
+  ],
+  "medication": "راجع المسكنات والمميعات مع الصيدلي قبل منتجات المفاصل.",
+  "urgent": "مفصل شديد السخونة مع حمى أو عجز مفاجئ عن تحميل الوزن يحتاج تقييمًا عاجلًا.",
+  "education": "تابع قدرتك على الحركة مع أخصائي التأهيل وسجّل الألم.",
+  "refs": [
+   366,
+   321,
+   329,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 366,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا تعذّر النشاط بسبب الألم؟",
+    "then": "أحل للعلاج الطبيعي."
+   },
+   {
+    "when": "إذا ظهرت خسارة عضلية؟",
+    "then": "راجع العجز الغذائي."
+   }
+  ],
+  "caseStudy": {
+   "profile": "عميل مستقر يجهز وجبة كبيرة في يوم واحد بدل الوقوف طويلًا أربع مرات.",
+   "calculation": "تقسيم الطبخة إلى أربع حصص متساوية يغطي أربع وجبات إذا حُفظت بأمان.",
+   "plan": "نسّق النشاط مع الفريق وسهّل الوجبات دون فرض منتجات مفاصل.",
+   "followUp": "تابع عدد الوجبات المحضرة والوظيفة والألم.",
+   "macros": {
+    "grams": [
+     230,
+     94,
+     56
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      60,
+      23,
+      14,
+      458
+     ],
+     [
+      "غداء",
+      80,
+      34,
+      20,
+      636
+     ],
+     [
+      "خفيفة",
+      30,
+      12,
+      8,
+      240
+     ],
+     [
+      "عشاء",
+      60,
+      25,
+      14,
+      466
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    366
+   ],
+   "clinical": [
+    366,
+    321,
+    329
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    321,
+    329,
+    366,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "ob",
+   "sarc"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "الكركم والكركمين",
+    "en": "Turmeric curcumin",
+    "kind": "weak",
+    "use": "نتائج أولية لبعض أعراض خشونة الركبة لا تكفي لاعتماد مستخلص روتيني.",
+    "safety": "أُبلغ عن إصابات كبدية مع بعض المنتجات عالية الامتصاص. تناول التابل في الطعام يختلف عن المستخلص.",
+    "monitor": "عند يرقان أو بول داكن أوقف المستخلص واطلب تقييمًا عاجلًا.",
+    "refs": [
+     321
+    ],
+    "caution": "liver"
+   },
+   {
+    "name": "الجلوكوزامين والكوندرويتين",
+    "en": "Glucosamine chondroitin",
+    "kind": "weak",
+    "use": "نتائج متضاربة، ولا توصي NICE بالجلوكوزامين لخشونة المفاصل.",
+    "safety": "راجع خطر النزف مع الوارفارين ومصدر المنتج عند الحساسية.",
+    "monitor": "ناقش التمرين العلاجي والوظيفة مع الفريق بدل تعليق الخطة على المنتج.",
+    "refs": [
+     329,
+     366
+    ],
+    "caution": "warfarin"
+   }
+  ]
+ },
+ {
+  "id": "fd",
+  "title": "عسر الهضم الوظيفي",
+  "titleEn": "Functional Dyspepsia",
+  "aliases": "FD تخمة ألم أعلى البطن",
+  "book": "",
+  "definition": "امتلاء أو شبع مبكر أو ألم أعلى البطن دون سبب عضوي يفسّر الأعراض بعد التقييم.",
+  "causes": "تختلف الآليات وقد تشمل حساسية المعدة وتفاعلها مع الجهاز العصبي. الطعام قد يحفز الأعراض.",
+  "focus": "تأكد من التقييم الطبي وعلامات الإنذار قبل تجربة تعديل حجم الوجبة.",
+  "labs": [],
+  "questions": [
+   "أين الألم؟",
+   "متى يبدأ؟",
+   "هل يوجد قيء أو نزف؟",
+   "هل فقدت وزنًا دون قصد؟",
+   "ما الوجبة الأكثر إزعاجًا؟"
+  ],
+  "actions": [
+   "وثّق توقيت الأعراض",
+   "قسّم الوجبة الكبيرة",
+   "اختبر محفزًا واحدًا",
+   "حافظ على الكفاية",
+   "راجع التدهور مع الطبيب"
+  ],
+  "egypt": "قسّم وجبة الأرز والدجاج",
+  "saudi": "صغّر حصة الكبسة واحتفظ بجزء لاحقًا",
+  "avoid": [
+   "الاعتماد على الأعشاب للتشخيص",
+   "إلغاء الدهون كلها",
+   "إهمال الفقد"
+  ],
+  "track": [
+   "الامتلاء",
+   "المدخول",
+   "الوزن"
+  ],
+  "medication": "راجع المسكنات ومهيجات المعدة مع الطبيب.",
+  "urgent": "قيء دموي أو براز أسود قطراني يحتاج الطوارئ. صعوبة البلع تستدعي تقييمًا عاجلًا.",
+  "education": "جرّب تقسيم الوجبة المزعجة وسجّل التوقيت.",
+  "refs": [
+   368,
+   333,
+   318,
+   53,
+   345,
+   349,
+   342
+  ],
+  "causeRef": 368,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا ساءت الحرقة مع النعناع؟",
+    "then": "أوقف التجربة وراجع الأعراض."
+   },
+   {
+    "when": "إذا بدأ فقد الوزن؟",
+    "then": "أعد التقييم الطبي."
+   }
+  ],
+  "caseStudy": {
+   "profile": "شخص مستقر بعد التقييم يتعب مع وجبة 600 سعرة ويحتمل نصفها.",
+   "calculation": "تقسيم الغداء إلى جزأين 300 و300 يبقي الإجمالي 600 إذا أتمهما.",
+   "plan": "قسّم الغداء وثبّت بقية اليوم.",
+   "followUp": "قارن الشبع والمدخول بعد أسبوع.",
+   "macros": {
+    "grams": [
+     234,
+     108,
+     48
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      58,
+      27,
+      12,
+      448
+     ],
+     [
+      "غداء أول",
+      39,
+      18,
+      8,
+      300
+     ],
+     [
+      "غداء ثان",
+      39,
+      18,
+      8,
+      300
+     ],
+     [
+      "خفيفة",
+      20,
+      9,
+      4,
+      152
+     ],
+     [
+      "عشاء",
+      78,
+      36,
+      16,
+      600
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    368
+   ],
+   "clinical": [
+    368,
+    333,
+    318
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    318,
+    345,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "gerd",
+   "early"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "مستحضرات النعناع والكراوية",
+    "en": "Peppermint caraway",
+    "kind": "weak",
+    "use": "توجد أبحاث على خلطات محددة لعسر الهضم. لا تنطبق على النعناع وحده أو أي خلطة منزلية.",
+    "safety": "قد يفاقم النعناع الارتجاع. يلزم تقييم أعراض الإنذار والحصوات قبل أي تجربة.",
+    "monitor": "راجع الحرقة وأوقف المنتج عند تدهور الأعراض.",
+    "refs": [
+     318,
+     345
+    ],
+    "caution": "reflux"
+   }
+  ]
+ },
+ {
+  "id": "rls",
+  "title": "متلازمة تململ الساقين",
+  "titleEn": "Restless Legs Syndrome",
+  "aliases": "RLS تململ الرجلين",
+  "book": "",
+  "definition": "رغبة مزعجة في تحريك الساقين أثناء الراحة غالبًا مساءً تتحسن مؤقتًا بالحركة.",
+  "causes": "قد تكون بلا سبب معروف أو ترتبط بنقص الحديد أو مرض الكلى أو بعض الأدوية.",
+  "focus": "راجع حالة الحديد والكافيين قبل اقتراح مكمل.",
+  "labs": [
+   "ferritin",
+   "tsat",
+   "hb"
+  ],
+  "questions": [
+   "هل تتحسن بالحركة؟",
+   "متى تشتد؟",
+   "هل تؤثر في النوم؟",
+   "ما نتائج الحديد؟",
+   "متى آخر كافيين؟"
+  ],
+  "actions": [
+   "راجع تشخيص الطبيب",
+   "وثق الكافيين",
+   "ناقش الفيريتين وتشبع الترانسفيرين",
+   "راجع الكلى",
+   "تابع النوم"
+  ],
+  "egypt": "بدّل شاي المساء بمشروب دون كافيين",
+  "saudi": "انقل القهوة لوقت أبكر",
+  "avoid": [
+   "الحديد لمجرد الأعراض",
+   "اعتبارها شدًا عضليًا",
+   "إهمال الكلى"
+  ],
+  "track": [
+   "ليالي الأعراض",
+   "النوم",
+   "تقييم الحديد"
+  ],
+  "medication": "راجع الأدوية التي تزيد الأعراض مع الطبيب ولا توقفها بنفسك.",
+  "urgent": "تورم مؤلم جديد في ساق واحدة يحتاج تقييمًا عاجلًا، وضيق النفس معه يستدعي الطوارئ.",
+  "education": "اكتب وقت القهوة والأعراض وهات تحاليل الحديد قبل شراء مكمل.",
+  "refs": [
+   334,
+   314,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 334,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا بقيت الأعراض؟",
+    "then": "راجع تقييم الحديد والأدوية."
+   },
+   {
+    "when": "إذا كان الفيريتين متأثرًا بالالتهاب؟",
+    "then": "راجع بقية المؤشرات طبيًا."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغ يشرب كوبين مساءً وتؤرقه الأعراض خمس ليال بالأسبوع.",
+   "calculation": "نقل كوب واستبدال الآخر ببديل خالٍ من الكافيين يجعل كافيين المساء صفرًا في المثال.",
+   "plan": "تدرج في تغيير الكافيين ونسق التقييم.",
+   "followUp": "قارن عدد الليالي المتأثرة بعد أسبوعين.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    334
+   ],
+   "clinical": [
+    334,
+    314
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    314,
+    334,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "iron",
+   "ckd"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "الحديد",
+    "en": "Iron ferrous sulfate",
+    "kind": "replace",
+    "use": "عالج النقص وفق قرار الطبيب. في تململ الساقين تُراجع حالة الحديد قبل أي إضافة.",
+    "safety": "راجع الفيريتين وتشبع الترانسفيرين والالتهاب وزيادة الحديد، وتوقيت ليفوثيروكسين والشاي عند استخدام كبريتات الحديد.",
+    "monitor": "راجع التحمل والتحاليل وفق الموعد الطبي.",
+    "refs": [
+     314,
+     334
+    ],
+    "caution": "iron"
+   }
+  ]
+ },
+ {
+  "id": "amd",
+  "title": "التنكس البقعي المرتبط بالعمر",
+  "titleEn": "Age-Related Macular Degeneration",
+  "aliases": "AMD الضمور البقعي الشبكية",
+  "book": "",
+  "definition": "مرض يصيب مركز الشبكية ويؤثر على الرؤية المركزية.",
+  "causes": "التقدم بالعمر والتدخين والتاريخ العائلي من عوامل الخطر.",
+  "focus": "حدد المرحلة في تقرير طبيب العيون قبل مناقشة تركيبة العين.",
+  "labs": [],
+  "questions": [
+   "ما المرحلة في كل عين؟",
+   "هل طرأ تشوه جديد للرؤية؟",
+   "هل تدخن أو سبق التدخين؟",
+   "ما المكملات الحالية؟",
+   "هل تستخدم مميعات؟"
+  ],
+  "actions": [
+   "اطلب تقرير العين",
+   "راجع التاريخ التدخيني",
+   "افحص صيغة المنتج",
+   "اجمع المكونات المكررة",
+   "نسّق القرار مع طبيب العيون"
+  ],
+  "egypt": "خضار ورقية بكمية تناسب العلاج",
+  "saudi": "سمك مطهو مع خضار مناسبة",
+  "avoid": [
+   "تعميم التركيبة على الجميع",
+   "تجاهل بيتا كاروتين للمدخنين",
+   "تأجيل كشف العين"
+  ],
+  "track": [
+   "التغير البصري",
+   "تقرير المرحلة",
+   "تكرار المكملات"
+  ],
+  "medication": "راجع جرعات فيتامين هـ والزنك مع الصيدلي والمميعات.",
+  "urgent": "تشوه مفاجئ للخطوط أو فقد بصري جديد يستدعي تقييمًا عاجلًا للعين.",
+  "education": "هات تقرير المرحلة وصورة التركيبة قبل ما تشتري منتج العين.",
+  "refs": [
+   335,
+   367,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 335,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا كانت المرحلة متوسطة؟",
+    "then": "ناقش AREDS2 مع طبيب العين."
+   },
+   {
+    "when": "إذا ظهرت بقعة مركزية جديدة؟",
+    "then": "اطلب تقييمًا عاجلًا."
+   }
+  ],
+  "caseStudy": {
+   "profile": "مدخن سابق لديه مرحلة مبكرة فقط ويريد تركيبته القديمة المحتوية على بيتا كاروتين.",
+   "calculation": "المرحلة المبكرة وحدها لا تدعم بدء تركيبة AREDS2، والتدخين السابق مهم لاختيار الصيغة.",
+   "plan": "لا تقترح المنتج القديم ونسّق المتابعة العينية.",
+   "followUp": "راجع تقرير المرحلة وأي تغير جديد.",
+   "macros": {
+    "grams": [
+     230,
+     94,
+     56
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      60,
+      23,
+      14,
+      458
+     ],
+     [
+      "غداء",
+      80,
+      34,
+      20,
+      636
+     ],
+     [
+      "خفيفة",
+      30,
+      12,
+      8,
+      240
+     ],
+     [
+      "عشاء",
+      60,
+      25,
+      14,
+      466
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    335
+   ],
+   "clinical": [
+    335,
+    367
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    335,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "zndef",
+   "cudef"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "تركيبة العين",
+    "en": "AREDS2",
+    "kind": "special",
+    "use": "يناقشها طبيب العين في المرحلة المتوسطة بعين واحدة أو كلتيهما أو المرحلة المتأخرة بعين واحدة لحماية الأخرى. ليست وقاية عامة.",
+    "safety": "تجنب تركيبات بيتا كاروتين للمدخنين الحاليين والسابقين. راجع تكرار الزنك وفيتامين هـ ومضادات التخثر.",
+    "monitor": "راجع تقرير المرحلة والفحص الدوري.",
+    "refs": [
+     335
+    ],
+    "caution": "blood"
+   }
+  ]
+ },
+ {
+  "id": "pressure",
+  "title": "قرح الضغط والتغذية",
+  "titleEn": "Pressure Injuries and Nutrition",
+  "aliases": "pressure ulcer قرحة فراش قرح الفراش",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 395",
+  "definition": "تلف موضعي بالجلد أو الأنسجة يرتبط بالضغط أو الاحتكاك القصّي.",
+  "causes": "قلة الحركة وضعف التروية وسوء التغذية قد تزيد الخطر وتعرقل الالتئام.",
+  "focus": "راجع كفاية المدخول بالتوازي مع تخفيف الضغط ورعاية الجرح.",
+  "labs": [
+   "creat",
+   "egfr"
+  ],
+  "questions": [
+   "ما تقييم فريق الجرح؟",
+   "هل توجد حرارة أو إفرازات؟",
+   "ما نسبة الوجبات المكتملة؟",
+   "هل يوجد قيد كلوي؟",
+   "هل البلع آمن؟"
+  ],
+  "actions": [
+   "نسّق رعاية الجرح",
+   "افحص خطر سوء التغذية",
+   "راجع الطاقة والبروتين",
+   "قيّم الحاجة لدعم فموي",
+   "راجع الترطيب المحدد"
+  ],
+  "egypt": "بيض كامل الطهي وفق القوام",
+  "saudi": "لبن مدعم إذا وافق الخطة",
+  "avoid": [
+   "الزنك لكل قرحة",
+   "إغفال تخفيف الضغط",
+   "بروتين ثابت رغم مرض الكلى"
+  ],
+  "track": [
+   "نسبة المدخول",
+   "الوزن",
+   "تقييم الجرح"
+  ],
+  "medication": "راجع المنتجات المركبة لتجنب تكرار الزنك والفيتامينات.",
+  "urgent": "حمى أو قيح أو احمرار ممتد حول القرحة يتطلب تقييمًا عاجلًا.",
+  "education": "سجّل الكمية اللي أكلتها والتزم بخطة تخفيف الضغط.",
+  "refs": [
+   361,
+   362,
+   336,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 361,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا اكتفى بالأكل؟",
+    "then": "لا تضف مكملًا للقرحة وحدها."
+   },
+   {
+    "when": "إذا لم يحتمل التدعيم؟",
+    "then": "ناقش دعمًا متخصصًا مع الفريق."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغ مستقر آمن البلع بلا خطر إعادة تغذية، هدف الفريق 2000 سعرة و100 جم بروتين، والمدخول 1600 و80.",
+   "calculation": "الفجوة 400 سعرة و20 جم بروتين. فرصتان كل منهما 200 و10 جم تسدانها حسابيًا.",
+   "plan": "وزّع الإضافتين وراجع ملاءمة السوائل والكلى.",
+   "followUp": "تابع المدخول ورأي فريق الجرح في الالتئام.",
+   "macros": {
+    "grams": [
+     220,
+     100,
+     80
+    ],
+    "kcal": 2000,
+    "rows": [
+     [
+      "فطور",
+      50,
+      25,
+      16,
+      444
+     ],
+     [
+      "إضافة أولى",
+      22,
+      10,
+      8,
+      200
+     ],
+     [
+      "غداء",
+      66,
+      32,
+      20,
+      572
+     ],
+     [
+      "إضافة ثانية",
+      22,
+      10,
+      8,
+      200
+     ],
+     [
+      "عشاء",
+      60,
+      23,
+      28,
+      584
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    361
+   ],
+   "clinical": [
+    361,
+    362,
+    336
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    362,
+    336,
+    361,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "mal",
+   "sarc",
+   "sw"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "الدعم الغذائي الفموي",
+    "en": "Oral nutritional supplements ONS",
+    "kind": "replace",
+    "use": "عند قرحة ضغط مع نقص تغذوي، ناقش مكملًا غذائيًا مناسبًا. لا تضفه للقرحة وحدها مع كفاية الغذاء.",
+    "safety": "قيّم أمان البلع وخطر إعادة التغذية ووظيفة الكلى والقيود قبل اختيار التركيبة.",
+    "monitor": "قِس الفجوة والمدخول الفعلي مع رعاية الجرح وتخفيف الضغط.",
+    "refs": [
+     362,
+     336,
+     361
+    ],
+    "caution": "swallow"
+   }
+  ]
+ },
+ {
+  "id": "vegan",
+  "title": "التغذية النباتية الصِرفة للبالغين",
+  "titleEn": "Vegan Nutrition in Adults",
+  "aliases": "vegan نباتي صرف فيجان",
+  "book": "Krause’s Food & the Nutrition Care Process · 14th ed. · PDF 1080",
+  "definition": "نمط غذائي يستبعد المنتجات الحيوانية ويحتاج تخطيط مصادر محددة.",
+  "causes": "اختيار غذائي، وتزيد احتمالات النقص عند غياب مصادر موثوقة لب١٢ أو محدودية التنوع.",
+  "focus": "ثبّت مصدرًا موثوقًا لب١٢ ثم راجع البروتين والحديد واليود والكالسيوم.",
+  "labs": [
+   "b12",
+   "ferritin",
+   "hb"
+  ],
+  "questions": [
+   "ما مصدر ب١٢؟",
+   "هل البدائل مدعمة؟",
+   "ما مصادر البروتين؟",
+   "ما مصدر اليود؟",
+   "هل توجد أعراض عصبية؟"
+  ],
+  "actions": [
+   "راجع ملصقات التدعيم",
+   "وزع البقول أو الصويا حسب التحمل",
+   "اجمع الحديد النباتي مع فيتامين ج",
+   "راجع الكالسيوم واليود",
+   "نسّق تقييم النقص"
+  ],
+  "egypt": "فول وليمون وخبز بلدي",
+  "saudi": "حمص ومشروب صويا مدعم عند التحمل",
+  "avoid": [
+   "اعتبار الطحالب مصدر ب١٢ مضمونًا",
+   "مساواة كل الألبان النباتية",
+   "إغفال التدعيم"
+  ],
+  "track": [
+   "مصادر ب١٢",
+   "تنوع البروتين",
+   "الفحوص عند اللزوم"
+  ],
+  "medication": "راجع الميتفورمين ومثبطات الحموضة مع الفريق عند نقص ب١٢.",
+  "urgent": "تنميل متفاقم أو اضطراب مشي يحتاج تقييمًا طبيًا سريعًا.",
+  "education": "اقرأ سطر ب١٢ في الملصق ولا تفترض إن كل بديل نباتي مدعّم.",
+  "refs": [
+   337,
+   309,
+   314,
+   53,
+   349,
+   342
+  ],
+  "causeRef": 337,
+  "level": "تثقيف مؤسسي ومراجع تخصصية",
+  "reviewed": true,
+  "scenarios": [
+   {
+    "when": "إذا كان المنتج غير مدعم؟",
+    "then": "حدّد مصدرًا موثوقًا آخر."
+   },
+   {
+    "when": "إذا وُجد نقص مثبت؟",
+    "then": "راجع العلاج الطبي."
+   }
+  ],
+  "caseStudy": {
+   "profile": "بالغ مستقر يستهلك 400 مل من بديل نباتي يوفر 0.5 ميكروجرام ب١٢ لكل 100 مل.",
+   "calculation": "4 × 0.5 = 2 ميكروجرام من هذا المصدر فقط. راجع بقية اليوم ولا تستخدم الرقم كجرعة علاج.",
+   "plan": "ثبّت مصدر ب١٢ مناسبًا وسجّل تكراره مع بدائل البروتين.",
+   "followUp": "راجع الملصق والمدخول الفعلي ونتائج التقييم.",
+   "macros": {
+    "grams": [
+     225,
+     90,
+     60
+    ],
+    "kcal": 1800,
+    "rows": [
+     [
+      "فطور",
+      55,
+      22,
+      15,
+      443
+     ],
+     [
+      "غداء",
+      75,
+      30,
+      20,
+      600
+     ],
+     [
+      "خفيفة",
+      35,
+      14,
+      9,
+      277
+     ],
+     [
+      "عشاء",
+      60,
+      24,
+      16,
+      480
+     ]
+    ]
+   }
+  },
+  "sourceMap": {
+   "background": [
+    337
+   ],
+   "clinical": [
+    337,
+    309,
+    314
+   ],
+   "calculation": [
+    53
+   ],
+   "supplements": [
+    337,
+    349,
+    342
+   ]
+  },
+  "relatedIds": [
+   "b12",
+   "iron",
+   "idef"
+  ],
+  "category": "nutrition5",
+  "supplements": [
+   {
+    "name": "فيتامين ب١٢",
+    "en": "Vitamin B12 cobalamin",
+    "kind": "replace",
+    "use": "للنباتي الصرف حدّد مصدرًا موثوقًا من غذاء مدعم أو مكمل. بعد الجراحة أو عند النقص يحدد الفريق طريق التعويض.",
+    "safety": "لا تعتمد على جرعة غذائية لعلاج سوء الامتصاص أو الأعراض العصبية.",
+    "monitor": "راجع المدخول والأعراض والفحوص.",
+    "refs": [
+     337
+    ],
+    "caution": "none"
+   }
+  ]
  }
 ],cr300Refs={
  "0": [
@@ -7833,6 +14448,600 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "https://www.nhs.uk/conditions/ulcerative-colitis/causes/",
   "www.nhs.uk",
   "فتح مباشر"
+ ],
+ "237": [
+  "Oral Cavity, Oropharynx, Hypopharynx, & Larynx Cancer Prevention - NCI",
+  "https://www.cancer.gov/types/head-and-neck/patient/oral-prevention-pdq?cid=eb_govdel_esp",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "201": [
+  "MSK · Nutrition During and After Treatment for Head and Neck Cancer",
+  "https://www.mskcc.org/cancer-care/patient-education/video/nutrition-after-treatment-head-neck",
+  "www.mskcc.org",
+  "فتح مباشر"
+ ],
+ "229": [
+  "Oral Complications of Cancer Therapies - NCI",
+  "https://www.cancer.gov/about-cancer/treatment/side-effects/mouth-throat/oral-complications-pdq",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "241": [
+  "Mouth Care During Your Cancer Treatment | Memorial Sloan Kettering Cancer Center",
+  "https://www.mskcc.org/cancer-care/patient-education/mouth-care-during-your-treatment",
+  "www.mskcc.org",
+  "فتح مباشر"
+ ],
+ "200": [
+  "Nutrition in Cancer Care (PDQ®) - NCI",
+  "https://www.cancer.gov/about-cancer/treatment/side-effects/appetite-loss/nutrition-hp-pdq",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "221": [
+  "ESPEN practical guideline · Clinical Nutrition in Cancer (2021)",
+  "https://www.espen.org/files/ESPEN-Guidelines/ESPEN-practical-guideline-clinical-nutrition-in-cancer.pdf#page=2",
+  "www.espen.org",
+  "فتح مباشر"
+ ],
+ "235": [
+  "Symptoms of Esophageal Cancer - NCI",
+  "https://www.cancer.gov/types/esophageal/symptoms",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "202": [
+  "MSK · Diet and Nutrition During Treatment for Esophageal Cancer",
+  "https://www.mskcc.org/pdf/cancer-care/patient-education/nutrition-during-treatment-esophageal-cancer#page=16",
+  "www.mskcc.org",
+  "فتح مباشر"
+ ],
+ "227": [
+  "Nutrition During Cancer - NCI",
+  "https://www.cancer.gov/about-cancer/treatment/side-effects/nutrition",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "247": [
+  "Risk Factors for Esophageal Cancer | American Cancer Society",
+  "https://www.cancer.org/cancer/types/esophagus-cancer/causes-risks-prevention/risk-factors.html",
+  "www.cancer.org",
+  "فتح مباشر"
+ ],
+ "236": [
+  "Stomach (Gastric) Cancer Prevention (PDQ®) - NCI",
+  "https://www.cancer.gov/types/stomach/hp/stomach-prevention-pdq",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "203": [
+  "MSK · Diet and Nutrition Before and After Your Gastrectomy",
+  "https://www.mskcc.org/pdf/cancer-care/patient-education/eating-after-your-gastrectomy#page=8",
+  "www.mskcc.org",
+  "فتح مباشر"
+ ],
+ "238": [
+  "Signs & Symptoms | Pancreatic Cancer - NCI",
+  "https://www.cancer.gov/types/pancreatic/symptoms",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "204": [
+  "Coping with Pancreatic Cancer - NCI",
+  "https://www.cancer.gov/types/pancreatic/coping",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "225": [
+  "MSK · Pancreatic Enzyme Replacement Therapy",
+  "https://www.mskcc.org/pdf/cancer-care/patient-education/about-pancreatic-enzyme-replacement-therapy-pert#page=5",
+  "www.mskcc.org",
+  "فتح مباشر"
+ ],
+ "230": [
+  "Colon Cancer Treatment (PDQ®) - NCI",
+  "https://www.cancer.gov/types/colorectal/hp/colon-treatment-pdq",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "205": [
+  "MSK · About Your Colon Resection Surgery",
+  "https://www.mskcc.org/pdf/cancer-care/patient-education/about-your-colon-resection-surgery?amp=#page=37",
+  "www.mskcc.org",
+  "فتح مباشر"
+ ],
+ "217": [
+  "Diarrhea and Cancer - Side Effects - NCI",
+  "https://www.cancer.gov/about-cancer/treatment/side-effects/diarrhea",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "222": [
+  "Bowel Obstruction and Cancer - Side Effects - NCI",
+  "https://www.cancer.gov/about-cancer/treatment/side-effects/bowel-obstruction",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "231": [
+  "Breast Cancer Treatment (PDQ®) - NCI",
+  "https://www.cancer.gov/types/breast/hp/breast-treatment-pdq",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "206": [
+  "Weight Changes and Cancer - Side Effects - NCI",
+  "https://www.cancer.gov/about-cancer/treatment/side-effects/appetite-loss",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "226": [
+  "Diet and Physical Activity After Cancer Treatment",
+  "https://www.cancer.org/content/dam/cancer-org/cancer-control/en/booklets-flyers/nutrition-and-physical-activity-after-cancer-treatment.pdf#page=5",
+  "www.cancer.org",
+  "فتح مباشر"
+ ],
+ "234": [
+  "BRCA Gene Changes: Cancer Risk and Genetic Testing Fact Sheet - NCI",
+  "https://www.cancer.gov/about-cancer/causes-prevention/genetics/brca-fact-sheet",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "207": [
+  "Hormone Therapy for Prostate Cancer Fact Sheet - NCI",
+  "https://www.cancer.gov/types/prostate/prostate-hormone-therapy-fact-sheet?cid=sf20283872",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "243": [
+  "NHS · Metastatic Spinal Cord Compression Guideline",
+  "https://www.swbh.nhs.uk/wp-content/uploads/2024/08/Metastatic-Spinal-Cord-Compression-Diagnosis-and-Management-of-Adults-MSCC-Guideline-v2.pdf#page=26",
+  "www.swbh.nhs.uk",
+  "فتح مباشر"
+ ],
+ "208": [
+  "Non-Small Cell Lung Cancer Treatment - NCI",
+  "https://www.cancer.gov/types/lung/patient/non-small-cell-lung-treatment-pdq",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "220": [
+  "Fatigue - NCI",
+  "https://www.cancer.gov/rare-brain-spine-tumor/living/symptoms/fatigue",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "244": [
+  "Shortness of Breath | American Cancer Society",
+  "https://www.cancer.org/cancer/side-effects/shortness-of-breath.html",
+  "www.cancer.org",
+  "فتح مباشر"
+ ],
+ "209": [
+  "Signs and Symptoms of Ovarian Cancer - NCI",
+  "https://www.cancer.gov/types/ovarian/symptoms",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "245": [
+  "Ascites and Cancer - Side Effects - NCI",
+  "https://www.cancer.gov/about-cancer/treatment/side-effects/ascites",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "210": [
+  "MSK · Autologous Stem Cell Transplant Guide",
+  "https://www.mskcc.org/cancer-care/patient-education/autologous-stem-cell-transplant-guide-patients-caregivers?msk_tools_print=pdf#page=96",
+  "www.mskcc.org",
+  "فتح مباشر"
+ ],
+ "219": [
+  "Infection and Neutropenia and Cancer Treatment - Side Effects - NCI",
+  "https://www.cancer.gov/about-cancer/treatment/side-effects/infection",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "223": [
+  "FDA · Food Safety for People with Weakened Immunity",
+  "https://www.fda.gov/food/people-risk-foodborne-illness/food-safety-older-adults-and-people-cancer-diabetes-hivaids-organ-transplants-and-autoimmune",
+  "www.fda.gov",
+  "فتح مباشر"
+ ],
+ "212": [
+  "Nutrition During Cancer - NCI",
+  "https://www.cancer.gov/about-cancer/treatment/side-effects/nutrition",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "211": [
+  "Tips for Managing Decreased Appetite",
+  "https://www.cancer.org/content/dam/cancer-org/cancer-control/en/tip-sheets/tips-for-decreased-appetite.pdf#page=1",
+  "www.cancer.org",
+  "فتح مباشر"
+ ],
+ "251": [
+  "Eating Well During Cancer Treatment · MSK",
+  "https://www.mskcc.org/cancer-care/patient-education/eating-well-during-your-treatment",
+  "www.mskcc.org",
+  "فتح مباشر"
+ ],
+ "239": [
+  "Nausea and Vomiting and Cancer - Side Effects - NCI",
+  "https://www.cancer.gov/about-cancer/treatment/side-effects/nausea-vomiting",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "224": [
+  "What to Do for Nausea and Vomiting",
+  "https://www.cancer.org/content/dam/cancer-org/cancer-control/en/what-to-do/getting-help-for-nausea-and-vomiting.pdf#page=2",
+  "www.cancer.org",
+  "فتح مباشر"
+ ],
+ "250": [
+  "Eating Hints · NCI",
+  "https://www.cancer.gov/publications/patient-education/eatinghints.pdf",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "214": [
+  "What to Do for Mouth Sores",
+  "https://www.cancer.org/content/dam/cancer-org/cancer-control/en/what-to-do/getting-help-for-mouth-sores.pdf#page=2",
+  "www.cancer.org",
+  "فتح مباشر"
+ ],
+ "216": [
+  "Taste and Smell Changes | American Cancer Society",
+  "https://www.cancer.org/cancer/side-effects/eating-problems/taste-smell-changes.html",
+  "www.cancer.org",
+  "فتح مباشر"
+ ],
+ "218": [
+  "Cachexia and Cancer - NCI",
+  "https://www.cancer.gov/about-cancer/treatment/side-effects/cancer-cachexia",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "249": [
+  "Fatigue and Cancer · NCI",
+  "https://www.cancer.gov/about-cancer/treatment/side-effects/fatigue",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "300": [
+  "NIH ODS · Magnesium",
+  "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "301": [
+  "NIH ODS · Zinc",
+  "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "360": [
+  "NIH ODS · Thiamin",
+  "https://ods.od.nih.gov/factsheets/Thiamin-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "350": [
+  "About thiamine - NHS",
+  "https://www.nhs.uk/medicines/thiamine-vitamin-b1/about-thiamine/",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "303": [
+  "NIH ODS · VitaminC",
+  "https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "369": [
+  "Scurvy - NHS",
+  "https://www.nhs.uk/conditions/scurvy/",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "304": [
+  "NIH ODS · VitaminA",
+  "https://ods.od.nih.gov/factsheets/VitaminA-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "359": [
+  "Pregnancy vitamins and supplements - NHS",
+  "https://www.nhs.uk/pregnancy/keeping-well/pregnancy-vitamins-and-supplements/",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "305": [
+  "NIH ODS · VitaminE",
+  "https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "306": [
+  "NIH ODS · VitaminK",
+  "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "370": [
+  "Vitamins and minerals - Vitamin K - NHS",
+  "https://www.nhs.uk/conditions/vitamins-and-minerals/vitamin-k/",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "307": [
+  "NIH ODS · Copper",
+  "https://ods.od.nih.gov/factsheets/Copper-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "308": [
+  "NIH ODS · Selenium",
+  "https://ods.od.nih.gov/factsheets/Selenium-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "309": [
+  "NIH ODS · Iodine",
+  "https://ods.od.nih.gov/factsheets/Iodine-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "310": [
+  "NIH ODS · VitaminB6",
+  "https://ods.od.nih.gov/factsheets/VitaminB6-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "363": [
+  "Vitamins and minerals - B vitamins and folic acid - NHS",
+  "https://www.nhs.uk/conditions/vitamins-and-minerals/vitamin-b/",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "311": [
+  "NIH ODS · Niacin",
+  "https://ods.od.nih.gov/factsheets/Niacin-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "364": [
+  "Pellagra: MedlinePlus Medical Encyclopedia",
+  "https://medlineplus.gov/ency/article/000342.htm",
+  "medlineplus.gov",
+  "فتح مباشر"
+ ],
+ "330": [
+  "Migraine - NHS",
+  "https://www.nhs.uk/conditions/migraine/",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "347": [
+  "Headaches: What You Need To Know | NCCIH",
+  "https://www.nccih.nih.gov/health/headaches-what-you-need-to-know",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "352": [
+  "Riboflavin - Health Professional Fact Sheet",
+  "https://ods.od.nih.gov/factsheets/Riboflavin-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "331": [
+  "Urinary tract infections (UTIs) - NHS",
+  "https://www.nhs.uk/conditions/urinary-tract-infections-utis/",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "319": [
+  "NCCIH · Cranberry",
+  "https://www.nccih.nih.gov/health/cranberry",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "366": [
+  "Osteoarthritis - Treatment and support - NHS",
+  "https://www.nhs.uk/conditions/osteoarthritis/treatment/",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "321": [
+  "NCCIH · Turmeric",
+  "https://www.nccih.nih.gov/health/turmeric",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "329": [
+  "NCCIH · Glucosamine",
+  "https://www.nccih.nih.gov/health/glucosamine-and-chondroitin-for-osteoarthritis-what-you-need-to-know",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "368": [
+  "Symptoms & Causes of Indigestion - NIDDK",
+  "https://www.niddk.nih.gov/health-information/digestive-diseases/indigestion-dyspepsia/symptoms-causes",
+  "www.niddk.nih.gov",
+  "فتح مباشر"
+ ],
+ "333": [
+  "Eating, Diet, & Nutrition for Indigestion - NIDDK",
+  "https://www.niddk.nih.gov/health-information/digestive-diseases/indigestion-dyspepsia/eating-diet-nutrition",
+  "www.niddk.nih.gov",
+  "فتح مباشر"
+ ],
+ "318": [
+  "NCCIH · Peppermint oil",
+  "https://www.nccih.nih.gov/health/peppermint-oil",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "334": [
+  "Restless legs syndrome - NHS",
+  "https://www.nhs.uk/conditions/restless-legs-syndrome//",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "314": [
+  "NIH ODS · Iron",
+  "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "335": [
+  "NEI · AREDS 2 Supplements",
+  "https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/age-related-macular-degeneration/nutritional-supplements-age-related-macular-degeneration",
+  "www.nei.nih.gov",
+  "فتح مباشر"
+ ],
+ "367": [
+  "Don't Lose Sight of Age-Related Macular Degeneration",
+  "https://www.nei.nih.gov/sites/default/files/2023-03/AMD_Consumer_English_Color.pdf#page=1",
+  "www.nei.nih.gov",
+  "فتح مباشر"
+ ],
+ "361": [
+  "Pressure ulcers (pressure sores) - NHS",
+  "https://www.nhs.uk/conditions/pressure-sores/",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "362": [
+  "NICE CG179 · Pressure ulcers §1.4.5–6",
+  "https://oxfordhealth.nhs.uk/wp-content/uploads/2015/08/NICE_guideline_CG179_April_2014_3.sflb_1.pdf#page=20",
+  "oxfordhealth.nhs.uk",
+  "فتح مباشر"
+ ],
+ "336": [
+  "NICE CG179 · Nutrition support",
+  "https://www.nice.org.uk/guidance/cg179/resources/pressure-ulcers-prevention-and-management-pdf-35109760631749#page=20",
+  "www.nice.org.uk",
+  "مقتطف بحث فقط"
+ ],
+ "337": [
+  "The vegan diet - NHS",
+  "https://www.nhs.uk/live-well/eat-well/how-to-eat-a-balanced-diet/the-vegan-diet/?trk=article-ssr-frontend-pulse_little-text-block",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "345": [
+  "Who can and cannot take peppermint oil - NHS",
+  "https://www.nhs.uk/medicines/peppermint-oil/who-can-and-cannot-take-peppermint-oil/",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "343": [
+  "Psyllium: MedlinePlus Drug Information",
+  "https://medlineplus.gov/druginfo/meds/a601104.html",
+  "medlineplus.gov",
+  "فتح مباشر"
+ ],
+ "344": [
+  "ACG · Chronic Idiopathic Constipation",
+  "https://gi.org/journals-publications/ebgi/schoenfeld2_june2023",
+  "gi.org",
+  "فتح مباشر"
+ ],
+ "320": [
+  "NCCIH · Diabetes and dietary supplements",
+  "https://www.nccih.nih.gov/health/diabetes-and-dietary-supplements-what-you-need-to-know",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "323": [
+  "NCCIH · Cinnamon",
+  "https://www.nccih.nih.gov/health/cinnamon",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "349": [
+  "NCCIH · Using Dietary Supplements Wisely",
+  "https://www.nccih.nih.gov/health/using-dietary-supplements-wisely",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "326": [
+  "NCCIH · Weight loss",
+  "https://www.nccih.nih.gov/health/weight-control",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "358": [
+  "Red Yeast Rice | NCCIH",
+  "https://www.nccih.nih.gov/health/red-yeast-rice",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "317": [
+  "NIH ODS · Omega3FattyAcids",
+  "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "351": [
+  "Milk Thistle: Usefulness and Safety | NCCIH",
+  "https://www.nccih.nih.gov/health/milk-thistle/",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "328": [
+  "NCCIH · Black cohosh",
+  "https://www.nccih.nih.gov/health/black-cohosh",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "322": [
+  "NCCIH · Ginger",
+  "https://www.nccih.nih.gov/health/ginger",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "325": [
+  "NCI · Cancer therapy interactions",
+  "https://www.cancer.gov/about-cancer/treatment/cam/hp/dietary-interactions-pdq",
+  "www.cancer.gov",
+  "فتح مباشر"
+ ],
+ "348": [
+  "“Kidney Detox” and Herbal Supplements: What’s Safe and What’s Not | National Kidney Foundation",
+  "https://www.kidney.org/kidney-topics/herbal-supplements-and-kidney-disease?page=2",
+  "www.kidney.org",
+  "فتح مباشر"
+ ],
+ "312": [
+  "NIH ODS · Calcium",
+  "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "313": [
+  "NIH ODS · VitaminD",
+  "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+  "ods.od.nih.gov",
+  "فتح مباشر"
+ ],
+ "353": [
+  "Vitamin D - NHS",
+  "https://www.nhs.uk/conditions/vitamins-and-minerals/vitamin-d/?idU=1",
+  "www.nhs.uk",
+  "فتح مباشر"
+ ],
+ "324": [
+  "NCCIH · St John’s wort",
+  "https://www.nccih.nih.gov/health/st-johns-wort",
+  "www.nccih.nih.gov",
+  "فتح مباشر"
+ ],
+ "342": [
+  "هيئة الغذاء والدواء السعودية · المكملات والادعاءات العلاجية",
+  "https://sfda.gov.sa/ar/news/%D8%A7%D9%84%D8%BA%D8%B0%D8%A7%D8%A1-%D9%88%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%A1-%D8%A7%D9%84%D9%85%D9%83%D9%85%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%BA%D8%B0%D8%A7%D8%A6%D9%8A%D8%A9-%D9%84%D9%8A%D8%B3%D8%AA-%D8%B9%D9%84%D8%A7%D8%AC%D9%8B%D8%A7-%D9%85%D9%86-%D8%A7%D9%84%D8%A3%D9%85%D8%B1%D8%A7%D8%B6-%D8%A3%D9%88-%D8%A8%D8%AF%D9%8A%D9%84%D8%A7%D9%8B-%D8%B9%D9%86-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%A1-%D8%A7%D9%84%D9%85%D9%88%D8%B5%D9%88%D9%81-%D9%84%D8%B9%D9%84%D8%A7%D8%AC",
+  "sfda.gov.sa",
+  "فتح مباشر"
  ]
 },cr300Pairs=[
  [
@@ -8054,8 +15263,227 @@ var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
   "copd",
   "mal",
   "قيّم خطر إعادة التغذية قبل رفع الطاقة مع نقص المدخول."
+ ],
+ [
+  "hnca",
+  "sw",
+  "قرار أمان البلع يسبق تدعيم القوام أو زيادة الطعام بالفم."
+ ],
+ [
+  "esoca",
+  "sw",
+  "راجع مرور الطعام وبلع اللعاب قبل تجربة أي قوام."
+ ],
+ [
+  "stca",
+  "dump",
+  "طابق حجم الوجبة وتوقيت الشراب مع مرحلة الاستئصال وأعراض الإغراق."
+ ],
+ [
+  "stca",
+  "b12",
+  "حدّد نوع الاستئصال وخطة تعويض ب١٢ من الفريق الجراحي."
+ ],
+ [
+  "panca",
+  "epi",
+  "راجع الإنزيمات وسوء الهضم قبل أي تقييد للدهون."
+ ],
+ [
+  "panca",
+  "t2",
+  "نسّق تغير تناول الطعام والامتصاص مع العلاج والقراءات."
+ ],
+ [
+  "colca",
+  "ileo",
+  "راجع المخرجات والسوائل قبل زيادة الألياف بعد الجراحة."
+ ],
+ [
+  "brca",
+  "bone",
+  "نسّق متابعة صحة العظام حسب العلاج الهرموني."
+ ],
+ [
+  "prca",
+  "sarc",
+  "تحقق من سلامة العظام قبل نشاط المقاومة وراجع الكفاية العضلية."
+ ],
+ [
+  "lungca",
+  "copd",
+  "قيّم تغير التنفس أولًا ثم نظّم فرص الأكل وقت الراحة."
+ ],
+ [
+  "ovca",
+  "early",
+  "استبعد الانسداد وراجع الاستسقاء قبل رفع المدخول."
+ ],
+ [
+  "hsct",
+  "diar",
+  "اتصل بمركز الزراعة فورًا عند إسهال جديد."
+ ],
+ [
+  "hsct",
+  "neutro",
+  "راجع مسار الحمى وتعليمات الطعام الخاصة بالمركز."
+ ],
+ [
+  "loss",
+  "ckd",
+  "مرجع بروتين الأورام يحتاج تخصيصًا مع فريق الكلى."
+ ],
+ [
+  "sore",
+  "dry",
+  "اختر طعامًا رطبًا لا يهيج الفم مع التحقق من أمان البلع."
+ ],
+ [
+  "sore",
+  "neutro",
+  "الحمى أو تقرحات جديدة مع نقص العدلات تستدعي التواصل العاجل."
+ ],
+ [
+  "taste",
+  "sore",
+  "تجنب المحفزات الحمضية إذا آلمت القروح."
+ ],
+ [
+  "cache",
+  "ob",
+  "لا تستبعد فقد العضلات بسبب الوزن المرتفع. أجّل العجز لحين التقييم."
+ ],
+ [
+  "cache",
+  "mal",
+  "تحقق من خطر إعادة التغذية قبل رفع الطاقة."
+ ],
+ [
+  "diar",
+  "hf",
+  "نسّق تعويض الفاقد مع فريق القلب والأورام عند تقييد السوائل."
+ ],
+ [
+  "cinv",
+  "t1",
+  "اتبع خطة أيام المرض مع فريق السكري فورًا عند القيء."
+ ],
+ [
+  "fatigue",
+  "iron",
+  "لا تفترض نقص الحديد من الإرهاق وحده. راجع السبب والتحاليل."
+ ],
+ [
+  "mgdef",
+  "ckd",
+  "افحص وظيفة الكلى قبل تعويض المغنيسيوم."
+ ],
+ [
+  "zndef",
+  "cudef",
+  "راجع الزنك طويل الأمد عند نقص النحاس."
+ ],
+ [
+  "b1def",
+  "sg",
+  "قيء بعد التكميم مع أعراض عصبية يستدعي تقييم الثيامين بصورة طارئة."
+ ],
+ [
+  "b1def",
+  "mal",
+  "راجع الثيامين ضمن بروتوكول إعادة التغذية."
+ ],
+ [
+  "cdef",
+  "hh",
+  "راجع فيتامين ج المركز مع فريق زيادة الحديد."
+ ],
+ [
+  "adef",
+  "epi",
+  "راجع سوء امتصاص الدهون قبل التعويض."
+ ],
+ [
+  "idef",
+  "hyper",
+  "لا تضف طحالب اليود لعلاج أعراض الدرقية تلقائيًا."
+ ],
+ [
+  "mig",
+  "ckd",
+  "تجنب جرعات المغنيسيوم الذاتية للشقيقة."
+ ],
+ [
+  "ruti",
+  "hf",
+  "تجنب هدف سوائل عام مع تعليمات القلب."
+ ],
+ [
+  "oa",
+  "sarc",
+  "حافظ على القوة أثناء إدارة الوزن."
+ ],
+ [
+  "fd",
+  "gerd",
+  "راجع تفاقم الحرقة قبل منتجات النعناع."
+ ],
+ [
+  "rls",
+  "iron",
+  "راجع نتائج الحديد قبل أي تعويض."
+ ],
+ [
+  "amd",
+  "zndef",
+  "احصر الزنك في تركيبة العين والمكملات الأخرى."
+ ],
+ [
+  "pressure",
+  "ckd",
+  "نسّق احتياج التئام الجرح مع فريق الكلى."
+ ],
+ [
+  "vegan",
+  "b12",
+  "افحص مصدر ب١٢ المدعم والتعويض الموصوف."
+ ],
+ [
+  "ibs",
+  "gerd",
+  "زيت النعناع قد يزيد الارتجاع."
+ ],
+ [
+  "const",
+  "sw",
+  "لا تقترح السيليوم عند عسر البلع دون تقييم."
+ ],
+ [
+  "vegan",
+  "idef",
+  "راجع مصدر اليود دون زيادة الملح أو الاعتماد على الطحالب."
  ]
 ];
+function cr300ReviewFlags(c,pins,tag){
+ var m=cr300Norm((c.med&&c.med.meds||[]).map(function(x){return (x.generic||'')+' '+(x.name||'');}).join(' ')),ids=pins.concat(cr300Related(c));
+ var rx={warfarin:/warfarin|coumadin|وارفارين|كومادين/,blood:/warfarin|coumadin|وارفارين|كومادين|apixaban|rivaroxaban|aspirin|clopidogrel|اسبرين|اسبيرين|كلوبيدوجريل|ايليكويس|زارلتو/,statin:/statin|crestor|lipitor|ستاتين|كريستور|ليبيتور/,thyroid:/levothyroxine|ايثيروكس|ثيروكسين|ثيروكسين|euthyrox|carbimazole/,glucose:/insulin|metformin|انسولين|ميتفورمين/,iron:/levothyroxine|ثيروكسين|euthyrox/,zinc:/zinc|زنك/,cancer:/tamoxifen|تاموكسيفين|imatinib/};
+ var cond={reflux:['gerd','hernia','gall','cir'],swallow:['sw','hf','ckd','hd','capd'],renal:['ckd','hd','capd'],liver:['cir','liver'],iron:['hh'],ironload:['hh','stone','ckd'],zinc:['cudef'],thyroid:['hyper','thy']};
+ var warn=[];
+ if(Object.prototype.hasOwnProperty.call(rx,tag)&&rx[tag].test(m))warn.push('اسم دواء مسجّل يستدعي مراجعة التداخل مع الصيدلي.');
+ if(Object.prototype.hasOwnProperty.call(cond,tag)&&cond[tag].some(function(x){return ids.indexOf(x)>=0;}))warn.push('يوجد بند مرتبط بالملف أو قائمة المراجعة يستدعي التحقق من هذا التحذير.');
+ return warn.join(' ');
+}
+function cr300SupplementPanel(c,d,pins){
+ var labels={trial:'خيار مشروط بدليل محدود',weak:'لا يُقترح روتينيًا',replace:'عند ثبوت الحاجة',special:'قرار الفريق المعالج',avoid:'يُتجنّب لهذا الغرض'},warn=[],body='';
+ d.supplements.forEach(function(t){
+ var flag=cr300ReviewFlags(c,pins,t.caution);
+ if(flag)warn.push(t.name);
+ var refs=t.refs.map(function(i){var r=cr300Refs[i];return CR300_LINKS_OK?'<a href="'+cr300Esc(r[1])+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><bdi>'+cr300Esc(r[0])+'</bdi> ↗</a>':'<bdi>'+cr300Esc(r[0])+'</bdi>';}).join(' · ');
+ body+='<div class="cr300suppcard"><small>'+labels[t.kind]+'</small><h4>'+cr300Esc(t.name)+' · <bdi dir="ltr">'+cr300Esc(t.en)+'</bdi></h4>'+cr300Esc(t.use)+(flag?'<p class="cr300warn">'+flag+'</p>':'')+'<p><b>قبل الاختيار</b> · '+cr300Esc(t.safety)+'</p><p><b>تابع</b> · '+cr300Esc(t.monitor)+'</p><small>'+refs+'</small></div>';
+ });
+ return (warn.length?'<p class="cr300warn">راجع قبل الاقتراح · '+cr300Esc(warn.join('، '))+'</p>':'')+'<details class="cr300supp"><summary>الأعشاب والمكملات · '+(d.supplements.length?d.supplements.length+' للمراجعة':'مراجعة السلامة')+'</summary>'+(body||'<p>لم تُدرج مادة محددة لهذه البطاقة في هذا الإصدار. راجع سبب الاستخدام والبدائل مع الفريق.</p>')+'<small>القرار يخص المادة والغرض المذكور. لا يدل على تسجيل منتج سعودي. افحص العبوة والتداخلات والحمل والحساسية ووظائف الكلى والكبد قبل الاختيار. فحص الأسماء جزئي ولا يثبت الأمان. المراجع التفصيلية في قسم المصادر.</small></details>';
+}
 var CR300_LINKS_OK=false;
 function cr300Sources(d){
  var rendered=[],primary='',out='';
@@ -8072,18 +15500,19 @@ function cr300Sources(d){
  }
  group('التغذية والتقييم والتنبيهات',d.sourceMap.clinical);
  group('التعريف والأسباب',d.sourceMap.background);
+ group('الأعشاب والمكملات وسلامة الاستخدام',d.sourceMap.supplements);
  group('طريقة الحساب فقط',d.sourceMap.calculation);
  return '<details class="cr300sources"><summary>المراجع العلمية · <bdi dir="ltr">'+primary+'</bdi></summary><small>آخر فحص للروابط 17 ديسمبر 2026. حالة الفتح تخص الوصول إلى المصدر وليست تقييمًا لقوة الدليل.</small>'+(d.sourceNote?'<p>'+cr300Esc(d.sourceNote)+'</p>':'')+(d.book?'<div class="cr300label">للتوسع في الكتاب · ترقيم ملف PDF المرفوع</div><bdi dir="ltr">'+cr300Esc(d.book)+'</bdi>':'')+out+'<p>المراجع تخص موضوع البطاقة. الأسئلة والوجبات وتوزيع المغذيات والحالة الافتراضية أمثلة تحريرية. لم يُوثّق كل سطر على حدة، ولم يُعتمد المحتوى سريريًا.</p></details>';
 }
 function cr300Practice(d,pins){
- var x=d.caseStudy,m=x.macros,hold=pins.some(function(id){return ['sg','rygb','ileo','sbs'].indexOf(id)>=0;})||(pins.indexOf('capd')>=0&&['ckd','hd'].indexOf(d.id)>=0)||(d.id==='capd'&&(pins.indexOf('ckd')>=0||pins.indexOf('hd')>=0))||pins.indexOf('sw')>=0||pins.indexOf('mal')>=0||(d.id==='ckd'&&pins.indexOf('hd')>=0)||(d.id==='hd'&&pins.indexOf('ckd')>=0);
+ var x=d.caseStudy,m=x.macros,hold=pins.some(function(id){return ['b1def','adef','b3def'].indexOf(id)>=0;})||(d.category==='oncology'&&pins.some(function(id){return ['ckd','hd','capd','hf'].indexOf(id)>=0;}))||pins.some(function(id){return ['sg','rygb','ileo','sbs','hnca','esoca','ovca','hsct','cinv','diar','cache','neutro'].indexOf(id)>=0;})||(pins.indexOf('capd')>=0&&['ckd','hd'].indexOf(d.id)>=0)||(d.id==='capd'&&(pins.indexOf('ckd')>=0||pins.indexOf('hd')>=0))||pins.indexOf('sw')>=0||pins.indexOf('mal')>=0||(d.id==='ckd'&&pins.indexOf('hd')>=0)||(d.id==='hd'&&pins.indexOf('ckd')>=0);
  var t='',math='<b>المعطيات</b><p>'+x.profile+'</p><b>الحساب أو القرار</b><p>'+x.calculation+'</p>';
  if(m&&!hold){
  var g=m.grams;
  math+='<div class="cr300eq">هدف المثال '+m.kcal+' سعرة. بعد تثبيت البروتين والدهون، احسب جرامات الكربوهيدرات من الطاقة المتبقية.<bdi dir="ltr">('+m.kcal+' − 4 × '+g[1]+' − 9 × '+g[2]+') ÷ 4 = '+g[0]+'</bdi></div>';
  if(['ob','ir','pre','t2','bp','ldl','pcos'].indexOf(d.id)>=0)math+=cr300Details('كيف أقدّر الطاقة قبل التوزيع؟','للبالغ المستقر عند ملاءمة المعادلة، تقدير ميفلين المبسّط لطاقة الراحة بالسعرات يوميًا يساوي 10 × الوزن بالكجم + 6.25 × الطول بالسم − 5 × العمر بالسنوات، ثم أضف 5 للذكر أو اطرح 161 للأنثى. اضرب الناتج في معامل نشاط مناسب وراجع اتجاه الوزن والهدف. هذا تقدير بداية وقد يختلف عن الهدف المختار للمثال. لا يُستخدم للأطفال أو الحمل أو الحالات الحادة.');
  t='<table><caption>مثال يوم واحد · المغذيات بالجرام</caption><thead><tr><th>الوجبة</th><th>كارب</th><th>بروتين</th><th>دهون</th><th>سعرة</th></tr></thead><tbody>'+m.rows.map(function(r){return '<tr><th>'+r[0]+'</th><td>'+r.slice(1).join('</td><td>')+'</td></tr>';}).join('')+'</tbody><tfoot><tr><th>اليوم</th><td>'+g.join('</td><td>')+'</td><td>'+m.kcal+'</td></tr></tfoot></table><small>الجرامات تخص المغذيات، وليست وزن الطعام. توزيع تعليمي مفترض للحالة المذكورة وحدها. راجع المواعيد والأدوية والتحمل قبل اختيار أي توزيع.</small>';
- }else t='<p class="cr300warn">'+(!m?cr300Esc(d.distributionNote):'عُلّق الجدول لحين تحديد مرحلة التغذية الآمنة أو مراجعة نوع الغسيل أو خطر سوء التغذية. راجع الأولوية أولًا.')+'</p>';
+ }else t='<p class="cr300warn">'+(!m?cr300Esc(d.distributionNote):'عُلّق الجدول لوجود حالة تتطلب تخصيص التغذية أو حسم مسار الرعاية في قائمة المراجعة. راجع الأولوية أولًا.')+'</p>';
  var scenarios=d.scenarios.map(function(s){return '<p><b>'+s.when+'</b><br>'+s.then+'</p>';}).join('');
  return '<div class="cr300practice"><div class="cr300label">التطبيق العملي · مثال افتراضي مستقل عن الملف</div>'+cr300Details('كيف أحسبها؟',math)+cr300Details('كيف أوزّع الوجبات؟','<p>'+x.profile+'</p>'+t)+cr300Details('لو حصل كده، أعمل إيه؟',scenarios)+cr300Details('حالة محلولة من الكشف للمتابعة',math+'<p><b>القرار</b> · '+x.plan+'</p>'+t+'<p><b>المتابعة</b> · '+x.followUp+'</p>')+'</div>';
 }
@@ -8101,7 +15530,7 @@ function cr300Scan(c,id){
 function cr300Esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function cr300Name(d){return '<span class="cr300name"><bdi lang="ar" dir="rtl">'+cr300Esc(d.title)+'</bdi><bdi lang="en" dir="ltr">'+cr300Esc(d.titleEn)+'</bdi></span>';}
 function cr300Norm(x){return String(x).toLowerCase().replace(/['’]/g,'').replace(/[-–]/g,' ').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ً-ْـ]/g,'').trim();}
-function cr300Has(d,q){var s=cr300Norm(d.title+' '+d.titleEn+' '+d.aliases);return cr300Norm(q).split(/\s+/).every(function(w){return s.indexOf(w)>=0;});}
+function cr300Has(d,q){if(q==='المكملات')return !!d.supplements.length;if(q==='جديد')return d.category==='nutrition5';var s=cr300Norm(d.title+' '+d.titleEn+' '+d.aliases+' '+d.supplements.map(function(v){return v.name+' '+v.en;}).join(' '));return cr300Norm(q).split(/\s+/).every(function(w){return s.indexOf(w)>=0;});}
 function cr300Related(c){
  var map={'غسيل كلوي':['hd'],'حساسية الحليب':['milk'],'سكري النوع الأول':['t1'],'أمراض القلب':['hf','cad'],'مقاومة الإنسولين / ما قبل السكري':['ir','pre'],'ارتفاع الكوليسترول والدهون':['ldl','tg'],'أمراض الكلى':['ckd','stone','hd','capd'],'حساسية القمح / الجلوتين (سيلياك)':['cel'],'سكري النوع الثاني':['t2'],'ضغط الدم المرتفع':['bp'],'خمول الغدة':['thy'],'دهون الكبد (MASLD)':['liver']},ids=[];
  (c.conditions||[]).concat(c.allergens||[]).forEach(function(k){ids=ids.concat(Object.prototype.hasOwnProperty.call(map,k)?map[k]:cr300DB.filter(function(d){return cr300Norm(d.title)===cr300Norm(k)||cr300Norm(d.titleEn)===cr300Norm(k);}).map(function(d){return d.id;}));});return ids;
@@ -8128,7 +15557,7 @@ function cr300View(c,s){
  meds=(c.med&&c.med.meds||[]).map(function(m){return m.generic||m.name;}).filter(Boolean),all=c.allergens||[],q=s.q||'';
  function nav(id){return cr300Btn('Open',id,cr300Name(cr300Get(id)),d&&id===d.id);}
  function part(h,v){return '<div class="cr300label">'+h+'</div>'+v;}
- var menu='<input type="search" id="cr300search" aria-label="البحث عن حالة" placeholder="ابحث بالعربية أو بالإنجليزية" value="'+cr300Esc(q)+'"><div class="cr300menu">'+cr300DB.map(function(x){return '<div '+(cr300Has(x,q)?'':'hidden')+'>'+nav(x.id)+'</div>';}).join('')+'</div><small id="cr300empty" '+(cr300DB.some(function(x){return cr300Has(x,q);})?'hidden':'')+'>لا توجد نتائج</small>';
+ var menu='<div class="cr300filters">'+cr300Btn('Filter','جديد','أحدث 20',q==='جديد')+cr300Btn('Filter','المكملات','المكملات',q==='المكملات')+cr300Btn('Filter','oncology','الأورام والعلاج',q==='oncology')+cr300Btn('Filter','all','الكل',!q)+'</div><input type="search" id="cr300search" aria-label="البحث عن حالة" placeholder="ابحث بالعربية أو بالإنجليزية" value="'+cr300Esc(q)+'"><div class="cr300menu">'+cr300DB.map(function(x){return '<div '+(cr300Has(x,q)?'':'hidden')+'>'+nav(x.id)+'</div>';}).join('')+'</div><small id="cr300empty" '+(cr300DB.some(function(x){return cr300Has(x,q);})?'hidden':'')+'>لا توجد نتائج</small>';
  var intro='<div class="cr300tags">'+(related.length?part('مرتبطة بالملف · تحقّق من التشخيص',related.map(nav).join('')):'')+'</div>';
  var body=pins.length?'<div class="cr300tags">'+part('قائمة المراجعة · '+pins.length,pins.map(nav).join('')+cr300Btn('Open','','عرض الأولويات'))+'</div>':'';
  if(!d)body+='<h2>أولويات الزيارة</h2>'+(pins.length?pins.map(function(id){var x=cr300Get(id);return '<p><b>'+cr300Name(x)+'</b> · '+x.focus+'</p><div class="cr300warn">'+x.urgent+'</div>';}).join(''):'اختر بطاقة ثم أضفها للمراجعة لجمع أولويات أكثر من حالة. لا يُضاف تشخيص للملف.');
@@ -8137,17 +15566,21 @@ function cr300View(c,s){
  var pinned=pins.indexOf(d.id)>=0;
  body+='<div class="cr300row"><h2>'+cr300Name(d)+'</h2>'+cr300Btn('Pin',d.id,pinned?'إزالة من المراجعة':'＋ أضف للمراجعة',pinned)+'</div><div class="cr300intro"><b>ما هي الحالة؟</b> '+d.definition+'<br><b>الأسباب وعوامل الخطورة</b> '+d.causes+'</div><div class="cr300focus"><small>قرار البداية</small><br>'+d.focus+'</div><p class="cr300warn"><b>انتبه</b> · '+d.urgent+'</p>';
  body+=part('ابدأ بهذه الخطوات', '<ol>'+d.actions.slice(0,3).map(function(a){return '<li>'+a+'</li>';}).join('')+'</ol>');
- body+=cr300Sources(d);body+=cr300Practice(d,pins);
+ if(d.relatedIds)body+='<div class="cr300links"><div class="cr300label">بطاقات مرتبطة · افتح للمراجعة</div>'+d.relatedIds.map(nav).join('')+'</div>';
+ body+=cr300SupplementPanel(c,d,pins);body+=cr300Sources(d);body+=cr300Practice(d,pins);
  body+=cr300Details('أسئلة الكشف · 5',d.questions.map(function(a){return '<label><input type="checkbox"> '+a+'</label>';}).join('')+'<small>علامات مؤقتة حتى تغيير البطاقة</small>');
  body+=cr300Details('إعداد الخطة والبدائل',cr300List(d.actions)+'<b>مصر</b> · '+d.egypt+'<br><b>السعودية</b> · '+d.saudi+'<p>راجع الحصص والحساسية والقيود قبل استخدام المثال.</p>'+part('تجنّب',cr300List(d.avoid)));
  body+=cr300Details('التحاليل والأدوية وبيانات الخطة',cr300Labs(c,d)+'<p>راجع تاريخ القياس ووحدته قبل التفسير.</p>'+part('أدوية مسجلة',cr300Esc(meds.join('، ')||'لم تُسجل أدوية'))+'<p>'+d.medication+'</p>'+part('الحساسية والقيود المسجلة',cr300Esc(all.join('، ')||'غير مسجلة'))+part('أهداف الخطة المحفوظة',t?['kcal','pro','cho','fat'].map(function(k,i){return ['السعرات','البروتين بالجرام','الكربوهيدرات بالجرام','الدهون بالجرام'][i]+' '+(typeof t[k]==='number'?Math.round(t[k]):'—');}).join(' · '):'لا توجد أهداف محفوظة'));
  body+=cr300Scan(c,d.id);body+=cr300Details('المتابعة ورسالة مقترحة',cr300List(d.track)+part('للمراجعة قبل الشرح للعميل',d.education));
  }
- return '<section class="cr300" dir="rtl"><div class="cr300head"><strong>زنها  /  المساعد الإكلينيكي</strong><span>60 حالة · عيادات البالغين</span></div>'+intro+'<div class="cr300grid"><div class="cr300side">'+menu+'</div><div class="cr300body">'+body+'</div></div></section>';
+ return '<section class="cr300" dir="rtl"><div class="cr300head"><strong>زنها  /  المساعد الإكلينيكي</strong><span>100 حالة · عيادات البالغين</span></div>'+intro+'<div class="cr300grid"><div class="cr300side">'+menu+'</div><div class="cr300body">'+body+'</div></div></section>';
 }
+function cr300Filter(v){var e=document.getElementById('cr300search');if(!e)return;e.value=v==='all'?'':v;cr300Search({target:e});e.focus();}
 function cr300Search(e){
  if(e.target.id!=='cr300search')return;
  var n=0;cr300State.q=e.target.value;
+ Array.prototype.forEach.call(document.querySelectorAll('.cr300filters button'),function(b){b.classList.toggle('cr300on',b.getAttribute('data-v')==='all'?!cr300State.q:cr300State.q===b.getAttribute('data-v'));});
+ document.querySelector('.cr300menu').scrollTop=0;
  Array.prototype.forEach.call(document.querySelectorAll('.cr300menu button'),function(b){var ok=cr300Has(cr300Get(b.getAttribute('data-v')),cr300State.q);b.parentNode.hidden=!ok;if(ok)n++;});
  document.getElementById('cr300empty').hidden=!!n;
 }
@@ -8161,6 +15594,7 @@ function cr300Action(id,pin){
 }
 if(typeof document!=='undefined')document.addEventListener('input',cr300Search);
 if(typeof A!=='undefined'){
+ A.cr300Filter=cr300Filter;
  A.cr300Open=function(id){cr300Action(id||'',false);};
  A.cr300Pin=function(id){cr300Action(id,true);};
 }
