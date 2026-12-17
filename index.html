@@ -3626,6 +3626,113 @@ body:has(.tblib) #navfab,body:has(.tblib) .asfab,body:has(.tblib) #asstFab{displ
 @media (max-width:760px){.lb7in{grid-template-columns:1fr}.lb7img{position:static;max-height:40vh;object-fit:contain}.lb7{padding:0}.lb7box{border-radius:0;max-height:100vh;height:100vh}}
 
 .lb7sent{margin-top:8px}.lb7sent img{max-width:100%;border:1px solid var(--line,#ddd);border-radius:8px;margin-top:6px}
+/* 3.11 «🩺 زنها كلينك» — نفس هوية زنها: Navy + Mint/Teal، خط العناوين Zenha Head، بطاقات زنها */
+.zcbox,.zcmed,.zcpage{--zc-ink:var(--zd-ink,#16324A);--zc-ink2:var(--zd-ink2,#4A5E70);--zc-mut:var(--zd-mut,#7B8C9B);--zc-teal:var(--zd-teal,#12A88E);--zc-deep:var(--zd-deep,#0E7F72);--zc-mint:var(--zd-mint,#4FE3A4);--zc-tint:var(--zd-tint,#E4F7F0);--zc-line:var(--zd-line,rgba(22,50,74,.09));--zc-card:var(--zd-card,#fff);--zc-sh:var(--zd-sh,0 8px 24px rgba(22,50,74,.08));--zc-r:var(--zd-r,18px);--zc-head:var(--zd-head,'Zenha Head','Hissa Plex',sans-serif);--zc-warn:var(--zn-warn,#9A5B00);--zc-err:var(--zn-err,#B83A34)}
+.zcbox{margin:12px 0 4px;padding:14px;border-radius:var(--zc-r);border:1px solid rgba(18,168,142,.28);background:linear-gradient(160deg,var(--zc-tint),var(--zc-card) 70%);box-shadow:var(--zc-sh)}
+.zchead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.zchead h3{margin:0;font-family:var(--zc-head);font-size:17px;color:var(--zc-ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zchead h3 small{font-family:inherit;font-weight:500;font-size:12.5px;color:var(--zc-mut)}
+.zclogo{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--zc-mint),var(--zc-teal));font-size:16px;box-shadow:0 4px 12px rgba(18,168,142,.3)}
+.zcrev{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed rgba(178,94,0,.45);color:var(--zc-warn);background:rgba(178,94,0,.06);white-space:nowrap}
+.zcrev.ok{border:1px solid rgba(18,168,142,.4);color:var(--zc-deep);background:var(--zc-tint)}
+.zcempty{margin:4px 0;color:var(--zc-ink2);font-size:14px}
+.zcmini{border:1px solid var(--zc-line);border-radius:14px;background:var(--zc-card);margin-top:8px;overflow:hidden;transition:box-shadow .2s,border-color .2s}
+.zcmini[open]{box-shadow:var(--zc-sh)}
+.zcmini.neu{border-color:var(--zc-teal);box-shadow:0 0 0 3px rgba(79,227,164,.25),var(--zc-sh);animation:zcin .5s ease}
+@keyframes zcin{from{transform:translateY(6px);opacity:.3}to{transform:none;opacity:1}}
+.zcmini>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px}
+.zcmini>summary::-webkit-details-marker{display:none}
+.zcmini>summary::after{content:'‹';margin-inline-start:auto;color:var(--zc-mut);font-size:20px;transition:transform .2s}
+.zcmini[open]>summary::after{transform:rotate(-90deg)}
+.zcic{flex:none;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--zc-tint);font-size:19px}
+.zcmt{display:flex;flex-direction:column;min-width:0}
+.zcmt b{font-family:var(--zc-head);color:var(--zc-ink);font-size:15px}
+.zcmt small{color:var(--zc-ink2);font-size:12.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.zcmini[open] .zcmt small{-webkit-line-clamp:unset}
+.zcnew{flex:none;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--zc-teal);padding:2px 8px;border-radius:999px}
+.zcmb{padding:2px 12px 12px;border-top:1px solid var(--zc-line)}
+.zccols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.zcmb h4{margin:10px 0 4px;font-size:13.5px;color:var(--zc-deep);font-family:var(--zc-head)}
+.zcul{margin:0;padding:0;list-style:none}
+.zcul li{position:relative;padding:3px 18px 3px 0;font-size:13.5px;line-height:1.65;color:var(--zc-ink)}
+.zcul li::before{content:'';position:absolute;right:2px;top:.75em;width:7px;height:7px;border-radius:50%;background:var(--zc-teal)}
+.zcul.av li::before{background:var(--zc-err);border-radius:2px}
+.zcflag{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(198,47,53,.06);border:1px solid rgba(198,47,53,.18);font-size:13px;color:var(--zc-ink)}
+.zcflag b{color:var(--zc-err)}
+.zclabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.zclab{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--zc-line);background:var(--zc-card);color:var(--zc-ink2)}
+.zclab b{color:var(--zc-ink);font-weight:700}
+.zclab i{font-style:normal;font-weight:800;color:var(--zc-ink)}
+.zclab em{font-style:normal;font-weight:700;margin-inline-start:2px}
+.zclab small{color:var(--zc-mut)}
+.zclab.nm{border-color:rgba(18,168,142,.35);background:var(--zc-tint)}.zclab.nm em{color:#0b7d59}
+.zclab.bd{border-color:rgba(178,94,0,.35);background:rgba(178,94,0,.06)}.zclab.bd em{color:var(--zc-warn)}
+.zclab.hi{border-color:rgba(198,47,53,.35);background:rgba(198,47,53,.06)}.zclab.hi em{color:var(--zc-err)}
+.zcfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+/* الصفحة */
+.zcpage{max-width:1280px;margin:0 auto}
+.zctop{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.zctop h2{margin:0;font-family:var(--zc-head);color:var(--zc-ink);display:flex;align-items:center;gap:10px;font-size:clamp(22px,2vw,28px)}
+.zctop h2 .zclogo{width:40px;height:40px;font-size:21px;border-radius:13px}
+.zctop p{margin:6px 0 0;color:var(--zc-ink2)}
+.zcq{min-width:min(340px,100%)}
+.zclay{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.zcside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:12px;border-radius:var(--zc-r);border:1px solid var(--zc-line);background:var(--zc-card);box-shadow:var(--zc-sh)}
+.zcgl{margin:10px 4px 6px;font-size:12px;color:var(--zc-mut);font-weight:700;letter-spacing:.2px}
+.zcgl:first-child{margin-top:2px}
+.zcgrid{display:grid;gap:6px}
+.zcpick{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1px solid transparent;transition:background .15s,border-color .15s;width:100%}
+.zcpick:hover{background:var(--zc-tint)}
+.zcpick:focus-visible{outline:2px solid var(--zc-teal);outline-offset:1px}
+.zcpick.on{background:linear-gradient(135deg,rgba(79,227,164,.22),rgba(18,168,142,.12));border-color:rgba(18,168,142,.45)}
+.zcpick>span:nth-child(2){display:flex;flex-direction:column;min-width:0;flex:1}
+.zcpick b{font-family:var(--zc-head);color:var(--zc-ink);font-size:14.5px}
+.zcpick small{color:var(--zc-mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zcmine{flex:none;font-style:normal;font-size:10.5px;font-weight:800;color:var(--zc-deep);background:var(--zc-tint);border:1px solid rgba(18,168,142,.35);padding:1px 7px;border-radius:999px}
+.zchint{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:60px 20px;border-radius:var(--zc-r);border:1px dashed rgba(18,168,142,.4);background:linear-gradient(160deg,var(--zc-tint),var(--zc-card));color:var(--zc-ink2)}
+.zchint span{font-size:42px}.zchint b{font-family:var(--zc-head);color:var(--zc-ink);font-size:18px}
+.zcfull{border-radius:var(--zc-r);border:1px solid var(--zc-line);background:var(--zc-card);box-shadow:var(--zc-sh);overflow:hidden}
+.zcfh{display:flex;gap:14px;align-items:flex-start;padding:18px;background:linear-gradient(160deg,var(--zc-tint),var(--zc-card) 75%);border-bottom:1px solid var(--zc-line)}
+.zcfh>div{flex:1;min-width:0}
+.zcbig{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,var(--zc-mint),var(--zc-teal));font-size:28px;box-shadow:0 8px 20px rgba(18,168,142,.3)}
+.zcgrp{color:var(--zc-deep);font-weight:700;font-size:12px}
+.zcfh h2{margin:2px 0 6px;font-family:var(--zc-head);color:var(--zc-ink);font-size:clamp(20px,1.8vw,26px)}
+.zcfh p{margin:0;color:var(--zc-ink2);line-height:1.75}
+.zcfor{margin:12px 18px 0;padding:9px 12px;border-radius:12px;background:rgba(11,20,64,.04);border:1px solid var(--zc-line);font-size:13.5px;color:var(--zc-ink);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.zcfull>.zcsec,.zcfull>.zccols{margin:14px 18px}
+.zcsec h3{margin:0 0 8px;font-family:var(--zc-head);font-size:15.5px;color:var(--zc-ink)}
+.zcsec h3 small{font-family:inherit;font-weight:500}
+.zcsec p{margin:0 0 6px;color:var(--zc-ink);line-height:1.75;font-size:14px}
+.zcfull .zccols>.zcsec{padding:12px 14px;border-radius:14px;border:1px solid var(--zc-line);background:var(--zc-card)}
+.zcgoal{padding:12px 14px;border-radius:14px;background:var(--zc-tint);border:1px solid rgba(18,168,142,.25)}
+.zcred{padding:12px 14px;border-radius:14px;background:rgba(198,47,53,.05);border:1px solid rgba(198,47,53,.18)}
+.zcred h3{color:var(--zc-err)}
+.zcred .zcul li::before{background:var(--zc-err)}
+.zcrule{margin-top:8px}
+.zcrule h5{margin:0 0 6px;font-size:13px}
+.zcrule h5.avoid{color:var(--zc-err)}.zcrule h5.limit{color:var(--zc-warn)}.zcrule h5.ok{color:#0b7d59}
+.zcchips{display:flex;flex-wrap:wrap;gap:6px}
+.zcchip{font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--zc-line);cursor:help}
+.zcchip.avoid{background:rgba(198,47,53,.06);border-color:rgba(198,47,53,.25)}
+.zcchip.limit{background:rgba(178,94,0,.06);border-color:rgba(178,94,0,.25)}
+.zcchip.ok{background:var(--zc-tint);border-color:rgba(18,168,142,.3)}
+.zcchip.more{cursor:default;color:var(--zc-mut)}
+.zcnote{color:var(--zc-ink2)!important}
+.zcsrc{margin-top:14px;padding:12px 18px;border-top:1px solid var(--zc-line);background:rgba(11,20,64,.025);font-size:12.5px;color:var(--zc-ink2);line-height:1.8}
+.zcsrc b{color:var(--zc-ink)}
+@media (max-width:900px){.zclay{grid-template-columns:1fr}.zclay.has .zcside{position:static;max-height:none}.zcside{position:static;max-height:none}.zclay.has .zcgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.zclay.has .zcpick small{display:none}}
+@media (max-width:640px){.zccols{grid-template-columns:1fr;gap:0}.zcfull .zccols{gap:10px}.zcfh{padding:14px}.zcbig{width:46px;height:46px;font-size:22px;border-radius:14px}.zcfull>.zcsec,.zcfull>.zccols{margin:12px}.zcfor{margin:10px 12px 0}.zcbox{padding:12px}}
+/* أزرار القائمة: تتغلب على تنسيق الأزرار العام في ثيم زنها */
+html main .zcpage .zcside button.zcpick.zcpick{background:transparent!important;background-image:none!important;color:var(--zc-ink)!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:12px!important;padding:8px 10px!important;min-height:0!important;height:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:hidden;justify-content:flex-start!important;text-align:start!important;font-weight:400!important;transform:none!important}
+html main .zcpage .zcside button.zcpick.zcpick:hover{background:var(--zc-tint)!important}
+html main .zcpage .zcside button.zcpick.zcpick.on{background:linear-gradient(135deg,rgba(79,227,164,.22),rgba(18,168,142,.12))!important;border-color:rgba(18,168,142,.45)!important}
+@media (max-width:640px){.zcmini>summary{padding:9px 10px;gap:8px}.zcic{width:32px;height:32px;font-size:16px;border-radius:10px}.zcmt b{font-size:14.5px}.zcmt small,.zcmini[open] .zcmt small{font-size:12px;-webkit-line-clamp:3}.zcmini>summary .zcnew{display:none}.zchead h3 small{display:block;width:100%}}
+@media (max-width:900px){html main .zcpage .zclay.has .zcside{padding:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+html main .zcpage .zclay.has .zcgl{display:none}html main .zcpage .zclay.has #zcgrid{display:flex;gap:6px;width:max-content}html main .zcpage .zclay.has .zcgrid{display:contents}
+html main .zcpage .zclay.has .zcside button.zcpick.zcpick{width:auto!important;white-space:nowrap;border:1px solid var(--zc-line)!important;border-radius:999px!important;padding:6px 12px 6px 8px!important;gap:6px}
+html main .zcpage .zclay.has .zcside button.zcpick.zcpick.on{border-color:rgba(18,168,142,.55)!important}
+html main .zcpage .zclay.has .zcpick small,html main .zcpage .zclay.has .zcmine{display:none}html main .zcpage .zclay.has .zcpick .zcic{width:28px;height:28px;font-size:14px;border-radius:9px}html main .zcpage .zclay.has .zcpick b{font-size:13.5px}}
+@media (max-width:640px){.zcfh{flex-wrap:wrap;gap:10px}.zcfh>div{flex:1 1 calc(100% - 60px)}.zcfh .zcrev{order:3}}
 /* 2.23 مفكرة المهام العائمة — زجاجية شفافة فوق كل صفحات «زنها Pro» */
 html:not(#mxz):not(#mxy):not(#mxw) #tdp.tdp{position:fixed;z-index:88;width:min(340px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 32px));display:flex;flex-direction:column;border-radius:20px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(14,127,114,.18);box-shadow:0 18px 50px rgba(15,25,66,.18);color:#13213F;font-size:14px;overflow:hidden}
 html:not(#mxz):not(#mxy):not(#mxw) #tdp[hidden],html:not(#mxz):not(#mxy):not(#mxw) #tdfab[hidden]{display:none!important}
@@ -17480,6 +17587,271 @@ Object.assign(A, {
   lb7Save: function () { lb7Save(); }
 });
 if (typeof window !== 'undefined') window.LB7API = { post: lb7Post, expiring: lb7Expiring, remind: lb7Remind, deid: lb7Deid, local: lb7Local, unitOk: lb7UnitOk, rows: lb7Rows, st: function () { return LB7; } };
+
+// 3.11 «🩺 زنها كلينك»: ملخص سريع لكل حالة للأخصائي فقط (لا يظهر للعميل).
+// المحتوى مختصر من الإرشادات المذكورة في «src» لكل حالة. ZC_REVIEWED: اعتمده المالك (2026-12-17) فتظهر شارة «✓ معتمد»؛ أي تعديل في المحتوى بعد كده يرجّعه false لحد المراجعة.
+// «cond» = اسم الحالة في data.json (conditions) إن وُجدت، و«rules» = أسماء الحالة في data.json → rules/instr لسحب الأطعمة والتعليمات منها تلقائياً.
+var ZC_REVIEWED = true;      // اعتمده المالك 2026-12-17
+var ZC_REF = [
+  { id: 'dm2', n: 'سكري النوع الثاني', cond: 'سكري النوع الثاني', rules: ['سكري النوع الثاني', 'سكر (مشترك)'], icon: '🩸', grp: 'السكر والأيض',
+    sum: 'ارتفاع مزمن في سكر الدم بسبب مقاومة الإنسولين وقلة إفرازه. ثبات الكربوهيدرات وجودتها وخسارة الوزن من أقوى أدوات التحكم.',
+    goals: ['التراكمي HbA1c أقل من 7% لمعظم البالغين (الطبيب يحدد الهدف الفردي)', 'سكر صائم 80–130 ملغ/دل', 'خسارة 5–15% من الوزن لو فيه زيادة وزن', 'حماية القلب والكلى: ضغط ودهون منضبطة'],
+    do: ['وزّع الكربوهيدرات على الوجبات بكميات ثابتة ومواعيد منتظمة', 'اختار كربوهيدرات غنية بالألياف: حبوب كاملة وبقوليات وخضار', 'نموذج الطبق: نص خضار، ربع بروتين، ربع نشويات', 'ألياف 14 جم لكل 1000 سعر تقريباً', 'دهون غير مشبعة (زيت زيتون، مكسرات) بدل المشبعة', 'نشاط 150 دقيقة في الأسبوع وتقليل الجلوس الطويل'],
+    avoid: ['المشروبات المحلاة والعصائر حتى الطبيعية', 'الحلويات والنشويات المكررة بكميات كبيرة', 'تخطي الوجبات مع الإنسولين أو السلفونيل يوريا'],
+    meds: ['ميتفورمين: مع الأكل لتقليل اضطراب المعدة، وتابع B12 على المدى الطويل', 'إنسولين وسلفونيل يوريا: خطر هبوط، فثبات الكربوهيدرات والمواعيد مهم', 'ناهضات GLP-1 (سيماجلوتايد وغيرها): وجبات أصغر، بروتين كافٍ لحماية العضلات، وسوائل', 'مثبطات SGLT2: سوائل كافية وتجنب الأنظمة الكيتونية الشديدة'],
+    energy: 'عجز 500–750 سعر لو مطلوب خسارة وزن. لا توجد نسبة ماكروز واحدة مثالية؛ الجودة والثبات أهم.',
+    labs: ['hba1c', 'fbg', 'ldl', 'tg', 'creat', 'egfr', 'uacr', 'b12'],
+    flags: ['هبوط أقل من 70 ملغ/دل: 15 جم سكر سريع ثم إعادة القياس بعد 15 دقيقة', 'سكر أعلى من 250 بشكل متكرر أو قيء وعطش شديد ← الطبيب فوراً'],
+    src: ['ADA Standards of Care in Diabetes 2025 (الأقسام 5 و8 و9)'] },
+  { id: 'ir', n: 'مقاومة الإنسولين / ما قبل السكري', cond: 'مقاومة الإنسولين / ما قبل السكري', rules: ['مقاومة الإنسولين / ما قبل السكري', 'سكر (مشترك)'], icon: '🧬', grp: 'السكر والأيض',
+    sum: 'سكر أعلى من الطبيعي وأقل من مستوى السكري (التراكمي 5.7–6.4% أو صائم 100–125). المرحلة اللي ينفع فيها نمنع السكري.',
+    goals: ['خسارة 7% من الوزن على الأقل', '150 دقيقة نشاط أسبوعياً', 'رجوع التحاليل للطبيعي أو ثباتها'],
+    do: ['قلّل السكريات المضافة والمشروبات المحلاة', 'نشويات كاملة بدل المكررة، وكمية محسوبة في كل وجبة', 'بروتين وخضار في كل وجبة لتقليل ارتفاع السكر بعد الأكل', 'نوم كافٍ (7 ساعات) وتقليل التوتر', 'تمارين مقاومة مرتين في الأسبوع مع المشي'],
+    avoid: ['العصائر والمشروبات الغازية', 'الوجبات الكبيرة جداً من النشويات وحدها'],
+    meds: ['ميتفورمين أحياناً للحالات الأعلى خطراً: نفس ملاحظات B12'],
+    energy: 'عجز معتدل 500 سعر تقريباً لخسارة 0.5–1 كجم أسبوعياً.',
+    labs: ['fbg', 'hba1c', 'ins', 'tg', 'hdl', 'alt'],
+    flags: ['التحاليل وصلت لمستوى السكري (التراكمي 6.5% أو أكثر، أو صائم 126 أو أكثر) ← تأكيد التشخيص مع الطبيب'],
+    src: ['ADA Standards of Care 2025 (القسم 3)', 'Diabetes Prevention Program, NEJM 2002'] },
+  { id: 'thy', n: 'خمول الغدة', cond: 'خمول الغدة', rules: ['خمول الغدة'], icon: '🦋', grp: 'الغدد والهرمونات',
+    sum: 'نقص هرمون الغدة الدرقية. العلاج الأساسي هو الليفوثيروكسين، والغذاء يدعم ويحمي امتصاص الدواء لكنه لا يعالج الخمول.',
+    goals: ['TSH في المدى اللي يحدده الطبيب', 'وزن مستقر أو خسارة تدريجية', 'امتصاص منتظم للدواء'],
+    do: ['الحبة بالماء على معدة فارغة قبل الفطار بـ30–60 دقيقة، وفي نفس الوقت يومياً', 'افصل الكالسيوم والحديد ومضادات الحموضة عن الحبة 4 ساعات', 'افصل القهوة عن الحبة 30–60 دقيقة', 'ثبّت نمط الألياف والصويا يومياً بدل تغييره المفاجئ (بيأثر على الامتصاص)', 'الملح المعالج باليود بكميات عادية كفاية'],
+    avoid: ['مكملات اليود والطحالب البحرية بدون طبيب', 'مكملات «تنشيط الغدة» غير الموصوفة'],
+    meds: ['ليفوثيروكسين: كل التداخلات فوق؛ والطبيب هو اللي يغير الجرعة'],
+    energy: 'الحرق ممكن يقل شوية قبل ضبط الجرعة؛ احسب السعرات عادي وتابع الوزن.',
+    labs: ['tsh', 'ft4', 'ldl', 'tc', 'ferritin', 'b12', 'vitd'],
+    flags: ['أعراض مستمرة رغم الالتزام (تعب شديد، زيادة وزن سريعة، خفقان) ← الطبيب لضبط الجرعة', 'هاشيموتو مع أعراض هضمية أو أنيميا: فكّر في فحص السيلياك'],
+    src: ['ATA Guidelines for the Treatment of Hypothyroidism 2014'] },
+  { id: 'htn', n: 'ضغط الدم المرتفع', cond: 'ضغط الدم المرتفع', rules: ['ضغط الدم المرتفع'], icon: '💓', grp: 'القلب والضغط',
+    sum: 'ضغط 130/80 أو أعلى بشكل متكرر. نظام DASH وتقليل الملح وخسارة الوزن بيقللوا الضغط بوضوح.',
+    goals: ['أقل من 130/80 لمعظم البالغين (حسب الطبيب)', 'صوديوم أقل من 2300 ملغ يومياً، والأفضل 1500', 'خسارة الوزن: كل 1 كجم ≈ 1 ملم زئبق تقريباً'],
+    do: ['نمط DASH: خضار وفاكهة 8–10 حصص، ألبان قليلة الدسم، حبوب كاملة، بقوليات ومكسرات', 'طبخ بملح أقل واستخدام الليمون والأعشاب والتوابل', 'بوتاسيوم من الأكل (خضار وفاكهة) إلا لو فيه مرض كلى أو أدوية بترفع البوتاسيوم', 'نشاط هوائي 90–150 دقيقة أسبوعياً'],
+    avoid: ['المخللات والجبن المالح القديم واللحوم المصنعة', 'مكعبات المرق والشوربة الجاهزة والصلصات', 'الشيبسي والمكسرات المملحة', 'إضافة الملح على السفرة'],
+    meds: ['مدرات الثيازيد ممكن تقلل البوتاسيوم', 'ACEi/ARB وسبيرونولاكتون بيرفعوا البوتاسيوم: لا بدائل ملح بالبوتاسيوم بدون الطبيب'],
+    energy: 'سعرات حسب هدف الوزن؛ تركيز على الصوديوم والبوتاسيوم أكثر من الماكروز.',
+    labs: ['bps', 'bpd', 'k', 'creat', 'egfr', 'uacr', 'waist'],
+    flags: ['180/120 أو أعلى، أو صداع شديد أو ألم صدر أو زغللة ← طوارئ'],
+    src: ['ACC/AHA Hypertension Guideline 2017', 'DASH-Sodium Trial, NEJM 2001'] },
+  { id: 'lip', n: 'ارتفاع الكوليسترول والدهون', cond: 'ارتفاع الكوليسترول والدهون', rules: ['ارتفاع الكوليسترول والدهون'], icon: '🫀', grp: 'القلب والضغط',
+    sum: 'ارتفاع LDL أو الدهون الثلاثية. نوع الدهون والألياف بيأثروا على LDL، والسكريات والوزن والكحول بيأثروا على الدهون الثلاثية.',
+    goals: ['LDL حسب درجة الخطر اللي يحددها الطبيب', 'دهون ثلاثية أقل من 150 ملغ/دل', 'دهون مشبعة أقل من 10% من السعرات (6% لو LDL عالي)'],
+    do: ['استبدل الدهون المشبعة بغير المشبعة: زيت زيتون، مكسرات، أفوكادو', 'أسماك دهنية مرتين في الأسبوع', 'ألياف ذائبة 5–10 جم يومياً: شوفان، شعير، بقوليات', 'للدهون الثلاثية: قلّل السكر المضاف والنشويات المكررة، وخسارة 5–10% من الوزن'],
+    avoid: ['الدهون المتحولة والمخبوزات الجاهزة', 'السمن والزبدة بكثرة، وجلد الدجاج، واللحوم المصنعة', 'المقليات المتكررة', 'العصائر والحلويات مع ارتفاع الدهون الثلاثية'],
+    meds: ['الستاتين: الجريب فروت بكميات كبيرة يتعارض مع سيمفاستاتين وأتورفاستاتين'],
+    energy: 'سعرات حسب الوزن. النمط المتوسطي مناسب.',
+    labs: ['ldl', 'tc', 'hdl', 'tg', 'fbg', 'hba1c', 'tsh', 'alt'],
+    flags: ['دهون ثلاثية 500 أو أكثر: خطر التهاب البنكرياس ← الطبيب ونظام قليل الدهون جداً', 'LDL 190 أو أكثر: احتمال وراثي ← الطبيب'],
+    src: ['AHA/ACC Cholesterol Guideline 2018', 'AHA Dietary Guidance 2021'] },
+  { id: 'cvd', n: 'أمراض القلب', cond: 'أمراض القلب', rules: ['أمراض القلب'], icon: '❤️', grp: 'القلب والضغط',
+    sum: 'شرايين تاجية أو جلطة سابقة أو قصور قلب. الهدف نمط متوسطي/DASH، ملح أقل، ومتابعة السوائل والوزن في القصور.',
+    goals: ['ضبط LDL والضغط والسكر حسب الطبيب', 'وزن صحي ونشاط حسب برنامج التأهيل القلبي', 'في قصور القلب: متابعة الوزن يومياً'],
+    do: ['نمط متوسطي: خضار، فاكهة، حبوب كاملة، بقوليات، أسماك، زيت زيتون', 'ملح أقل وأكل طازج أكتر من المصنّع', 'دهون غير مشبعة بدل المشبعة والمتحولة', 'السوائل حسب تعليمات الطبيب في قصور القلب'],
+    avoid: ['الأطعمة المالحة والمصنعة', 'الدهون المتحولة', 'المكملات العشبية بدون مراجعة (تداخل مع أدوية السيولة)'],
+    meds: ['الوارفارين: ثبّت كمية فيتامين K (الخضار الورقية) يومياً بدل منعها', 'مدرات البول: تابع البوتاسيوم والسوائل'],
+    energy: 'سعرات حسب الوزن والنشاط. في القصور المتقدم تابع سوء التغذية والكتلة العضلية.',
+    labs: ['ldl', 'tg', 'hba1c', 'bps', 'k', 'egfr', 'inr', 'w'],
+    flags: ['ألم صدر، ضيق نفس، إغماء ← طوارئ', 'زيادة وزن أكتر من 1–1.5 كجم في يوم أو 2 كجم في أسبوع مع تورم (قصور القلب) ← الطبيب'],
+    src: ['AHA Dietary Guidance 2021', 'ESC Heart Failure Guidelines 2021'] },
+  { id: 'ckd', n: 'أمراض الكلى', cond: 'أمراض الكلى', rules: ['أمراض الكلى'], icon: '🫘', grp: 'الكلى',
+    sum: 'مرض كلى مزمن. الإرشادات بتختلف جداً حسب المرحلة والغسيل والتحاليل، فلازم تعرف المرحلة الأول (eGFR وuACR والغسيل).',
+    goals: ['إبطاء تدهور الكلى', 'ضغط وسكر منضبطين', 'بوتاسيوم وفوسفور في المدى الطبيعي', 'منع سوء التغذية'],
+    do: ['البروتين حسب المرحلة: لا يزيد عن 0.8 جم/كجم في المراحل 3–5 قبل الغسيل، وأقل من كده تحت متابعة دقيقة فقط، و1.0–1.2 جم/كجم مع الغسيل', 'صوديوم أقل من 2 جم يومياً', 'البوتاسيوم والفوسفور حسب التحاليل، مش تقييد روتيني لكل الناس', 'قلّل إضافات الفوسفات في المصنعات والكولا؛ فوسفور النبات أقل امتصاصاً', 'سعرات 25–35 سعر/كجم لمنع الهزال'],
+    avoid: ['المكملات العشبية والأدوية المسكنة NSAIDs بدون طبيب', 'فاكهة النجمة (الكارامبولا)', 'بدائل الملح بالبوتاسيوم', 'جرعات عالية من فيتامين C أو المكملات بدون طبيب'],
+    meds: ['ACEi/ARB والسبيرونولاكتون: بترفع البوتاسيوم', 'روابط الفوسفات: مع الوجبة'],
+    energy: '25–35 سعر/كجم حسب العمر والنشاط والحالة.',
+    labs: ['egfr', 'creat', 'uacr', 'k', 'phos', 'ca', 'pth', 'hco3', 'alb', 'hb'],
+    flags: ['بوتاسيوم 6 أو أعلى ← طوارئ، وأعلى من 5.5 ← تواصل مع الطبيب', 'تورم أو ضيق نفس أو قلة البول ← الطبيب'],
+    src: ['KDOQI Clinical Practice Guideline for Nutrition in CKD 2020', 'KDIGO CKD Guideline 2024'] },
+  { id: 'gout', n: 'النقرس', cond: 'النقرس', rules: ['النقرس'], icon: '🦶', grp: 'الكلى',
+    sum: 'ترسب أملاح اليوريك في المفاصل. العلاج الأساسي دوائي، والغذاء والوزن بيقللوا النوبات.',
+    goals: ['حمض اليوريك أقل من 6 ملغ/دل مع العلاج الخافض', 'خسارة وزن تدريجية', 'نوبات أقل'],
+    do: ['خسارة وزن تدريجية بدون تجويع (التجويع يرفع اليوريك)', 'ماء كافٍ 2–3 لتر يومياً ما لم يمنع الطبيب', 'الألبان قليلة الدسم مفيدة', 'الخضار الغنية بالبيورين (سبانخ، بقوليات) لا ترفع الخطر'],
+    avoid: ['الأحشاء (كبدة، كلاوي) والإكثار من اللحوم الحمراء', 'السردين والأنشوجة والمأكولات البحرية بكثرة', 'المشروبات المحلاة بالفركتوز والعصائر', 'الكحول وخصوصاً البيرة'],
+    meds: ['الوبيورينول: يستمر حتى أثناء النوبة حسب الطبيب، مع شرب ماء كافٍ'],
+    energy: 'عجز معتدل؛ تجنب الأنظمة القاسية والكيتونية الشديدة.',
+    labs: ['ua', 'creat', 'egfr', 'tg', 'fbg'],
+    flags: ['مفصل أحمر ساخن مع حرارة ← الطبيب لاستبعاد العدوى'],
+    src: ['ACR Guideline for the Management of Gout 2020'] },
+  { id: 'masld', n: 'دهون الكبد (MASLD)', cond: 'دهون الكبد (MASLD)', rules: ['دهون الكبد (MASLD)'], icon: '🫁', grp: 'الكبد والهضم',
+    sum: 'تراكم دهون في الكبد مرتبط بالوزن ومقاومة الإنسولين. خسارة الوزن هي العلاج الأساسي.',
+    goals: ['خسارة 7–10% من الوزن (5% بتقلل الدهون، و10% بتحسن التليف)', 'إنزيمات الكبد في المدى الطبيعي', 'ضبط السكر والدهون'],
+    do: ['نمط متوسطي', 'خسارة تدريجية 0.5–1 كجم أسبوعياً', 'نشاط 150–300 دقيقة أسبوعياً', 'القهوة بدون سكر (2–3 كوب) ممكن تكون مفيدة'],
+    avoid: ['المشروبات المحلاة والفركتوز المضاف', 'الكحول (والأفضل منعه تماماً مع التليف)', 'الأنظمة القاسية والخسارة السريعة جداً'],
+    meds: ['أدوية السكر والدهون حسب الطبيب؛ لا مكملات «تنظيف الكبد»'],
+    energy: 'عجز 500–1000 سعر حسب الحالة.',
+    labs: ['alt', 'ast', 'ggt', 'tg', 'hba1c', 'fbg', 'alb'],
+    flags: ['اصفرار، تورم البطن، قيء دم ← طبيب كبد فوراً'],
+    src: ['AASLD Practice Guidance on NAFLD/MASLD 2023', 'EASL–EASD–EASO MASLD Guidelines 2024'] },
+  { id: 'ibs', n: 'القولون العصبي (لو فودماب)', cond: '', rules: ['لو فودماب'], icon: '🌀', grp: 'الكبد والهضم',
+    sum: 'أعراض هضمية مزمنة (انتفاخ، ألم، إسهال أو إمساك) من غير مرض عضوي. نبدأ بالنصائح العامة، وبعدها لو فودماب على 3 مراحل.',
+    goals: ['تقليل الأعراض', 'أقل تقييد ممكن على المدى الطويل', 'نظام متوازن ومتنوع'],
+    do: ['البداية: وجبات منتظمة، أكل ببطء، سوائل كافية', 'قلّل الكافيين والكحول والمشروبات الغازية', 'ألياف ذائبة (السيلليوم) مع الإمساك', 'لو مفيش تحسن: لو فودماب 2–6 أسابيع، ثم إعادة الإدخال، ثم التخصيص'],
+    avoid: ['الاستمرار في الاستبعاد الكامل لمدة طويلة', 'المحليات مثل السوربيتول والمانيتول'],
+    meds: ['ملينات ومضادات التقلص حسب الطبيب'],
+    energy: 'عادي حسب الهدف.',
+    labs: ['hb', 'ferritin', 'crp'],
+    flags: ['دم في البراز، خسارة وزن غير مبررة، أنيميا، أعراض جديدة بعد سن 50، أو أعراض بالليل ← الطبيب قبل أي نظام'],
+    src: ['NICE CG61 IBS in adults (2017)', 'Monash University FODMAP program'] },
+  { id: 'celiac', n: 'السيلياك (حساسية الجلوتين)', cond: '', allergen: 'حساسية القمح / الجلوتين (سيلياك)', rules: [], icon: '🌾', grp: 'الكبد والهضم',
+    sum: 'مرض مناعي يضر الأمعاء مع الجلوتين. العلاج نظام خالٍ من الجلوتين تماماً ومدى الحياة.',
+    goals: ['صفر جلوتين، ومنع التلوث', 'تعويض النقص في العناصر', 'نمو ووزن طبيعي'],
+    do: ['منع القمح والشعير والجاودار ومنتجاتهم', 'الشوفان الخالي من التلوث مناسب لمعظم الحالات', 'اقرا الملصقات (صلصات، شوربة، حلويات، توابل جاهزة)', 'أدوات وتحضير منفصل لمنع التلوث', 'بدائل: أرز، ذرة، بطاطس، كينوا، بقوليات'],
+    avoid: ['العيش والمكرونة والبسكويت العادي', 'الفريك والبرغل والسميد', 'المنتجات المكتوب عليها «قد يحتوي على قمح»'],
+    meds: ['بعض الأدوية والمكملات فيها جلوتين: اسأل الصيدلي'],
+    energy: 'حسب الهدف. تابع نقص الحديد وحمض الفوليك وB12 وفيتامين د والكالسيوم.',
+    labs: ['hb', 'ferritin', 'fol', 'b12', 'vitd', 'ca', 'zn', 'alb'],
+    flags: ['لا تبدأ نظام خالٍ من الجلوتين قبل التشخيص (التحليل محتاج جلوتين في الأكل)'],
+    src: ['ACG Clinical Guideline: Celiac Disease 2023'] },
+  { id: 'ida', n: 'أنيميا نقص الحديد', cond: '', rules: [], icon: '🩸', grp: 'الدم والفيتامينات',
+    sum: 'نقص مخزون الحديد (فيريتين منخفض) مع هيموجلوبين منخفض أو بدون. لازم نعرف السبب، والغذاء بيدعم العلاج.',
+    goals: ['فيريتين أعلى من 30 نانوغرام/مل', 'هيموجلوبين طبيعي', 'معرفة السبب (نزيف، حمل، دورة غزيرة، سوء امتصاص)'],
+    do: ['حديد هيمي من اللحوم الحمراء والكبدة والدجاج والسمك', 'مع الحديد النباتي (بقوليات، سبانخ) أضف فيتامين C (ليمون، برتقال، فلفل)', 'افصل الشاي والقهوة عن وجبات الحديد ساعة على الأقل', 'افصل الكالسيوم عن مكمل الحديد'],
+    avoid: ['الشاي مع الأكل مباشرة', 'مكملات الحديد بدون تحليل وطبيب'],
+    meds: ['مكمل الحديد: على معدة فارغة لو متحمّل، أو يوم بعد يوم حسب الطبيب'],
+    energy: 'عادي.',
+    labs: ['hb', 'mcv', 'ferritin', 'tsat', 'tibc', 'crp'],
+    flags: ['دوخة شديدة، نهجان، دم في البراز ← الطبيب', 'الفيريتين بيعلى مع الالتهاب: اقرأه مع CRP'],
+    src: ['WHO Guideline on Ferritin Thresholds 2020', 'BSG Guidelines for Iron Deficiency Anaemia 2021'] },
+  { id: 'pcos', n: 'تكيس المبايض', cond: '', rules: [], icon: '🌸', grp: 'الغدد والهرمونات',
+    sum: 'اضطراب هرموني شائع مرتبط بمقاومة الإنسولين. خسارة 5–10% من الوزن بتحسن الدورة والهرمونات والسكر.',
+    goals: ['خسارة 5–10% لو فيه زيادة وزن', 'تحسين مقاومة الإنسولين', 'دورة أكثر انتظاماً'],
+    do: ['نظام متوازن بعجز معتدل؛ لا يوجد نظام واحد أفضل من غيره', 'نشويات كاملة وألياف وبروتين في كل وجبة', 'نشاط 150 دقيقة أسبوعياً + مقاومة', 'اهتمام بالصحة النفسية وصورة الجسم'],
+    avoid: ['الأنظمة القاسية', 'المكملات بدون دليل قوي (الإينوزيتول دليله محدود)'],
+    meds: ['ميتفورمين: B12 مع الاستخدام الطويل', 'حبوب منع الحمل حسب الطبيب'],
+    energy: 'عجز 500–750 سعر لو مطلوب خسارة وزن.',
+    labs: ['fbg', 'hba1c', 'ins', 'tg', 'hdl', 'testo', 'tsh', 'vitd'],
+    flags: ['دورة منقطعة أكثر من 3 شهور أو نزيف غزير ← طبيبة النساء'],
+    src: ['International Evidence-based Guideline for PCOS 2023'] }
+];
+
+// 3.11 «🩺 زنها كلينك»: إزاي أتعامل مع الحالة؟
+// (1) في ملف العميل: أول ما تختار حالة صحية يظهر تحتها ملخص إزاي تتعامل معاها وأهم الإرشادات، والتحاليل المهمة بقيم العميل.
+// (2) في «الملف الطبي»: نفس الملخص لحالات العميل.
+// (3) اختصار «زنها كلينك» في الشريط الجانبي و«المزيد»: اختار أي حالة ويطلع لك الملخص الكامل.
+// المحتوى في zc311_data.js (ZC_REF) + ما هو موجود أصلاً في data.json (rules / instr / condNote / condBlock). للأخصائي فقط.
+var ZC = { neu: '' };
+var ZC_TIER = { 'تجنّب': ['avoid', 'تجنّب'], 'قلّل / وقّت': ['limit', 'قلّل أو وقّت'], 'داعم': ['ok', 'داعم'] };
+function zcGet(id) { return ZC_REF.filter(function (e) { return e.id === id; })[0] || null; }
+function zcOfCond(n) { return ZC_REF.filter(function (e) { return e.cond && e.cond === n; })[0] || null; }
+function zcOfClient(c) {                                                  // حالات العميل + السيلياك من «الحساسية والاستبعاد»
+  var out = [], al = (c && c.allergens) || [];
+  ((c && c.conditions) || []).forEach(function (n) { var e = zcOfCond(n); if (e) out.push(e); });
+  ZC_REF.forEach(function (e) { if (e.allergen && al.indexOf(e.allergen) >= 0) out.push(e); });
+  return out;
+}
+function zcRules(e) {                                                     // أطعمة قاعدة «زنها» لهذه الحالة، مجمّعة حسب الدرجة
+  var g = { avoid: [], limit: [], ok: [] }, seen = {};
+  ((D && D.rules) || []).forEach(function (r) { if (e.rules.indexOf(r.cond) < 0) return; var t = ZC_TIER[r.tier]; if (!t || seen[t[0] + r.kw]) return; seen[t[0] + r.kw] = 1; g[t[0]].push(r); });
+  return g;
+}
+function zcInstr(e) { return ((D && D.instr) || []).filter(function (x) { return e.rules.some(function (n) { return x.cond === n || String(x.cond).indexOf(n + ' —') === 0; }); }); }
+function zcLabs(e, c) {                                                   // التحاليل المهمة: المدى المرجعي، وقيمة العميل وتقييمها لو موجودة
+  var L = c && typeof medLatestLabs === 'function' ? medLatestLabs(c) : {}, vs = c && c.med && c.med.visits ? c.med.visits.slice().sort(function (a, b) { return a.d < b.d ? -1 : 1; }) : [], lv = vs[vs.length - 1] || {};
+  return e.labs.filter(function (k) { return typeof LABK !== 'undefined' && LABK[k]; }).map(function (k) {
+    var d = LABK[k], v = L[k] ? L[k].v : (lv[k] != null ? lv[k] : null), f = v != null && typeof medLabFlag === 'function' ? medLabFlag(c, k, v) : null;
+    return { k: k, n: d[1], u: d[2], rng: typeof d[4] === 'string' ? d[4] : '', v: v, lvl: f && !f[2] ? f[0] : 0, t: f ? f[1] : '' };
+  });
+}
+function zcEsc(s) { return esc(s == null ? '' : s); }
+function zcList(a, cls) { return a && a.length ? '<ul class="zcul ' + (cls || '') + '">' + a.map(function (x) { return '<li>' + zcEsc(x) + '</li>'; }).join('') + '</ul>' : ''; }
+function zcBadge() { return ZC_REVIEWED ? '<span class="zcrev ok">✓ معتمد</span>' : '<span class="zcrev" title="المحتوى ملخص من الإرشادات المذكورة في المصادر، وبانتظار اعتماد المالك">مسودة للمراجعة</span>'; }
+function zcLabChips(e, c, onlyMine) {
+  var L = zcLabs(e, c).filter(function (x) { return !onlyMine || x.v != null; });
+  if (!L.length) return '';
+  return '<div class="zclabs">' + L.map(function (x) {
+    var cl = x.v == null ? '' : x.lvl >= 2 ? ' hi' : x.lvl === 1 ? ' bd' : ' nm', st = x.v == null ? '' : x.lvl >= 2 ? 'خارج المدى' : x.lvl === 1 ? 'على الحد' : 'طبيعي';
+    return '<span class="zclab' + cl + '" title="' + zcEsc(x.rng || x.t) + '"><b>' + zcEsc(x.n) + '</b>' + (x.v != null ? ' <i dir="ltr">' + zcEsc(x.v) + (x.u ? ' ' + zcEsc(x.u) : '') + '</i> <em>' + st + '</em>' : (x.rng ? ' <small>' + zcEsc(x.rng) + '</small>' : '')) + '</span>';
+  }).join('') + '</div>';
+}
+// ---------- بطاقة مختصرة (ملف العميل والملف الطبي)
+function zcMini(e, c) {
+  var isNew = ZC.neu === e.id, g = zcRules(e);
+  return '<details class="zcmini' + (isNew ? ' neu' : '') + '"' + (isNew ? ' open' : '') + ' data-zc="' + e.id + '"><summary><span class="zcic" aria-hidden="true">' + e.icon + '</span><span class="zcmt"><b>' + zcEsc(e.n) + '</b><small>' + zcEsc(e.sum) + '</small></span>' + (isNew ? '<em class="zcnew">جديد</em>' : '') + '</summary>'
+    + '<div class="zcmb"><div class="zccols"><div><h4>✅ إزاي تتعامل معاها</h4>' + zcList(e.do.slice(0, 4)) + '</div><div><h4>⛔ قلّل أو تجنّب</h4>' + zcList(e.avoid.slice(0, 3), 'av') + '</div></div>'
+    + (e.flags.length ? '<div class="zcflag"><b>🚩 حوّل للطبيب لو:</b> ' + zcEsc(e.flags[0]) + '</div>' : '')
+    + zcLabChips(e, c, false)
+    + '<p class="zcfoot"><small class="dim">' + (g.avoid.length + g.limit.length ? 'قاعدة «زنها» بتطبّق ' + (g.avoid.length + g.limit.length) + ' قاعدة أكل لهذه الحالة تلقائياً في الخطة. ' : '') + 'للأخصائي فقط.</small> <button class="sec sm" data-a="zcOpen" data-v="' + e.id + '">الملخص الكامل ‹</button></p></div></details>';
+}
+function zcBox(c) {
+  var L = zcOfClient(c);
+  return '<div class="zchead"><h3><span class="zclogo" aria-hidden="true">🩺</span> زنها كلينك <small>إزاي تتعامل مع حالات العميل</small></h3>' + zcBadge() + '</div>'
+    + (L.length ? L.map(function (e) { return zcMini(e, c); }).join('') : '<p class="zcempty">اختار حالة صحية من «الحالة الصحية» وهيظهر لك هنا إزاي تتعامل معاها وأهم الإرشادات. <button class="link" data-a="zcOpen">تصفّح كل الحالات</button></p>');
+}
+function zcMount() {                                                     // يُدخل الصندوق تحت صف «الحالة الصحية» أينما ظهر
+  var c = cur(); if (!c) return;
+  [].forEach.call(document.querySelectorAll('main .zcmark'), function (m) {
+    var row = m.closest('.row') || m.parentNode; if (!row || (row.nextElementSibling && row.nextElementSibling.classList.contains('zcbox'))) return;
+    var b = document.createElement('section'); b.className = 'zcbox'; b.setAttribute('aria-label', 'زنها كلينك'); b.innerHTML = zcBox(c); row.parentNode.insertBefore(b, row.nextSibling);
+  });
+}
+function zcRefresh() { var c = cur(); if (!c) return; [].forEach.call(document.querySelectorAll('main .zcbox'), function (b) { b.innerHTML = zcBox(c); }); var n = ZC.neu && document.querySelector('main .zcbox .zcmini.neu'); if (n && n.scrollIntoView) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+document.addEventListener('change', function (ev) {
+  var t = ev.target; if (!t || !t.dataset || (t.dataset.ck !== 'conditions' && t.dataset.ck !== 'allergens')) return;
+  var e = t.checked ? (t.dataset.ck === 'conditions' ? zcOfCond(t.value) : ZC_REF.filter(function (x) { return x.allergen === t.value; })[0]) : null;
+  ZC.neu = e ? e.id : ''; setTimeout(function () { zcRefresh(); if (e) toast('🩺 زنها كلينك: ظهرت إرشادات «' + e.n + '» تحت الحالات'); }, 0);
+});
+condDd = (function (f) { return function () { return f.apply(this, arguments) + '<i class="zcmark" hidden></i>'; }; })(condDd);
+medTab = (function (f) { return function (c) {
+  var L = zcOfClient(c), h = f.apply(this, arguments);
+  return h + '<section class="ucard zcmed" aria-labelledby="zcmh"><div class="zchead"><h3 id="zcmh"><span class="zclogo" aria-hidden="true">🩺</span> زنها كلينك <small>إرشادات حالاته</small></h3>' + zcBadge() + '</div>'
+    + (L.length ? L.map(function (e) { return zcMini(e, c); }).join('') : '<p class="zcempty">مفيش حالات صحية مسجّلة للعميل. <button class="link" data-a="zcOpen">تصفّح كل الحالات</button></p>') + '</section>';
+}; })(medTab);
+if (A.medAddCond) A.medAddCond = (function (f) { return function (v) { var e = zcOfCond(v); ZC.neu = e ? e.id : ''; return f.apply(this, arguments); }; })(A.medAddCond);
+// ---------- صفحة «زنها كلينك»
+function zcGroups(q) {
+  var n = String(q || '').trim(), G = [], by = {};
+  ZC_REF.filter(function (e) { return !n || (e.n + ' ' + e.sum + ' ' + e.grp).indexOf(n) >= 0; }).forEach(function (e) { if (!by[e.grp]) { by[e.grp] = []; G.push(e.grp); } by[e.grp].push(e); });
+  return G.map(function (g) { return { g: g, L: by[g] }; });
+}
+function zcPick() {
+  var c = zcClient(), mine = c ? zcOfClient(c).map(function (e) { return e.id; }) : [], G = zcGroups(S.zcQ);
+  return '<div id="zcgrid">' + (G.length ? G.map(function (x) {
+    return '<h4 class="zcgl">' + zcEsc(x.g) + '</h4><div class="zcgrid">' + x.L.map(function (e) {
+      return '<button class="zcpick' + (S.zcId === e.id ? ' on' : '') + '" data-a="zcOpen" data-v="' + e.id + '"' + (S.zcId === e.id ? ' aria-current="true"' : '') + '><span class="zcic" aria-hidden="true">' + e.icon + '</span><span><b>' + zcEsc(e.n) + '</b><small>' + zcEsc(e.sum.split('.')[0]) + '</small></span>' + (mine.indexOf(e.id) >= 0 ? '<em class="zcmine">عند العميل</em>' : '') + '</button>';
+    }).join('') + '</div>';
+  }).join('') : '<p class="zcempty">مفيش حالة بالاسم ده.</p>') + '</div>';
+}
+function zcClient() { var k = S.zcC; return k ? S.clients.filter(function (x) { return x.code === k; })[0] || null : null; }
+function zcFull(e) {
+  var c = zcClient(), g = zcRules(e), ins = zcInstr(e), note = D.condNote && e.cond ? D.condNote[e.cond] : '', blk = D.condBlock && e.cond ? D.condBlock[e.cond] : null;
+  var chips = function (a, cls, t) { return a.length ? '<div class="zcrule"><h5 class="' + cls + '">' + t + ' <small>(' + a.length + ')</small></h5><div class="zcchips">' + a.slice(0, 24).map(function (r) { return '<span class="zcchip ' + cls + '" title="' + zcEsc(r.why + (r.src ? ' — ' + r.src : '')) + '">' + zcEsc(r.kw) + '</span>'; }).join('') + (a.length > 24 ? '<span class="zcchip more">+' + (a.length - 24) + '</span>' : '') + '</div></div>' : ''; };
+  var has = c && e.cond && (c.conditions || []).indexOf(e.cond) >= 0;
+  return '<article class="zcfull" aria-labelledby="zcft"><div class="zcfh"><span class="zcbig" aria-hidden="true">' + e.icon + '</span><div><small class="zcgrp">' + zcEsc(e.grp) + '</small><h2 id="zcft">' + zcEsc(e.n) + '</h2><p>' + zcEsc(e.sum) + '</p></div>' + zcBadge() + '</div>'
+    + (c ? '<div class="zcfor">👤 مطابقة مع ملف <b>' + zcEsc(c.name || c.code) + '</b>' + (e.cond ? (has ? ' — الحالة مسجّلة عنده' : ' — <button class="sm" data-a="zcAdd" data-v="' + e.id + '">إضافة الحالة لملفه</button>') : '') + ' <button class="link" data-a="zcBack">رجوع لملف العميل ‹</button></div>' : '')
+    + '<div class="zcsec zcgoal"><h3>🎯 الأهداف</h3>' + zcList(e.goals) + '</div>'
+    + '<div class="zccols"><div class="zcsec"><h3>✅ إزاي تتعامل معاها — أهم الإرشادات</h3>' + zcList(e.do) + '</div><div class="zcsec"><h3>⛔ قلّل أو تجنّب</h3>' + zcList(e.avoid, 'av') + '</div></div>'
+    + '<div class="zccols"><div class="zcsec"><h3>⚖️ السعرات والماكروز</h3><p>' + zcEsc(e.energy) + '</p>' + (blk ? '<p class="small">قاعدة «زنها» بتتابع: <b>' + zcEsc(blk.join('، ')) + '</b> لهذه الحالة.</p>' : '') + '</div><div class="zcsec"><h3>💊 الأدوية الشائعة والأكل</h3>' + zcList(e.meds) + '</div></div>'
+    + '<div class="zcsec"><h3>🧪 التحاليل اللي تتابعها</h3>' + (zcLabChips(e, c, false) || '<p class="small dim">—</p>') + (c ? '<p class="small dim">القيم من آخر تحاليل وزيارات العميل في «الملف الطبي».</p>' : '') + '</div>'
+    + '<div class="zcsec zcred"><h3>🚩 امتى تحوّل للطبيب</h3>' + zcList(e.flags) + '</div>'
+    + (g.avoid.length + g.limit.length + g.ok.length ? '<div class="zcsec"><h3>🍽 أطعمة قاعدة «زنها» لهذه الحالة <small class="dim">(بتتطبّق تلقائياً في توليد الخطة)</small></h3>' + chips(g.avoid, 'avoid', 'تجنّب') + chips(g.limit, 'limit', 'قلّل أو وقّت') + chips(g.ok, 'ok', 'داعم') + '</div>' : '')
+    + (ins.length || note ? '<div class="zcsec"><h3>📝 تعليمات بتطلع مع الخطة</h3>' + zcList(ins.slice(0, 8).map(function (x) { return x.text; })) + (note ? '<p class="small zcnote">ℹ ' + zcEsc(note) + '</p>' : '') + '</div>' : '')
+    + '<div class="zcsrc"><b>المصادر:</b> ' + e.src.map(zcEsc).join(' • ') + '<br><small>ملخص للأخصائي فقط ولا يغني عن قرار الطبيب المعالج. القرار النهائي للأخصائي.</small></div></article>';
+}
+function zcPage() {
+  var e = zcGet(S.zcId), c = zcClient();
+  return '<div class="zcpage"><div class="zctop"><div><h2><span class="zclogo" aria-hidden="true">🩺</span> زنها كلينك</h2><p class="small">اختار أي حالة ويطلع لك ملخص إزاي تتعامل معاها وأهم الإرشادات' + (c ? '، ومطابقتها مع ملف العميل.' : '.') + '</p></div>'
+    + '<label class="srch zcq">' + (window.HIcon ? HIcon.svg('search') : '') + '<input id="zcq" type="search" placeholder="ابحث عن حالة: سكر، ضغط، كلى…" value="' + zcEsc(S.zcQ || '') + '" aria-label="بحث في الحالات"></label></div>'
+    + '<div class="zclay' + (e ? ' has' : '') + '"><nav class="zcside" aria-label="الحالات">' + zcPick() + '</nav><div class="zcmain">' + (e ? zcFull(e) : '<div class="zchint"><span aria-hidden="true">🩺</span><b>اختار حالة من القائمة</b><small>ملخص سريع: الأهداف، إزاي تتعامل معاها، الممنوعات، الأدوية، التحاليل، وامتى تحوّل للطبيب.</small></div>') + '</div></div></div>';
+}
+document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'zcq') { S.zcQ = ev.target.value; var g = $('#zcgrid'); if (g) g.outerHTML = zcPick(); } });
+A.zcOpen = function (v) {
+  if (S.view !== 'zc') { S.zcC = S.cur || ''; } S.view = 'zc'; S.cur = null; S.zcId = v || ''; ZC.neu = '';
+  render(); var m = window.innerWidth < 760 && v ? $('main .zcmain') : null; if (m && m.scrollIntoView) m.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
+};
+A.zcBack = function () { var k = S.zcC; S.zcC = ''; if (k && S.clients.some(function (x) { return x.code === k; })) { S.view = 'client'; S.cur = k; render(); window.scrollTo(0, 0); } else A.zcOpen(); };
+A.zcAdd = function (id) { var e = zcGet(id), c = zcClient(); if (!e || !c || !e.cond) return; c.conditions = c.conditions || []; if (c.conditions.indexOf(e.cond) < 0) c.conditions.push(e.cond); persist(c); render(); toast('أُضيفت «' + e.cond + '» إلى حالاته — أعد توليد الخطة لتطبيقها'); };
+main0 = (function (f) { return function () {
+  if (S.view === 'zc') { $('main').innerHTML = zcPage(); try { navPush(); } catch (e) { } return; }
+  var r = f.apply(this, arguments); try { zcMount(); } catch (e) { } return r;
+}; })(main0);
+glassSide = (function (f) { return function () {
+  var r = f.apply(this, arguments), z = document.querySelector('.rail [data-a="zforms"]');
+  if (z && !document.querySelector('.rail [data-a="zcOpen"]')) z.insertAdjacentHTML('afterend', railBtn('zcOpen', 'activity', 'زنها كلينك', S.view === 'zc'));
+  return r;
+}; })(glassSide);
+morePage = (function (f) { return function () { return f.apply(this, arguments).replace('<div class="mrows">', '<div class="mrows">' + navRow('zcOpen', '', 'activity', 'زنها كلينك', 'ملخص سريع لكل حالة: إزاي تتعامل معاها وأهم الإرشادات')); }; })(morePage);
+if (window.DPApp) window.DPApp.ZC = { ref: ZC_REF, ofClient: zcOfClient, rules: zcRules, labs: zcLabs };
 
 // ================= 2.23 (طلب المالك): مفكرة المهام العائمة في «زنها Pro» — م١ + م٢ + م٣
 // م١: لوحة زجاجية شفافة تُسحب لأي مكان (يُحفظ مكانها على الجهاز)، تتصغّر لأيقونة بعدد مهام اليوم، تبويبات (اليوم/القادمة/بلا موعد/المنتهية)،
