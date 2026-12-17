@@ -1,11 +1,5 @@
-/* 3.12 المرجع الموسع V3 جوه زنها كلينك — نفس هوية زنها */
+/* 3.13 المرجع السريري الموسع مدموج في صفحة الملخص السريع — نفس هوية زنها */
 .zcpage{--zc-warn:#B25E00}
-.zctabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px;padding:4px;border-radius:14px;background:var(--zc-tint);border:1px solid rgba(18,168,142,.22);width:max-content;max-width:100%}
-html main .zcpage .zctabs button.zctab.zctab{background:transparent!important;color:var(--zc-ink2)!important;border:0!important;box-shadow:none!important;border-radius:10px!important;padding:8px 14px!important;font:700 14px/1.3 inherit!important;display:inline-flex;align-items:center;gap:6px;min-height:0!important}
-html main .zcpage .zctabs button.zctab.on{background:var(--zc-card,#fff)!important;color:var(--zc-ink)!important;box-shadow:0 2px 8px rgba(22,50,74,.1)!important}
-.zctab small{font-size:11.5px;padding:1px 7px;border-radius:999px;background:rgba(18,168,142,.14);color:var(--zc-deep)}
-.zctab em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;border:1px dashed rgba(178,94,0,.45);color:var(--zc-warn)}
-.zcpage.v3 .zcq{display:none}
 .zcv3lock{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:var(--zc-r,18px);border:1px dashed rgba(178,94,0,.4);background:linear-gradient(160deg,#fff8ef,var(--zc-card,#fff) 70%)}
 .zcv3lock h3{margin:0 0 6px;font-family:var(--zc-head);color:var(--zc-ink);font-size:18px}
 .zcv3lock p{margin:0 0 6px;color:var(--zc-ink2);line-height:1.8}
@@ -25,5 +19,21 @@ html:not(#zq1):not(#zq2):not(#zq3) main .cr300 button:hover,html:not(#zq1):not(#
 .zcv3 .cr300{margin:0}
 html main .cr300 .cr300tags button .cr300name [lang=en],html main .cr300 .cr300menu button .cr300name [lang=en]{color:var(--zd-mut,#7B8C9B)}
 html main .cr300 button.cr300on .cr300name [lang=en],html main .cr300 button:hover .cr300name [lang=en]{color:#E4F7F0}
-@media (max-width:640px){.zctabs{display:grid;grid-template-columns:1fr 1fr;width:100%}html main .zcpage .zctabs button.zctab.zctab{justify-content:center;padding:8px 6px!important;font-size:13px!important}}
 .cr300 .cr300menu{max-height:560px;overflow:auto;padding-inline-end:4px}
+/* الدمج: البطاقة الموسعة بدون قائمتها وعنوانها (القائمة الموحدة في زنها كلينك) */
+.zcv3sec{margin:16px 0 12px}
+.zcv3h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.zcv3h h3{margin:0;font-family:var(--zc-head);color:var(--zc-ink);font-size:17px}
+.zcv3h small{color:var(--zc-mut);font-size:12.5px}
+.zcv3x .cr300>.cr300head,.zcv3x .cr300>.cr300tags,.zcv3x .cr300side{display:none!important}
+.zcv3x .cr300grid{display:block!important}
+.zcv3x .cr300body{padding:14px 18px!important}
+.zcv3x .cr300body>.cr300row:first-of-type>h2{display:none}
+.zcv3x .cr300body>.cr300row:first-of-type{justify-content:flex-end}
+.zcen{font:500 .55em/1.4 Arial,sans-serif;color:var(--zc-deep);margin-inline-start:6px}
+.zcgl small{font-weight:600;color:var(--zc-teal);margin-inline-start:4px}
+.zcv3med{margin-top:12px;padding:0!important;overflow:hidden}
+.zcv3med>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font-family:var(--zc-head,inherit);font-weight:700;color:var(--zd-ink,#16324A)}
+.zcv3med>summary small{font-family:inherit;font-weight:500;font-size:12.5px;color:var(--zd-mut,#7B8C9B)}
+.zcv3med>.cr300,.zcv3med #cr300mount{margin:0 10px 10px}
+@media (max-width:640px){.zcv3x .cr300body{padding:10px!important}}

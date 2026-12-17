@@ -3757,14 +3757,8 @@ html main .zcpage .zclay.has .zcpick small,html main .zcpage .zclay.has .zcmine{
 .cr300 .cr300ref a{color:#075a52;font-weight:bold;padding:6px 0;text-decoration:underline}
 .cr300 .cr300ref small{overflow-wrap:anywhere;max-width:100%}
 .cr300 .cr300sources .cr300label{margin-top:14px}
-/* 3.12 المرجع الموسع V3 جوه زنها كلينك — نفس هوية زنها */
+/* 3.13 المرجع السريري الموسع مدموج في صفحة الملخص السريع — نفس هوية زنها */
 .zcpage{--zc-warn:#9A5B00}
-.zctabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px;padding:4px;border-radius:14px;background:var(--zc-tint);border:1px solid rgba(18,168,142,.22);width:max-content;max-width:100%}
-html main .zcpage .zctabs button.zctab.zctab{background:transparent!important;color:var(--zc-ink2)!important;border:0!important;box-shadow:none!important;border-radius:10px!important;padding:8px 14px!important;font:700 14px/1.3 inherit!important;display:inline-flex;align-items:center;gap:6px;min-height:0!important}
-html main .zcpage .zctabs button.zctab.on{background:var(--zc-card,#fff)!important;color:var(--zc-ink)!important;box-shadow:0 2px 8px rgba(22,50,74,.1)!important}
-.zctab small{font-size:11.5px;padding:1px 7px;border-radius:999px;background:rgba(18,168,142,.14);color:var(--zc-deep)}
-.zctab em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;border:1px dashed rgba(178,94,0,.45);color:var(--zc-warn)}
-.zcpage.v3 .zcq{display:none}
 .zcv3lock{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:var(--zc-r,18px);border:1px dashed rgba(178,94,0,.4);background:linear-gradient(160deg,#fff8ef,var(--zc-card,#fff) 70%)}
 .zcv3lock h3{margin:0 0 6px;font-family:var(--zc-head);color:var(--zc-ink);font-size:18px}
 .zcv3lock p{margin:0 0 6px;color:var(--zc-ink2);line-height:1.8}
@@ -3784,8 +3778,24 @@ html:not(#zq1):not(#zq2):not(#zq3) main .cr300 button:hover,html:not(#zq1):not(#
 .zcv3 .cr300{margin:0}
 html main .cr300 .cr300tags button .cr300name [lang=en],html main .cr300 .cr300menu button .cr300name [lang=en]{color:var(--zd-mut,#7B8C9B)}
 html main .cr300 button.cr300on .cr300name [lang=en],html main .cr300 button:hover .cr300name [lang=en]{color:#E4F7F0}
-@media (max-width:640px){.zctabs{display:grid;grid-template-columns:1fr 1fr;width:100%}html main .zcpage .zctabs button.zctab.zctab{justify-content:center;padding:8px 6px!important;font-size:13px!important}}
 .cr300 .cr300menu{max-height:560px;overflow:auto;padding-inline-end:4px}
+/* الدمج: البطاقة الموسعة بدون قائمتها وعنوانها (القائمة الموحدة في زنها كلينك) */
+.zcv3sec{margin:16px 0 12px}
+.zcv3h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.zcv3h h3{margin:0;font-family:var(--zc-head);color:var(--zc-ink);font-size:17px}
+.zcv3h small{color:var(--zc-mut);font-size:12.5px}
+.zcv3x .cr300>.cr300head,.zcv3x .cr300>.cr300tags,.zcv3x .cr300side{display:none!important}
+.zcv3x .cr300grid{display:block!important}
+.zcv3x .cr300body{padding:14px 18px!important}
+.zcv3x .cr300body>.cr300row:first-of-type>h2{display:none}
+.zcv3x .cr300body>.cr300row:first-of-type{justify-content:flex-end}
+.zcen{font:500 .55em/1.4 Arial,sans-serif;color:var(--zc-deep);margin-inline-start:6px}
+.zcgl small{font-weight:600;color:var(--zc-teal);margin-inline-start:4px}
+.zcv3med{margin-top:12px;padding:0!important;overflow:hidden}
+.zcv3med>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font-family:var(--zc-head,inherit);font-weight:700;color:var(--zd-ink,#16324A)}
+.zcv3med>summary small{font-family:inherit;font-weight:500;font-size:12.5px;color:var(--zd-mut,#7B8C9B)}
+.zcv3med>.cr300,.zcv3med #cr300mount{margin:0 10px 10px}
+@media (max-width:640px){.zcv3x .cr300body{padding:10px!important}}
 /* 2.23 مفكرة المهام العائمة — زجاجية شفافة فوق كل صفحات «زنها Pro» */
 html:not(#mxz):not(#mxy):not(#mxw) #tdp.tdp{position:fixed;z-index:88;width:min(340px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 32px));display:flex;flex-direction:column;border-radius:20px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(14,127,114,.18);box-shadow:0 18px 50px rgba(15,25,66,.18);color:#13213F;font-size:14px;overflow:hidden}
 html:not(#mxz):not(#mxy):not(#mxw) #tdp[hidden],html:not(#mxz):not(#mxy):not(#mxw) #tdfab[hidden]{display:none!important}
@@ -17906,7 +17916,8 @@ glassSide = (function (f) { return function () {
 morePage = (function (f) { return function () { return f.apply(this, arguments).replace('<div class="mrows">', '<div class="mrows">' + navRow('zcOpen', '', 'activity', 'زنها كلينك', 'ملخص سريع لكل حالة: إزاي تتعامل معاها وأهم الإرشادات')); }; })(morePage);
 if (window.DPApp) window.DPApp.ZC = { ref: ZC_REF, ofClient: zcOfClient, rules: zcRules, labs: zcLabs };
 
-var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
+// اعتمده المالك 2026-12-17 (CR300_REF_OK = true و reviewed = true لكل البطاقات). أي تعديل في محتوى بطاقة يرجّع reviewed = false لحد المراجعة.
+var CR300_REF_OK = true, CR300_VER="3.0-draft",cr300DB=[
  {
   "id": "ob",
   "title": "السمنة",
@@ -17953,7 +17964,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع أدوية تغيّر الشهية مع الطبيب.",
   "urgent": "فقد غير مقصود أو اشتباه اضطراب أكل يستلزم تقييمًا قبل التخفيض.",
   "education": "اختار عادة واحدة تقدر تكررها وسجّل إحساسك بالجوع.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "إرشاد مهني",
   "definition": "تراكم زائد للدهون قد يضر الصحة ويؤثر على الحركة والتمثيل الغذائي.",
   "causes": "تتداخل الوراثة والبيئة والنوم والأدوية وتنظيم الشهية مع توازن الطاقة، ولا تُختزل في الإرادة.",
@@ -18072,7 +18083,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "سجّل استعمال الكورتيزون وناقش أثره مع الطبيب.",
   "urgent": "عطش وتبوّل متزايدان يستدعيان فحص السكر طبيًا.",
   "education": "ابدأ بتغيير المشروب اللي بتاخده مع الغداء.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "تحتاج العضلات والكبد والأنسجة الدهنية إلى إنسولين أكثر للاستجابة نفسها، وقد يظل السكر طبيعيًا.",
   "causes": "ترتبط بالاستعداد الوراثي وزيادة الدهون الحشوية وقلة النشاط وبعض الأدوية.",
@@ -18190,7 +18201,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "اسأل عن الميتفورمين والتحمل الهضمي إن وُصف.",
   "urgent": "نتيجة توحي بالسكري أو أعراض جديدة تستدعي مراجعة التشخيص.",
   "education": "اختار وقت ثابت للحركة يناسبك وحدد موعد تحليل المتابعة.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "سكر الدم أعلى من الطبيعي وأقل من نطاق تشخيص السكري.",
   "causes": "ضعف الاستجابة للإنسولين مع قصور التعويض، ويزيد الخطر مع تاريخ عائلي أو سكري حمل سابق.",
@@ -18313,7 +18324,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "الإنسولين ومحفزات إفرازه قد يسببان هبوطًا عند تأخير الأكل.",
   "urgent": "فقد الوعي أو تعذر البلع مع هبوط محتمل يستلزم الإسعاف فورًا، دون طعام أو شراب بالفم.",
   "education": "سجّل وقت الأكل والدواء وأي هبوط وراجعهم مع الفريق.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "يرتفع سكر الدم عندما تضعف الاستجابة للإنسولين ولا يكفي إنتاجه للتعويض.",
   "causes": "تتداخل الوراثة والعمر والدهون الحشوية وقلة الحركة، وقد يحدث دون سمنة.",
@@ -18437,7 +18448,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجعي تحمل الميتفورمين إن استُخدم.",
   "urgent": "الحمل أو احتمال حدوثه يستدعي مراجعة أهداف الوزن مع الفريق.",
   "education": "اختاري وجبة واحدة تخليكي شبعانة وتناسب يومك.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "إرشاد مهني",
   "definition": "اضطراب هرموني قد يخل بالإباضة ويرتبط بزيادة الأندروجينات ومخاطر أيضية.",
   "causes": "السبب الدقيق غير محسوم. للوراثة ومقاومة الإنسولين دور محتمل، ولا يشترط وجود سمنة.",
@@ -18556,7 +18567,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "القهوة والكالسيوم والحديد قد تعوق امتصاص ليفوثيروكسين، راجع الفاصل المحدد لكل منتج.",
   "urgent": "استمرار الأعراض أو الخفقان يستدعي مراجعة الطبيب.",
   "education": "اكتب وقت الحباية والقهوة والمكملات واعرض الجدول على الصيدلي.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "نقص هرمونات الغدة الدرقية قد يبطئ وظائف الجسم ويسبب التعب والإمساك.",
   "causes": "من الأسباب هاشيموتو وجراحة الغدة واليود المشع وبعض الأدوية.",
@@ -18677,7 +18688,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع الأدوية المؤثرة في البوتاسيوم مع الصيدلي قبل بدائل الملح.",
   "urgent": "ألم صدري حاد مستمر مع ضيق نفس يستلزم الإسعاف.",
   "education": "قارن الصوديوم في نوعين من الخبز لنفس الوزن.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "ارتفاع مستمر في ضغط الدم على جدران الشرايين.",
   "causes": "غالبًا متعدد العوامل مثل الوراثة والعمر والصوديوم الزائد، وقد يكون ثانويًا لمرض كلوي أو أدوية.",
@@ -18800,7 +18811,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "تحقق من اسم دواء الدهون قبل أي قيد متعلق بالجريب فروت.",
   "urgent": "ارتفاع شديد مع تاريخ عائلي مبكر يحتاج تقييمًا طبيًا، وألم الصدر المستمر طارئ.",
   "education": "بدّل دهن الطبخ بدل ما تضيف زيت فوق السمن.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "زيادة كوليسترول البروتين الدهني منخفض الكثافة ترفع خطر تراكم اللويحات بالشرايين.",
   "causes": "قد تكون وراثية أو تتأثر بالدهون المشبعة وقصور الدرق وبعض الأمراض.",
@@ -18920,7 +18931,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع مع الطبيب أي دواء قد يرفع الدهون الثلاثية.",
   "urgent": "ألم شديد مفاجئ أعلى البطن خصوصًا مع قيء يستلزم تقييمًا طارئًا.",
   "education": "ابدأ باستبدال العصير اليومي بالماء.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "ارتفاع نوع من الدهون المخزنة والمنقولة في الدم، وقد يرفع الارتفاع الشديد خطر التهاب البنكرياس.",
   "causes": "من أسبابه السكري غير المنضبط والكحول وبعض الأدوية والاستعداد الوراثي، وقد تزيده السكريات الزائدة.",
@@ -19041,7 +19052,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "وثّق الأعشاب والمكملات وراجعها مع الطبيب.",
   "urgent": "قيء دموي أو ارتباك مفاجئ مع مرض كبدي يستدعي الإسعاف.",
   "education": "ابدأ بالمشروبات المحلاة واسأل طبيبك عن تقييم التليف.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "تراكم دهون في الكبد مع وجود عامل خطر أيضي على الأقل، وقد يترافق مع التهاب أو تليف.",
   "causes": "يرتبط بمقاومة الإنسولين والسكري والسمنة البطنية واضطراب الدهون، ويقيّم الطبيب الأسباب الأخرى.",
@@ -19157,7 +19168,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع الملينات أو مضادات الإسهال وتوقيت ظهور الأعراض.",
   "urgent": "نزف أو نقص وزن غير مفسّر يحتاج تقييمًا طبيًا قبل الحمية.",
   "education": "سجّل وقت الألم والوجبة وغيّر عامل واحد في كل مرة.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "اضطراب في تفاعل الأمعاء والدماغ يسبب ألمًا متكررًا مع تغير التبرز.",
   "causes": "السبب غير محسوم. حساسية الأمعاء وحركتها وعدوى سابقة قد تسهم. الطعام والتوتر قد يثيران الأعراض.",
@@ -19273,7 +19284,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع طريقة استعمال علاج الارتجاع مع الصيدلي.",
   "urgent": "صعوبة البلع تحتاج تقييمًا عاجلًا، وألم الصدر الجديد المستمر يستلزم الإسعاف.",
   "education": "جرّب تقديم العشاء وسجّل الليالي اللي ارتحت فيها.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "عودة محتوى المعدة للمريء بشكل يسبب أعراضًا مزعجة أو مضاعفات.",
   "causes": "قد يضعف الحاجز بين المعدة والمريء مع فتق الحجاب الحاجز أو زيادة ضغط البطن. الوجبات المتأخرة محفز محتمل.",
@@ -19390,7 +19401,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع الحديد والمسكنات الأفيونية مع الطبيب دون إيقافها.",
   "urgent": "ألم مستمر أو قيء أو تعذر خروج الغازات يستدعي تقييمًا فوريًا.",
   "education": "زوّد الألياف بالتدريج وراقب الانتفاخ.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "براز صلب أو قليل التكرار أو إخراج صعب مع إحساس بعدم الاكتمال.",
   "causes": "قد تسهم قلة الألياف أو السوائل أو الحركة والأدوية واضطرابات الإخراج.",
@@ -19507,7 +19518,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "استفسر من الصيدلي عن اللاكتوز في المستحضر إذا اشتُبه بأعراض.",
   "urgent": "تورم اللسان أو صعوبة التنفس بعد الحليب طارئ تحسسي يستدعي الإسعاف.",
   "education": "سجّل النوع والكمية والأعراض، والحليب الخالي من اللاكتوز ما يناسب حساسية بروتين الحليب.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "أعراض هضمية تحدث عندما لا يُهضم سكر الحليب بما يكفي.",
   "causes": "نقص إنزيم اللاكتاز قد يكون مرتبطًا بالعمر والوراثة أو ثانويًا لإصابة الأمعاء.",
@@ -19626,7 +19637,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "تحقق من مكونات المكملات مع الصيدلي عند الشك.",
   "urgent": "استمرار الأعراض أو الأنيميا رغم الالتزام يستدعي مراجعة الفريق.",
   "education": "راجع مكونات الصلصات وزيت القلي حتى لو الطبق أساسه أرز.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "مرض مناعي ذاتي يضر بطانة الأمعاء الدقيقة عند تناول الجلوتين.",
   "causes": "الجلوتين يثير الاستجابة لدى أشخاص لديهم استعداد وراثي. تختلف الآلية عن حساسية القمح.",
@@ -19746,7 +19757,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع المكملات وبدائل الملح المحتوية على البوتاسيوم مع فريق الكلى.",
   "urgent": "الغسيل أو الهزال أو التدهور الحاد يتطلب خطة متخصصة قبل استخدام أي رقم.",
   "education": "هات آخر التحاليل وتعليمات السوائل والبروتين من فريق الكلى.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "إرشاد مهني",
   "definition": "خلل مستمر في بنية الكلى أو وظيفتها لمدة ثلاثة أشهر أو أكثر يؤثر في الصحة.",
   "causes": "السكري وارتفاع الضغط سببان شائعان، وتوجد أسباب مناعية ووراثية.",
@@ -19865,7 +19876,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع مكملات الكالسيوم وفيتامين ج مع الطبيب.",
   "urgent": "ألم الخاصرة مع حمى أو قشعريرة يستلزم تقييمًا عاجلًا.",
   "education": "اسأل عن نوع الحصوة قبل حذف مجموعة أكل كاملة.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "كتل صلبة تتكون عند تبلور مواد في البول وتختلف حسب التركيب.",
   "causes": "يزيد الخطر مع انخفاض حجم البول أو زيادة بعض الأملاح أو عوامل وراثية ومعوية.",
@@ -19983,7 +19994,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع المدرات والعلاج الخافض لليورات مع الطبيب.",
   "urgent": "مفصل أحمر مؤلم مع حمى قد يدل على عدوى ويستلزم تقييمًا فوريًا.",
   "education": "سجّل مواعيد النوبات وراجع العلاج مع طبيبك حتى لو الأكل اتحسن.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "إرشاد مهني",
   "definition": "التهاب مفصل يسببه ترسّب بلورات اليورات. ارتفاع اليورات وحده لا يثبت النقرس.",
   "causes": "ضعف طرح اليورات والوراثة وأمراض الكلى وبعض المدرات قد تسهم.",
@@ -20103,7 +20114,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "افصل كبريتات الحديد عن الشاي والقهوة والألبان حسب تعليمات الصيدلي.",
   "urgent": "نزف قائم أو أعراض شديدة تستدعي تقييمًا عاجلًا، والنقص غير المفسر يحتاج استقصاء.",
   "education": "خد العلاج زي ما اتوصف واسأل عن وقت الشاي بالنسبة له.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "نقص الحديد المتاح لتكوين الهيموجلوبين يؤدي إلى أنيميا وضعف نقل الأكسجين.",
   "causes": "من أسبابه النزف وغزارة الدورة وسوء الامتصاص وقلة المدخول أو زيادة الاحتياج.",
@@ -20221,7 +20232,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع الجمع بين المكملات ومدرات الثيازيد مع الطبيب.",
   "urgent": "جرعات مفرطة مع قيء أو عطش شديد أو ارتباك تتطلب تقييمًا عاجلًا.",
   "education": "صوّر عبوات المكملات وسجّل عدد مرات استخدامها علشان نتأكد إن الجرعة مش مكررة.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "انخفاض مخزون فيتامين د بما قد يؤثر على تمعدن العظام.",
   "causes": "من العوامل قلة التصنيع الجلدي وقلة المدخول وسوء امتصاص الدهون وأمراض معينة.",
@@ -20340,7 +20351,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "لا تُستنتج جرعة الإنسولين من هذه البطاقة.",
   "urgent": "فقد الوعي يستدعي الإسعاف فورًا دون إعطاء طعام بالفم.",
   "education": "سجّل الكمية والتوقيت والقراءة مع كل وجبة تجريبية.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "مرض مناعي يدمّر الخلايا المنتجة للإنسولين في البنكرياس، فيحتاج المريض إنسولين خارجيًا.",
   "causes": "تتداخل قابلية وراثية ومحفزات بيئية غير مفهومة بالكامل. تناول السكر لا يسببه.",
@@ -20460,7 +20471,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "ناقش الأدوية المبطئة للإفراغ وتوقيت الإنسولين مع المعالج.",
   "urgent": "تعذر الاحتفاظ بالسوائل يستدعي تقييمًا عاجلًا.",
   "education": "جرّب كمية أصغر وسجّل القوام الأسهل لك.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "تأخر إفراغ المعدة دون انسداد ميكانيكي، وقد يسبب شبعًا مبكرًا وغثيانًا.",
   "causes": "قد يرتبط بالسكري أو جراحة سابقة وأحيانًا لا يُعرف السبب. بعض الأدوية تبطئ الإفراغ.",
@@ -20591,7 +20602,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع أدوية السكر بعد الجراحة طبيًا.",
   "urgent": "إغماء أو اضطراب وعي يستدعي الإسعاف.",
   "education": "دوّن الفرق بين وقت الوجبة وبداية الدوخة.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "وصول الطعام بسرعة للأمعاء الدقيقة قد يسبب أعراضًا مبكرة أو هبوط سكر متأخرًا.",
   "causes": "غالبًا بعد جراحة المعدة أو المريء، وترتبط الأعراض المتأخرة باستجابة إنسولين مفرطة.",
@@ -20725,7 +20736,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع صحة العظام مع الفريق عند تكرار الكورتيزون.",
   "urgent": "نزف غزير أو إسهال شديد مع حمى يستدعي الطوارئ.",
   "education": "سجّل مرات الإخراج والدم وأبلغ الفريق عن التدهور.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "التهاب مزمن يصيب بطانة القولون ويبدأ عادة بالمستقيم وقد يسبب إسهالًا دمويًا.",
   "causes": "السبب الدقيق غير معروف، وتشارك المناعة والوراثة والبيئة. لا يثبت أن طعامًا محددًا سببه.",
@@ -20847,7 +20858,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "استفسر عن العلاج المثبط للمناعة وتعليمات سلامة الطعام.",
   "urgent": "انتفاخ مؤلم مع قيء وتوقف الغازات يستدعي الطوارئ.",
   "education": "بلّغ الفريق بأي ألم جديد مع القيء قبل تجربة أطعمة أخرى.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "التهاب مزمن قد يصيب أي جزء من الجهاز الهضمي ويمتد عبر جدار الأمعاء.",
   "causes": "تفاعل مناعي غير طبيعي مع استعداد وراثي وعوامل بيئية، وقد يزيد التدخين سوء المسار.",
@@ -20969,7 +20980,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع الأدوية المسببة للإمساك مع المعالج.",
   "urgent": "ألم بطني ثابت مع حمى يستدعي تقييمًا عاجلًا.",
   "education": "غيّر مصدر ألياف واحد كل مرة في فترة الاستقرار.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "جيوب صغيرة في جدار القولون قد توجد دون التهاب أو أعراض.",
   "causes": "السبب غير محسوم. يزيد الانتشار مع العمر وقد تتدخل الوراثة وتغيرات جدار القولون وحركته.",
@@ -21085,7 +21096,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع علاج خفض الوزن مع الطبيب عند ظهور أعراض.",
   "urgent": "ألم شديد مستمر أو حمى أو يرقان يستدعي الطوارئ.",
   "education": "سجّل الوجبة ومدة الألم ولا تؤخر التقييم عند الحمى.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "ترسبات صلبة داخل المرارة قد تسد مسار الصفراء وتسبب مغصًا.",
   "causes": "تتكون من مكونات الصفراء مثل الكوليسترول أو البيليروبين، ويزيد الخطر مع النزول السريع للوزن.",
@@ -21200,7 +21211,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "تؤخذ الإنزيمات الموصوفة مع الوجبات والسناك حسب الوصفة.",
   "urgent": "استمرار فقد الوزن رغم العلاج يحتاج مراجعة متخصصة سريعة.",
   "education": "خد معاك سجل الوجبات وتوقيت الإنزيمات للمراجعة.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "عدم وصول كمية كافية من إنزيمات البنكرياس الفعالة للأمعاء، ما يعيق الهضم والامتصاص.",
   "causes": "قد يحدث مع التهاب البنكرياس المزمن أو التليف الكيسي أو بعد جراحة البنكرياس.",
@@ -21323,7 +21334,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع مضادات الالتهاب مع الطبيب دون إيقاف دواء موصوف ذاتيًا.",
   "urgent": "قيء دموي أو براز أسود قطراني يستدعي الطوارئ.",
   "education": "الأكل المريح يساعدك تتحمل الوجبة، وكمّل علاج السبب مع الطبيب.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "جرح مفتوح في بطانة المعدة أو الاثني عشر.",
   "causes": "أشيع الأسباب جرثومة المعدة ومضادات الالتهاب غير الستيرويدية. الحار قد يثير الأعراض دون أن يكون السبب المعتاد.",
@@ -21447,7 +21458,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "تحقق من توقيت علاج العظام بالنسبة للطعام والكالسيوم حسب المنتج.",
   "urgent": "ألم حاد بعد سقوط مع صعوبة الحركة يحتاج تقييمًا عاجلًا.",
   "education": "هات صور الملصقات عشان نحسب الكالسيوم من كل المصادر.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "انخفاض قوة العظام بما يرفع احتمال الكسور مع إصابات بسيطة.",
   "causes": "يزداد الخطر مع العمر وانقطاع الطمث واستعمال الستيرويدات طويلًا ونقص المدخول وعوامل أخرى.",
@@ -21566,7 +21577,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع الميتفورمين وأدوية خفض حموضة المعدة مع المعالج.",
   "urgent": "تنميل جديد أو اضطراب المشي يحتاج تقييمًا طبيًا سريعًا.",
   "education": "تحقق من وجود ب١٢ على الملصق وبلّغ عن التنميل.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "نقص فيتامين ضروري لتكوين الدم ووظائف الأعصاب وقد تظهر أعراض عصبية دون أنيميا.",
   "causes": "أسباب محتملة تشمل قلة المصادر الغذائية وفقد العامل الداخلي وجراحات الجهاز الهضمي وبعض الأدوية.",
@@ -21684,7 +21695,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع الميثوتركسات وجدول الفولات مع الطبيب إن استُخدم.",
   "urgent": "ظهور أعراض عصبية يستلزم تقييمًا سريعًا لاحتمال نقص ب١٢.",
   "education": "أضف مصدر فولات للأكل وراجع نتيجة ب١٢ مع الفريق.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "انخفاض فيتامين ب٩ الضروري لتكوين الحمض النووي وخلايا الدم.",
   "causes": "قد يتبع مدخولًا محدودًا أو سوء امتصاص أو زيادة الاحتياج أو أدوية تؤثر في الاستقلاب.",
@@ -21801,7 +21812,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع الأدوية والمكملات المحتوية على اليود طبيًا.",
   "urgent": "خفقان شديد مع حرارة وارتباك يستلزم الطوارئ.",
   "education": "بلّغ الطبيب عن مكملات اليود وتابع تغيّر الوزن.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "إفراز زائد لهرمونات الغدة الدرقية قد يرفع استهلاك الطاقة ويسبب خفقانًا ونقص وزن.",
   "causes": "من أسبابه مرض غريفز والعقد النشطة وقد يسهم فرط اليود لدى القابلين.",
@@ -21919,7 +21930,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع البوتاسيوم مع المدرات قبل بدائل الملح.",
   "urgent": "ضيق نفس شديد أثناء الراحة أو ألم صدر مستمر يستدعي الإسعاف.",
   "education": "زن نفسك بنفس الظروف واتبع تعليمات الفريق لو زاد التورم.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "ضعف قدرة القلب على الضخ أو الامتلاء بما يلبي احتياجات الجسم وقد يحدث احتباس سوائل.",
   "causes": "من المسببات مرض الشرايين التاجية والضغط المزمن وأمراض الصمامات وعضلة القلب.",
@@ -22038,7 +22049,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "اسأل الصيدلي عن تداخلات دواء الدهون المحدد.",
   "urgent": "ألم صدري ضاغط مستمر يستلزم الإسعاف فورًا.",
   "education": "اختار بديلًا للحم المصنع تقدر تكرره كل أسبوع.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "تضيّق أو خلل بالشرايين المغذية لعضلة القلب قد يحد من وصول الأكسجين.",
   "causes": "غالبًا بسبب لويحات تصلب الشرايين، ويزيد الخطر مع التدخين وارتفاع الكوليسترول والضغط والسكري.",
@@ -22158,7 +22169,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع توقيت روابط الفوسفات الموصوفة مع الطعام.",
   "urgent": "ضيق نفس شديد أو ضعف حاد مع خفقان يستدعي الطوارئ.",
   "education": "هات آخر ورقة من وحدة الغسيل وحد السوائل الموصوف.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "فقد شديد لوظيفة الكلى تتولى معه جلسات الغسيل تنقية الدم وإزالة السوائل الزائدة.",
   "causes": "من أسباب الفشل المزمن السكري والضغط وأمراض كلوية أخرى. الغسيل علاج له.",
@@ -22277,7 +22288,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع المدرات والمكملات العشبية مع فريق الكبد.",
   "urgent": "قيء دموي أو ارتباك جديد يستلزم الإسعاف.",
   "education": "اتفق على سناك مسائي يناسبك وراجع التورم مع الطبيب.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "تندب متقدم يعيد تشكيل الكبد ويؤثر على وظائفه وقد يسبب استسقاء.",
   "causes": "أسباب شائعة تشمل التهاب الكبد المزمن والكبد الدهني المتقدم وضرر الكحول.",
@@ -22404,7 +22415,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع شكل الدواء مع الصيدلي قبل سحقه.",
   "urgent": "اختناق مع تعذر التنفس يستلزم الإسعاف الفوري.",
   "education": "اتبع قوام الطعام والشراب اللي حدده مختص البلع فقط.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "صعوبة انتقال الطعام أو السوائل بأمان من الفم إلى المعدة.",
   "causes": "قد تنتج عن سكتة أو مرض عصبي أو مشكلة بنيوية بالمريء. السعال علامة محتملة.",
@@ -22483,7 +22494,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع الحاجة للثيامين وتعويض المعادن مع الفريق قبل البدء.",
   "urgent": "اشتباه خطر مرتفع يستدعي إشرافًا طبيًا قبل رفع التغذية.",
   "education": "ما تزودش الأكل بسرعة بعد انقطاع طويل قبل تقييم الفريق.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "إرشاد مهني",
   "definition": "نقص الطاقة أو المغذيات يضر الأنسجة والوظائف. بعد الحرمان قد تسبب إعادة التغذية تغيرات خطيرة بالمعادن.",
   "causes": "قد ينتج عن قلة الأكل أو صعوبة البلع أو سوء الامتصاص أو زيادة الاحتياج مع المرض.",
@@ -22564,7 +22575,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   "medication": "راجع مكونات المكملات وخطة الأدرينالين الموصوفة.",
   "urgent": "عند الاشتباه بالتأق استخدم حاقن الأدرينالين الموصوف فورًا واطلب الإسعاف.",
   "education": "الخالي من اللاكتوز قد يحتوي على بروتين الحليب. اقرأ المكونات كل مرة.",
-  "reviewed": false,
+  "reviewed": true,
   "level": "تثقيف مؤسسي ومراجعة مرجعية",
   "definition": "تفاعل مناعي مع بروتينات الحليب قد يسبب أعراضًا جلدية أو هضمية أو تنفسية.",
   "causes": "السبب استجابة مناعية لبروتينات مثل الكازين ومصل اللبن. اللاكتوز سكر وليس البروتين المسبب.",
@@ -22689,7 +22700,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 101,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا لم يحتمل القوام؟",
@@ -22773,7 +22784,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 103,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا تكررت الدوخة بعد السكر؟",
@@ -22855,7 +22866,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 105,
   "level": "إرشاد مهني",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا وُجد قصور كلوي؟",
@@ -22961,7 +22972,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 107,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا كان الوزن مناسبًا؟",
@@ -23080,7 +23091,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 109,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا ارتفعت الدهون الثلاثية بشدة؟",
@@ -23200,7 +23211,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 111,
   "level": "إرشاد مهني",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا لم يُقيّم الأقارب؟",
@@ -23318,7 +23329,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 113,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا لم يتحسن النوم؟",
@@ -23435,7 +23446,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 115,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا صعب فتح العبوات؟",
@@ -23552,7 +23563,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 117,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا حدث سعال مع البلع؟",
@@ -23676,7 +23687,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 119,
   "level": "إرشاد مهني",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا ثبت ارتباط بالبروتين؟",
@@ -23797,7 +23808,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 121,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا ظهر عسر بلع؟",
@@ -23913,7 +23924,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 123,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا كان البلع غير آمن؟",
@@ -24031,7 +24042,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 125,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا انخفض البول؟",
@@ -24107,7 +24118,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 127,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا سبّب الصنف إزعاجًا؟",
@@ -24224,7 +24235,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 129,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا كان التشريح مجهولًا؟",
@@ -24303,7 +24314,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 131,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا استمر البراز الدهني؟",
@@ -24422,7 +24433,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 133,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا لم تتحسن؟",
@@ -24544,7 +24555,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 135,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا غابت الأعراض؟",
@@ -24664,7 +24675,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 137,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا كان الحديد موصوفًا؟",
@@ -24784,7 +24795,7 @@ var CR300_REF_OK = false, CR300_VER="3.0-draft",cr300DB=[
   ],
   "causeRef": 139,
   "level": "تثقيف مؤسسي",
-  "reviewed": false,
+  "reviewed": true,
   "scenarios": [
    {
     "when": "إذا تغيرت الأكياس؟",
@@ -26073,60 +26084,102 @@ if(typeof A!=='undefined'){
 }
 if(typeof medTab==='function')medTab=(function(f){return function(c){return f.apply(this,arguments)+cr300Panel(c);};})(medTab);
 
-// 3.12 «🩺 زنها كلينك» + المرجع الموسع V3 (cr300 · 60 حالة)
-// يربط cr300 بصفحة زنها كلينك: تبويب «المرجع الموسع» وزرار من كل ملخص للبطاقة الموسعة.
-// المحتوى مقفول (CR300_REF_OK = false) لحد اعتماد المالك ومراجعة إكلينيكية موثّقة — لا تغيّر البوابة هنا.
+// 3.13 «🩺 زنها كلينك» — دمج المرجع السريري الموسع (cr300 · 60 حالة) في نفس صفحة الملخص السريع.
+// اعتمده المالك 2026-12-17 (CR300_REF_OK = true و reviewed = true في cr300.js). الروابط الخارجية لسه مقفولة (CR300_LINKS_OK = false).
+// قائمة واحدة: الـ13 حالة اللي ليها ملخص سريع (الملخص + المرجع الموسع تحته) + 47 حالة من المرجع الموسع.
 var ZC_V3 = { dm2: 't2', ir: 'ir', thy: 'thy', htn: 'bp', lip: 'ldl', cvd: 'cad', ckd: 'ckd', gout: 'gout', masld: 'liver', ibs: 'ibs', celiac: 'cel', ida: 'iron', pcos: 'pcos' };
+var ZC_V3X = {                                                      // الحالات الإضافية: المجموعة والأيقونة
+  ob: ['السكر والأيض', '⚖️'], pre: ['السكر والأيض', '📈'], t1: ['السكر والأيض', '💉'], mets: ['السكر والأيض', '🧩'],
+  tg: ['القلب والضغط', '🫀'], fh: ['القلب والضغط', '🧬'], hf: ['القلب والضغط', '💔'],
+  stone: ['الكلى', '🪨'], hd: ['الكلى', '🩺'], capd: ['الكلى', '💧'],
+  gerd: ['الكبد والهضم', '🔥'], gas: ['الكبد والهضم', '🔥'], ulcer: ['الكبد والهضم', '⭕'], hernia: ['الكبد والهضم', '⬆️'], const: ['الكبد والهضم', '🌿'], lac: ['الكبد والهضم', '🥛'],
+  gp: ['الكبد والهضم', '⏳'], dump: ['الكبد والهضم', '⚡'], uc: ['الكبد والهضم', '🩹'], crohn: ['الكبد والهضم', '🩹'], div: ['الكبد والهضم', '🌀'], gall: ['الكبد والهضم', '🟡'],
+  epi: ['الكبد والهضم', '🧪'], cp: ['الكبد والهضم', '🧪'], cir: ['الكبد والهضم', '🫁'],
+  vd: ['الدم والفيتامينات', '☀️'], b12: ['الدم والفيتامينات', '💊'], fol: ['الدم والفيتامينات', '🥬'], hh: ['الدم والفيتامينات', '🧲'],
+  hyper: ['الغدد والهرمونات', '🦋'], meno: ['الغدد والهرمونات', '🌙'],
+  bone: ['العظام والعضلات', '🦴'], sarc: ['العظام والعضلات', '💪'], ra: ['العظام والعضلات', '🦴'],
+  osa: ['التنفس والأعصاب', '😴'], copd: ['التنفس والأعصاب', '🫁'], pd: ['التنفس والأعصاب', '🧠'], ms: ['التنفس والأعصاب', '🧠'], dem: ['التنفس والأعصاب', '🧠'],
+  milk: ['الحساسية', '🥛'],
+  sg: ['الجراحات والفغرات', '✂️'], rygb: ['الجراحات والفغرات', '✂️'], ileo: ['الجراحات والفغرات', '✂️'], colo: ['الجراحات والفغرات', '✂️'], sbs: ['الجراحات والفغرات', '✂️'],
+  sw: ['تغذية علاجية خاصة', '🥄'], mal: ['تغذية علاجية خاصة', '⚠️']
+};
+var ZC_GORDER = ['السكر والأيض', 'القلب والضغط', 'الكلى', 'الكبد والهضم', 'الدم والفيتامينات', 'الغدد والهرمونات', 'العظام والعضلات', 'التنفس والأعصاب', 'الحساسية', 'الجراحات والفغرات', 'تغذية علاجية خاصة', 'حالات أخرى'];
 function zcV3On() { return typeof cr300Ready === 'function' && cr300Ready(); }
 function zcV3Ctx() { return zcClient() || { code: '', conditions: [], allergens: [] }; }
-function zcV3Tabs() {
-  var t = S.zcTab === 'v3';
-  return '<div class="zctabs" role="tablist" aria-label="أقسام زنها كلينك">'
-    + '<button type="button" role="tab" class="zctab' + (t ? '' : ' on') + '" aria-selected="' + !t + '" data-a="zcTab" data-v="">الملخص السريع <small>' + ZC_REF.length + '</small></button>'
-    + '<button type="button" role="tab" class="zctab' + (t ? ' on' : '') + '" aria-selected="' + t + '" data-a="zcTab" data-v="v3">المرجع الموسع <small>' + (typeof cr300DB !== 'undefined' ? cr300DB.length : 0) + '</small>' + (zcV3On() ? '' : '<em>مسودة</em>') + '</button></div>';
+function zcV3Sel(id) { for (var k in ZC_V3) if (ZC_V3[k] === id) return k; return 'v3_' + id; }
+function zcV3Extra() {
+  if (!zcV3On()) return [];
+  return cr300DB.filter(function (d) { return zcV3Sel(d.id).indexOf('v3_') === 0; }).map(function (d) {
+    var g = ZC_V3X[d.id] || ['حالات أخرى', '📘'];
+    return { id: 'v3_' + d.id, v3: d.id, n: d.title, en: d.titleEn, sum: String(d.focus || ''), grp: g[0], icon: g[1], x: true, d: d };
+  });
 }
-function zcV3Locked() {
-  var n = typeof cr300DB !== 'undefined' ? cr300DB.length : 0, p = typeof cr300Pairs !== 'undefined' ? cr300Pairs.length : 0, r = typeof cr300Refs !== 'undefined' ? Object.keys(cr300Refs).length : 0;
-  return '<div class="zcv3lock"><span class="zclogo" aria-hidden="true">🔒</span><div><h3>المرجع الموسع · مسودة للمراجعة الإكلينيكية</h3>'
-    + '<p>' + n + ' حالة للبالغين، ' + p + ' تداخل موثّق بين الحالات، و' + r + ' مرجع علمي. لكل حالة: التعريف والأسباب، قرار البداية، أسئلة الكشف، مثال محسوب لتوزيع الماكروز، سيناريوهات «لو حصل كده أعمل إيه»، والمتابعة.</p>'
-    + '<p class="small">بيتفعّل بعد اعتماد المالك ومراجعة إكلينيكية موثّقة لكل البطاقات. لحد كده استخدم «الملخص السريع».</p></div></div>';
+zcGroups = function (q) {
+  var n = String(q || '').trim(), by = {}, G = [];
+  ZC_REF.forEach(function (e) {
+    var v = ZC_V3[e.id] && zcV3On() ? cr300Get(ZC_V3[e.id]) : null;
+    if (!n || (e.n + ' ' + e.sum + ' ' + e.grp).indexOf(n) >= 0 || (v && cr300Has(v, n))) (by[e.grp] = by[e.grp] || []).push(e);
+  });
+  zcV3Extra().forEach(function (e) { if (!n || e.grp.indexOf(n) >= 0 || cr300Has(e.d, n)) (by[e.grp] = by[e.grp] || []).push(e); });
+  ZC_GORDER.forEach(function (g) { if (by[g]) G.push({ g: g, L: by[g] }); });
+  Object.keys(by).forEach(function (g) { if (ZC_GORDER.indexOf(g) < 0) G.push({ g: g, L: by[g] }); });
+  return G;
+};
+zcPick = function () {
+  var c = zcClient(), mine = c ? zcOfClient(c).map(function (e) { return e.id; }) : [], rel = c && zcV3On() ? cr300Related(c) : [], G = zcGroups(S.zcQ);
+  return '<div id="zcgrid">' + (G.length ? G.map(function (x) {
+    return '<h4 class="zcgl">' + zcEsc(x.g) + ' <small>' + x.L.length + '</small></h4><div class="zcgrid">' + x.L.map(function (e) {
+      var on = S.zcId === e.id, has = mine.indexOf(e.id) >= 0 || (e.x && rel.indexOf(e.v3) >= 0);
+      return '<button class="zcpick' + (on ? ' on' : '') + '" data-a="zcOpen" data-v="' + e.id + '"' + (on ? ' aria-current="true"' : '') + '><span class="zcic" aria-hidden="true">' + e.icon + '</span><span><b>' + zcEsc(e.n) + '</b><small>' + zcEsc(e.x ? e.en : e.sum.split('.')[0]) + '</small></span>' + (has ? '<em class="zcmine">عند العميل</em>' : '') + '</button>';
+    }).join('') + '</div>';
+  }).join('') : '<p class="zcempty">مفيش حالة بالاسم ده.</p>') + '</div>';
+};
+function zcV3Card(id) {
+  if (!zcV3On() || !cr300Get(id)) return '';
+  var c = zcV3Ctx(); cr300State = { client: c, id: id, q: '' };
+  return '<div id="cr300mount" class="zcv3x">' + cr300View(c, cr300State) + '</div>';
 }
-function zcV3View() {
-  if (!zcV3On()) return zcV3Locked();
-  var c = zcV3Ctx();
-  if (cr300State.client !== c) cr300State = { client: c, id: S.zcV3 || '', q: '' };
-  return '<div id="cr300mount" class="zcv3">' + cr300View(c, cr300State) + '</div>';
+function zcV3Sec(id, title) {
+  var card = zcV3Card(id);
+  return card ? '<section class="zcv3sec" aria-label="' + title + '"><div class="zcv3h"><h3>📚 ' + title + '</h3><small>التعريف والأسباب، قرار البداية، أسئلة الكشف، مثال محسوب، «لو حصل كده أعمل إيه؟»، المتابعة والمراجع</small></div>' + card + '</section>' : '';
 }
-function zcV3Btn(e) {
-  var id = e && ZC_V3[e.id];
-  return id && zcV3On() && cr300Get(id) ? '<button type="button" class="zcv3go" data-a="zcV3" data-v="' + id + '">البطاقة الموسعة: حسابات وحالة محلولة ومراجع ‹</button>' : '';
+function zcV3Head(e) {
+  var c = zcClient(), has = c && cr300Related(c).indexOf(e.v3) >= 0;
+  return '<article class="zcfull" aria-labelledby="zcft"><div class="zcfh"><span class="zcbig" aria-hidden="true">' + e.icon + '</span><div><small class="zcgrp">' + zcEsc(e.grp) + '</small><h2 id="zcft">' + zcEsc(e.n) + ' <bdi dir="ltr" class="zcen">' + zcEsc(e.en) + '</bdi></h2><p>' + zcEsc(e.sum) + '</p></div>' + zcBadge() + '</div>'
+    + (c ? '<div class="zcfor">👤 مطابقة مع ملف <b>' + zcEsc(c.name || c.code) + '</b>' + (has ? ' — مرتبطة بحالات مسجّلة عنده' : '') + ' <button class="link" data-a="zcBack">رجوع لملف العميل ‹</button></div>' : '');
 }
-function zcV3Act(id, pin) {
-  var root = document.getElementById('cr300mount'), c = cr300State.client;
-  if (!root || !zcV3On() || (id && !cr300Get(id))) return;
-  cr300State.id = id; S.zcV3 = id;
-  if (pin && id) {
-    var k = zcClient(); if (!k) { toast('افتح زنها كلينك من ملف عميل علشان تضيف للمراجعة'); return; }
-    k.cref = k.cref || { v: 1, pins: [] }; var p = k.cref.pins || []; k.cref.pins = p.indexOf(id) < 0 ? p.concat(id) : p.filter(function (i) { return i !== id; }); persist(k);
+zcFull = (function (f) { return function (e) {
+  var h = f.apply(this, arguments), s = zcV3Sec(ZC_V3[e.id], 'المرجع السريري الموسع');
+  return s ? h.replace('<div class="zcsrc">', s + '<div class="zcsrc">') : h;
+}; })(zcFull);
+zcPage = (function (f) { return function () {
+  var x = S.zcId && S.zcId.indexOf('v3_') === 0 ? zcV3Extra().filter(function (e) { return e.id === S.zcId; })[0] : null;
+  if (S.zcId && S.zcId.indexOf('v3_') === 0 && !x) S.zcId = '';
+  var keep = S.zcId; if (x) S.zcId = '';
+  var h = f.apply(this, arguments); S.zcId = keep;
+  var N = ZC_REF.length + zcV3Extra().length;
+  h = h.replace('اختار أي حالة ويطلع لك ملخص إزاي تتعامل معاها وأهم الإرشادات', 'اختار أي حالة من ' + N + ' حالة ويطلع لك ملخص إزاي تتعامل معاها وأهم الإرشادات والمرجع السريري الموسع');
+  if (x) {
+    h = h.replace(/<div id="zcgrid">[\s\S]*?<\/div><\/nav>/, function () { return zcPick() + '</nav>'; });
+    h = h.replace('<div class="zclay"', '<div class="zclay has"').replace(/<div class="zcmain">[\s\S]*$/, function () { return '<div class="zcmain">' + zcV3Head(x) + zcV3Sec(x.v3, 'المرجع السريري') + '</article></div></div></div>'; });
   }
-  root.innerHTML = cr300View(c, cr300State);
-  var b = root.querySelector('.cr300body'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' });
+  return h;
+}; })(zcPage);
+function zcV3Act(id, pin) {
+  var root = document.getElementById('cr300mount');
+  if (!root || !zcV3On() || (id && !cr300Get(id))) return;
+  if (!pin) { if (id) A.zcOpen(zcV3Sel(id)); return; }
+  var k = zcClient(); if (!k) { toast('افتح زنها كلينك من ملف عميل علشان تضيف للمراجعة'); return; }
+  k.cref = k.cref || { v: 1, pins: [] }; var p = k.cref.pins || []; k.cref.pins = p.indexOf(id) < 0 ? p.concat(id) : p.filter(function (i) { return i !== id; }); persist(k);
+  cr300State = { client: zcV3Ctx(), id: id, q: '' }; root.innerHTML = cr300View(cr300State.client, cr300State);
 }
 if (typeof A !== 'undefined' && A.cr300Open) {
   A.cr300Open = (function (f) { return function (id) { if (S.view === 'zc') return zcV3Act(id || '', false); return f.apply(this, arguments); }; })(A.cr300Open);
   A.cr300Pin = (function (f) { return function (id) { if (S.view === 'zc') return zcV3Act(id, true); return f.apply(this, arguments); }; })(A.cr300Pin);
 }
-A.zcOpen = (function (f) { return function (v) { if (v) S.zcTab = ''; return f.apply(this, arguments); }; })(A.zcOpen);
-A.zcTab = function (v) { S.zcTab = v === 'v3' ? 'v3' : ''; render(); window.scrollTo(0, 0); };
-A.zcV3 = function (id) { if (S.view !== 'zc') { S.zcC = S.cur || ''; S.view = 'zc'; S.cur = null; } S.zcTab = 'v3'; S.zcV3 = id || ''; cr300State = {}; render(); window.scrollTo(0, 0); };
-zcPage = (function (f) { return function () {
-  var h = f.apply(this, arguments);
-  h = h.replace('<div class="zclay', zcV3Tabs() + '<div class="zclay');
-  if (S.zcTab === 'v3') h = h.replace('<div class="zcpage">', '<div class="zcpage v3">').replace(/<div class="zclay[\s\S]*$/, '<div class="zcv3wrap">' + zcV3View() + '</div></div>');
-  return h;
-}; })(zcPage);
-zcFull = (function (f) { return function (e) { var b = zcV3Btn(e); return b ? f.apply(this, arguments).replace('<div class="zcsec zcgoal">', '<div class="zcv3row">' + b + '</div><div class="zcsec zcgoal">') : f.apply(this, arguments); }; })(zcFull);
-if (window.DPApp) window.DPApp.ZC.v3 = { map: ZC_V3, ready: zcV3On };
+// الملف الطبي: المرجع الموسع مطوي تحت إرشادات زنها كلينك
+if (typeof cr300Panel === 'function') cr300Panel = (function (f) { return function (c) { var h = f.apply(this, arguments); return h ? '<details class="ucard zcv3med"><summary><span class="zclogo" aria-hidden="true">📚</span> المرجع السريري الموسع <small>' + cr300DB.length + ' حالة · مطابقة حالات العميل وقائمة المراجعة</small></summary>' + h + '</details>' : h; }; })(cr300Panel);
+if (window.DPApp) window.DPApp.ZC.v3 = { map: ZC_V3, ready: zcV3On, extra: zcV3Extra };
 
 // ================= 2.23 (طلب المالك): مفكرة المهام العائمة في «زنها Pro» — م١ + م٢ + م٣
 // م١: لوحة زجاجية شفافة تُسحب لأي مكان (يُحفظ مكانها على الجهاز)، تتصغّر لأيقونة بعدد مهام اليوم، تبويبات (اليوم/القادمة/بلا موعد/المنتهية)،

@@ -37,9 +37,9 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
     // الاختصار: الشريط (ويب) أو «المزيد» (موبايل)
     await p.evaluate(() => DPApp.A.clients()); await p.waitForTimeout(300);      // من خارج ملف عميل ← ملخص عام بلا مطابقة
     if (tag === 'desktop') await p.click('.rail [data-a="zcOpen"]'); else { await p.click('#tabbar [data-v="more"]'); await p.waitForSelector('.mrows [data-a="zcOpen"]'); await shot('04_more_menu'); await p.click('.mrows [data-a="zcOpen"]'); }
-    await p.waitForSelector('main .zcpage .zchint'); assert.strictEqual(await p.locator('main .zcpick').count(), await p.evaluate(() => DPApp.ZC.ref.length)); ok(tag + ': اختصار «زنها كلينك» يفتح قائمة كل الحالات (' + (await p.locator('main .zcpick').count()) + ')');
+    await p.waitForSelector('main .zcpage .zchint'); assert.strictEqual(await p.locator('main .zcpick').count(), await p.evaluate(() => DPApp.ZC.ref.length + (DPApp.ZC.v3 ? DPApp.ZC.v3.extra().length : 0))); ok(tag + ': اختصار «زنها كلينك» يفتح قائمة كل الحالات (' + (await p.locator('main .zcpick').count()) + ')');
     if (tag === 'desktop') await shot('04_clinic_home');
-    await p.fill('#zcq', 'سكر'); await p.waitForTimeout(150); const nn = await p.locator('main .zcpick').count(); assert(nn >= 2 && nn < 6); await p.fill('#zcq', ''); ok(tag + ': البحث في الحالات');
+    await p.fill('#zcq', 'سكر'); await p.waitForTimeout(150); const nn = await p.locator('main .zcpick').count(); assert(nn >= 2 && nn < 12, 'سكر: ' + nn); await p.fill('#zcq', ''); ok(tag + ': البحث في الحالات');
     await p.click('main .zcpick[data-v="dm2"]'); await p.waitForSelector('main .zcfull'); const t4 = await p.textContent('main .zcfull');
     assert(/HbA1c/.test(t4) && /ميتفورمين/.test(t4) && /ADA/.test(t4) && !/مطابقة مع ملف/.test(t4)); ok(tag + ': اختيار أي مرض يطلع ملخصه (السكري) بدون ربط بعميل');
     await p.waitForTimeout(300); await shot('05_clinic_disease'); if (tag === 'mobile') { await p.evaluate(() => window.scrollBy(0, 1400)); await p.waitForTimeout(250); await shot('05b_disease_more'); }
