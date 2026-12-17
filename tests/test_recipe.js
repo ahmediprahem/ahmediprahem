@@ -14,8 +14,9 @@ const one = (line) => R.parse(D, line)[0], names = new Set(D.foods.map(f => f.n)
   await t('الحساب بالجرام: جرام ÷ جرامات الحصة من القاعدة (55 جم أرز أبيض = 1، 100 جم عدس مطبوخ ≈ 1.11 ← 1)', () => {
     let r = one('55 جم أرز أبيض'); assert.strictEqual(r.eR, 1); assert(/55 ?|جرام/.test(r.how)); r = one('100 جرام عدس مطبوخ'); assert(Math.abs(r.e - 100 / F('عدس مطبوخ').gpe) < 1e-9); assert.strictEqual(r.eR, 1); assert.strictEqual(one('36.8421 جم تونة معلبة بالماء').eR, 1);
   });
-  await t('التقريب إلى نصف حصة يُعلَن: 2 بيضة = 1.77 حصة ← 2 مع ملاحظة، ولا تقل الحصة عن 0.5', () => {
-    const r = one('2 بيضة كاملة'); assert(Math.abs(r.e - 2 / 1.129) < 1e-6 && r.eR === 2); assert(r.notes.some(x => /قُرِّبت/.test(x))); assert.strictEqual(one('1 ملعقة صغيرة زيت زيتون').eR, 1); const tiny = one('2 جم زيت زيتون'); assert.strictEqual(tiny.eR, 0.5);
+  await t('التقريب إلى نصف حصة يُعلَن: موزة = 1.84 حصة ← 2 مع ملاحظة (وبيضتين = حصتين بالظبط)، ولا تقل الحصة عن 0.5', () => {
+    const eg = one('2 بيضة كاملة'); assert(Math.abs(eg.e - 2) < 1e-6 && eg.eR === 2);      // 3.16: الحصة وحدة واحدة: بيضتين = حصتين بالظبط
+    const r = one('1 موزة موز'); assert(Math.abs(r.e - 1 / 0.5435) < 1e-6 && r.eR === 2); assert(r.notes.some(x => /قُرِّبت/.test(x))); assert.strictEqual(one('1 ملعقة صغيرة زيت زيتون').eR, 1); const tiny = one('2 جم زيت زيتون'); assert.strictEqual(tiny.eR, 0.5);
   });
   await t('الوحدة المثناة تُفكَّك (ملعقتين/شريحتين/بيضتين) والوحدة الغامضة تُعلَّم لا تُحسب', () => {
     assert.strictEqual(one('شريحتين خبز توست').eR, 2); assert.strictEqual(one('بيضتين').food, 'بيضة كاملة'); assert.strictEqual(one('2 بيضة كاملة').food, 'بيضة كاملة'); const r = one('ملعقتين زيت زيتون'); assert.strictEqual(r.status, 'review'); assert.strictEqual(r.eR, null); assert(/غير محددة الحجم/.test(r.reason));

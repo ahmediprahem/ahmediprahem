@@ -19,7 +19,7 @@ var ZenExchange = (function () {
     var foods = D.foods.map(function (f, i) {
       if (!allowed(f, cx)) return null;
       map[f.n] = i;
-      return { n:f.n, g:f.g, gpe:f.gpe, upe:f.upe, us:f.us, up:f.up, m:f.m, mx:f.mx, cooked:f.cooked, region:f.cz, cost:f.cost, prep:f.prep, role:f.r };
+      return { n:f.n, g:f.g, gpe:f.gpe, upe:f.upe, us:f.us, up:f.up, m:f.m, mx:f.mx, st:f.st, cooked:f.cooked, region:f.cz, cost:f.cost, prep:f.prep, role:f.r };
     });
     var days = plan.days.map(function (day) {
       var meta = day.exchangeStudio || {}, goal = meta.goal || day.counts || day.req;
@@ -116,7 +116,7 @@ var ZenExchange = (function () {
   // فوق هيكل E.eqvPlan نفسه، ثم يمر بنفس حسابات المحرك (slotReq/syncCounts/dayStats/checkPlan). toFlow يعكس التحويل لإعادة الفتح.
   function flowFoods(D) {
     return D.foods.map(function (f) {
-      return f && f.on && f.upe > 0 && f.gpe > 0 ? { n:f.n, g:f.g, gpe:f.gpe, upe:f.upe, us:f.us, up:f.up, m:f.m, mx:f.mx, cooked:f.cooked, region:f.cz, cost:f.cost, prep:f.prep, role:f.r } : null;
+      return f && f.on && f.upe > 0 && f.gpe > 0 ? { n:f.n, g:f.g, gpe:f.gpe, upe:f.upe, us:f.us, up:f.up, m:f.m, mx:f.mx, st:f.st, cooked:f.cooked, region:f.cz, cost:f.cost, prep:f.prep, role:f.r } : null;
     });
   }
   function compose(E,D,client,state) {

@@ -101,8 +101,9 @@ const shot = async (p, name, full) => { if (SHOT) await p.screenshot({ path: SHO
   // ---- 6) الاستوديو: تعديل الكمية واسم الوجبة، ثم الرجوع للأسبوع والتقدم بلا فقد بيانات
   await f.click('#next'); await f.waitForTimeout(300); assert.strictEqual(await h1(f), 'استوديو الحصص'); await shot(d, 's4_studio');
   const e0 = await f.evaluate(() => day().meals[0].items[0].e);
-  await f.click('#meal0 .food >> nth=0 >> button[title="زود نصف حصة"]'); await f.waitForTimeout(120);
-  assert.strictEqual(await f.evaluate(() => day().meals[0].items[0].e), e0 + 0.5, 'زر + في الاستوديو');
+  const st0 = await f.evaluate(() => wholeStep(day().meals[0].items[0].id));      // 3.16: الصنف المعدود (بيضة/تفاحة) بيزيد حصة كاملة
+  await f.click('#meal0 .food >> nth=0 >> button[title="' + (st0 === 1 ? 'زود حصة' : 'زود نصف حصة') + '"]'); await f.waitForTimeout(120);
+  assert.strictEqual(await f.evaluate(() => day().meals[0].items[0].e), st0 === 1 ? (e0 % 1 ? Math.ceil(e0) : e0 + 1) : e0 + 0.5, 'زر + في الاستوديو');
   await f.locator('#meal0 button', { hasText: 'تعديل الاسم' }).first().click(); await f.waitForSelector('#v4name');
   await f.fill('#v4name', 'فطار الاثنين'); await f.fill('#v4dish', 'فول وعيش'); await f.click('#pop .dlgfoot .primary'); await f.waitForTimeout(150);
   const snap = await f.evaluate(() => JSON.stringify(state.days));
@@ -111,7 +112,9 @@ const shot = async (p, name, full) => { if (SHOT) await p.screenshot({ path: SHO
   assert.strictEqual(await f.evaluate(() => JSON.stringify(state.days)), snap, 'الرجوع للأسبوع غيّر البيانات');
   await f.click('#next'); await f.waitForTimeout(150); await f.click('#next'); await f.waitForTimeout(250);
   assert.strictEqual(await h1(f), 'استوديو الحصص'); assert.strictEqual(await f.evaluate(() => JSON.stringify(state.days)), snap, 'التقدم مرة أخرى فقد بيانات');
-  await f.click('#meal0 .food >> nth=0 >> button[title="نقص نصف حصة"]'); await f.waitForTimeout(120); assert.strictEqual(await f.evaluate(() => day().meals[0].items[0].e), e0);
+  if (st0 === 1 && e0 % 1) await f.evaluate((e) => { const p = cp(day()); p.meals[0].items[0].e = e; setDay(p); }, e0);      // 3.16: ½ بيضة بتتقرّب لعدد صحيح؛ نرجّع الحصص الأصلية علشان محفظة اليوم
+  else { await f.click('#meal0 .food >> nth=0 >> button[title="' + (st0 === 1 ? 'نقص حصة' : 'نقص نصف حصة') + '"]'); await f.waitForTimeout(120); }
+  assert.strictEqual(await f.evaluate(() => day().meals[0].items[0].e), e0);
   ok('الاستوديو: زيادة نصف حصة واسم الوجبة والطبق، ثم الرجوع للأسبوع والتقدم للاستوديو بلا أي فقد بيانات');
   const wl = () => f.evaluate(() => { const s = document.querySelector('.wallet').closest('.side'); return { st: s.scrollTop, ch: s.clientHeight, sh: s.scrollHeight, fit: s.getBoundingClientRect().height <= innerHeight }; });
   const w0 = await wl(); assert(w0.fit, 'المحفظة أطول من الشاشة');
