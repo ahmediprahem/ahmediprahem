@@ -1,0 +1,29 @@
+/* 3.12 المرجع الموسع V3 جوه زنها كلينك — نفس هوية زنها */
+.zcpage{--zc-warn:#B25E00}
+.zctabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px;padding:4px;border-radius:14px;background:var(--zc-tint);border:1px solid rgba(18,168,142,.22);width:max-content;max-width:100%}
+html main .zcpage .zctabs button.zctab.zctab{background:transparent!important;color:var(--zc-ink2)!important;border:0!important;box-shadow:none!important;border-radius:10px!important;padding:8px 14px!important;font:700 14px/1.3 inherit!important;display:inline-flex;align-items:center;gap:6px;min-height:0!important}
+html main .zcpage .zctabs button.zctab.on{background:var(--zc-card,#fff)!important;color:var(--zc-ink)!important;box-shadow:0 2px 8px rgba(22,50,74,.1)!important}
+.zctab small{font-size:11.5px;padding:1px 7px;border-radius:999px;background:rgba(18,168,142,.14);color:var(--zc-deep)}
+.zctab em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;border:1px dashed rgba(178,94,0,.45);color:var(--zc-warn)}
+.zcpage.v3 .zcq{display:none}
+.zcv3lock{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:var(--zc-r,18px);border:1px dashed rgba(178,94,0,.4);background:linear-gradient(160deg,#fff8ef,var(--zc-card,#fff) 70%)}
+.zcv3lock h3{margin:0 0 6px;font-family:var(--zc-head);color:var(--zc-ink);font-size:18px}
+.zcv3lock p{margin:0 0 6px;color:var(--zc-ink2);line-height:1.8}
+.zcv3row{margin:0 0 12px}
+html main .zcpage button.zcv3go.zcv3go{background:linear-gradient(135deg,var(--zc-mint),var(--zc-teal))!important;color:#06302A!important;border:0!important;border-radius:12px!important;padding:9px 14px!important;font-weight:700!important;box-shadow:0 4px 12px rgba(18,168,142,.28)!important;white-space:normal;text-align:start}
+/* إعادة تلوين cr300 بهوية زنها */
+.cr300{--ink:var(--zd-ink,#16324A);--green:var(--zd-deep,#0E7F72);border-radius:var(--zd-r,18px)!important;border-color:rgba(18,168,142,.25)!important;box-shadow:var(--zd-sh,0 6px 20px rgba(22,50,74,.08));font-family:inherit!important}
+.cr300 .cr300head{background:linear-gradient(135deg,var(--zd-ink,#16324A),#1d4a63)!important}
+.cr300 .cr300head strong{font-family:var(--zd-head,inherit);color:#fff!important}
+.cr300 .cr300head span{color:var(--zd-mint,#4FE3A4)!important}
+.cr300 .cr300side{background:var(--zd-tint,#E4F7F0)!important}
+html:not(#zq1):not(#zq2):not(#zq3) main .cr300 button{background:var(--zd-card,#fff)!important;color:var(--zd-ink,#16324A)!important;border:1px solid rgba(18,168,142,.25)!important;box-shadow:none!important;border-radius:10px!important;font-weight:600!important;min-height:0!important;text-align:start}
+html:not(#zq1):not(#zq2):not(#zq3) main .cr300 .cr300menu button{width:100%;padding:7px 10px!important;margin-bottom:4px}
+html:not(#zq1):not(#zq2):not(#zq3) main .cr300 button:hover,html:not(#zq1):not(#zq2):not(#zq3) main .cr300 button.cr300on{background:linear-gradient(135deg,var(--zd-teal,#12A88E),var(--zd-deep,#0E7F72))!important;color:#fff!important;border-color:transparent!important}
+.cr300 .cr300focus{border-inline-start:4px solid var(--zd-teal,#12A88E)!important}
+.cr300 h2{font-family:var(--zd-head,inherit);color:var(--zd-ink,#16324A)}
+.zcv3 .cr300{margin:0}
+html main .cr300 .cr300tags button .cr300name [lang=en],html main .cr300 .cr300menu button .cr300name [lang=en]{color:var(--zd-mut,#7B8C9B)}
+html main .cr300 button.cr300on .cr300name [lang=en],html main .cr300 button:hover .cr300name [lang=en]{color:#E4F7F0}
+@media (max-width:640px){.zctabs{display:grid;grid-template-columns:1fr 1fr;width:100%}html main .zcpage .zctabs button.zctab.zctab{justify-content:center;padding:8px 6px!important;font-size:13px!important}}
+.cr300 .cr300menu{max-height:560px;overflow:auto;padding-inline-end:4px}
