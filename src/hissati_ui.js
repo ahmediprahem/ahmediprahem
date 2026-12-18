@@ -293,7 +293,8 @@ function hxApprove(cid) {
   var tailor = !g && iv0 && iv0.path === 'tailor', auto = false; c.path = g ? 'g' : tailor ? 'tailor' : 'custom';
   if (tailor) {                                                      // مسار التفصيل: المحرك الجديد، بلا وجبات البنك، وخطة تُولَّد فوراً للمراجعة (لا تصل العميل قبل أن يرسلها الأخصائي)
     c.v2 = true; c.noBank = { B: true, L: true, D: true, S: true }; c.favMeals = []; c.excludedMeals = [];
-    try { c.plan = E.planWeek(ec(c), D); auto = true; } catch (e) { c.plan = null; }
+    if (typeof two318 === 'function' && two318()) c.plan = null;      // 3.18: مفيش خطة تلقائية بالمحرك القديم؛ الأخصائي يبدأ من «مسار الحصص»
+    else try { c.plan = E.planWeek(ec(c), D); auto = true; } catch (e) { c.plan = null; }
   }
   S.clients.push(c);
   return persist(c).then(function () { return hxSend(c, { t: 'status', st: 'approved', code: c.code, dname: HX.st.name, dph: typeof meThumb === 'function' ? meThumb() : '' }); }).then(function () {
