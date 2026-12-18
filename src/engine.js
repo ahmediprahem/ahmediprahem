@@ -184,7 +184,7 @@ E.ctx = function (client, D) {
       rules: rules, tierOf: function (n) { var t = 0, p = ' ' + n + ' '; rules.forEach(function (r) { if (r.exact ? n === r.kw : p.indexOf(r.kw) >= 0) { var v = TIER[r.tier] || 0; if (v > t) t = v; } }); return t; },
       keywordsMatch: function (n) { return kws.some(function (k) { return E.kwHit(n, k); }); }
     };
-    cx.cache = {}; cx.ok = function (f) { if (cx.cache[f.n] === undefined) cx.cache[f.n] = !f.on || cx.isExcluded(f.n) || cx.tierOf(f.n) === 3 ? 0 : 1; return cx.cache[f.n]; };
+    cx.cache = {}; cx.ok = function (f) { if (cx.cache[f.n] === undefined) cx.cache[f.n] = !f.on || f.w4p || cx.isExcluded(f.n) || cx.tierOf(f.n) === 3 ? 0 : 1; return cx.cache[f.n]; };
     return cx;
   };
   E.SUB = { 0: [1], 1: [0], 2: [3, 4], 3: [2, 4], 4: [3, 2, 5], 5: [4, 3], 6: [7, 8], 7: [6, 8], 8: [7, 6], 12: [10, 0] };
@@ -209,10 +209,62 @@ E.ctx = function (client, D) {
   };
   E.fmtQty = function (q, unit, step) { return E.qtyShow(E.qtyNum(q, unit, step), unit)[0]; };
   E.lineText = function (f, e, al) {                      // al: أسماء مستعارة للأصناف (اسم العرض للعميل)
+    if (E.W4) return E.qty4Text(f, e, al);
     var qn = E.qtyNum(f.upe * e, f.us, f.st), sh = E.qtyShow(qn, f.us, f.us, f.up);
     return (sh[0] + ' ' + sh[1] + ' ' + ((al && al[f.n]) || f.dn || f.n)).replace(/\s+/g, ' ').trim();      // dn: اسم عرض مختصر (قرار المالك)
   };
-  E.lineMacros = function (f, e) { var qn = E.qtyNum(f.upe * e, f.us, f.st), k = f.units ? qn / f.units : 0; return f.mac.map(function (x) { return x * k; }); };
+  E.lineMacros = function (f, e) { if (E.W4) return E.qty4Macros(f, e); var qn = E.qtyNum(f.upe * e, f.us, f.st), k = f.units ? qn / f.units : 0; return f.mac.map(function (x) { return x * k; }); };
+  // ================================================ مراجعة Wave4 (مفتاح تجريبي معطّل افتراضياً E.W4): كمية واحدة فعلية لكل سطر
+  // الكمية المنزلية لا تُقرَّب بصمت: تُعرض فقط لو تمثّل الكمية الفعلية بفرق ≤ 5%، وإلا الجرامات وحدها. الأعداد (بيض/حبة) بعدد صحيح
+  // وإلا السطر «يحتاج تأكيد» مع بديل من نفس المجموعة. الوزن اليدوي (g) لا يتغير. الماكروز من الكمية الفعلية نفسها (لا من المقرّبة).
+  E.W4 = false;
+  var W4TOL = 0.05, near = function (a, b) { return b > 0 && Math.abs(a - b) / b <= W4TOL; };
+  var q4 = function (q, k) { return Math.round(q * k) / k; };
+  E.qty4 = function (f, e, g) {      // g: وزن يدوي بالجرام (حقل السطر gm، لأن l.g = المجموعة)
+    var gpe = +f.gpe || 0, upe = +f.upe || 0, man = g > 0, ef = man && gpe > 0 ? g / gpe : +e || 0, q = upe * ef, grams = man ? +g : gpe * ef;
+    var us = f.us || '', st = E.fmeta(f).st, r = { e: ef, q: q, grams: grams, unit: us, hh: null, hu: us, approx: false, need: null, manual: man };
+    if (us === 'جم' || us === 'مل') { r.hh = Math.round(q); r.grams = us === 'جم' ? q : grams; return r; }
+    if (!(q > 0)) return r;
+    if (st === 1 && !/ملعقة|كوب/.test(us)) {                          // أعداد: بيضة، حبة، شريحة…
+      var n = Math.round(q); if (n >= 1 && Math.abs(n - q) < 0.02) r.hh = n; else { r.need = 'count'; r.hh = q4(q, 4); r.approx = Math.abs(r.hh - q) / q > 0.02; }
+      return r;
+    }
+    if (us === 'ملعقة كبيرة') { var t = q4(q, 2); if (near(t, q)) { if (t >= 8 && t % 4 === 0) { r.hh = t / 16; r.hu = t / 16 >= 2 ? "أكواب" : "كوب"; } else r.hh = t; r.approx = Math.abs(t - q) / q > 0.02; } return r; }
+    if (us === 'ملعقة صغيرة') { var t2 = q4(q, 2); if (near(t2, q)) { r.hh = t2; r.approx = Math.abs(t2 - q) / q > 0.02; } return r; }
+    var c4 = q4(q, 4), c3 = q4(q, 3), best = Math.abs(c3 - q) < Math.abs(c4 - q) - 1e-9 && us === 'كوب' ? c3 : c4;
+    if (best >= 0.25 && near(best, q)) { r.hh = best; r.approx = Math.abs(best - q) / q > 0.02; }
+    return r;
+  };
+  E.qty4Text = function (f, e, al, g) {
+    var r = E.qty4(f, e, g), nm = (al && al[f.n]) || f.dn || f.n, gr = Math.round(r.grams);
+    if (r.unit === 'جم' || r.unit === 'مل') return (r.hh + ' ' + r.unit + ' ' + nm).trim();
+    if (r.hh == null) return (gr + ' جم ' + nm).trim();
+    var u = r.hu === r.unit ? (r.hh >= 2 ? (f.up || f.us) : f.us) : r.hu;
+    return ((r.approx ? 'حوالي ' : '') + frac(r.hh) + ' ' + u + ' ' + nm + (r.need || r.approx ? ' (' + gr + ' جم)' : '')).replace(/\s+/g, ' ').trim();
+  };
+  E.qty4Macros = function (f, e, g) { var r = E.qty4(f, e, g), k = f.units ? r.q / f.units : 0; return f.mac.map(function (x) { return x * k; }); };
+  // بديل عند التعذّر (مثلاً 1½ بيضة): الأقرب عدداً + فرق السعرات، أو العدد الأدنى + صنف من نفس المجموعة للباقي. يحتاج تأكيد الأخصائي.
+  E.qty4Alt = function (f, e, D, cx) {
+    var r = E.qty4(f, e), out = []; if (r.need !== 'count') return out;
+    var kOf = function (ff, ee) { return E.qty4Macros(ff, ee)[3] || 0; }, k0 = kOf(f, e);
+    [Math.floor(r.q), Math.ceil(r.q)].forEach(function (n) { if (n < 1) return; var ee = n / f.upe; out.push({ lines: [{ n: f.n, e: ee }], dK: Math.round(kOf(f, ee) - k0), text: E.qty4Text(f, ee) }); });
+    var lo = Math.floor(r.q), rest = e - (lo / f.upe);
+    if (lo >= 1 && rest > 0) (D.foods || []).filter(function (x) { return x.g === f.g && x.n !== f.n && x.on && !x.w4p && (!cx || cx.ok(x)); }).some(function (x) {
+      var rr = E.qty4(x, rest); if (rr.need || rr.hh == null) return false;
+      out.push({ lines: [{ n: f.n, e: lo / f.upe }, { n: x.n, e: rest }], dK: Math.round(kOf(f, lo / f.upe) + kOf(x, rest) - k0), text: E.qty4Text(f, lo / f.upe) + ' + ' + E.qty4Text(x, rest) }); return true;
+    });
+    return out;
+  };
+  // فحص قبل الإرسال (Wave4): مجموع نفس الصنف في الوجبة ≤ mx، وسطور «تحتاج تأكيد» غير مؤكدة، وحدود الأسبوع الفعلية (E.checkPlan إن وُجد)
+  E.w4Check = function (plan, D) {
+    var by = E.byName(D), out = [];
+    (plan.days || []).forEach(function (day, di) { (day.slots || []).forEach(function (sl, si) {
+      var sum = {}; (sl.lines || []).forEach(function (l) { if (l.missing) return; var f = by[l.name]; if (!f) return; sum[f.n] = (sum[f.n] || 0) + (l.gm > 0 && f.gpe ? l.gm / f.gpe : l.e) * f.upe;
+        var r = E.qty4(f, l.e, l.gm); if (r.need && !l.qconf) out.push({ block: 1, d: di, s: si, n: f.n, why: 'كمية تحتاج تأكيد (' + E.qty4Text(f, l.e, null, l.gm) + ')' }); });
+      Object.keys(sum).forEach(function (n) { var mx = E.fmeta(by[n]).mx; if (sum[n] > mx + 1e-9) out.push({ block: 1, d: di, s: si, n: n, why: 'مجموع الصنف في الوجبة ' + (+sum[n].toFixed(2)) + ' فوق السقف ' + mx }); });
+    }); });
+    return out;
+  };
   var LEAFY = /^(جرجير|خس|سبانخ نيئة|بقدونس)$/, GARNISH = /^(بصل|بصل أخضر|بقدونس|فجل|كرفس|نعناع|كزبرة|ثوم)$/;
   var fam = function (n) { return n.replace(/\s*\(?معلبة?\)?|\s*مطبوخة?$/g, '').trim(); };      // عائلة الصنف (فول مدمس = فول مدمس معلب) لحساب التكرار
   var hash = function (s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -254,7 +306,7 @@ E.ctx = function (client, D) {
   };
   E.state = function (client, D, opt) {
     opt = opt || {}; var T = E.targets(client, D), cx = E.ctx(client, D), meals = +client.meals || 5;
-    var bank = D.bank.filter(function (b) { return b.on && !E.mealHeld(b) && cx.isExcluded(b.n) === false && !(client.excludedMeals || []).includes(b.n); }).map(function (b) {
+    var bank = D.bank.filter(function (b) { return b.on && !b.w4p && !E.mealHeld(b) && cx.isExcluded(b.n) === false && !(client.excludedMeals || []).includes(b.n); }).map(function (b) {
       var prof = new Array(13).fill(0), okk = true, ings = [];
       b.ing.forEach(function (ig) { var f = cx.byName[ig.n]; if (!f || !cx.ok(f) || cx.avoid[f.n]) okk = false; else { prof[f.g] += ig.e; ings.push({ f: f, e: ig.e }); } });
       return okk && ings.length ? { b: b, prof: prof, ings: ings } : null;

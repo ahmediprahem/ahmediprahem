@@ -2,6 +2,7 @@
 // الواجهة منقولة من المرجع 01-Full-Flow.html (setup/adjust/paint/prefs/weekUI/openWeekUI/gridUI/openSheet/selectorO/reviewUI/inspectDay/menu3).
 // الحسابات من محرك الإنتاج (window.DPEngine) وبيانات العميل الفعلية (boot.client). لا تخزين محلي: المسودة تُحفظ في سجل العميل عبر الصفحة الأم.
 const FLOW=!!boot.flow,FE=window.DPEngine,FD=boot.D
+if(FE&&boot.w4)FE.W4=true      // مراجعة Wave4 (مفتاح تجريبي)
 const stages=['الاحتياج','الأسبوع','الحصص','الاستوديو','المراجعة'],colors=['#58e3b5','#ffc261','#79adff','#ff9582'],modes=[[45,25,30],[40,30,30],[35,25,40]],modeNames=['متوازن','بروتين أعلى','كارب أقل']
 const sum=a=>a.reduce((x,y)=>x+y,0),energy=a=>nutrition(counts(a.items))[0],kDay=p=>nutrition(used(p))[0],titles=['عادي','تمرين','راحة','صيام','مرن']
 let stage=0,config=null,clientMode=false,stepSize=.5,dragCell,allRows=false,allowed3=[],flowSaved='',pendingKey='',draftHold=false,flowBusy=false,draftClock=0

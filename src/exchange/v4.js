@@ -20,6 +20,12 @@ function v4G(g){return g<10?String(+g.toFixed(1)):String(Math.round(g))}      //
 function v4Frac(x){const w=Math.floor(x+1e-9),r=x-w,t=Math.abs(r-.25)<.01?'¼':Math.abs(r-.5)<.01?'½':Math.abs(r-.75)<.01?'¾':r>1e-6?String(+r.toFixed(2)).slice(1):'';return t&&t[0]==='.'?String(+x.toFixed(2)):(w?String(w):'')+t}      // 3.16: ½ رغيف و1½ كوب بدل 0.5 و1.5
 amount=function(id,e){
  const f=F[id],q=f.upe*e
+ if(typeof FE!=='undefined'&&FE&&FE.W4&&FE.qty4){      // مراجعة Wave4: نفس الكمية الفعلية اللي توصل العميل والطباعة (لا تقريب صامت)
+  const r=FE.qty4(f,e),gr=v4G(r.grams)+' جم'+(f.cooked&&f.cooked!=='جاهز'?' '+f.cooked:'')
+  if(r.unit==='جم'||r.unit==='مل'||r.hh==null)return gr
+  const u=r.hu===r.unit?(r.hh>=3&&r.hh<=10?f.up||f.us:f.us):r.hu
+  return (r.need?'يحتاج تأكيد: ':r.approx?'حوالي ':'')+v4Frac(r.hh)+' '+u+' · '+gr
+ }
  if(f.st===1&&f.us!=='جم'&&!/ملعقة|كوب/.test(f.us)&&f.upe>0){      // 3.16: حبة/بيضة/شريحة بعدد صحيح دايمًا، والجرامات من العدد نفسه
   const n=Math.max(1,Math.round(q+1e-9)),gn=f.gpe*n/f.upe
   return (Math.abs(n-q)>.01?'حوالي ':'')+n+' '+(n>=3&&n<=10?f.up||f.us:f.us)+' · '+v4G(gn)+' جم'+(f.cooked&&f.cooked!=='جاهز'?' '+f.cooked:'')
@@ -31,6 +37,7 @@ amount=function(id,e){
  return (scale?(Math.abs(units-q)>1e-6?'حوالي ':'')+v4Frac(units)+' '+u+' · ':'')+(g<.01?'أقل من 0.01':v4G(g))+' جم'+(f.cooked&&f.cooked!=='جاهز'?' '+f.cooked:'')
 }
 match=function(id,q){return v4Match(id,q)||norm(q).split(/\s+/).every(x=>norm((F[id].search||'')+' '+F[id].n).includes(x))}
+if(typeof FE!=='undefined'&&FE&&FE.W4){const m0=match;match=function(id,q){const P=w4Parse(q),t=P.terms.join(' ');return !t||m0(id,t)||P.terms.every(x=>W4N([F[id].n,F[id].dn||'',F[id].search||''].concat(exchangeSearch(F[id])).join(' ')).includes(x))}}      // مراجعة Wave4: أرقام عربية وى/ي وكلمات الهدف لا تمنع المطابقة
 function v4Mode(){
  if(!v4Demo&&day().slots&&day().openPlan)return msg('احفظ الأسبوع قبل تغيير النمط')
  if(v4Demo)return selectMode(!day().openPlan)

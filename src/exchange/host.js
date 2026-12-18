@@ -226,7 +226,7 @@
       boot={flow:true,D:D,client:x,foods:foods,groups:D.groups,ex:D.EX,week:D.days.map(function(n){return {name:n};}),layouts:[],bank:ZenExchange.flowBank(E,D,x),
         state:{days:[],fav:(prefs.fav||c.love||[]).map(function(n){return map[n];}).filter(function(i){return i!=null;}),recipes:(prefs.recipes||[]).filter(function(r){return r.items.every(function(i){return map[i.name]!=null;});}).map(function(r){return {name:r.name,items:r.items.map(function(i){return {id:map[i.name],e:i.e,lock:false};})};})},
         day:0,ai:typeof rcpLinked==='function'&&!!rcpLinked(),rev:!!genOf(c).rev,draft:edit?null:(c.flowDraft||null),base:original.length+':'+(c.updated||0),
-        plan:edit?ZenExchange.toFlow(E,D,x,c.plan):null};
+        plan:edit?ZenExchange.toFlow(E,D,x,c.plan):null,w4:!!E.W4};      // مراجعة Wave4: نفس مفتاح الكمية الموحّدة داخل الاستوديو
     }catch(e){toast(e.message);return;}
     var o=frameShell('مسار الحصص'), shell=o.shell, frame=o.frame, busy=false, suggestions=new Map(), pending=false;
     var html=new TextDecoder().decode(Uint8Array.from(atob('__VIEW64__'),function(x){return x.charCodeAt(0);}));

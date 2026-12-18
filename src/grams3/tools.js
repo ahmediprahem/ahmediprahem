@@ -1,7 +1,7 @@
 
 
 const boot=window.GRAMS_BOOT||null;
-D.foods=D.foods.filter(f=>!f.draft).concat(boot?.extra||[]);delete D._by;
+D.foods=D.foods.filter(f=>!f.draft&&!f.w4p).concat(boot?.extra||[]);delete D._by;
 const refs=[
 ['البناء العضلي','الفائض الأكبر لا يضمن زيادة عضلية أكبر. سجّل تغير القوة ومحيط الخصر مع الوزن قبل تعديل الهدف.','37914977'],
 ['البناء النظيف','في تجربة على متدرّبين ارتبطت الزيادة الأسرع في الوزن بزيادة أكبر في سماكة ثنيات الجلد. قارن سرعة التغير بأداء التمرين.','37914977'],
