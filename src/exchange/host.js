@@ -129,6 +129,7 @@
     function receive(e) {
       if (busy || e.source!==frame.contentWindow || !e.data) return;
       var data=e.data;
+      if (data.event==='zen-ex-video') { zxVideo(data);return; }
       if (data.event==='zen-ex-close') { if(data.dirty)cancel();else end();return; }
       if(data.event==='zen-v4-ai'){assist(data);return;}
       if (data.event!=='zen-ex-save') return;
@@ -196,6 +197,17 @@
     return x;
   }
   // 3.09: جوه «جلسة الخطة» النافذة بتتفتح تحت شريط الجلسة (المايك والإيد والرجوع للغرفة يفضلوا ظاهرين)
+  // 3.17 فيديو «مطبخ الورقة»: الاستوديو في إطار مقفول (sandbox) فيوتيوب مايشتغلش جواه، فبيطلب من الصفحة تشغله في نافذة فوقه
+  function zxVideo(d){
+    var id=String(d.v||'');if(!/^[-_a-zA-Z0-9]{11}$/.test(id))return;
+    var old=document.getElementById('zxvideo');if(old)old.remove();
+    var t=String(d.t||'').replace(/[<>&"]/g,'').slice(0,90),dl=document.createElement('dialog');dl.id='zxvideo';dl.setAttribute('aria-label','فيديو '+t);
+    dl.style.cssText='width:min(960px,94vw)!important;max-width:none!important;padding:0!important;border:0!important;border-radius:16px!important;background:#0c1f1b!important;overflow:hidden!important';
+    dl.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff"><b style="flex:1;font-size:15px;color:#fff!important">'+t+'</b><a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener noreferrer" style="color:#cfe9e2!important;font-size:13px">افتح على يوتيوب ↗</a><button type="button" aria-label="إغلاق" style="background:#ffffff26!important;color:#fff!important;border:0!important;border-radius:50%!important;width:34px!important;height:34px!important;min-height:0!important;padding:0!important;font-size:18px!important;box-shadow:none!important;cursor:pointer">×</button></div><div style="aspect-ratio:16/9;background:#000"><iframe title="'+t+'" src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0;display:block"></iframe></div>';
+    dl.querySelector('button').onclick=function(){dl.close();};dl.addEventListener('close',function(){dl.remove();});
+    dl.addEventListener('click',function(e){if(e.target===dl)dl.close();});
+    document.body.appendChild(dl);dl.showModal();
+  }
   function zsShow(shell){
     if(!document.body.classList.contains('ns-session')){shell.showModal();return;}
     shell.classList.add('zsx');['position:fixed','top:var(--nsh,56px)','bottom:0','inset-inline:0','height:auto','max-height:none','z-index:2147482995','margin:0'].forEach(function(r){var i=r.indexOf(':');shell.style.setProperty(r.slice(0,i),r.slice(i+1),'important');});
@@ -317,6 +329,7 @@
     function receive(e){
       if(e.source!==frame.contentWindow||!e.data)return;
       var data=e.data;
+      if(data.event==='zen-ex-video'){zxVideo(data);return;}
       if(data.event==='zen-flow-draft'){if(!busy)draft(data.draft);return;}
       if(data.event==='zen-v4-ai'){assist(data);return;}
       if(busy)return;

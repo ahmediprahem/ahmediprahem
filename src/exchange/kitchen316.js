@@ -25,7 +25,7 @@ function pkFilter(j){
 function pkChip(label,on,fn){return '<button type=button class="pkchip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="'+fn+'">'+label+'</button>'}
 function pkLine(x){return '<li><span>'+esc(F[x.id].n)+'</span><b>'+esc(amount(x.id,x.e))+'</b></li>'}
 function pkCard(o,n){const k=o.k,it=pkScale?o.fit.items:o.items
- return '<article class=pkcard><div class=pkmeta><span>'+esc(PKF[k.c]||k.c)+' · '+esc(k.k)+'</span><span>'+k.m+' دقيقة</span></div><h3>'+esc(k.t)+'</h3>'+
+ return '<article class=pkcard>'+(k.v?'<button type=button class=pkcover onclick="pkOpen('+n+',1)" aria-label="فيديو '+esc(k.t)+'">'+pkThumb(k)+'<span>▶</span></button>':'')+'<div class=pkmeta><span>'+esc(PKF[k.c]||k.c)+' · '+esc(k.k)+'</span><span>'+k.m+' دقيقة</span></div><h3>'+esc(k.t)+'</h3>'+
  '<ul class=pklines>'+it.slice(0,4).map(pkLine).join('')+(it.length>4?'<li class=pkmore>+ '+(it.length-4)+' مكوّن</li>':'')+'</ul>'+
  '<div class=pkfoot><span class="pkfit'+(o.ok?' ok':'')+'">'+(o.ok?'يناسب المتبقي':'راجع الفرق')+' · '+fmt(round(pkKcal(it)))+' سعرة</span><span class=buttons>'+(k.v?btn('▶ فيديو','pkOpen('+n+',1)','pkplay',false,'شاهد طريقة '+k.t):'')+btn('افتح الطبق','pkOpen('+n+')','primary')+'</span></div></article>'}
 function pkDraw(j){
@@ -54,14 +54,15 @@ function pkOpen(n,play){
  const o=pkList[n];if(!o)return;pkCur=o;const k=o.k,it=pkScale?o.fit.items:o.items
  const mismatch=(()=>{const q=cp(day());it.forEach(x=>add(q,m,x.id,x.e));return diff(q).map((x,g)=>x<-.00001?G[g]+' +'+fmt(-x):'').filter(Boolean)})()
  modal(esc(k.t),'<div class=pkmeta><span>'+esc(PKF[k.c]||k.c)+' · '+esc(k.k)+' · '+k.m+' دقيقة'+(k.p===1?' · اقتصادي':'')+'</span>'+(pkScale&&o.fit.s!==1?'<span class=pkscale>مضبوط على المتبقي ×'+o.fit.s+'</span>':'')+'</div>'+
-  '<div class=pkdish><div class=pkside>'+(k.v?'<div class=pkvideo id=pkvideo>'+(play?pkPlayer(k):'<button type=button class=pkposter onclick="pkPlay()"><span>▶</span><b>شاهد الطريقة</b><small>'+esc(k.vc||'يوتيوب')+'</small></button>')+'</div>':'')+
+  '<div class=pkdish><div class=pkside>'+(k.v?'<div class=pkvideo id=pkvideo>'+'<button type=button class=pkposter onclick="pkPlay()" aria-label="شاهد طريقة '+esc(k.t)+'">'+pkThumb(k,'hq')+'<span>▶</span><b>شاهد الطريقة</b><small>'+esc(k.vc||'يوتيوب')+'</small></button>'+'</div>':'')+
   '<h3>الطريقة</h3><p>'+esc(k.d)+'</p></div><div class=pkmain><h3>المكوّنات بالحصص</h3><ul class="pklines big">'+it.map(pkLine).join('')+'</ul>'+(k.f?'<p class=pkfree>+ حسب الرغبة بدون حساب حصص: '+esc(k.f.join('، '))+'</p>':'')+
   summary(nutrition(counts(it)))+(mismatch.length?'<p class="notice warn">تجاوز المحفظة · '+mismatch.join('، ')+'</p>':'')+'</div></div>',
   btn('رجوع للمطبخ','pkKitchen(m)')+'<span class=buttons>'+btn('استبدل محتوى الوجبة','pkUse(1)','',!day().meals[m].items.length)+btn('أضف إلى '+esc(M[m]),'pkUse(0)','primary')+'</span>')
- $('pop').classList.add('pkwide')
+ $('pop').classList.add('pkwide');if(play&&k.v)pkPlay()
 }
-function pkPlayer(k){return '<iframe title="'+esc(k.t)+'" src="https://www.youtube-nocookie.com/embed/'+k.v+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'}
-function pkPlay(){if(pkCur&&pkCur.k.v)$('pkvideo').innerHTML=pkPlayer(pkCur.k)}
+// 3.17: صورة الفيديو من يوتيوب (زي مطبخ الجرامات)، والتشغيل في نافذة الصفحة نفسها لأن الإطار المقفول بيمنع مشغل يوتيوب
+function pkThumb(k,q){return /^[-_a-zA-Z0-9]{11}$/.test(k.v||'')?'<img class=pkthumb loading=lazy decoding=async referrerpolicy=no-referrer alt="" src="https://i.ytimg.com/vi/'+k.v+'/'+(q||'mq')+'default.jpg" onerror="this.remove()">':''}
+function pkPlay(){if(pkCur&&pkCur.k.v)parent.postMessage({event:'zen-ex-video',v:pkCur.k.v,t:pkCur.k.t},'*')}
 function pkUse(replace){
  const o=pkCur;if(!o)return;const k=o.k,it=pkScale?o.fit.items:o.items,j=m
  ziPreview(esc(k.t),p=>{
@@ -92,6 +93,8 @@ mealCard=function(j){const h=pkCard0(j),i=h.indexOf('<div class=zhcta>'),e=i<0?-
 '.pkvideo{margin:10px 0;border-radius:18px;overflow:hidden;background:#0c1f1b;aspect-ratio:16/9}.pkvideo iframe{width:100%;height:100%;border:0;display:block}'+
 '.pkdish{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}.pkside h3,.pkmain h3{margin:12px 0 6px}'+
 '#pop .pkposter{width:100%!important;height:100%!important;border:0!important;border-radius:0!important;background:radial-gradient(circle at 30% 20%,#1d6b5c,#0c1f1b)!important;color:#fff!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}'+
+'#pop .pkposter{position:relative;overflow:hidden}#pop .pkposter>*{position:relative;z-index:1}#pop .pkposter>.pkthumb,.pkcover>.pkthumb{position:absolute!important;inset:0;z-index:0;width:100%;height:100%;object-fit:cover}#pop .pkposter:has(.pkthumb)::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#000a);z-index:0}#pop .pkposter b,#pop .pkposter small{text-shadow:0 1px 6px #000c}'+
+'#pop .pkcover{position:relative;display:block;width:calc(100% + 0px)!important;aspect-ratio:16/9;margin:0 0 10px!important;padding:0!important;border:0!important;border-radius:14px!important;overflow:hidden;background:radial-gradient(circle at 30% 20%,#1d6b5c,#0c1f1b)!important;cursor:pointer;box-shadow:none!important}#pop .pkcover>span{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;background:#fffffff0;color:#b42318;display:grid;place-items:center;font-size:18px;box-shadow:0 6px 20px #0006}'+
 '#pop .pkposter b{color:#fff}#pop .pkposter span{width:64px;height:64px;border-radius:50%;background:#fff;color:#b42318;display:grid;place-items:center;font-size:26px;box-shadow:0 8px 30px #0006}.pkposter small{opacity:.75}'+
 '.pkopen{border-color:#0f5a4c!important;color:#0f5a4c!important}'+
 '@media(max-width:820px){.pkdish{grid-template-columns:1fr}.pkmain{order:-1}}@media(max-width:600px){#pop.pkwide{width:100vw}.pkrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding:2px 4px}.pkrow::-webkit-scrollbar{display:none}.pkchip{white-space:nowrap;flex:none}.pkhero h2{font-size:22px}.pkgrid{grid-template-columns:1fr}.pkfoot .buttons{width:100%;justify-content:flex-end}}'

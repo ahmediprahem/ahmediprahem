@@ -24,7 +24,7 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   ok('بيانات المطبخ: ' + PKZ.k.length + ' طبق كل مكوّناتها أصناف من نظام الحصص، والبيضة/التفاحة بحصص كاملة، وروابط الفيديو معرّفات سليمة');
   // ---- الواجهة
   const br = await chromium.launch(), pg = await (await br.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), errs = [], ext = [];
-  pg.on('pageerror', (e) => errs.push(String(e))); pg.on('dialog', (d) => d.accept()); pg.on('request', (r) => { if (/^https?:/.test(r.url())) ext.push(r.url()); }); await pg.route(/youtube-nocookie/, (r) => r.abort());      // من غير شبكة في الاختبار
+  pg.on('pageerror', (e) => errs.push(String(e))); pg.on('dialog', (d) => d.accept()); pg.on('request', (r) => { if (/^https?:/.test(r.url())) ext.push(r.url()); }); await pg.route(/youtube-nocookie/, (r) => r.abort()); await pg.route(/i\.ytimg\.com/, (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="#e9a23b"/><stop offset="1" stop-color="#7a3d12"/></linearGradient></defs><rect width="320" height="180" fill="url(#g)"/><circle cx="110" cy="95" r="44" fill="#f7e7c4"/><circle cx="110" cy="95" r="18" fill="#f2b632"/><circle cx="215" cy="85" r="34" fill="#d9c27a"/><text x="160" y="168" font-size="12" fill="#fff" text-anchor="middle" font-family="sans-serif">test thumbnail</text></svg>' }));      // من غير شبكة في الاختبار
   await pg.goto(url.pathToFileURL(path.resolve(__dirname, '../admin.html')).href); await login(pg);
   async function client(name, egg) {
     await pg.evaluate(() => DPApp.A.new('ex')); await pg.fill('[data-f="name"]', name); await pg.selectOption('[data-f="sex"]', 'أنثى');
@@ -48,13 +48,13 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   ok('«مطبخ الورقة» من بطاقة الوجبة: ' + tB + '، 9 في الصفحة');
   await f.locator('.pkchip', { hasText: 'بالفيديو' }).click(); await f.locator('.pkflags .pkchip', { hasText: 'مصر' }).click();
   const tV = await f.locator('.pkcount b').textContent(); assert(+tV.split(' ')[0] < +tB.split(' ')[0] && +tV.split(' ')[0] > 0);
-  assert.strictEqual(await f.locator('.pkcard').filter({ hasNot: f.locator('.pkplay') }).count(), 0); ok('الفلاتر (بالفيديو + مصر): ' + tV + ' وكل كارت فيه زر فيديو');
+  assert.strictEqual(await f.locator('.pkcard').filter({ hasNot: f.locator('.pkplay') }).count(), 0); if (SHOT) { await f.waitForTimeout(300); await pg.screenshot({ path: SHOT + '_cards.png' }); } ok('الفلاتر (بالفيديو + مصر): ' + tV + ' وكل كارت فيه زر فيديو');
   await f.fill('#pkq', 'بيض بالبطاطس'); await f.waitForFunction(() => document.querySelectorAll('.pkcard').length >= 1);
   await f.locator('.pkcard').first().locator('button.primary').click(); await f.waitForSelector('.pklines.big');
-  assert.strictEqual(await f.locator('#pkvideo iframe').count(), 0); assert.strictEqual(ext.length, 0, ext.join());
+  assert.strictEqual(await f.locator('#pkvideo iframe').count(), 0); assert.strictEqual(ext.filter((u) => !/i\.ytimg\.com\/vi\//.test(u)).length, 0, ext.join()); assert(/i\.ytimg\.com\/vi\/[-_A-Za-z0-9]{11}\/hqdefault/.test(await f.locator('.pkposter img.pkthumb').getAttribute('src')));
   const lines = await f.locator('.pklines.big li').allTextContents(); assert(lines.some((t) => /^بيض مسلوق\d+ بيض/.test(t)), lines.join('|'));
-  await f.locator('.pkposter').click(); assert(/youtube-nocookie\.com\/embed\/[-_A-Za-z0-9]{11}/.test(await f.locator('#pkvideo iframe').getAttribute('src')));
-  ok('الطبق: المكوّنات بالحصص (' + lines[0] + ')، والفيديو youtube-nocookie ما بيتحمّلش غير بعد «شاهد الطريقة»');
+  if (SHOT) { await f.waitForTimeout(300); await pg.screenshot({ path: SHOT + '_dish.png' }); } await f.locator('.pkposter').click(); await pg.waitForSelector('#zxvideo[open] iframe'); assert(/youtube-nocookie\.com\/embed\/[-_A-Za-z0-9]{11}/.test(await pg.locator('#zxvideo iframe').getAttribute('src'))); if (SHOT) await pg.screenshot({ path: SHOT + '_player.png' }); await pg.locator('#zxvideo button[aria-label="إغلاق"]').click(); await pg.waitForSelector('#zxvideo', { state: 'detached' });
+  ok('الطبق: المكوّنات بالحصص (' + lines[0] + ')، وصورة الفيديو ظاهرة، والمشغل بيفتح في نافذة الصفحة بعد «شاهد الطريقة»');
   await f.locator('.dlgfoot button.primary').click(); await f.waitForSelector('#pop[open] .dlgfoot'); await f.locator('#pop[open] .dlgfoot button.primary').click();
   await f.waitForFunction(() => document.querySelectorAll('#meal0 .food').length >= 3);
   const egg = f.locator('#meal0 .food', { hasText: 'بيض مسلوق' }).first(), q0 = await egg.locator('.qty').textContent(), e0 = +(await egg.locator('.stepper .mid').textContent());
@@ -68,6 +68,6 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
   f = await client('عميلة حساسية البيض', true);
   await f.locator('#meal0 .pkopen').click(); await f.waitForSelector('.pkcount'); await f.locator('.pkchip', { hasText: 'الوجبة دي بس' }).click(); await f.fill('#pkq', 'بيض'); await f.waitForTimeout(200);
   const eggCards = await f.locator('.pkcard .pklines', { hasText: 'بيض مسلوق' }).count(); assert.strictEqual(eggCards, 0); ok('حساسية البيض: مفيش طبق فيه بيض في المطبخ');
-  assert.deepStrictEqual(errs, []); assert.strictEqual(ext.filter((u) => !/youtube-nocookie/.test(u)).length, 0, ext.join()); ok('بلا أخطاء ولا طلبات خارجية');
+  assert.deepStrictEqual(errs, []); assert.strictEqual(ext.filter((u) => !/youtube-nocookie|i\.ytimg\.com\/vi\//.test(u)).length, 0, ext.join()); ok('بلا أخطاء ولا طلبات خارجية');
   await br.close(); console.log('\nنجح ' + n + ' فحوص (3.16 الحصة وحدة واحدة + مطبخ الورقة بالحصص)');
 })().catch((e) => { console.error('✘', String(e && e.stack || e).slice(0, 1500)); process.exit(1); });
