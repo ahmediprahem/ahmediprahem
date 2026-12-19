@@ -13,7 +13,8 @@ D.foods.forEach(function (f) {
   if (Math.abs(c - base) / base > 0.2) { if (f.st !== 1) { f.st = 1; n++; } return; }      // فرق أكبر من 20%: القيمة تفضل والعرض بيتقرّب لأقرب عدد صحيح
   if (Math.abs(base - c) < 1e-6) { if (f.st !== 1) { f.st = 1; n++; } return; }
   if (f.upe0 == null) { f.upe0 = base; f.gpe0 = gbase; }
-  f.upe = c; if (gbase > 0) f.gpe = r(gbase * c / base, 1); f.st = 1;
+  var usda = /^USDA FoodData Central/.test(f.src || '');      // 3.19: جرامات الحصة المعتمدة من حزمة مكتبة الأغذية (مقاس USDA) ما تتحسبش تاني من gpe0
+  f.upe = c; if (gbase > 0 && !usda) f.gpe = r(gbase * c / base, 1); f.st = 1;
   if (f.mx > 0 && f.mx < c) f.mx = c;
   n++;
 });

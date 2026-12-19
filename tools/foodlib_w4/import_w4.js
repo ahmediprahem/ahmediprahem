@@ -10,7 +10,8 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '../..');
-const SRC = { data: path.join(ROOT, 'src/data.json'), athlete: path.join(ROOT, 'src/athlete.json') };
+const SD = process.env.W4_SRC_DIR;      // للاختبار: مصدر بديل (بيانات 3.18 قبل الاعتماد) بدل src/
+const SRC = SD ? { data: path.join(SD, 'data.json'), athlete: path.join(SD, 'athlete.json'), map: path.join(SD, 'map.js') } : { data: path.join(ROOT, 'src/data.json'), athlete: path.join(ROOT, 'src/athlete.json'), map: path.join(ROOT, 'tools/por316/map.js') };
 const COMP = JSON.parse(fs.readFileSync(path.join(__dirname, 'components_fdc.json'), 'utf8'));
 // روابط جرامات↔حصص فيها اختلاف حالة طهي (CHANGELOG «حالات معلقة»): لا تتغير ولا تتحول null
 const COOK_PENDING = ['P013', 'P043', 'P044', 'P106', 'P116', 'P117', 'P118'];
@@ -24,7 +25,7 @@ const rd = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
 const die = (m) => { console.error('✘ ' + m); process.exit(2); };
 
-function loadMap() { delete require.cache[require.resolve(path.join(ROOT, 'tools/por316/map.js'))]; return Object.assign({}, require(path.join(ROOT, 'tools/por316/map.js'))); }
+function loadMap() { delete require.cache[require.resolve(SRC.map)]; return Object.assign({}, require(SRC.map)); }
 function components(src) { const out = []; let m; FDC_RX.lastIndex = 0; while ((m = FDC_RX.exec(src || ''))) out.push({ id: 'FDC:' + m[3], g: +m[1], n: m[2].trim().replace(/^\+\s*/, '') }); return out; }
 function compAllergens(cs) { const s = {}; cs.forEach((c) => { const r = COMP.components[c.id.slice(4)]; (r ? r.allergens : ['?مكوّن غير مسجّل']).forEach((a) => { s[a] = 1; }); }); return Object.keys(s).sort(); }
 

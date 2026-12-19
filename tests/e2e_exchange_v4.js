@@ -8,7 +8,7 @@ const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEklEQVR4nGP4z8CAB+G
 const SEL = 'iframe[title="استوديو الحصص"]';
 (async () => {
   const { d, m, cPoll, close } = await linked('exv4', errs); const sent = [];
-  await d.route('**/v1/ai/food', async (rt) => { sent.push(JSON.parse(rt.request().postData() || '{}')); await rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, prov: 'gl', title: 'شوفان بالموز', ingredients: ['4 ملعقة كبيرة شوفان جاف', '1 كوب حليب قليل الدسم', '1 موزة موز'], steps: ['سخّن الحليب', 'أضف الشوفان'], minutes: 10, img: 'oatmeal with banana' }) }); });
+  await d.route('**/v1/ai/food', async (rt) => { sent.push(JSON.parse(rt.request().postData() || '{}')); await rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, prov: 'gl', title: 'شوفان بالموز', ingredients: ['4 ملعقة كبيرة شوفان جاف', '1 كوب حليب قليل الدسم', '1 حبة متوسطة موز'], steps: ['سخّن الحليب', 'أضف الشوفان'], minutes: 10, img: 'oatmeal with banana' }) }); });
   await d.route('**/v1/ai/recipe-img', (rt) => { sent.push({ img: 1 }); return rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, src: 'flux', mime: 'image/png', img: PNG }) }); });
   const C = (js, a) => d.evaluate(([js, a]) => { const c = DPApp.S.clients.find((x) => x.code === DPApp.S.cur); return new Function('c', 'a', js)(c, a); }, [js, a]);
   const frame = async () => { await d.waitForSelector(SEL); const f = await (await d.$(SEL)).contentFrame(); await f.waitForSelector('#applyStudio'); return f; };

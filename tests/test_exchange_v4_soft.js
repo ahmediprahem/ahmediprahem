@@ -59,7 +59,7 @@ const mb = E.buildMealBank(D, D.bank, {}).bank; assert.equal(mb.filter((b) => b.
 ok('بنك الوجبات: الـ41 الموسومة مفعّلة وتُستعمل، و' + held.length + ' بخطأ مؤكد لا تدخل التوليد التلقائي وتبقى في البنك بمعرّفاتها');
 
 // 7) كتالوج التوسع معزول: لا يدخل البيانات ولا البناء
-assert.equal(D.foods.length, 405); assert.equal(D.bank.length, 147); assert(!D.foods.concat(D.bank).some((x) => /^V4[FM]/.test(String(x.id || ''))));
+assert.equal(D.foods.length, 449); assert.equal(D.bank.length, 192); /* 3.19: +44 صنف و+45 وجبة مقفولة */ assert(!D.foods.concat(D.bank).some((x) => /^V4[FM]/.test(String(x.id || ''))));
 ['admin.html', 'index.html'].forEach((f) => { const h = fs.readFileSync(path.join(__dirname, '..', f), 'utf8'); assert(!/V4F1001|V4M1001|foods-ar/.test(h), f); });
 ok('كتالوج التوسع (catalog/) خارج src/data.json وخارج admin.html وindex.html');
 console.log('\nنجح', n, 'اختبارات 2.93');

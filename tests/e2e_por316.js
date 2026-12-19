@@ -7,15 +7,15 @@ let n = 0; const ok = (m) => { n++; console.log('✔', m); };
 (async () => {
   // ---- وحدات
   const by = {}; D.foods.forEach((f) => { by[f.n] = f; });
-  assert.strictEqual(by['تفاح'].upe, 1); assert.strictEqual(by['بيضة كاملة'].upe, 1); assert.strictEqual(by['لوز'].upe, 8); assert.strictEqual(by['تفاح'].gpe, 120); assert.strictEqual(by['تفاح'].upe0, 0.8427);
-  assert.strictEqual(by['موز'].upe, 0.5435); assert(!by['دونات Doughnut سادة'].upe0, 'الدونات اتغيّرت قيمتها');
+  assert.strictEqual(by['تفاح'].upe, 1); assert.strictEqual(by['بيضة كاملة'].upe, 1); assert.strictEqual(by['لوز'].upe, 8); assert.strictEqual(by['تفاح'].gpe, 101) /* 3.19 USDA 171688 */; assert.strictEqual(by['تفاح'].upe0, 0.8427);
+  assert.strictEqual(by['موز'].upe, 0.5); /* 3.19 USDA 173944 نص موزة متوسطة */ assert(!by['دونات Doughnut سادة'].upe0, 'الدونات اتغيّرت قيمتها');
   ok('الحصة وحدة واحدة: تفاحة = 120 جم، بيضة، 8 حبات لوز (الأصلي محفوظ في upe0)، والكسر المنزلي (نص موزة) والفرق الكبير (دونات) زي ما هم');
   const before = fs.readFileSync(path.join(__dirname, '../src/data.json'), 'utf8'); require('child_process').execFileSync('node', [path.join(__dirname, '../tools/por316/unify.js')]);
   assert.strictEqual(fs.readFileSync(path.join(__dirname, '../src/data.json'), 'utf8'), before); ok('سكريبت التوحيد idempotent (تشغيله تاني ما بيغيّرش حاجة)');
   const MEAS = /^(جم|مل|كوب|ملعقة كبيرة|ملعقة صغيرة)$/; let bad = 0, tot = 0;
   for (const k of [0, 1, 2]) for (const c0 of require('./fixtures/zc_mock_clients.json').clients) { const c = JSON.parse(JSON.stringify(c0)); c.plan = null; c.kind = 'ex'; E.planWeek(c, D).days.forEach((d) => d.slots.forEach((s) => s.lines.forEach((l) => { const f = by[l.name]; if (!f || MEAS.test(f.us) || !(f.upe >= 0.75)) return; tot++; if (/[½¼¾⅓⅔]/.test(l.text)) bad++; }))); }
   assert(tot > 100); assert.strictEqual(bad, 0); ok('خطط المحرك: ' + tot + ' سطر لأصناف معدودة كلها أعداد صحيحة (من غير ½ ولا ¼)');
-  assert.strictEqual(E.lineText(by['تفاح'], 2), '2 حبات صغيرة تفاح'); assert.strictEqual(E.lineText(by['بيض مسلوق'], 3), '3 بيضات بيض مسلوق'); assert.strictEqual(E.lineText(by['بيضة كاملة'], 2).split(' ')[0], '2');
+  assert.strictEqual(E.lineText(by['تفاح'], 2), '2 حبات صغيرة جدًا تفاح بقشره'); assert.strictEqual(E.lineText(by['بيض مسلوق'], 3), '3 بيضات بيض مسلوق كبير'); assert.strictEqual(E.lineText(by['بيضة كاملة'], 2).split(' ')[0], '2');
   ok('المضاعفات في المحرك: حصتين تفاح = تفاحتين، 3 حصص = 3 بيضات');
   const src = fs.readFileSync(path.join(__dirname, '../src/exchange/kitchen316_data.js'), 'utf8'); const PKZ = new Function(src + ';return PKZ')();
   assert(PKZ.k.length > 900); assert(PKZ.k.every((a) => a[7].length >= 4 && a[7].every((x) => Number.isInteger(x) && x >= 0)));
